@@ -70,6 +70,8 @@ struct Gear
 
 static SHIELD_HITS: EntityState<i32> = EntityState::new("shield_hits");
 static LOOSE: EntityState<i32> = EntityState::new("loose");
+// heavySpearTimer is not saved so a spear the knight was saved in ends with the reload
+static SPEARING: EntityState<bool> = EntityState::new("spearing");
 
 fn setGear(entity: Entity, gear: Gear)
 {
@@ -314,6 +316,12 @@ pub(crate) fn upperTick(entity: Entity, info: &EntityInfo)
 
     shareTarget(entity, entity.riding());
 
+    if current.m_spear > 0 && !SPEARING.get(entity)
+    {
+        current.m_spear = 0;
+        setGear(entity, current);
+    }
+
     let now: i64 = world.time();
     match spearTime(current, now)
     {
@@ -324,6 +332,7 @@ pub(crate) fn upperTick(entity: Entity, info: &EntityInfo)
         {
             current.m_spear = 0;
             setGear(entity, current);
+            super::store(&SPEARING, entity, &false);
             entity.setField(EntityField::AttackStrength, tuning::ATTACK);
         }
 
@@ -334,6 +343,7 @@ pub(crate) fn upperTick(entity: Entity, info: &EntityInfo)
             {
                 current.m_spear = now;
                 setGear(entity, current);
+                super::store(&SPEARING, entity, &true);
                 entity.setField(EntityField::AttackStrength, 0.0);
             }
         }

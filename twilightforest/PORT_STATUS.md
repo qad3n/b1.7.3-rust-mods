@@ -231,7 +231,7 @@ Assets: never committed, `assets.toml` builds them from the player's jar in `mod
 - Mob AI (`entities/`): quest ram (`quest_ram.rs`, wool bands, loose wool, reward), redcaps and sapper (`redcap.rs`,
   shy circling, lighting and planting tnt), kobold packs (`flock.rs`, panic, flocking, leap; helmet crab leaps),
   block goblin chain (`goblin.rs`), goblin knight pair (`goblin_knight.rs`, rider, shield, armor, heavy spear,
-  remount after reload), yeti grab and throw, troll death ripening trollber and its rare magic beans, tower termite
+  remount after reload, a spear running at save time ends on reload as the unsaved heavySpearTimer does), yeti grab and throw, troll death ripening trollber and its rare magic beans, tower termite
   allies and burrowing, adherent nature bolts, lich minion and loyal zombie tints with zombie arms, bunny and tiny
   bird texture variants, spider, wolf and ghast animations (ghast tentacles rebuilt by hand, the converter missed
   the loop). The troll's rock throw is dead code in 2.4.3 (only set from NBT) and is not ported.
