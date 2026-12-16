@@ -57,9 +57,9 @@ mod smoke
     pub const TOP: f64 = 0.95;
 }
 
-fn swirl(world: World, pos: BlockPos, ticks: i32)
+fn swirl(world: World, pos: BlockPos, ticks: i64)
 {
-    let phase: f64 = f64::from(ticks) / smoke::SWIRL;
+    let phase: f64 = ticks as f64 / smoke::SWIRL;
     let at: [f64; 3] = [f64::from(pos.x) + 0.5, f64::from(pos.y) + smoke::TOP, f64::from(pos.z) + 0.5];
     particles::spawn(world, "hugesmoke", at, [phase.cos() * smoke::DRIFT, smoke::RISE, phase.sin() * smoke::DRIFT]);
 }
@@ -69,13 +69,14 @@ impl TileBehavior for Smoker
 {
     fn onTick(&self, ctx: &mut BlockCtx)
     {
-        if ctx.isAuthority()
+        if !isClient()
         {
             return;
         }
 
-        let ticks: i32 = bump(ctx);
-        if ticks % smoke::EVERY == 0
+        // the world clock paces the swirl so drawing never writes the tile
+        let ticks: i64 = ctx.world().time();
+        if ticks % i64::from(smoke::EVERY) == 0
         {
             swirl(ctx.world(), ctx.pos(), ticks);
         }
@@ -190,9 +191,11 @@ impl TileBehavior for JetTile
             return;
         }
 
+        // the jet's sights and sounds are drawn by each client from its own count
+        let seen: bool = isClient();
         if !self.m_flame
         {
-            if ticks % jet::POP_EVERY == 0
+            if seen && ticks % jet::POP_EVERY == 0
             {
                 world.particle(
                     "lava",
@@ -210,12 +213,12 @@ impl TileBehavior for JetTile
             return;
         }
 
-        if ticks % 2 == 0 && !ctx.isAuthority()
+        if seen && ticks % 2 == 0
         {
             flames(world, pos);
         }
 
-        if ticks % 4 == 0
+        if seen && ticks % 4 == 0
         {
             world.playSound(
                 crate::math::center(pos),
@@ -224,7 +227,7 @@ impl TileBehavior for JetTile
                 crate::math::fraction(world) * 0.7 + 0.3,
             );
         }
-        else if ticks == 1
+        else if seen && ticks == 1
         {
             world.playSound(
                 crate::math::center(pos),
@@ -599,7 +602,7 @@ impl TileBehavior for ReverterTile
         if nearestPlayer(world, crate::math::center(pos), reverter::RANGE).is_none()
         {
             SNAPSHOTS.with(|snapshots| snapshots.borrow_mut().remove(&(world.dimension, pos)));
-            if state.m_ticks != 0
+            if state.m_ticks != 0 && ctx.isAuthority()
             {
                 let _ = ctx.setTileData(&Reverter::default());
             }
@@ -609,7 +612,7 @@ impl TileBehavior for ReverterTile
 
         state.m_ticks += 1;
 
-        if !ctx.isAuthority()
+        if isClient()
         {
             particles::spawn(
                 world,
@@ -625,7 +628,10 @@ impl TileBehavior for ReverterTile
                     Self::outline(world, pos);
                 }
             }
+        }
 
+        if !ctx.isAuthority()
+        {
             return;
         }
 
@@ -669,6 +675,7 @@ impl TileBehavior for ReverterTile
 mod trap
 {
     pub const CHARGES: i32 = 3;
+    pub const CHARGE_REACH: [f64; 3] = [10.0, 16.0, 10.0];
     pub const PULL_REACH: [f64; 3] = [6.0, 16.0, 6.0];
     pub const PULL_HEIGHT: f64 = 16.0;
     pub const PULL: f64 = -0.1;
@@ -686,6 +693,8 @@ struct Charge
 {
     m_ticks: i32,
     m_charges: i32,
+    // the mini ghasts already counted so one death charges once however long it lasts
+    m_dying: Vec<i32>,
 }
 
 pub(crate) fn trapCharged(world: World, pos: BlockPos) -> bool
@@ -707,17 +716,19 @@ impl TileBehavior for TrapTile
     {
         if ctx.isAuthority()
         {
+            gather(ctx);
+        }
+        if !isClient()
+        {
             return;
         }
 
         let world: World = ctx.world();
         let pos: BlockPos = ctx.pos();
-        let mut charge: Charge = ctx.tileData();
-        charge.m_ticks += 1;
-
+        let charge: Charge = ctx.tileData();
         let level: i32 = charge.m_charges.min(trap::CHARGES);
-        let ticks: i32 = charge.m_ticks;
-        let _ = ctx.setTileData(&charge);
+        // the world clock paces the effects so the client never writes the tile
+        let ticks: i64 = world.time();
         let top: [f64; 3] = [f64::from(pos.x) + 0.5, f64::from(pos.y) + 1.5, f64::from(pos.z) + 0.5];
 
         if level >= 1 && ticks % 10 == 0
@@ -752,6 +763,49 @@ impl TileBehavior for TrapTile
                 world.playSound(top, "note.harp", 1.5, 2.0);
             }
         }
+    }
+}
+
+// TileEntityTFGhastTrapInactive.updateEntity counts every mini ghast that starts dying in its box and the client
+// shows the count it is sent
+fn gather(ctx: &mut BlockCtx)
+{
+    let mut charge: Charge = ctx.tileData();
+    if charge.m_dying.len() >= trap::CHARGES as usize
+    {
+        return;
+    }
+
+    let world: World = ctx.world();
+    let pos: BlockPos = ctx.pos();
+    let center: [f64; 3] = [f64::from(pos.x) + 0.5, f64::from(pos.y) + 0.5, f64::from(pos.z) + 0.5];
+    let wanted: Option<Identifier> = Identifier::parse(crate::entities::MINI_GHAST).ok();
+
+    for found in world.entitiesNear(center, trap::CHARGE_REACH[1])
+    {
+        let ghast: bool = found.kind.is_some() && found.kind == wanted;
+        if !ghast || charge.m_dying.contains(&found.id) || !within(found.pos, center, trap::CHARGE_REACH)
+        {
+            continue;
+        }
+
+        let dying: bool = Entity { world, id: found.id }.field(EntityField::DeathTime) > 0.0;
+        if dying && charge.m_dying.len() < trap::CHARGES as usize
+        {
+            charge.m_dying.push(found.id);
+        }
+    }
+
+    let charges: i32 = charge.m_dying.len() as i32;
+    if charges == charge.m_charges
+    {
+        return;
+    }
+
+    charge.m_charges = charges;
+    if let Err(error) = ctx.setTileData(&charge)
+    {
+        warn(&format!("ghast trap charge: {}", error.0));
     }
 }
 
@@ -810,7 +864,7 @@ fn trapEffects(world: World, pos: BlockPos, ticks: i32)
 
     if ticks > trap::SPIRAL && ticks % 4 == 0
     {
-        swirl(world, pos, ticks);
+        swirl(world, pos, i64::from(ticks));
     }
     else if ticks < trap::SPIRAL
     {
@@ -852,13 +906,24 @@ impl TileBehavior for TrapActiveTile
 {
     fn onTick(&self, ctx: &mut BlockCtx)
     {
-        let ticks: i32 = bump(ctx);
         let world: World = ctx.world();
         let pos: BlockPos = ctx.pos();
+        // only the authority counts so a mirroring client never writes the tile
+        let ticks: i32 = if ctx.isAuthority()
+        {
+            bump(ctx)
+        }
+        else
+        {
+            ctx.tileData::<Counter>().m_ticks
+        };
 
-        if !ctx.isAuthority()
+        if isClient()
         {
             trapEffects(world, pos, ticks);
+        }
+        if !ctx.isAuthority()
+        {
             return;
         }
 
@@ -899,6 +964,9 @@ struct Reactor
     m_secondary: Option<[i32; 3]>,
     m_tertiary: [i32; 3],
 }
+
+// a mirroring client never writes the tile so it counts the ramp on the tile itself
+static CLIENT_TICKS: Attachment<i32> = Attachment::new("reactor_ticks");
 
 struct ReactorTile;
 
@@ -1012,6 +1080,16 @@ fn spawnGhast(world: World, around: BlockPos)
 
 impl ReactorTile
 {
+    // TileEntityTFCReactorActive.updateEntity on the client, a portal hum swelling every few ticks
+    fn chime(world: World, pos: BlockPos, ticks: i32)
+    {
+        if ticks % reactor::EVERY == 0 && ticks <= reactor::SOUND_END
+        {
+            let loud: f32 = ticks as f32 / 100.0;
+            world.playSound(crate::math::center(pos), "portal.portal", loud, loud);
+        }
+    }
+
     fn bubble(world: World, at: BlockPos, start: i32, ticks: i32)
     {
         let phase: i32 = ticks - start;
@@ -1088,6 +1166,18 @@ impl TileBehavior for ReactorTile
     fn onTick(&self, ctx: &mut BlockCtx)
     {
         let world: World = ctx.world();
+        if !ctx.isAuthority()
+        {
+            let ticks: i32 = CLIENT_TICKS.getOr(&*ctx) + 1;
+            if let Err(error) = CLIENT_TICKS.set(&*ctx, &ticks)
+            {
+                warn(&format!("reactor ticks at {:?}: {}", ctx.pos(), error.0));
+            }
+
+            Self::chime(world, ctx.pos(), ticks);
+            return;
+        }
+
         let mut state: Reactor = ctx.tileData();
         state.m_ticks += 1;
 
@@ -1106,14 +1196,12 @@ impl TileBehavior for ReactorTile
 
         let _ = ctx.setTileData(&state);
 
-        if ctx.isAuthority()
+        Self::run(world, ctx.pos(), &state);
+
+        // single player owns its world and still hears the ramp as the 1.7 client does
+        if isClient()
         {
-            Self::run(world, ctx.pos(), &state);
-        }
-        else if state.m_ticks % reactor::EVERY == 0 && state.m_ticks <= reactor::SOUND_END
-        {
-            let loud: f32 = state.m_ticks as f32 / 100.0;
-            world.playSound(crate::math::center(ctx.pos()), "portal.portal", loud, loud);
+            Self::chime(world, ctx.pos(), state.m_ticks);
         }
     }
 }
@@ -1130,6 +1218,8 @@ pub(crate) fn registerTiles(ctx: &mut RegisterCtx) -> Result<()>
         (TRAP_ACTIVE_TILE, false, Rc::new(TrapActiveTile)),
         (REACTOR_TILE, false, Rc::new(ReactorTile)),
     ];
+
+    ctx.attachments().declare(&CLIENT_TICKS)?;
 
     for (name, sync, behavior) in tiles
     {

@@ -193,7 +193,9 @@ Assets: never committed, `assets.toml` builds them from the player's jar in `mod
   state machine, heads and necks as entities placed by the body, mortars, armor and open mouth damage), Knight
   Phantoms (formations, charges, thrown axes and picks, the six knight spawner), Snow Queen (summon, drop and beam
   phases, ice shields, crystal minions), Ur-Ghast (hand made ModelTFTowerBoss, trap course, aggro, triple fireballs,
-  tantrums with mini ghast flocks, ghast trap hold through `entities::ghastTrapped`).
+  tantrums with mini ghast flocks, ghast traps charged by mini ghasts dying within ten blocks across and sixteen up
+  or down, ghast trap hold through `entities::ghastTrapped`). The active carminite reactor hums its rising portal
+  sound on every client (a mirroring client counts on an unsaved tile attachment since it cannot write the tile).
 - Structure protection (TFEventListener.isAreaProtected through `protection.rs`): breaking, chests, levers,
   buttons and tower devices, and hurting monsters inside an unconquered protected piece are refused without the
   feature's progress gate, the piece's edges flash red. Trophies place as small head blocks; a trophy on the
