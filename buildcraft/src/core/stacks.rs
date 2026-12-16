@@ -260,7 +260,8 @@ pub(crate) fn insert(world: World, pos: BlockPos, face: i32, whole: &WholeStack,
                 Some(held) => joining && same(&held, &view),
                 None => !joining,
             };
-            if !open
+            // the face rule picks the slots and the slot's own rule and the output rule drop some of them
+            if !open || !world.slotAccepts(at, slot, &view)
             {
                 continue;
             }

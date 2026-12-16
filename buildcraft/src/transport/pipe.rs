@@ -559,20 +559,15 @@ impl TileBehavior for PipeTile
 
     fn pose(&self, ctx: &mut BlockCtx, _partial: f32, _ticks: i32) -> Pose { super::render::pose(ctx) }
 
-    // IPipeEntry for every mod: a pipe takes any stack offered from any face
-    fn insertItem(&self, ctx: &mut BlockCtx, face: i32, stack: ItemStack, simulate: bool) -> i32
+    // IPipeEntry for every mod: a pipe takes any stack offered from any face and carries its components along
+    fn insertWhole(&self, ctx: &mut BlockCtx, face: i32, whole: WholeStack, simulate: bool) -> i32
     {
         if simulate
         {
             return 0;
         }
 
-        let Some(item) = traveler(ctx.pos(), face, &stack)
-        else
-        {
-            return stack.count;
-        };
-
+        let item: Traveler = traveler(ctx.pos(), face, Stored::fromWhole(whole));
         receive(ctx.world(), ctx.pos(), item, dir::reverse(face));
         0
     }

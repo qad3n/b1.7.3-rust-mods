@@ -4,7 +4,7 @@ Source: BuildCraft 2.1.1 for b1.7.3 (ModLoader and Forge): Core, Transport, Ener
 into one jar, remapped to MCP names with tiny-remapper and the decomp mappings, decompiled with Vineflower into
 `reference/src` (never committed). `reference/src_obf` holds the obfuscated decompile, `reference/textures` the raw
 sheets.
-Target: b1.7.3_rewrite loader API 1.39, one `buildcraft-2.1.1.bmod` for client and server.
+Target: b1.7.3_rewrite loader API 2.7 (manifest `api = "2.7"`), one `buildcraft-2.1.1.bmod` for client and server.
 Assets: `assets.toml` cuts the block and item sheets of the player's zips in
 `mods/buildcraft_assets/`, copies the guis and engine textures, and fills the oil sprites the live effect paints over.
 Names ship in the port's own `assets/buildcraft/lang/en_US.lang`.
