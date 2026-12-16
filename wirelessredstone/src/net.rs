@@ -216,7 +216,7 @@ fn pulse(message: Pulse, player: Player)
     };
 
     let freq: i32 = stackComponent::<i32>(StackRef::Held { player: player.id }, items::FREQ);
-    ether::addTransmitter(world, message.m_pos, freq);
+    ether::addTransmitter(world, message.m_pos, freq, false);
     ether::setTransmitterState(world, message.m_pos, freq, true);
 
     let pending: Pending = Pending { m_world: world, m_pos: message.m_pos, m_freq: freq, m_ticks: PULSE_TICKS };

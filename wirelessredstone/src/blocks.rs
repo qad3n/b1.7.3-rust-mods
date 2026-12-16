@@ -194,7 +194,7 @@ pub(crate) fn join(world: World, pos: BlockPos, kind: Kind)
                 ether::removeTransmitter(world, pos, old);
             }
 
-            ether::addTransmitter(world, pos, freq);
+            ether::addTransmitter(world, pos, freq, kind == Kind::Transmitter);
             ether::setTransmitterState(world, pos, freq, powered(world, pos));
         }
     }

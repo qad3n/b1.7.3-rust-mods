@@ -14,7 +14,7 @@ Build: `./build.sh`. Test: `../../tools/modport/test.sh deploy ports/wirelessred
 
 - The ether (`RedstoneEther`, `RedstoneEtherFrequency`, `RedstoneEtherNode`) is server state per dimension in
   `ether.rs`: frequency to transmitter and receiver sets. It is rebuilt from tile ticks after a load, as the source
-  rebuilt it from `updateEntity`. The source reset it on every world hash change; per dimension maps do that here.
+  rebuilt it from `updateEntity`, seeded with the on transmitters saved as world data (see Kept in the mod). The source reset it on every world hash change; per dimension maps do that here.
 - Receiver, transmitter and clocker keep the on state as the named `powered` state, read with `StateData::flag` and
   written with `setBlockState`, so the textures are state variants and the client needs no tile data for the look.
   Blocks are found by name (`World::is`), recipes key vanilla items by name, and a neighbour change counts as a real
@@ -47,9 +47,13 @@ Build: `./build.sh`. Test: `../../tools/modport/test.sh deploy ports/wirelessred
 
 Kept in the mod on purpose:
 - The ether is an index of the loaded transmitters and receivers, rebuilt from tile ticks as the source rebuilt it from
-  `updateEntity`. Its truth is the tile data and the `powered` state, which the loader already saves and syncs. Saving
-  the index as world data would write the save on every clock toggle and keep entries for unloaded chunks. Other
+  `updateEntity`. Its truth is the tile data and the `powered` state, which the loader already saves and syncs. Other
   mods read it through the service.
+- The on transmitter tiles of each dimension are kept as world data `on_transmitters/<dimension>`, written only when a
+  transmitter tile turns on or off or an on one is removed. A new session seeds the ether from it, so a receiver whose
+  transmitter's chunk is not loaded keeps the state it had before the save, as it does within one session. A
+  transmitter's own tile overrides its saved entry once its chunk loads. Clockers and remote pulses stay in the ether
+  only: a clocker would rewrite the world data on every flip, and a pulse has no tile that could ever clear it.
 - Remote pulses are timers of at most 20 ticks and are not saved, as in the source. Screen and triangulator needle
   state is client display state.
 - No config: the source's properties file held only block and item ids, which the loader assigns by name.
