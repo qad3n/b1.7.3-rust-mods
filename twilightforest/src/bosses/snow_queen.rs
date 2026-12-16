@@ -469,7 +469,7 @@ fn think(entity: Entity, info: &EntityInfo, brain: &mut Brain)
 fn sparkle(entity: Entity, info: &EntityInfo)
 {
     // drawn by each client itself, the loader would echo server particles to them
-    if entity.world.isAuthority()
+    if !isClient()
     {
         return;
     }
@@ -591,7 +591,12 @@ impl EntityBehavior for IceShield
             return;
         }
 
-        let queen: Option<Brain> = OWNER.find(entity).and_then(|id| BRAINS.find(Entity { world: entity.world, id }));
+        // a queen gone from the world leaves no state to ask so her shields only check that she is there
+        let queen: Option<Brain> = OWNER
+            .find(entity)
+            .map(|id| Entity { world: entity.world, id })
+            .filter(|queen| queen.info().is_some())
+            .and_then(|queen| BRAINS.find(queen));
         let owned: bool = queen.is_some_and(|brain| brain.m_shields.contains(&Some(entity.id)));
 
         if !owned

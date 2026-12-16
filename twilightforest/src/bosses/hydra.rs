@@ -1458,7 +1458,7 @@ fn hurtFromPart(entity: Entity, source: Option<i32>, amount: i32)
     }
 
     let hydraEntity: Entity = Entity { world, id: hydraId };
-    if far(hydraEntity, source)
+    if hydraEntity.info().is_none() || far(hydraEntity, source)
     {
         return;
     }
