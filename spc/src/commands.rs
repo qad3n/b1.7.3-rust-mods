@@ -257,6 +257,7 @@ fn butcher(_: &[String], player: Player) -> Result<String>
     let (entity, _): (Entity, EntityInfo) = entityOf(player)?;
     let world: World = entity.world;
     let hostile: Rc<HashSet<Identifier>> = tagMembers(RegistryKind::Entity, "c:hostile");
+    let bosses: Rc<HashSet<Identifier>> = tagMembers(RegistryKind::Entity, "c:bosses");
     let mut killed: HashSet<i32> = HashSet::new();
 
     for info in world.players().into_iter().filter_map(Player::info)
@@ -266,7 +267,8 @@ fn butcher(_: &[String], player: Player) -> Result<String>
 
         for mob in world.entitiesIn(min, max)
         {
-            let target: bool = mob.alive && mob.kind.as_ref().is_some_and(|kind| hostile.contains(kind));
+            let target: bool =
+                mob.alive && mob.kind.as_ref().is_some_and(|kind| hostile.contains(kind) && !bosses.contains(kind));
             if !target || !killed.insert(mob.id)
             {
                 continue;
