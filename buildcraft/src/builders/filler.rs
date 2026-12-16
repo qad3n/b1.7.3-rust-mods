@@ -130,6 +130,8 @@ pub(crate) struct FillerState
     pub(crate) m_done: bool,
     m_forceDone: bool,
     m_provider: Option<Provider>,
+    // a filler saved before the walk was resumed reads without one
+    #[serde(default)]
     m_cursor: Cursor,
 }
 

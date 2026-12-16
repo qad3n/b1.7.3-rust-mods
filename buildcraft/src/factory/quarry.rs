@@ -194,6 +194,8 @@ pub(crate) struct QuarryState
     m_arm: Option<Arm>,
     m_target: [i32; 3],
     m_provider: Provider,
+    // a quarry saved before the search was resumed reads without one
+    #[serde(default)]
     m_search: Search,
 }
 
