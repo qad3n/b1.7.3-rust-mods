@@ -139,6 +139,39 @@ pub(crate) fn fraction(world: World) -> f64
     world.random(STEPS) as f64 / STEPS as f64
 }
 
+// World.spawnItem with the stack's components kept
+pub(crate) fn spawnWhole(world: World, pos: [f64; 3], whole: WholeStack)
+{
+    let half: f64 = toss::SIDEWAYS * 0.5;
+    let motion: [f64; 3] = [fraction(world) * toss::SIDEWAYS - half, toss::UP, fraction(world) * toss::SIDEWAYS - half];
+
+    if let Err(error) = world.dropWhole(pos, whole, motion, toss::PICKUP_DELAY)
+    {
+        warn(&format!("item not dropped at {pos:?}: {error}"));
+    }
+}
+
+// the world's difficulty, normal when the loader cannot say
+pub(crate) fn difficulty(world: World) -> i32
+{
+    match world.difficulty()
+    {
+        Ok(level) => level.clamp(difficulty::PEACEFUL, difficulty::HARD),
+        Err(error) =>
+        {
+            if !UNREAD.replace(true)
+            {
+                warn(&format!("difficulty unread, playing as normal: {error}"));
+            }
+            difficulty::NORMAL
+        }
+    }
+}
+
+pub(crate) fn peaceful(world: World) -> bool { difficulty(world) == difficulty::PEACEFUL }
+
+pub(crate) fn hard(world: World) -> bool { difficulty(world) == difficulty::HARD }
+
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
     aerbunny::register(ctx)?;

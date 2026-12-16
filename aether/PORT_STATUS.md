@@ -427,6 +427,31 @@ config as it stands when the game starts. Not verified in game.
   vanilla or mod (`hasTile`).
 - Not run: build only.
 
+## Done (loader API 2.3 to 2.6, names and whole stacks, 2026-12-12)
+
+- Manifest `api = "2.6"`, the lowest version with `accessoryWhole` and `setAccessoryWhole`.
+- Names: 25 items had a blank name because the source's lang keys differ from the registry names (the darts and
+  shooters, gummy swets, skyroot buckets, dungeon keys, the eight single slabs, the open treasure chest).
+  `assets.toml` now renames those keys at conversion, before the generic prefix rules, so every registered block and
+  item name (87 blocks, 130 items) has a key. The same rules rename the lore entries, so `lore.rs` reads
+  `aether.lore.<registry name>` and its old key table is gone. The open treasure chest takes the source's "Treasure
+  Chest" through a second `[[lang]]` pass. All text still comes from the player's download.
+- Entity names have no lang keys on purpose: beta never shows an entity's name.
+- Enchanter and freezer: their `OUTPUT` slot refuses inserts on every path from API 2.3 (clicks, shift clicks,
+  `World::insertItem`). The machines fill it with their own `setTileSlot`, which is not refused. Both pay their input
+  when a job finishes, as the source's furnace style tiles do, so neither needs `takeOutput`.
+- Whole stacks: a repaired item moves from the input to the output with `moveStack` and takes its new damage in
+  place, so it keeps its components. A worn accessory goes on from the hand as a whole stack. Death spills worn
+  accessories with `accessoryWhole`, `setAccessoryWhole(None)` and `dropWhole`, and the skyroot sword's double drop
+  copies the lying stack whole. Count downs of the same item are already in place and stay as they are.
+- Fixed source bug: each dart class sets its damage in `entityInit` (poison 0, needle 0, golden 4, enchanted 6), but
+  `EntityDartBase`'s field initializer `damage = 2.0` runs after the `Entity` constructor calls `entityInit` and
+  overwrites it, so in the running source every dart and the needle hit for `ceil(speed * 2)`. The port keeps the
+  values each class sets.
+- Fixed beside the source: the source's death spill drops a fresh stack (`dropItem(item, count)`), losing wear. The
+  port keeps the worn stack whole, wear and components included.
+- Not run: one build at the end only.
+
 ## Todo, in order
 
 1. Aether main menu and menu button (config, off by default in the source).

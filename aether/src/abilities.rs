@@ -1,7 +1,8 @@
 use crate::accessories::Worn;
-use crate::entities::fraction;
+use crate::entities::{fraction, spawnWhole};
 use crate::progress::{self, Award};
 use b173_api::prelude::*;
+use b173_api::world::takeWhole;
 use std::cell::RefCell;
 
 const SHIELD: &str = "repulsion_shield";
@@ -237,9 +238,18 @@ fn layDoubles()
                 continue;
             };
 
-            if !double::KEPT_SINGLE.iter().any(|name| stack.item.is(name))
+            if double::KEPT_SINGLE.iter().any(|name| stack.item.is(name))
             {
-                let _ = world.spawnItem(pos, stack);
+                continue;
+            }
+
+            // a look at the dropped stack with its components that leaves it lying
+            match takeWhole(StackRef::Item { world: dimension, id: info.id }, i32::MAX, true)
+            {
+                Ok(Some(whole)) => spawnWhole(world, pos, whole),
+                Ok(None) =>
+                {}
+                Err(error) => warn(&format!("double drop of item {} not read: {error}", info.id)),
             }
         }
     }

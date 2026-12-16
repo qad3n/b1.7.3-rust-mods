@@ -3,6 +3,7 @@ use crate::names::{block, item};
 use crate::progress::{self, Award};
 use b173_api::prelude::*;
 use b173_api::screen::Draw;
+use b173_api::world::moveStack;
 use b173_api::{JobBuilder, JobMatch, JobOutput, machineFuel, matchJob};
 
 // one AetherEnchantment or AetherFreezable row, a None output gives back the input fully repaired
@@ -286,6 +287,12 @@ fn finish(world: World, pos: BlockPos, job: &JobMatch, input: &ItemStack)
         return;
     };
 
+    if job.outputs.first().is_some_and(|made| made.from_input.is_some())
+    {
+        repaired(world, pos, result);
+        return;
+    }
+
     let merged: ItemStack = match world.tileSlot(pos, slot::OUTPUT)
     {
         Some(existing) => ItemStack { count: existing.count + result.count, ..existing },
@@ -295,6 +302,31 @@ fn finish(world: World, pos: BlockPos, job: &JobMatch, input: &ItemStack)
     // Item.getContainerItem: a bucket going in leaves its empty bucket behind
     let left: Option<ItemStack> = containerItem(input).or_else(|| takeOne(input.clone()));
     let _ = world.setTileSlot(pos, slot::INPUT, left);
+}
+
+// the tool moves into the output with its components and then takes its new damage in place
+fn repaired(world: World, pos: BlockPos, result: ItemStack)
+{
+    let from: StackRef = StackRef::Tile { world: world.dimension, pos, slot: slot::INPUT };
+    let to: StackRef = StackRef::Tile { world: world.dimension, pos, slot: slot::OUTPUT };
+    let moved: i32 = match moveStack(from, to, result.count)
+    {
+        Ok(moved) => moved,
+        Err(error) =>
+        {
+            warn(&format!("repaired item not moved at {pos:?}: {error}"));
+            return;
+        }
+    };
+    if moved == 0
+    {
+        return;
+    }
+
+    if let Err(error) = world.setTileSlot(pos, slot::OUTPUT, Some(result))
+    {
+        warn(&format!("repaired item not mended at {pos:?}: {error}"));
+    }
 }
 
 fn refuel(machine: &Machine, world: World, pos: BlockPos, state: &mut Work)

@@ -1,6 +1,8 @@
 use crate::effects::Effect;
+use crate::entities::spawnWhole;
 use b173_api::math::floor;
 use b173_api::prelude::*;
+use b173_api::world::takeWhole;
 use b173_api::{StackData, WornStack};
 use std::cell::Cell;
 
@@ -250,7 +252,7 @@ impl ItemBehavior for Wearable
             return Use::Pass;
         };
 
-        let mut worn: Worn = Worn::of(player);
+        let worn: Worn = Worn::of(player);
         let Some(free) = (0..SLOTS).find(|index| WORN[*index].m_slot == row.m_slot && worn.m_slots[*index].is_none())
         else
         {
@@ -262,11 +264,22 @@ impl ItemBehavior for Wearable
             return Use::Done(Some(stack));
         }
 
-        worn.m_slots[free] = ItemStack { count: 1, ..stack.clone() }.toRaw().ok();
-        worn.save(player);
+        if let Err(error) = wearHeld(world, player, WORN[free].m_name)
+        {
+            warn(&format!("accessory slot {} not filled: {}", WORN[free].m_name, error.0));
+            return Use::Done(Some(stack));
+        }
 
         Use::Done((stack.count > 1).then(|| ItemStack { count: stack.count - 1, ..stack }))
     }
+}
+
+// one of the held stack goes into the slot with its components and the use reply takes it from the hand
+fn wearHeld(world: World, player: Player, slot: &str) -> Result<()>
+{
+    let whole: WholeStack =
+        takeWhole(StackRef::Held { player: player.id }, 1, true)?.ok_or_else(|| Error::from("the hand is empty"))?;
+    Entity { world, id: player.id }.setAccessoryWhole(slot, Some(whole))
 }
 
 // PlayerAetherEvents.onPlayerAetherDrops: a player who dies drops what it wore unless the world keeps inventories
@@ -284,19 +297,33 @@ fn spill(event: &mut Event)
         return;
     }
 
-    let player: Player = Player { id: dead.id };
-    let mut worn: Worn = Worn::of(player);
-    for index in 0..SLOTS
+    let entity: Entity = Entity { world, id: dead.id };
+    for slot in WORN
     {
-        if let Some(stack) = worn.stack(index)
+        let whole: Option<WholeStack> = match entity.accessoryWhole(slot.m_name)
         {
-            let _ = world.spawnItem(dead.pos, stack);
+            Ok(whole) => whole,
+            Err(error) =>
+            {
+                warn(&format!("accessory slot {} not read: {}", slot.m_name, error.0));
+                continue;
+            }
+        };
+        let Some(whole) = whole
+        else
+        {
+            continue;
+        };
+
+        // the slot empties before the drop so a failed write cannot copy the item
+        if let Err(error) = entity.setAccessoryWhole(slot.m_name, None)
+        {
+            warn(&format!("accessory slot {} not emptied: {}", slot.m_name, error.0));
+            continue;
         }
 
-        worn.m_slots[index] = None;
+        spawnWhole(world, dead.pos, whole);
     }
-
-    worn.save(player);
 }
 
 // SlotAccessory: a click swaps the cursor stack with the slot when the cursor holds an accessory of its kind
