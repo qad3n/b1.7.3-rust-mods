@@ -130,9 +130,14 @@ Assets: never committed, `assets.toml` builds them from the player's jar in `mod
   also take the `c:hostile` tag, so the block goblin and yeti, which hurt through their own code, still count.
   Contact damage (knightmetal block, thorns) skips what no world holds, the single player client's own particles.
 - Items with behaviors: ore meter, ore magnet, crumble horn, peacock fan, lamp of cinders, magic beans, tower key,
-  charms of life and keeping (TFEventListener), magic tree cores (BlockTFMagicLogSpecial), uberous soil.
+  charms of life and keeping (TFEventListener), magic tree cores (BlockTFMagicLogSpecial), uberous soil. Items a
+  charm of keeping holds and tower keys wait in saved player data as whole stacks with their components (api 2.5)
+  until respawn, so quitting or a server restart before respawning loses nothing; the source kept them in memory. A
+  store saved before api 2.5 is still read back by name.
 - Machines: uncrafting table (ContainerTFUncrafting on a tile inventory, ghost ingredients drawn over the assembly
-  grid) and cinder furnace (TileEntityTFCinderFurnace).
+  grid) and cinder furnace (TileEntityTFCinderFurnace). A player's take pays with the assembly before the result
+  moves (api 2.3) and takes the whole result as the source's InventoryCraftResult does, so a right click on it takes
+  nothing. A result a pipe pulls out pays on the next tick or when the screen closes.
 - Loader api 1.20: the crumble horn crumbles every fifth tick while held, the lamp of cinders and ore magnet act on
   release after a short hold (ItemTFCrumbleHorn, ItemTFLampOfCinders, ItemTFOreMagnet); trophies are tile entities
   drawing the bosses' heads (TileEntityTFTrophyRenderer) on a floor turned in sixteenths or against a wall, and drop

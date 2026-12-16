@@ -2,6 +2,7 @@ use crate::blocks::wood::Effect;
 use crate::world::biomes::{self, Biome};
 use crate::{names, tags};
 use b173_api::prelude::*;
+use b173_api::world::moveStack;
 
 // BlockTFMagicLogSpecial.updateTick, what each running magic tree core does every second
 mod core
@@ -156,10 +157,23 @@ fn sorting(world: World, pos: BlockPos)
     if let Some(target) = best.filter(|target| *target != sorted.m_chest)
         && let Some(free) = (0..core::CHEST_SLOTS).find(|slot| world.tileSlot(target, *slot).is_none())
     {
-        let _ = world.setTileSlot(sorted.m_chest, sorted.m_slot, None);
-        let _ = world.setTileSlot(target, free, Some(sorted.m_stack.clone()));
+        let from: StackRef = StackRef::Tile { world: world.dimension, pos: sorted.m_chest, slot: sorted.m_slot };
+        let to: StackRef = StackRef::Tile { world: world.dimension, pos: target, slot: free };
+        match moveStack(from, to, sorted.m_stack.count)
+        {
+            Ok(moved) if moved == sorted.m_stack.count => home = (target, free),
+            Ok(moved) =>
+            {
+                warn(&format!("sorting moved {moved} of {}", sorted.m_stack.count));
+                return;
+            }
 
-        home = (target, free);
+            Err(error) =>
+            {
+                warn(&format!("sorting move: {}", error.0));
+                return;
+            }
+        }
     }
 
     gather(world, &items, &sorted, home);

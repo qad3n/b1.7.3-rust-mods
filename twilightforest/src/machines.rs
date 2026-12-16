@@ -3,6 +3,7 @@ use crate::names::{self, block};
 use crate::{recipes, tags};
 use b173_api::prelude::*;
 use b173_api::screen::Draw;
+use b173_api::world::takeWhole;
 
 // ContainerTFUncrafting on a tile inventory: the input, the result, nine assembly slots, and the uncrafted
 // ingredients kept in tile data and drawn as ghosts over the assembly grid
@@ -245,6 +246,54 @@ fn result(world: World, pos: BlockPos, state: &Uncraft) -> (Option<ItemStack>, b
     (made, recraft)
 }
 
+// SlotCrafting.onPickupFromSlot as a player takes the result, paid before it moves so one result costs one assembly
+fn pay(ctx: &mut BlockCtx, count: i32) -> bool
+{
+    let (world, pos): (World, BlockPos) = (ctx.world(), ctx.pos());
+    let mut state: Uncraft = ctx.tileData();
+    let (made, combined): (Option<ItemStack>, bool) = result(world, pos, &state);
+    let shown: Option<ItemStack> = world.tileSlot(pos, table::RESULT);
+
+    // a stale result waits for the tick and InventoryCraftResult hands out the whole stack or nothing
+    let whole: bool = shown.as_ref().is_some_and(|shown| count >= shown.count);
+    if !whole || raw(&shown) != raw(&made)
+    {
+        return false;
+    }
+
+    if combined
+    {
+        setSlot(world, pos, table::INPUT, None);
+    }
+
+    useAssembly(world, pos);
+    state.m_result = None;
+    if let Err(error) = ctx.setTileData(&state)
+    {
+        warn(&format!("uncrafting table state: {}", error.0));
+    }
+
+    true
+}
+
+// a result that left its slot some other way than a player's take, a pipe pulling it, pays on the next tick
+fn consume(world: World, pos: BlockPos, state: &mut Uncraft)
+{
+    let taken: bool = state.m_result.is_some() && raw(&world.tileSlot(pos, table::RESULT)) != state.m_result;
+    if !taken
+    {
+        return;
+    }
+
+    if state.m_combined
+    {
+        setSlot(world, pos, table::INPUT, None);
+    }
+
+    useAssembly(world, pos);
+    state.m_result = None;
+}
+
 // the table's tick, which notices what players took and keeps the grid and the result up to date
 fn tableTick(ctx: &mut BlockCtx)
 {
@@ -255,17 +304,7 @@ fn tableTick(ctx: &mut BlockCtx)
 
     let (world, pos): (World, BlockPos) = (ctx.world(), ctx.pos());
     let mut state: Uncraft = ctx.tileData();
-    let taken: bool = state.m_result.is_some() && raw(&world.tileSlot(pos, table::RESULT)) != state.m_result;
-    if taken
-    {
-        if state.m_combined
-        {
-            setSlot(world, pos, table::INPUT, None);
-        }
-
-        useAssembly(world, pos);
-        state.m_result = None;
-    }
+    consume(world, pos, &mut state);
 
     let input: Option<StackData> = raw(&world.tileSlot(pos, table::INPUT));
     if input != state.m_input || state.m_grid.len() != table::CELLS as usize
@@ -372,16 +411,30 @@ fn leave(message: Leave, player: Player)
         return;
     }
 
+    // a result taken since the last tick pays for itself before anything goes back
+    let mut state: Uncraft = world.tileData(pos);
+    consume(world, pos, &mut state);
+    if let Err(error) = world.setTileData(pos, &state)
+    {
+        warn(&format!("uncrafting table state: {}", error.0));
+    }
+
+    // a stack that does not fit the inventory drops at the player's feet
     for slot in (table::ASSEMBLY..table::SLOTS).chain([table::INPUT])
     {
-        if let Some(stack) = world.tileSlot(pos, slot)
+        match takeWhole(StackRef::Tile { world: world.dimension, pos, slot }, i32::MAX, false)
         {
-            setSlot(world, pos, slot, None);
-
-            if player.give(stack.clone()).is_err()
+            Ok(Some(whole)) =>
             {
-                let _ = world.spawnItem(info.pos, stack);
+                if let Err(error) = player.giveWhole(whole)
+                {
+                    warn(&format!("uncrafting table slot {slot} lost: {}", error.0));
+                }
             }
+
+            Ok(None) =>
+            {}
+            Err(error) => warn(&format!("uncrafting table slot {slot} not returned: {}", error.0)),
         }
     }
 
@@ -396,6 +449,11 @@ struct TableTile;
 impl TileBehavior for TableTile
 {
     fn onTick(&self, ctx: &mut BlockCtx) { tableTick(ctx); }
+
+    fn takeOutput(&self, ctx: &mut BlockCtx, slot: i32, count: i32, _player: Player) -> bool
+    {
+        slot != table::RESULT || pay(ctx, count)
+    }
 }
 
 struct OpensScreen

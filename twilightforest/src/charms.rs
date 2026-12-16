@@ -1,8 +1,7 @@
 use crate::items::ARMOR_FIRST_SLOT;
 use crate::names::item;
 use b173_api::prelude::*;
-use std::cell::RefCell;
-use std::collections::HashMap;
+use b173_api::world::{putWhole, takeWhole};
 
 // TFEventListener's charm handling, the charm of life saves a dying player and the charms of keeping hold items
 // through death
@@ -214,27 +213,45 @@ fn hurt(event: &mut Event)
     );
 }
 
-// what a player kept through death, by name since the respawned player is a new entity
-#[derive(Default)]
+// what a player kept through death in saved player data so a quit or a restart before respawn loses nothing
+#[derive(Serialize, Deserialize, Default)]
 struct Kept
 {
-    m_slots: Vec<(i32, ItemStack)>,
-    m_charm: Option<&'static str>,
+    m_slots: Vec<(i32, WholeStack)>,
+    m_charm: Option<String>,
 }
 
-thread_local!
+// the store before whole stacks, still read so a save from then gets its items back
+#[derive(Serialize, Deserialize, Default)]
+struct Legacy
 {
-    static KEPT: RefCell<HashMap<String, Kept>> = RefCell::new(HashMap::new());
+    m_slots: Vec<Stored>,
+    m_charm: Option<String>,
 }
+
+// an item by name so the store outlives any change of numeric ids
+#[derive(Serialize, Deserialize, Default)]
+struct Stored
+{
+    m_slot: i32,
+    m_item: String,
+    m_count: i32,
+    m_damage: i32,
+}
+
+const KEPT_KEY: &str = "kept_whole";
+const LEGACY_KEY: &str = "kept";
 
 fn take(player: Player, slots: impl Iterator<Item = i32>, kept: &mut Kept)
 {
     for slot in slots
     {
-        if let Some(stack) = player.slot(slot)
-            && player.setSlot(slot, None).is_ok()
+        match takeWhole(StackRef::Inventory { player: player.id, slot }, i32::MAX, false)
         {
-            kept.m_slots.push((slot, stack));
+            Ok(Some(whole)) => kept.m_slots.push((slot, whole)),
+            Ok(None) =>
+            {}
+            Err(error) => warn(&format!("kept slot {slot} not taken: {}", error.0)),
         }
     }
 }
@@ -254,70 +271,153 @@ fn died(event: &mut Event)
         return;
     };
     let world: World = World { dimension: target.world };
-    let Some(name) = target.player.clone().filter(|_| world.isAuthority())
-    else
+    if target.player.is_none() || !world.isAuthority()
     {
         return;
-    };
+    }
 
     let player: Player = Player { id: target.id };
-    let mut kept: Kept = Kept::default();
+    // a store left from an earlier death that was never restored keeps its items
+    let mut kept: Kept = player.data(KEPT_KEY);
+    let before: usize = kept.m_slots.len();
     let armor = || ARMOR_FIRST_SLOT..ARMOR_FIRST_SLOT + ARMOR_SLOTS;
 
     if consume(player, item::CHARM_OF_KEEPING_3)
     {
         take(player, armor().chain(0..MAIN_SLOTS), &mut kept);
-        kept.m_charm = Some(item::CHARM_OF_KEEPING_3);
+        kept.m_charm = Some(item::CHARM_OF_KEEPING_3.to_owned());
     }
     else if consume(player, item::CHARM_OF_KEEPING_2)
     {
         take(player, armor().chain(0..HOTBAR), &mut kept);
-        kept.m_charm = Some(item::CHARM_OF_KEEPING_2);
+        kept.m_charm = Some(item::CHARM_OF_KEEPING_2.to_owned());
     }
     else if consume(player, item::CHARM_OF_KEEPING_1)
     {
         let held: Option<i32> = heldSlot(player);
         take(player, armor().chain(held), &mut kept);
-        kept.m_charm = Some(item::CHARM_OF_KEEPING_1);
+        kept.m_charm = Some(item::CHARM_OF_KEEPING_1.to_owned());
     }
     let keys: Vec<i32> =
         (0..MAIN_SLOTS).filter(|slot| player.slot(*slot).is_some_and(|stack| stack.item.is(item::TOWER_KEY))).collect();
     take(player, keys.into_iter(), &mut kept);
 
-    if !kept.m_slots.is_empty() || kept.m_charm.is_some()
+    if kept.m_slots.len() == before && kept.m_charm.is_none()
     {
-        KEPT.with(|all| all.borrow_mut().insert(name, kept));
+        return;
+    }
+
+    if let Err(error) = player.setData(KEPT_KEY, &kept)
+    {
+        warn(&format!("kept items not saved so they drop: {}", error.0));
+        let fresh: Vec<(i32, WholeStack)> = kept.m_slots.split_off(before);
+        put(player, fresh);
     }
 }
 
-// TFEventListener.onPlayerRespawn, the kept items come back where they were
-fn respawned(event: &mut Event)
+// a kept stack goes back to its slot and what does not fit there into the inventory or at the player's feet
+fn put(player: Player, slots: Vec<(i32, WholeStack)>)
 {
-    let EventData::Player { player, name, .. } = event.data().clone()
-    else
+    for (slot, whole) in slots
     {
-        return;
-    };
-    let Some(kept) = KEPT.with(|all| all.borrow_mut().remove(&name))
-    else
-    {
-        return;
-    };
-
-    let player: Player = Player { id: player };
-
-    for (slot, stack) in kept.m_slots
-    {
-        if let Err(error) = player.setSlot(slot, Some(stack))
+        let left: i32 =
+            putWhole(StackRef::Inventory { player: player.id, slot }, whole.clone(), false).unwrap_or_else(|error|
+            {
+                warn(&format!("kept slot {slot} not put back: {}", error.0));
+                whole.count
+            });
+        if left <= 0
         {
-            warn(&format!("kept item for {name}: {}", error.0));
+            continue;
+        }
+
+        if let Err(error) = player.giveWhole(WholeStack { count: left, ..whole })
+        {
+            warn(&format!("kept item lost: {}", error.0));
         }
     }
+}
 
-    if let Some(charm) = kept.m_charm
-        && let Some(info) = player.info()
+// a kept item from the old store goes back to its slot or into the inventory or at the player's feet
+fn putStored(player: Player, slots: Vec<Stored>)
+{
+    for stored in slots
     {
-        release(World { dimension: info.world }, &info, charm);
+        let stack: ItemStack = ItemStack::of(stored.m_item.as_str(), stored.m_count).withDamage(stored.m_damage);
+        if player.slot(stored.m_slot).is_none() && player.setSlot(stored.m_slot, Some(stack.clone())).is_ok()
+        {
+            continue;
+        }
+
+        if player.give(stack.clone()).is_ok()
+        {
+            continue;
+        }
+
+        let Some(info) = player.info()
+        else
+        {
+            warn("kept item lost with no player to drop it at");
+            continue;
+        };
+        let world: World = World { dimension: info.world };
+        if let Err(error) = world.spawnItem(info.pos, stack)
+        {
+            warn(&format!("kept item lost: {}", error.0));
+        }
+    }
+}
+
+// TFEventListener.onPlayerRespawn, the store is cleared before the items come back so nothing doubles
+fn restore(player: Player)
+{
+    let Some(info) = player.info().filter(|info| World { dimension: info.world }.isAuthority() && info.alive)
+    else
+    {
+        return;
+    };
+    let kept: Kept = player.data(KEPT_KEY);
+    let legacy: Legacy = player.data(LEGACY_KEY);
+    let fresh: bool = !kept.m_slots.is_empty() || kept.m_charm.is_some();
+    let old: bool = !legacy.m_slots.is_empty() || legacy.m_charm.is_some();
+    if !fresh && !old
+    {
+        return;
+    }
+
+    if fresh
+    {
+        if let Err(error) = player.setData(KEPT_KEY, &Kept::default())
+        {
+            warn(&format!("kept items stay stored: {}", error.0));
+            return;
+        }
+
+        put(player, kept.m_slots);
+    }
+
+    if old
+    {
+        if let Err(error) = player.setData(LEGACY_KEY, &Legacy::default())
+        {
+            warn(&format!("old kept items stay stored: {}", error.0));
+            return;
+        }
+
+        putStored(player, legacy.m_slots);
+    }
+
+    if let Some(charm) = kept.m_charm.or(legacy.m_charm)
+    {
+        release(World { dimension: info.world }, &info, &charm);
+    }
+}
+
+fn respawned(event: &mut Event)
+{
+    if let EventData::Player { player, .. } = event.data().clone()
+    {
+        restore(Player { id: player });
     }
 }
 
@@ -339,5 +439,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     ctx.events().on::<LivingHurt>(Priority::High, hurt)?;
     ctx.events().on::<LivingDeath>(Priority::High, died)?;
     ctx.events().on::<PlayerRespawn>(Priority::Normal, respawned)?;
+    ctx.events().on::<PlayerLogin>(Priority::Normal, respawned)?;
     Ok(())
 }
