@@ -89,7 +89,7 @@ const ROWS: [TagRow; 24] = [
     // a loyal zombie hunts monsters and turns only on whoever hurts it
     entityTag("c:neutral", &["loyal_zombie"]),
     entityTag(
-        "c:hostile",
+        HOSTILE,
         &[
             "redcap",
             "redcap_sapper",

@@ -1279,11 +1279,6 @@ pub(crate) const GHASTS: [Mob; 2] = [
     ),
 ];
 
-pub(crate) fn row(name: &str) -> Option<&'static Mob>
-{
-    MOBS.iter().chain(GHASTS.iter()).find(|row| row.m_name == name || format!("twilightforest:{}", row.m_name) == name)
-}
-
 fn texture(mob: &Mob) -> String
 {
     if mob.m_texture.contains(':')
@@ -1388,6 +1383,13 @@ impl EntityBehavior for Posed
         if isClient()
         {
             give(self.m_mob, entity, info);
+        }
+
+        // EntityMob.attackEntityAsMob hits as hard as the attack damage attribute
+        let unarmed: bool = matches!(self.m_mob.m_ai, Ai::Goblin | Ai::Grabber);
+        if entity.world.isAuthority() && (self.m_mob.m_attack > 0 || unarmed)
+        {
+            super::arm(entity, f64::from(self.m_mob.m_attack));
         }
 
         ai::tick(self.m_mob.m_ai, entity, info);
@@ -1612,29 +1614,6 @@ fn registerMob(ctx: &mut RegisterCtx, mob: &'static Mob) -> Result<()>
     Ok(())
 }
 
-// EntityMob.attackEntityAsMob hits as hard as the attack damage attribute
-fn armed(event: &mut Event)
-{
-    let EventData::Entity { entity } = event.data().clone()
-    else
-    {
-        return;
-    };
-    let Some(mob) =
-        entity.kind.as_ref().filter(|kind| kind.namespace() == "twilightforest").and_then(|kind| row(kind.path()))
-    else
-    {
-        return;
-    };
-
-    let world: World = World { dimension: entity.world };
-    let unarmed: bool = matches!(mob.m_ai, Ai::Goblin | Ai::Grabber);
-    if (mob.m_attack > 0 || unarmed) && world.isAuthority()
-    {
-        Entity { world, id: entity.id }.setField(EntityField::AttackStrength, f64::from(mob.m_attack));
-    }
-}
-
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
     for mob in MOBS.iter().chain(GHASTS.iter())
@@ -1642,6 +1621,5 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         registerMob(ctx, mob)?;
     }
 
-    ctx.events().on::<EntityJoinWorld>(Priority::Normal, armed)?;
     Ok(())
 }

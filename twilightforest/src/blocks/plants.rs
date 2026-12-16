@@ -510,7 +510,7 @@ impl BlockBehavior for Thorns
 
         if !self.m_burnt
         {
-            crate::combat::hit(entity, thorns::DAMAGE, None, crate::combat::kind::CACTUS);
+            crate::combat::touch(entity, thorns::DAMAGE);
             return;
         }
 

@@ -315,7 +315,7 @@ impl EntityBehavior for LoyalZombie
             {
                 near.id != entity.id && Some(near.id) != state.m_owner && near.player.is_none() && near.health.is_some()
             })
-            .filter(|near| Entity { world, id: near.id }.field(EntityField::AttackStrength) > 0.0)
+            .filter(|near| crate::combat::monster(world, near))
             .min_by(|a, b| distance(a.pos, info.pos).total_cmp(&distance(b.pos, info.pos)));
 
         let goal: Option<[f64; 3]> = match (&foe, &owner)

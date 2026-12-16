@@ -491,7 +491,7 @@ impl BlockBehavior for Knightmetal
     {
         if ctx.isAuthority()
         {
-            crate::combat::hit(entity, knightmetal::DAMAGE, None, crate::combat::kind::CACTUS);
+            crate::combat::touch(entity, knightmetal::DAMAGE);
         }
     }
 }

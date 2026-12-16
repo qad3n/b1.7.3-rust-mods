@@ -22,6 +22,9 @@ pub(crate) const SKELETON_DRUID: &str = "twilightforest:skeleton_druid";
 pub(crate) const SWARM_SPIDER: &str = "twilightforest:swarm_spider";
 pub(crate) const UR_GHAST: &str = "twilightforest:ur_ghast";
 
+// beta saves no attack strength and a joining entity is not in its world yet so the first tick after each load sets it
+static ARMED: EntityState<bool> = EntityState::new("armed");
+
 // writes per-entity state and logs a failed host call since the next tick reads the default
 pub(crate) fn store<T>(state: &EntityState<T>, entity: Entity, value: &T)
 where T: Serialize + serde::de::DeserializeOwned + Default
@@ -40,6 +43,18 @@ where T: Serialize + serde::de::DeserializeOwned + Default
     {
         warn(&format!("entity {} state: {error}", entity.id));
     }
+}
+
+// EntityMob.attackEntityAsMob hits as hard as the attack damage attribute
+pub(crate) fn arm(entity: Entity, strength: f64)
+{
+    if ARMED.get(entity)
+    {
+        return;
+    }
+
+    entity.setField(EntityField::AttackStrength, strength);
+    store(&ARMED, entity, &true);
 }
 
 // TileEntityTFGhastTrapActive.setInTrap, a held ur-ghast stops hunting while the trap pulls it down

@@ -92,7 +92,7 @@ fn attacking(event: &mut Event)
         return;
     };
 
-    let monster: bool = Entity { world, id: entity.id }.field(EntityField::AttackStrength) > 0.0;
+    let monster: bool = crate::combat::monster(world, &entity);
     let pos: BlockPos = blockOf(entity.pos);
 
     if monster && guarded(world, player, pos).is_some()

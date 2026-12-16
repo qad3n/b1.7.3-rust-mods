@@ -26,7 +26,16 @@ struct Minoshroom;
 #[entity_behavior]
 impl EntityBehavior for Minoshroom
 {
-    fn onTick(&self, entity: Entity, info: &EntityInfo) { ai::tick(Ai::Charger, entity, info); }
+    fn onTick(&self, entity: Entity, info: &EntityInfo)
+    {
+        // EntityMob.attackEntityAsMob hits with the minotaur's attack damage
+        if entity.world.isAuthority()
+        {
+            crate::entities::arm(entity, stats::ATTACK);
+        }
+
+        ai::tick(Ai::Charger, entity, info);
+    }
 
     fn onDeath(&self, entity: Entity, source: Option<i32>)
     {
@@ -52,26 +61,6 @@ impl EntityBehavior for Minoshroom
         bipedPose(&mut body, &tf_minoshroom::PIVOTS, &tf_minoshroom::ROTATIONS, input);
         body.held(crate::models::biped::RIGHT_ARM, crate::names::item::MINOTAUR_AXE);
         Pose { pre: Vec::new(), model: body.take() }
-    }
-}
-
-// EntityMob.attackEntityAsMob hits with the minotaur's attack damage
-fn armed(event: &mut Event)
-{
-    let EventData::Entity { entity } = event.data().clone()
-    else
-    {
-        return;
-    };
-    if entity.kind.as_ref().is_none_or(|kind| kind.namespace() != "twilightforest" || kind.path() != NAME)
-    {
-        return;
-    }
-
-    let world: World = World { dimension: entity.world };
-    if world.isAuthority()
-    {
-        Entity { world, id: entity.id }.setField(EntityField::AttackStrength, stats::ATTACK);
     }
 }
 
@@ -106,6 +95,5 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         },
         Some(Rc::new(Minoshroom)),
     )?;
-    ctx.events().on::<EntityJoinWorld>(Priority::Normal, armed)?;
     Ok(())
 }

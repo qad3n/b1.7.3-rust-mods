@@ -225,6 +225,24 @@ pub(crate) fn hit(victim: Entity, amount: i32, source: Option<i32>, kind: &str) 
     })
 }
 
+// IMob for the forest's checks, the forest's mobs that hit through their own code have no attack strength
+pub(crate) fn monster(world: World, info: &EntityInfo) -> bool
+{
+    let entity: Entity = Entity { world, id: info.id };
+    entity.field(EntityField::AttackStrength) > 0.0 || crate::tags::entityTagged(info, crate::tags::HOSTILE)
+}
+
+// a block's contact damage, which beta also runs for the single player client's particles that no world holds
+pub(crate) fn touch(victim: Entity, amount: i32) -> bool
+{
+    if victim.info().is_none_or(|info| !info.alive)
+    {
+        return false;
+    }
+
+    hit(victim, amount, None, kind::CACTUS)
+}
+
 // a body part passes its hit on to the body under the type the hit came with
 pub(crate) fn forward(victim: Entity, amount: i32, source: Option<i32>) -> bool
 {

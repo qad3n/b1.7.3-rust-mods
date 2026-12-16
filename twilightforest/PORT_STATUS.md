@@ -125,6 +125,10 @@ Assets: never committed, `assets.toml` builds them from the player's jar in `mod
   in_fire, cactus, magic), parts pass their hit on under its type, and the ur-ghast, knight phantoms, goblin knight
   riders, death tome, termites and naga segments (no blasts or fire) check the type as the source does. Wither and anvil hits have no beta type and
   stay generic. A hydra part stuck in a wall breaks the blocks it is caught in (damage type in_wall).
+- Mob attack strength (EntityMob.attackEntityAsMob) is set on each mob's first tick after it loads, since beta saves
+  none and an entity is not in its world yet when it joins. The forest's monster checks (protection, loyal zombies)
+  also take the `c:hostile` tag, so the block goblin and yeti, which hurt through their own code, still count.
+  Contact damage (knightmetal block, thorns) skips what no world holds, the single player client's own particles.
 - Items with behaviors: ore meter, ore magnet, crumble horn, peacock fan, lamp of cinders, magic beans, tower key,
   charms of life and keeping (TFEventListener), magic tree cores (BlockTFMagicLogSpecial), uberous soil.
 - Machines: uncrafting table (ContainerTFUncrafting on a tile inventory, ghost ingredients drawn over the assembly
