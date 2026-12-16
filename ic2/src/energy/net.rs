@@ -417,20 +417,25 @@ pub(crate) fn overload(world: World, pos: BlockPos)
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
     ctx.events().on::<TickPost>(Priority::Normal, |_| payShocks())?;
-    ctx.events().on::<BlockPlace>(Priority::Low, |event|
+    ctx.events().on::<BlockPlace>(Priority::Low, |event| touched(event))?;
+    ctx.events().on::<BlockBreak>(Priority::Low, |event| touched(event))
+}
+
+// a player's block counts only on or beside a block of the net since that is the only way another mod's sink joins it
+fn touched(event: &Event)
+{
+    let (Some(world), Some(pos)) = (event.world(), event.pos())
+    else
     {
-        if let Some(world) = event.world()
-        {
-            changed(world);
-        }
-    })?;
-    ctx.events().on::<BlockBreak>(Priority::Low, |event|
+        return;
+    };
+
+    let near: bool =
+        std::iter::once(pos).chain(dir::all().map(|face| dir::step(pos, face))).any(|at| tileAt(world, at).is_some());
+    if near
     {
-        if let Some(world) = event.world()
-        {
-            changed(world);
-        }
-    })
+        changed(world);
+    }
 }
 
 #[cfg(test)]

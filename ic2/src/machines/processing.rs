@@ -434,7 +434,8 @@ fn pace(process: &Process, slots: &Slots) -> Rates
     {
         energy.amount / i64::from(job.duration)
     };
-    let consume: i32 = i32::try_from(perTick).unwrap_or(process.m_rates.m_consume);
+    // a job with less energy than ticks would give the gauges a zero divisor
+    let consume: i32 = i32::try_from(perTick).unwrap_or(process.m_rates.m_consume).max(1);
     Rates { m_consume: consume, m_length: job.duration, ..process.m_rates }
 }
 

@@ -127,8 +127,8 @@ Everything else is checked by build and clippy only.
 - The reinforced door uses its own top and bottom sprites; IC2 v1.00 showed unfilled sheet slots in the world.
 - Nano and quantum armor keep IC2's all-or-nothing absorption, but plain armor still counts once a hit gets through.
 - Dynamite and lasers draw as flat sprites, not as crossed quads.
-- Energy paths are rebuilt whenever an IC2 block or a player-placed block changes, so the EU-reader's totals
-  restart then.
+- Energy paths are rebuilt whenever an IC2 energy block changes or a player places or breaks a block beside one, so
+  the EU-reader's totals restart then.
 - Machines accept and give items through other mods' pipes by the loader's chest rule, as IC2's plain
   inventories did.
 - Machine and crafting inputs take tags, so other mods' ores, ingots and circuits work in IC2 and IC2's in theirs. A
