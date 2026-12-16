@@ -339,6 +339,7 @@ the state helpers, `tags.rs` holds every tag the port adds.
     `minecraft:swords`, armor in `minecraft:head_armor` and the other slots, logs, leaves, planks, saplings and
     flowers as items and blocks, ores in `c:ores` and `c:ores/ambrosium`, `zanite`, `gravitite`, `c:gems/zanite`,
     `c:storage_blocks/zanite`, skyroot sticks in `c:rods/wooden`.
+  - The slider, valkyrie queen and sun spirit join the shared entity tag `c:bosses`, which SPC `/butcher` spares.
 - Variants by state:
   - Aether grass gains `dungeon` before `placed`: the golden dungeon's tree spots (the source's metadata 3) are
     `dungeon=true,placed=true`, and only grass with both false doubles under a skyroot shovel.

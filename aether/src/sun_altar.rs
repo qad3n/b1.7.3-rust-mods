@@ -81,8 +81,9 @@ fn advance(sky: &mut Sky, worldTime: i64)
     }
     else if !sky.m_caughtUp
     {
+        // one step a tick closes the gap by two so a world clock one off counts as met
         let met: bool =
-            sky.m_time == worldTime % day::LENGTH || sky.m_time == worldTime + 1 || sky.m_time == worldTime - 1;
+            [worldTime, worldTime + 1, worldTime - 1].iter().any(|time| sky.m_time == time.rem_euclid(day::LENGTH));
 
         if met
         {

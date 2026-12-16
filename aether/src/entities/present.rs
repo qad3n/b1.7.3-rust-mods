@@ -51,9 +51,13 @@ impl EntityBehavior for TntPresent
         let world: World = entity.world;
         entity.setField(EntityField::Block, f64::from(numeric(PRESENT)));
 
-        if !world.isAuthority()
+        if isClient()
         {
             world.particle("smoke", [info.pos[0], info.pos[1] - fuse::HALF + fuse::SMOKE_RISE, info.pos[2]], [0.0; 3]);
+        }
+
+        if !world.isAuthority()
+        {
             return;
         }
 

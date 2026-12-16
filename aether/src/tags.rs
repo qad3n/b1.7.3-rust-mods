@@ -86,7 +86,7 @@ const FLOWERS: &[&str] = &["white_flower", "purple_flower"];
 const ORES: &[&str] = &["ambrosium_ore", "zanite_ore", "gravitite_ore"];
 
 // logs and leaves blocks join minecraft:logs and minecraft:leaves through their block specs
-const TAGS: [TagRow; 29] = [
+const TAGS: [TagRow; 30] = [
     TagRow { m_registry: RegistryKind::Item, m_tag: DUNGEON_LOOT, m_members: LOOT },
     TagRow { m_registry: RegistryKind::Block, m_tag: SOIL, m_members: SOILS },
     TagRow { m_registry: RegistryKind::Block, m_tag: "minecraft:dirt", m_members: SOILS },
@@ -158,6 +158,12 @@ const TAGS: [TagRow; 29] = [
         m_registry: RegistryKind::Entity,
         m_tag: "c:neutral",
         m_members: &["valkyrie", "valkyrie_queen", "slider", "sun_spirit"],
+    },
+    TagRow
+    {
+        m_registry: RegistryKind::Entity,
+        m_tag: "c:bosses",
+        m_members: &["slider", "valkyrie_queen", "sun_spirit"],
     },
     TagRow
     {

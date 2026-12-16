@@ -373,7 +373,7 @@ impl EntityBehavior for SunSpirit
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
-        if !world.isAuthority()
+        if isClient()
         {
             let below: f64 = entity.field(EntityField::Bottom);
             let spot: [f64; 3] = [
@@ -382,6 +382,10 @@ impl EntityBehavior for SunSpirit
                 info.pos[2] + (fraction(world) - 0.5) * fraction(world),
             ];
             world.particle("flame", spot, [0.0, spirit::FALL, 0.0]);
+        }
+
+        if !world.isAuthority()
+        {
             return;
         }
 
