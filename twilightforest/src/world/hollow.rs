@@ -145,8 +145,7 @@ impl Hollow<'_>
         self.m_builder.blob(x, y, z, 3, self.m_woods.m_branch);
         self.m_builder.blob(x, y, z, 2, (0, 0));
 
-        let world: World = self.m_builder.m_world.m_world;
-        if let Err(error) = world.setSpawner(BlockPos::new(x, y + 1, z), crate::entities::SWARM_SPIDER)
+        if let Err(error) = self.m_builder.m_world.setSpawner(x, y + 1, z, crate::entities::SWARM_SPIDER)
         {
             b173_api::warn(&format!("leaf dungeon spawner at {x} {y} {z}: {}", error.0));
         }

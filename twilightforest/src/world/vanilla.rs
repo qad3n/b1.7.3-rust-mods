@@ -845,7 +845,7 @@ pub(crate) fn dungeon(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
         3 => "Spider",
         _ => "Zombie",
     };
-    if let Err(error) = world.m_world.setSpawner(BlockPos::new(x, y, z), mob)
+    if let Err(error) = world.setSpawner(x, y, z, mob)
     {
         b173_api::warn(&format!("dungeon spawner at {x} {y} {z}: {}", error.0));
     }

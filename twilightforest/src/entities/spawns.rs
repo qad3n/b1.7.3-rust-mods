@@ -344,6 +344,9 @@ fn place(world: &GenWorld, name: &str, at: [f64; 3], yaw: f32)
         Ok(entity) => entity.setField(EntityField::Yaw, f64::from(yaw)),
         Err(error) => warn(&format!("worldgen spawn {name}: {}", error.0)),
     }
+
+    // a joining entity runs every mod's join handlers and any of them may change blocks
+    world.reset();
 }
 
 // TFBiomeDarkForest, TFBiomeSnow and TFBiomeSwamp.getSpawnableList

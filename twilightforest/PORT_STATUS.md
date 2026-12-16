@@ -117,7 +117,8 @@ Assets: never committed, `assets.toml` builds them from the player's jar in `mod
   vanilla 1.7 BiomeDecorator order, the ruins (StoneCircle, Well, WitchHut, OutsideStalagmite, Foundation,
   Monolith, GroveRuins, HollowStump, FallenHollowLog, FallenSmallLog) and the small generators.
 - Portal (BlockTFPortal, TFTeleporter, TFTickHandler.PortalEntityItem): a diamond tossed into a flower ringed pool,
-  lightning, travel both ways, portals remembered in world data instead of the source's 200 block scan.
+  lightning, travel both ways, portals remembered in world data instead of the source's 200 block scan. The build
+  spot search reads its 33 by 33 columns in one box (api 2.6) and scans each from y 127 as the source does.
 - Progression (TFAchievementPage on the loader's mod achievements with beta toasts, old player data bits adopted once), biome enforcement
   (TFBiome*.enforceProgession), item pickups, forest mob kills (Twilight Hunter, hollow hills, hedge maze), crafting
   (maps, focus, naga armor) and fiery gear that advance it, config (TwilightForestMod.loadConfiguration).

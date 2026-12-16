@@ -4,6 +4,7 @@ use crate::world::{dimension, isTwilight};
 use b173_api::math::{centerOf, distanceSquared, floor};
 use b173_api::prelude::*;
 use std::cell::RefCell;
+use std::collections::HashMap;
 
 // BlockTFPortal and TFTeleporter, a pool ringed by flowers turns into a portal when a diamond lands in it
 const PORTALS_KEY: &str = "portals";
@@ -20,6 +21,8 @@ pub(crate) mod travel
     pub(crate) const LOWEST: i32 = 30;
     pub(crate) const HIGHEST: i32 = 118;
     pub(crate) const SCAN_TOP: i32 = 127;
+    // a portal spot needs this many replaceable cells over its floor
+    pub(crate) const HEADROOM: i32 = 3;
     // the overworld spot is weighed at twice the player's height, the twilight one at half
     pub(crate) const OVERWORLD_FACTOR: f64 = 2.0;
     pub(crate) const TWILIGHT_FACTOR: f64 = 0.5;
@@ -187,84 +190,121 @@ fn arrival(world: World, [x, y, z]: [i32; 3]) -> [f64; 3]
 }
 
 // TFTeleporter.isIdealPortal and isOkayPortal, a four by four patch of grass or anything solid with room above
-fn fits(world: World, x: i32, y: i32, z: i32, ideal: bool) -> bool
+// the columns TFTeleporter.findPortalCoords searches read in one box, block properties kept for both passes
+struct Scan
 {
-    for tz in z - 1..z + 3
-    {
-        for tx in x - 1..x + 3
-        {
-            let floor: i32 = world.block(BlockPos::new(tx, y - 1, tz));
-
-            let footing: bool = if ideal
-            {
-                blockIs(floor, "minecraft:grass")
-            }
-            else
-            {
-                World::blockInfo(floor).solid
-            };
-
-            if !footing
-            {
-                return false;
-            }
-
-            if (y..y + 3).any(|ty|
-            {
-                !World::blockInfo(world.block(BlockPos::new(tx, ty, tz))).replaceable
-                    && !world.isAir(BlockPos::new(tx, ty, tz))
-            })
-            {
-                return false;
-            }
-        }
-    }
-
-    true
+    m_world: World,
+    m_cells: BlockBox,
+    m_info: HashMap<i32, BlockInfo>,
 }
 
-// TFTeleporter.findPortalCoords, the nearest fitting floor around the traveller
-fn findSpot(world: World, at: [f64; 3], ideal: bool, factor: f64) -> Option<[i32; 3]>
+impl Scan
 {
-    let (x, z): (i32, i32) = (floor(at[0]), floor(at[2]));
-    let mut best: Option<([i32; 3], f64)> = None;
-
-    for rx in x - travel::BUILD_SEARCH..=x + travel::BUILD_SEARCH
+    fn new(world: World, at: [f64; 3]) -> Result<Self>
     {
-        for rz in z - travel::BUILD_SEARCH..=z + travel::BUILD_SEARCH
+        let (x, z): (i32, i32) = (floor(at[0]), floor(at[2]));
+        let low: BlockPos = BlockPos::new(x - travel::BUILD_SEARCH, 0, z - travel::BUILD_SEARCH);
+        let high: BlockPos =
+            BlockPos::new(x + travel::BUILD_SEARCH, travel::SCAN_TOP + travel::HEADROOM - 1, z + travel::BUILD_SEARCH);
+        Ok(Self { m_world: world, m_cells: world.blocks(low, high)?, m_info: HashMap::new() })
+    }
+
+    // a floor check at the search edge reaches one column past the box and reads it live
+    fn block(&self, pos: BlockPos) -> i32
+    {
+        let (min, max): (BlockPos, BlockPos) = (self.m_cells.min, self.m_cells.max);
+        let inside: bool = (min.x..=max.x).contains(&pos.x) && (min.z..=max.z).contains(&pos.z);
+        if inside
         {
-            let mut ry: i32 = travel::SCAN_TOP;
-            while ry >= 0
-            {
-                if world.isAir(BlockPos::new(rx, ry, rz))
-                {
-                    while ry > 0 && world.isAir(BlockPos::new(rx, ry - 1, rz))
-                    {
-                        ry -= 1;
-                    }
-
-                    if fits(world, rx, ry, rz, ideal)
-                    {
-                        let offset: [f64; 3] = [
-                            f64::from(rx) + 0.5 - at[0],
-                            f64::from(ry) + 0.5 - at[1] * factor,
-                            f64::from(rz) + 0.5 - at[2],
-                        ];
-
-                        let weight: f64 = offset.iter().map(|axis| axis * axis).sum();
-                        if best.is_none_or(|(_, least)| weight < least)
-                        {
-                            best = Some(([rx, ry, rz], weight));
-                        }
-                    }
-                }
-
-                ry -= 1;
-            }
+            self.m_cells.block(pos)
+        }
+        else
+        {
+            self.m_world.block(pos)
         }
     }
 
-    best.map(|(spot, _)| spot)
+    fn info(&mut self, block: i32) -> BlockInfo { *self.m_info.entry(block).or_insert_with(|| World::blockInfo(block)) }
+
+    fn fits(&mut self, x: i32, y: i32, z: i32, ideal: bool) -> bool
+    {
+        for tz in z - 1..z + 3
+        {
+            for tx in x - 1..x + 3
+            {
+                let floor: i32 = self.block(BlockPos::new(tx, y - 1, tz));
+
+                let footing: bool = if ideal
+                {
+                    blockIs(floor, "minecraft:grass")
+                }
+                else
+                {
+                    self.info(floor).solid
+                };
+
+                if !footing
+                {
+                    return false;
+                }
+
+                for ty in y..y + travel::HEADROOM
+                {
+                    let there: i32 = self.block(BlockPos::new(tx, ty, tz));
+                    if there != 0 && !self.info(there).replaceable
+                    {
+                        return false;
+                    }
+                }
+            }
+        }
+
+        true
+    }
+
+    // TFTeleporter.findPortalCoords, the nearest fitting floor around the traveller
+    fn findSpot(&mut self, at: [f64; 3], ideal: bool, factor: f64) -> Option<[i32; 3]>
+    {
+        let (x, z): (i32, i32) = (floor(at[0]), floor(at[2]));
+        let mut best: Option<([i32; 3], f64)> = None;
+
+        for rx in x - travel::BUILD_SEARCH..=x + travel::BUILD_SEARCH
+        {
+            for rz in z - travel::BUILD_SEARCH..=z + travel::BUILD_SEARCH
+            {
+                let mut ry: i32 = travel::SCAN_TOP;
+                while ry >= 0
+                {
+                    if self.block(BlockPos::new(rx, ry, rz)) == 0
+                    {
+                        while ry > 0 && self.block(BlockPos::new(rx, ry - 1, rz)) == 0
+                        {
+                            ry -= 1;
+                        }
+
+                        if self.fits(rx, ry, rz, ideal)
+                        {
+                            let offset: [f64; 3] = [
+                                f64::from(rx) + 0.5 - at[0],
+                                f64::from(ry) + 0.5 - at[1] * factor,
+                                f64::from(rz) + 0.5 - at[2],
+                            ];
+
+                            let weight: f64 = offset.iter().map(|axis| axis * axis).sum();
+                            if best.is_none_or(|(_, least)| weight < least)
+                            {
+                                best = Some(([rx, ry, rz], weight));
+                            }
+                        }
+                    }
+
+                    ry -= 1;
+                }
+            }
+        }
+
+        best.map(|(spot, _)| spot)
+    }
 }
 
 // TFTeleporter.makePortalAt, a grassy rim with a ring of flowers and mushrooms around the pool
@@ -329,11 +369,16 @@ fn makePortal(world: World, at: [f64; 3]) -> [f64; 3]
     {
         travel::TWILIGHT_FACTOR
     };
-    let spot: [i32; 3] = findSpot(world, at, true, factor).or_else(|| findSpot(world, at, false, factor)).unwrap_or([
-        floor(at[0]),
-        floor(at[1] * factor),
-        floor(at[2]),
-    ]);
+    let found: Option<[i32; 3]> = match Scan::new(world, at)
+    {
+        Ok(mut scan) => scan.findSpot(at, true, factor).or_else(|| scan.findSpot(at, false, factor)),
+        Err(error) =>
+        {
+            warn(&format!("portal spot scan: {}", error.0));
+            None
+        }
+    };
+    let spot: [i32; 3] = found.unwrap_or([floor(at[0]), floor(at[1] * factor), floor(at[2])]);
     build(world, spot);
 
     let py: i32 = spot[1].clamp(travel::LOWEST, travel::HIGHEST) - 1;

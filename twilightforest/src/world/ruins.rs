@@ -370,7 +370,7 @@ fn witchHut(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
         world.set(x + dx, y + dy, z + dz, placed);
     }
 
-    if let Err(error) = world.m_world.setSpawner(BlockPos::new(x + 3, y + 1, z + 3), crate::entities::SKELETON_DRUID)
+    if let Err(error) = world.setSpawner(x + 3, y + 1, z + 3, crate::entities::SKELETON_DRUID)
     {
         b173_api::warn(&format!("witch hut spawner: {}", error.0));
     }

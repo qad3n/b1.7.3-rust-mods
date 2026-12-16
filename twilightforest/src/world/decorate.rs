@@ -135,7 +135,7 @@ impl Decorator<'_>
             let y: i32 = self.height(x, z);
             if y < height::RUINS
             {
-                self.m_world.m_world.placeFeature(RUINS, BlockPos::new(x, y, z), self.m_random);
+                self.m_world.feature(RUINS, BlockPos::new(x, y, z), self.m_random);
             }
         }
 
@@ -851,7 +851,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 
 pub(crate) fn populate(chunk: ChunkInfo)
 {
-    let world: GenWorld = GenWorld::new(World { dimension: chunk.world });
+    let world: GenWorld = GenWorld::withArea(World { dimension: chunk.world }, chunk.x, chunk.z);
     let random: Random = Random::withSeed(chunk.seed);
     let xFactor: i64 = random.nextLong() / 2 * 2 + 1;
     let zFactor: i64 = random.nextLong() / 2 * 2 + 1;
@@ -864,9 +864,9 @@ pub(crate) fn populate(chunk: ChunkInfo)
     let decor: &'static Decor = flora::decor(biome);
     // ChunkProviderTwilightForest.populate, a structure crossing the chunk keeps lakes out, a nearby feature also the decorations
     let origin: BlockPos = BlockPos::new(mapX, 0, mapZ);
-    let built: bool = world.m_world.placeFeature(STRUCTURES, origin, &random);
+    let built: bool = world.feature(STRUCTURES, origin, &random);
 
-    world.m_world.placeFeature(HOLLOW_TREES, origin, &random);
+    world.feature(HOLLOW_TREES, origin, &random);
 
     let decorated: bool = features::row(features::nearest(chunk.seed, chunk.x, chunk.z).0).m_decorated;
     let open: bool = decorated && !built;

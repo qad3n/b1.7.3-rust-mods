@@ -407,6 +407,7 @@ pub(crate) fn critters(world: &GenWorld, random: &Random, x: i32, z: i32, kind: 
         let by: i32 = world.topSolid(bx, bz);
         let yaw: f32 = random.nextFloat() * 360.0;
         let _ = crate::entities::spawnAt(world.m_world, kind, [f64::from(bx), f64::from(by), f64::from(bz)], yaw);
+        world.reset();
     }
 }
 

@@ -1063,7 +1063,7 @@ impl Piece
             return;
         }
 
-        if let Err(error) = world.m_world.setSpawner(BlockPos::new(wx, wy, wz), mob)
+        if let Err(error) = world.setSpawner(wx, wy, wz, mob)
         {
             warn(&format!("structure spawner {mob}: {}", error.0));
         }
