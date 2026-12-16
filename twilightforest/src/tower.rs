@@ -694,6 +694,7 @@ struct Charge
     m_ticks: i32,
     m_charges: i32,
     // the mini ghasts already counted so one death charges once however long it lasts
+    #[serde(default)]
     m_dying: Vec<i32>,
 }
 
