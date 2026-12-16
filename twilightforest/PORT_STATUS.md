@@ -49,11 +49,15 @@ Assets: never committed, `assets.toml` builds them from the player's jar in `mod
     regeneration as the source gives them (ice sword, ice bow, ice bombs, tome and nature bolts, life drain scepter,
     zombie wand, lich minions, charms of life, the snowy forest and glacier locks); hunger, blindness, jump boost,
     resistance and fire resistance have no beta stat and stay out (swamp, dark forest, mosquitoes, mist wolves,
-    charm extras), the effect lengths are the normal difficulty's, regeneration four heals four every fifty ticks
+    charm extras), the tome and nature bolt lengths follow the difficulty as the source's do (api 2.2), the
+    others are the normal difficulty's, regeneration four heals four every fifty ticks
     where 1.7 heals one every six; yeti armor's chill aura slows a mob that strikes the wearer one level per piece,
     and it and the fiery aura only answer a mob's own blow (damage type mob) as TFEventListener does;
   - biome locks: every locked biome may still bring a hint kobold for the feature that unlocks it;
   - foods heal their hunger value in half hearts and stack to one;
+  - Massive Chops: with no food bar, a hydra chop eaten at one heart or less stands in for one eaten on an empty bar;
+  - Gallons of Blood and Tears: beta's only left click hook on a block is its break, so a fiery tool earns it on a
+    right click on a block or a broken block, not on every left click as PlayerInteractEvent did;
   - no vines: hollow trees climb with ladders, WorldGenVines only draws its randoms;
   - no lily pads, double plants or 1.7 flowers: lily pads only draw randoms, double plants place their single
     kin, flowers become rose or dandelion by colour;

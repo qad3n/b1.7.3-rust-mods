@@ -44,6 +44,8 @@ mod naga
     pub const DIE_PUFFS: i32 = 20;
     pub const KNOCKBACK: f64 = 1.0;
     pub const KNOCK_UP: f64 = 0.1;
+    // EntityTFNaga.getMaxHealthPerDifficulty, peaceful takes the normal health
+    pub const HEALTH: [i32; crate::combat::difficulty::LEVELS] = [200, 120, 200, 250];
 }
 
 #[derive(Serialize, Deserialize, Default)]
@@ -63,6 +65,8 @@ struct Brain
 }
 
 static BRAINS: EntityState<Brain> = EntityState::new("brain");
+// whether its health was set from the difficulty, saved so a reload keeps the health it spawned with
+static SCALED: EntityState<bool> = EntityState::new("scaled").saved();
 // not saved so a segment that outlives a reload finds no naga and removes itself
 static OWNERS: EntityState<Owner> = EntityState::new("owner");
 
@@ -415,6 +419,17 @@ impl EntityBehavior for Naga
             return;
         }
 
+        if entity.world.peaceful()
+        {
+            leave(entity);
+            return;
+        }
+
+        if !SCALED.get(entity)
+        {
+            scale(entity);
+        }
+
         voice(entity.world, info);
 
         let mut brain: Brain =
@@ -485,6 +500,41 @@ impl EntityBehavior for Naga
         body.scale(2.0, 2.0, 2.0).rest(tf_naga::HEAD);
         Pose { pre: Vec::new(), model: body.take() }
     }
+}
+
+// EntityTFNaga.despawnIfInvalid puts its spawner back at home and goes without drops or a death
+fn leave(entity: Entity)
+{
+    let world: World = entity.world;
+
+    if let Some([x, y, z]) = home(entity)
+    {
+        let spawner: StateData = crate::names::state(super::SPAWNER).with("boss", super::KINDS[super::kind::NAGA]);
+        if let Err(error) = world.setBlockState(BlockPos::new(x, y, z), spawner)
+        {
+            warn(&format!("naga spawner at {x} {y} {z}: {}", error.0));
+        }
+    }
+
+    for id in BRAINS.find(entity).map(|brain| brain.m_segments).unwrap_or_default()
+    {
+        Entity { world, id }.kill();
+    }
+
+    entity.kill();
+}
+
+// EntityTFNaga.getMaxHealthPerDifficulty, once when it first thinks so a full naga stays full
+fn scale(entity: Entity)
+{
+    let max: f64 = f64::from(naga::HEALTH[crate::combat::difficulty(entity.world)]);
+    let health: f64 = entity.field(EntityField::Health);
+    let full: bool = health >= entity.field(EntityField::MaxHealth);
+
+    entity.setField(EntityField::MaxHealth, max);
+    entity.setField(EntityField::Health, if full { max } else { health.min(max) });
+
+    store(&SCALED, entity, &true);
 }
 
 fn think(entity: Entity, info: &EntityInfo, brain: &mut Brain)
@@ -657,15 +707,15 @@ fn voice(world: World, info: &EntityInfo)
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
     let model: EntityModelSpec = EntityModelSpec { shadow: 1.0, ..tf_naga::model() };
-    let hard: i32 = 200;
+    let normal: i32 = naga::HEALTH[crate::combat::difficulty::NORMAL];
     ctx.entities().register(
         NAME,
         EntitySpec
         {
-            template: Identifier::parse("minecraft:monster").ok(),
+            template: Identifier::parse("minecraft:lasting_monster").ok(),
             texture: Some("twilightforest:model/nagahead".to_owned()),
             size: Some([1.75, 3.0]),
-            health: Some(hard),
+            health: Some(normal),
             name: Some(LABEL.to_owned()),
             sounds: Some(EntitySounds
             {
@@ -690,7 +740,8 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         SEGMENT,
         EntitySpec
         {
-            template: Identifier::parse("minecraft:monster").ok(),
+            // a plain entity in the source that only goes with its naga
+            template: Identifier::parse("minecraft:lasting_monster").ok(),
             texture: Some("twilightforest:model/nagasegment".to_owned()),
             size: Some([1.8, 1.8]),
             health: Some(segmentHealth),

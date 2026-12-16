@@ -353,9 +353,13 @@ struct Thrown
 
 mod bolt
 {
-    // EntityTFNatureBolt's and EntityTFTomeBolt's effect seconds on normal difficulty
-    pub const POISON_TICKS: i32 = 3 * 20;
-    pub const SLOW_TICKS: i32 = 7 * 20;
+    use crate::combat::difficulty::LEVELS;
+
+    // EntityTFNatureBolt's and EntityTFTomeBolt's effect seconds by difficulty, easy gets the hard lengths as in the
+    // source
+    pub const POISON_SECONDS: [i32; LEVELS] = [0, 7, 3, 7];
+    pub const SLOW_SECONDS: [i32; LEVELS] = [3, 9, 7, 9];
+    pub const SECOND: i32 = 20;
 }
 
 // what each shot does where it lands, the target first and the block after
@@ -369,11 +373,21 @@ fn land(shot: &Shot, entity: Entity, at: [f64; 3], target: Option<&EntityInfo>, 
         let victim: Entity = Entity { world, id: target.id };
         crate::combat::hit(victim, shot.m_damage, owner, shot.m_kind);
 
-        // the source's normal difficulty lengths, beta keeps no difficulty a mod can read
+        let level: usize = crate::combat::difficulty(world);
         match shot.m_impact
         {
-            Impact::Nature => crate::effects::give(victim, crate::effects::Effect::Poison, 0, bolt::POISON_TICKS),
-            Impact::Tome => crate::effects::give(victim, crate::effects::Effect::Slowness, 1, bolt::SLOW_TICKS),
+            Impact::Nature if bolt::POISON_SECONDS[level] > 0 =>
+            {
+                let ticks: i32 = bolt::POISON_SECONDS[level] * bolt::SECOND;
+                crate::effects::give(victim, crate::effects::Effect::Poison, 0, ticks);
+            }
+
+            Impact::Tome =>
+            {
+                let ticks: i32 = bolt::SLOW_SECONDS[level] * bolt::SECOND;
+                crate::effects::give(victim, crate::effects::Effect::Slowness, 1, ticks);
+            }
+
             _ =>
             {}
         }
@@ -426,9 +440,12 @@ impl EntityBehavior for Thrown
     // EntityThrowable.onUpdate after the loader moved it, the hit check runs back over this tick's path
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
-        if !entity.world.isAuthority()
+        if isClient()
         {
             leaveTrail(self.m_shot.m_trail, entity.world, info);
+        }
+        if !entity.world.isAuthority()
+        {
             return;
         }
 

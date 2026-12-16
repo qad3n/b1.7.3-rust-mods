@@ -3,6 +3,14 @@ use crate::names::item;
 use b173_api::prelude::*;
 use std::cell::Cell;
 
+// beta's difficulty levels as indexes into the source's per difficulty tables
+pub(crate) mod difficulty
+{
+    pub const NORMAL: usize = 2;
+    pub const HARD: usize = 3;
+    pub const LEVELS: usize = 4;
+}
+
 mod weapon
 {
     // ItemTFFierySword and ItemTFFieryPick set what they hit alight for fifteen seconds
@@ -47,6 +55,8 @@ thread_local!
 {
     // the block a fiery pick just broke, its drops come out smelted
     static SMELT_AT: Cell<Option<(i32, BlockPos)>> = const { Cell::new(None) };
+    // a difficulty read that fails is reported once a session
+    static WARNED: Cell<bool> = const { Cell::new(false) };
 }
 
 fn armored(target: &EntityInfo) -> bool
@@ -237,3 +247,23 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     ctx.events().on::<BlockHarvestDrops>(Priority::Normal, smeltDrops)?;
     Ok(())
 }
+
+// the world's difficulty, normal when the loader cannot say
+pub(crate) fn difficulty(world: World) -> usize
+{
+    match world.difficulty()
+    {
+        Ok(level) => usize::try_from(level).map_or(difficulty::NORMAL, |level| level.min(difficulty::HARD)),
+        Err(error) =>
+        {
+            if !WARNED.replace(true)
+            {
+                warn(&format!("difficulty: {}", error.0));
+            }
+
+            difficulty::NORMAL
+        }
+    }
+}
+
+pub(crate) fn hard(world: World) -> bool { difficulty(world) == difficulty::HARD }

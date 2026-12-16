@@ -230,6 +230,7 @@ mod hydra
     pub const HEAD_MAX_DAMAGE: i32 = 120;
     pub const ARMOR: f32 = 8.0;
     pub const HEADS_ACTIVITY: f32 = 0.3;
+    pub const HARD_ACTIVITY: f32 = 0.5;
     pub const SECONDARY_FLAME: i32 = 10;
     pub const SECONDARY_MORTAR: i32 = 16;
     pub const BITE_CHANCE: i32 = 10;
@@ -243,6 +244,7 @@ mod hydra
     pub const FLAME_BURN: f64 = 3.0 * 20.0;
     pub const BITE_DAMAGE: i32 = 48;
     pub const FLAME_TRACKING: f64 = 0.04;
+    pub const HARD_TRACKING: f64 = 0.1;
     pub const FLAME_RANGE: f64 = 30.0;
     pub const MOUTH_REACH: f64 = 3.5;
     pub const TURN: f32 = 10.0;
@@ -590,7 +592,16 @@ fn faceHead(world: World, info: &EntityInfo, at: [f64; 3], number: usize, head: 
             {
                 let delta: [f64; 3] = sub(goal.pos, head.m_aim);
                 let length: f64 = length(delta).max(1.0e-4);
-                head.m_aim = [0, 1, 2].map(|axis| head.m_aim[axis] + delta[axis] / length * hydra::FLAME_TRACKING);
+                // HydraHeadContainer.setDifficultyVariables
+                let tracking: f64 = if crate::combat::hard(world)
+                {
+                    hydra::HARD_TRACKING
+                }
+                else
+                {
+                    hydra::FLAME_TRACKING
+                };
+                head.m_aim = [0, 1, 2].map(|axis| head.m_aim[axis] + delta[axis] / length * tracking);
             }
 
             let aim: [f64; 3] = head.m_aim;
@@ -920,7 +931,7 @@ fn destroyAround(world: World, center: [f64; 3], half: f64, height: f64)
 fn activeCount(brain: &Brain) -> usize { brain.m_heads.iter().filter(|head| head.active()).count() }
 
 // EntityTFHydra.areTooManyHeadsAttacking
-fn crowded(brain: &Brain, number: usize) -> bool
+fn crowded(brain: &Brain, number: usize, activity: f32) -> bool
 {
     let busy: usize = brain
         .m_heads
@@ -929,7 +940,7 @@ fn crowded(brain: &Brain, number: usize) -> bool
         .filter(|(other, head)| *other != number && head.attacking())
         .map(|(_, head)| if head.biting() { 3 } else { 1 })
         .sum();
-    busy as f32 >= 1.0 + activeCount(brain) as f32 * hydra::HEADS_ACTIVITY
+    busy as f32 >= 1.0 + activeCount(brain) as f32 * activity
 }
 
 // EntityTFHydra.attackEntity, idle heads pick a bite, a flame or a mortar by range
@@ -937,10 +948,19 @@ fn choose(world: World, info: &EntityInfo, target: &EntityInfo, brain: &mut Brai
 {
     let range: f64 = distance(info.pos, target.pos);
     let above: bool = target.pos[1] > info.pos[1] + Entity { world, id: info.id }.field(EntityField::Height);
+    // EntityTFHydra.setDifficultyVariables
+    let activity: f32 = if crate::combat::hard(world)
+    {
+        hydra::HARD_ACTIVITY
+    }
+    else
+    {
+        hydra::HEADS_ACTIVITY
+    };
 
     for number in 0..HEADS
     {
-        if brain.m_heads[number].m_state != State::Idle || crowded(brain, number)
+        if brain.m_heads[number].m_state != State::Idle || crowded(brain, number, activity)
         {
             continue;
         }
@@ -1674,7 +1694,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         NAME,
         EntitySpec
         {
-            template: Identifier::parse("minecraft:monster").ok(),
+            template: Identifier::parse("minecraft:lasting_monster").ok(),
             texture: Some("twilightforest:model/hydra4".to_owned()),
             size: Some([hydra::BODY_SIZE as f32, hydra::BODY_SIZE as f32]),
             health: Some(hydra::HEALTH),
@@ -1713,7 +1733,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             name,
             EntitySpec
             {
-                template: Identifier::parse("minecraft:monster").ok(),
+                template: Identifier::parse("minecraft:lasting_monster").ok(),
                 texture: Some("twilightforest:model/hydra4".to_owned()),
                 size: Some([size, size]),
                 health: Some(hydra::HEALTH),

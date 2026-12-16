@@ -41,6 +41,7 @@ const BARRED: [&str; 5] = [naga::NAME, lich::NAME, hydra::NAME, snow_queen::NAME
 
 pub(crate) mod kind
 {
+    pub(crate) const NAGA: usize = 0;
     pub(crate) const KNIGHTS: i32 = 4;
 }
 
@@ -75,12 +76,15 @@ impl TileBehavior for SpawnerTile
             return;
         }
 
-        if !ctx.isAuthority()
+        if isClient()
         {
             let at: [f64; 3] =
                 [pos.x, pos.y, pos.z].map(|axis| f64::from(axis) + f64::from(crate::math::fraction(world)));
             world.particle("smoke", at, [0.0; 3]);
             world.particle("flame", at, [0.0; 3]);
+        }
+        if !ctx.isAuthority() || world.peaceful()
+        {
             return;
         }
 
