@@ -2,7 +2,7 @@ use crate::blocks::{CLOCKER, Kind, RECEIVER, TRANSMITTER, Tile};
 use crate::{items, net};
 use b173_api::prelude::*;
 use b173_api::world::World;
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use wirelessredstone_api::FREQUENCIES;
 
 pub(crate) const REMOTE: &str = "remote";
@@ -145,21 +145,6 @@ const PERIOD_Y: i32 = gui::HEIGHT / 2 + 30;
 thread_local!
 {
     static ACTIVE: RefCell<Vec<u16>> = const { RefCell::new(Vec::new()) };
-    static CLOSING: Cell<bool> = const { Cell::new(false) };
-}
-
-// closes the remote gui a pulse asked to close, from the client tick outside any screen callback
-pub(crate) fn tick()
-{
-    if !CLOSING.with(|closing| closing.replace(false))
-    {
-        return;
-    }
-
-    if let Some(player) = localPlayer()
-    {
-        player.closeScreen();
-    }
 }
 
 fn at(offset: [i32; 2]) -> [i32; 2] { [gui::CENTER[0] + offset[0], gui::CENTER[1] + offset[1]] }
@@ -326,6 +311,7 @@ impl Screen for FrequencyScreen
     }
 }
 
+// the stack can leave the hand while the screen is open so an empty hand reads as frequency 0
 fn heldFreq() -> i32
 {
     localPlayer().map_or(0, |player| stackComponent::<i32>(StackRef::Held { player: player.id }, items::FREQ))
@@ -396,8 +382,11 @@ impl Screen for ItemScreen
         click();
         sendServer(net::PULSE, &net::Pulse { m_pos: pos });
 
-        // the source closed the gui as the pulse started, closing inside this callback would reenter the screen
-        CLOSING.with(|closing| closing.set(true));
+        // the source closed the gui as the pulse started
+        if let Some(player) = localPlayer()
+        {
+            player.closeScreen();
+        }
     }
 }
 

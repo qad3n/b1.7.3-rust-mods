@@ -19,7 +19,6 @@ fn registerEvents(ctx: &mut RegisterCtx) -> Result<()>
 
         if isClient()
         {
-            screens::tick();
             triangulator::tick();
         }
     })?;
