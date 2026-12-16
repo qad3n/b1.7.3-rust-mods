@@ -1,14 +1,28 @@
+use super::filler::Walk;
 use crate::core::area::Area;
 use b173_api::prelude::*;
 
 // FillerFillStairs: a staircase of layers climbing away from the filler, straight when it stands beside the box
 // and corner to corner when it stands off a corner
-fn layer(world: World, x: [i32; 2], height: i32, z: [i32; 2], stack: &mut Option<&mut ItemStack>) -> bool
+fn layer(
+    world: World,
+    x: [i32; 2],
+    height: i32,
+    z: [i32; 2],
+    stack: &mut Option<&mut ItemStack>,
+    walk: &mut Walk,
+) -> bool
 {
-    super::filler::fillLayer(world, [x[0], height, z[0]], [x[1], height, z[1]], stack.as_deref_mut())
+    super::filler::fillLayer(world, [x[0], height, z[0]], [x[1], height, z[1]], stack.as_deref_mut(), walk)
 }
 
-pub(crate) fn iterate(world: World, pos: BlockPos, area: &Area, mut stack: Option<&mut ItemStack>) -> bool
+pub(crate) fn iterate(
+    world: World,
+    pos: BlockPos,
+    area: &Area,
+    mut stack: Option<&mut ItemStack>,
+    walk: &mut Walk,
+) -> bool
 {
     let [xMin, yMin, zMin] = area.m_min;
     let [xMax, yMax, zMax] = area.m_max;
@@ -78,7 +92,7 @@ pub(crate) fn iterate(world: World, pos: BlockPos, area: &Area, mut stack: Optio
             && z2 - z1 < sizeZ
             && (yMin..=yMax).contains(&height)
         {
-            if !layer(world, [x1, x2], height, [z1, z2], &mut stack)
+            if !layer(world, [x1, x2], height, [z1, z2], &mut stack, walk)
             {
                 return false;
             }
@@ -154,7 +168,7 @@ pub(crate) fn iterate(world: World, pos: BlockPos, area: &Area, mut stack: Optio
             (false, _, false) => (z - dimZ, z),
         };
 
-        if !layer(world, [x1, x2], height, [z1, z2], &mut stack)
+        if !layer(world, [x1, x2], height, [z1, z2], &mut stack, walk)
         {
             return false;
         }

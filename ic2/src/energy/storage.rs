@@ -2,7 +2,7 @@ use super::{EnergyTile, net};
 use crate::core::stacks;
 use crate::electric;
 use crate::machines::screen::{self, Bar};
-use crate::machines::{Faces, Look, Machine, facingAt, registerBlock};
+use crate::machines::{Faces, Look, Machine, Reach, facingAt, registerBlock};
 use b173_api::prelude::*;
 
 mod slot
@@ -405,7 +405,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             continue;
         };
 
-        registerBlock(ctx, machine, StoreTile { m_store: store }, true)?;
+        registerBlock(ctx, machine, StoreTile { m_store: store }, Reach::Screen)?;
         super::add(store.m_name, store);
         let builder: ScreenBuilder = screen::container("electricblock")
             .slot(slot::CHARGE, CHARGE_AT[0], CHARGE_AT[1])
@@ -421,7 +421,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             continue;
         };
 
-        registerBlock(ctx, machine, TransformerTile { m_transformer: transformer }, true)?;
+        registerBlock(ctx, machine, TransformerTile { m_transformer: transformer }, Reach::Screen)?;
         super::add(transformer.m_name, transformer);
     }
 

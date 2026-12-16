@@ -1,4 +1,4 @@
-use super::{Faces, Look, Machine, registerBlock};
+use super::{Faces, Look, Machine, Reach, registerBlock};
 use crate::core::{dir, itemTexture, own, sound, stacks};
 use crate::energy::{self, EnergyTile, net};
 use b173_api::prelude::*;
@@ -705,7 +705,7 @@ impl ItemBehavior for BlueprintItem
 
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
-    registerBlock(ctx, &MACHINE, TerraTile, false)?;
+    registerBlock(ctx, &MACHINE, TerraTile, Reach::Local)?;
     energy::add(MACHINE.m_name, &TERRAFORMER);
 
     for row in &BLUEPRINTS

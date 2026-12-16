@@ -72,7 +72,7 @@ fn dig(world: World, pos: BlockPos, state: &mut WellState)
         depth = depth.offset(0, -1, 0);
     }
 
-    if depth.y < 0 || unbreakable(world, depth)
+    if depth.y < 0 || unbreakable(world.block(depth))
     {
         state.m_digging = false;
         return;

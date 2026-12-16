@@ -1,6 +1,6 @@
 use super::processing::provide;
 use super::screen::{self, Bar};
-use super::{Faces, Look, Machine, registerBlock, setActive};
+use super::{Faces, Look, Machine, Reach, registerBlock, setActive};
 use crate::blocks::{MINING_PIPE, MINING_TIP};
 use crate::core::{dir, sound, stacks};
 use crate::electric;
@@ -904,7 +904,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     for (machine, digger, slots, sheet) in
         [(&MACHINES[0], &MINER, &MINER_SLOTS[..], "miner"), (&MACHINES[1], &PUMP, &PUMP_SLOTS[..], "pump")]
     {
-        registerBlock(ctx, machine, DiggerTile { m_digger: digger }, true)?;
+        registerBlock(ctx, machine, DiggerTile { m_digger: digger }, Reach::Screen)?;
         energy::add(machine.m_name, digger);
 
         let mut builder: ScreenBuilder = screen::container(sheet);

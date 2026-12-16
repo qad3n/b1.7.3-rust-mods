@@ -71,18 +71,35 @@ pub(crate) fn facing() -> Property { Property::values(state::FACING, &dir::NAMES
 
 // MangoPackUtils.isBlockUnbreakable, missing from the BuildCraft zips, read as Utils.unbreakableBlock's bedrock and
 // lava plus any block that cannot be mined
-pub(crate) fn unbreakable(world: World, pos: BlockPos) -> bool
+pub(crate) fn unbreakable(block: i32) -> bool
 {
-    let block: i32 = world.block(pos);
     let listed: bool = blockIs(block, "minecraft:bedrock") || blockTagged(block, "minecraft:lava");
     !blockIs(block, AIR) && (listed || World::blockInfo(block).hardness < 0.0)
 }
 
 // Utils.softBlock: air, water and unknown blocks are open space
-pub(crate) fn soft(world: World, pos: BlockPos) -> bool
+pub(crate) fn soft(block: i32) -> bool { blockIs(block, AIR) || blockTagged(block, "minecraft:water") }
+
+// one scan's unbreakable answers by block id so the registry is asked once per id and not once per cell
+#[derive(Default)]
+pub(crate) struct Hardness
 {
-    let block: i32 = world.block(pos);
-    blockIs(block, AIR) || blockTagged(block, "minecraft:water")
+    m_known: Vec<(i32, bool)>,
+}
+
+impl Hardness
+{
+    pub(crate) fn unbreakable(&mut self, block: i32) -> bool
+    {
+        if let Some((_, fixed)) = self.m_known.iter().find(|(id, _)| *id == block)
+        {
+            return *fixed;
+        }
+
+        let fixed: bool = unbreakable(block);
+        self.m_known.push((block, fixed));
+        fixed
+    }
 }
 
 fn cuboid(from: [f32; 3], to: [f32; 3], texture: &str, connect: Option<i32>) -> Cuboid

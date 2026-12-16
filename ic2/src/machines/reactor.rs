@@ -1,4 +1,4 @@
-use super::{Faces, Look, Machine, registerBlock, screen, setActive};
+use super::{Faces, Look, Machine, Reach, registerBlock, screen, setActive};
 use crate::core::{blockTexture, dir, random, sound, stacks};
 use crate::energy::{self, EnergyTile, net};
 use crate::explosives;
@@ -170,9 +170,9 @@ pub(crate) fn size(world: World, pos: BlockPos) -> i32
 const USEFUL: &str = "ic2:reactor_components";
 
 // dropAllUnfittingStuff: what sits outside the grid's width or does nothing in a reactor falls out
-fn dropUnfitting(grid: &mut Grid) -> Vec<ItemStack>
+fn dropUnfitting(grid: &mut Grid) -> Vec<i32>
 {
-    let mut ejected: Vec<ItemStack> = Vec::new();
+    let mut ejected: Vec<i32> = Vec::new();
 
     for x in 0..grid::COLUMNS
     {
@@ -192,7 +192,7 @@ fn dropUnfitting(grid: &mut Grid) -> Vec<ItemStack>
 
             if x >= grid.m_size || !stack.item.tagged(USEFUL)
             {
-                ejected.push(stack);
+                ejected.push(x + y * grid::COLUMNS);
                 grid.set(x, y, None);
             }
         }
@@ -667,9 +667,9 @@ fn tick(world: World, pos: BlockPos, core: &mut Core)
     core.m_ticker = 0;
     let mut grid: Grid = Grid::load(world, pos);
     let before: Vec<Option<ItemStack>> = grid.m_slots.clone();
-    for stack in dropUnfitting(&mut grid)
+    for slot in dropUnfitting(&mut grid)
     {
-        stacks::drop(world, pos, &stack);
+        stacks::dropSlot(world, pos, slot);
     }
 
     if core.m_heat > 0
@@ -852,7 +852,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     const MAX_SIZE: i32 = 9;
     const CHAMBER_HARDNESS: f32 = 3.0;
 
-    registerBlock(ctx, &MACHINE, ReactorTile, true)?;
+    registerBlock(ctx, &MACHINE, ReactorTile, Reach::Watchers)?;
     energy::add(MACHINE.m_name, &REACTOR);
 
     // ContainerNuclearReactor lays out the columns the reactor has, centered

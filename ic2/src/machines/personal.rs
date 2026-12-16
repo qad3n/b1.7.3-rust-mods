@@ -1,6 +1,7 @@
-use super::{Faces, Look, Machine, registerBlock, screen};
+use super::{Faces, Look, Machine, Reach, registerBlock, screen};
 use crate::core::{dir, sound};
 use b173_api::prelude::*;
+use b173_api::world::moveStack;
 
 // BlockPersonal.setBlockUnbreakable: only the owner's wrench takes these apart
 const UNBREAKABLE: f32 = -1.0;
@@ -134,10 +135,14 @@ fn attemptTrade(world: World, pos: BlockPos, chest: BlockPos) -> bool
         return false;
     };
 
-    crate::core::stacks::set(world, chest, empty, world.tileSlot(pos, trade::PAID));
-    crate::core::stacks::set(world, chest, goods, None);
-    crate::core::stacks::set(world, pos, trade::PAID, None);
-    crate::core::stacks::set(world, pos, trade::GOODS, offer);
+    // the chest's own goods move rather than a copy of the offer so both stacks keep their components
+    let tile = |at: BlockPos, slot: i32| StackRef::Tile { world: world.dimension, pos: at, slot };
+    let paid: Result<i32> = moveStack(tile(pos, trade::PAID), tile(chest, empty), i32::MAX);
+    let sold: Result<i32> = moveStack(tile(chest, goods), tile(pos, trade::GOODS), i32::MAX);
+    if let Err(error) = paid.and(sold)
+    {
+        warn(&format!("the trade at {pos:?} could not move its stacks: {error}"));
+    }
     true
 }
 
@@ -302,8 +307,8 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         [(trade::WANT, [24, 17]), (trade::OFFER, [24, 53]), (trade::PAID, [80, 17]), (trade::GOODS, [80, 53])];
     const CLOSED: [(i32, [i32; 2]); 2] = [(trade::PAID, [143, 17]), (trade::GOODS, [143, 53])];
 
-    registerBlock(ctx, &MACHINES[0], SafeTile, true)?;
-    registerBlock(ctx, &MACHINES[1], TradeTile, true)?;
+    registerBlock(ctx, &MACHINES[0], SafeTile, Reach::Watchers)?;
+    registerBlock(ctx, &MACHINES[1], TradeTile, Reach::Watchers)?;
 
     let mut chest: ScreenBuilder = ScreenBuilder::new("", screen::WIDTH, safe::HEIGHT)
         .background("minecraft:gui/container")

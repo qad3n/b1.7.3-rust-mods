@@ -192,26 +192,26 @@ pub(crate) fn receive(world: World, pos: BlockPos, item: Traveler, face: i32)
 }
 
 // a stack entering from a face, placed at that face's edge the way Utils.addToRandomPipeEntry and the wooden pipe do
-fn traveler(pos: BlockPos, face: i32, stack: &ItemStack) -> Option<Traveler>
+fn traveler(pos: BlockPos, face: i32, stack: Stored) -> Traveler
 {
     const TO_EDGE: f64 = 0.5;
 
     let edge: [f64; 3] = dir::forward(travel::center(pos), face, TO_EDGE);
-    Some(Traveler
+    Traveler
     {
         m_id: nextId(),
-        m_stack: Stored::of(stack)?,
+        m_stack: stack,
         m_pos: edge,
         m_speed: travel::NORMAL_SPEED,
         m_dir: dir::reverse(face),
         m_toCenter: true,
         m_spin: 0,
         m_sync: crate::core::power::Tracker::default(),
-    })
+    }
 }
 
 // Utils.addToRandomPipeEntry: a random neighbouring pipe takes the whole stack
-pub(crate) fn toRandomPipe(world: World, pos: BlockPos, from: i32, stack: &ItemStack) -> bool
+pub(crate) fn toRandomPipe(world: World, pos: BlockPos, from: i32, whole: &WholeStack) -> bool
 {
     let pipes: Vec<i32> = dir::all()
         .filter(|face| *face != dir::reverse(from))
@@ -224,7 +224,7 @@ pub(crate) fn toRandomPipe(world: World, pos: BlockPos, from: i32, stack: &ItemS
 
     let face: i32 = pipes[world.random(pipes.len() as i32) as usize];
     let target: BlockPos = dir::step(pos, face);
-    world.insertItem(target, dir::reverse(face), stack.clone(), false).is_ok_and(|left| left == 0)
+    world.insertWhole(target, dir::reverse(face), whole.clone(), false).is_ok_and(|left| left == 0)
 }
 
 // what happens to an item at the end of a pipe: the next pipe, an inventory, or the floor
@@ -243,8 +243,7 @@ fn deliver(world: World, pos: BlockPos, state: &mut PipeState, item: Traveler)
         return;
     }
 
-    let stack: ItemStack = item.m_stack.stack();
-    let left: i32 = stacks::insert(world, target, dir::reverse(item.m_dir), &stack, false);
+    let left: i32 = stacks::insert(world, target, dir::reverse(item.m_dir), &item.m_stack.toWhole(), false);
     if left <= 0
     {
         return;
@@ -371,10 +370,8 @@ fn woodenWork(world: World, pos: BlockPos, state: &mut PipeState, power: &mut Pr
         return;
     };
 
-    if let Some(item) = traveler(pos, source, &taken)
-    {
-        enter(Kind::Wooden, world, pos, state, item, face);
-    }
+    let item: Traveler = traveler(pos, source, Stored::fromWhole(taken));
+    enter(Kind::Wooden, world, pos, state, item, face);
 }
 
 // TileWoodenPipe.updateEntity: the liquid it paid for comes in a flow rate at a time
@@ -735,17 +732,12 @@ pub(crate) fn collided(ctx: &mut BlockCtx, entity: Entity)
     save(world, pos, &state);
 }
 
-pub(crate) fn enterFromSuction(world: World, pos: BlockPos, state: &mut PipeState, stack: &ItemStack, face: i32)
+pub(crate) fn enterFromSuction(world: World, pos: BlockPos, state: &mut PipeState, stack: Stored, face: i32)
 {
-    let Some(stored) = Stored::of(stack)
-    else
-    {
-        return;
-    };
     let item: Traveler = Traveler
     {
         m_id: nextId(),
-        m_stack: stored,
+        m_stack: stack,
         m_pos: travel::center(pos),
         m_speed: travel::NORMAL_SPEED,
         m_dir: face,

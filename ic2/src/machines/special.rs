@@ -1,6 +1,6 @@
 use super::processing::{provide, smelted};
 use super::screen::{self, Bar};
-use super::{Faces, Look, Machine, registerBlock, setActive};
+use super::{Faces, Look, Machine, Reach, registerBlock, setActive};
 use crate::blocks::{IRON_FENCE, fenceCharge, setFenceCharge};
 use crate::core::{dir, sound, stacks};
 use crate::energy::storage::{Bank, bankAt, bankEnergy, setBankEnergy};
@@ -858,7 +858,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             continue;
         };
 
-        registerBlock(ctx, machine, SpecialTile { m_special: special }, true)?;
+        registerBlock(ctx, machine, SpecialTile { m_special: special }, Reach::Screen)?;
         registerScreen(ctx, special)?;
         energy::add(special.m_name, special);
     }

@@ -1,5 +1,5 @@
 use super::screen::{self, Bar};
-use super::{Faces, Look, Machine, registerBlock, setActive};
+use super::{Faces, Look, Machine, Reach, registerBlock, setActive};
 use crate::core::{dir, sound, stacks};
 use crate::electric;
 use crate::energy::{self, EnergyTile, net};
@@ -1112,7 +1112,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             continue;
         };
 
-        registerBlock(ctx, machine, ProcessTile { m_process: process }, true)?;
+        registerBlock(ctx, machine, ProcessTile { m_process: process }, Reach::Screen)?;
         registerScreen(ctx, process)?;
 
         if process.m_kind != Kind::IronFurnace

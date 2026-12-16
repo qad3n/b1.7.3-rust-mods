@@ -20,6 +20,14 @@ mod state
     pub const ACTIVE: &str = "active";
 }
 
+// who gets a machine's tile data as it changes, gauges only need the players with its screen open
+pub(crate) enum Reach
+{
+    Local,
+    Watchers,
+    Screen,
+}
+
 // a machine state's front face, down when it was never turned
 pub(crate) fn facing(state: &StateData) -> i32 { state.get(state::FACING).and_then(dir::parse).unwrap_or(dir::DOWN) }
 
@@ -276,11 +284,7 @@ pub(crate) fn dismantle(world: World, pos: BlockPos, machine: &Machine)
 
     for slot in 0..machine.m_slots
     {
-        if let Some(stack) = world.tileSlot(pos, slot)
-        {
-            stacks::drop(world, pos, &stack);
-            stacks::set(world, pos, slot, None);
-        }
+        stacks::dropSlot(world, pos, slot);
     }
 
     let _ = world.clear(pos);
@@ -291,12 +295,17 @@ pub(crate) fn registerBlock(
     ctx: &mut RegisterCtx,
     machine: &'static Machine,
     tile: impl TileBehavior + 'static,
-    sync: bool,
+    reach: Reach,
 ) -> Result<()>
 {
     machine.m_look.reserve();
     let tile: Tile = Tile::new(tile).inventory(machine.m_slots).ticks();
-    let tile: Tile = if sync { tile.synced() } else { tile };
+    let tile: Tile = match reach
+    {
+        Reach::Local => tile,
+        Reach::Watchers => tile.synced(),
+        Reach::Screen => tile.screenSynced(),
+    };
     ctx.blocks().register(
         machine.m_name,
         BlockSpecBuilder::template("minecraft:block")

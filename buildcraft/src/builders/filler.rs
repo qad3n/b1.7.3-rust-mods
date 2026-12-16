@@ -2,8 +2,8 @@ use super::{dye, takeArea};
 use crate::core::area::Area;
 use crate::core::power::{Provider, Setup};
 use crate::core::render::{self, Laser, Scene};
-use crate::core::{items, stacks};
-use crate::factory::{soft, unbreakable};
+use crate::core::{SEARCH_BUDGET, items, stacks};
+use crate::factory::{Hardness, soft};
 use b173_api::prelude::*;
 
 // TileFiller: a pattern laid in its 3 by 3 grid, worked over the landmark box a block at a time from its resources
@@ -130,6 +130,112 @@ pub(crate) struct FillerState
     pub(crate) m_done: bool,
     m_forceDone: bool,
     m_provider: Option<Provider>,
+    m_cursor: Cursor,
+}
+
+// how many of a pattern's cells in their fixed order are known done, FillerPattern looked from the first every time
+#[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
+struct Cursor
+{
+    m_settled: i64,
+    m_fresh: bool,
+    m_pending: bool,
+}
+
+impl Cursor
+{
+    fn fresh() -> Self { Cursor { m_settled: 0, m_fresh: true, m_pending: false } }
+}
+
+// what a pattern does with its next cell in order
+enum Visit
+{
+    Skip,
+    Look,
+    Pause,
+}
+
+// what one work call came to
+#[derive(PartialEq)]
+enum Progress
+{
+    Acted,
+    Searched,
+    Done,
+}
+
+// one work cycle's walk through a pattern's cells past the settled ones
+pub(crate) struct Walk<'a>
+{
+    m_cursor: &'a mut Cursor,
+    m_seen: i64,
+    m_looked: i32,
+    m_layer: Option<BlockBox>,
+    m_hardness: Hardness,
+}
+
+impl<'a> Walk<'a>
+{
+    fn new(cursor: &'a mut Cursor, looked: i32) -> Self
+    {
+        Walk { m_cursor: cursor, m_seen: 0, m_looked: looked, m_layer: None, m_hardness: Hardness::default() }
+    }
+
+    // a cell an earlier cycle already found done is skipped and a spent budget pauses the walk at the next one
+    fn visit(&mut self) -> Visit
+    {
+        self.m_seen += 1;
+        if self.m_seen <= self.m_cursor.m_settled
+        {
+            return Visit::Skip;
+        }
+
+        if self.m_looked >= SEARCH_BUDGET
+        {
+            self.hold();
+            return Visit::Pause;
+        }
+
+        self.m_looked += 1;
+        Visit::Look
+    }
+
+    // the next cycle goes on from the cell this one stopped at
+    fn hold(&mut self)
+    {
+        self.m_cursor.m_settled = (self.m_seen - 1).max(0);
+        self.m_cursor.m_pending = true;
+    }
+
+    // a looked cell's block from its layer of the box read once per cycle, a failed read holds the walk there
+    fn block(&mut self, world: World, min: [i32; 3], max: [i32; 3], pos: BlockPos) -> Option<i32>
+    {
+        let (low, high): ([i32; 3], [i32; 3]) = ([min[0], pos.y, min[2]], [max[0], pos.y, max[2]]);
+        let stale: bool = self.m_layer.as_ref().is_none_or(|cells|
+        {
+            cells.min != BlockPos::new(low[0], low[1], low[2]) || cells.max != BlockPos::new(high[0], high[1], high[2])
+        });
+        if stale
+        {
+            self.m_layer = crate::core::cells(world, low, high);
+        }
+
+        let block: Option<i32> = self.m_layer.as_ref().map(|cells| cells.block(pos));
+        if block.is_none()
+        {
+            self.hold();
+        }
+        block
+    }
+
+    // the cell just looked at changed so the next cycle starts at it
+    fn act(&mut self)
+    {
+        self.m_cursor.m_settled = (self.m_seen - 1).max(0);
+        self.m_cursor.m_fresh = false;
+    }
+
+    fn start(&self) -> bool { self.m_cursor.m_settled == 0 }
 }
 
 fn iconOf(pattern: Pattern) -> &'static str
@@ -173,7 +279,13 @@ fn findPattern(world: World, pos: BlockPos) -> Option<Pattern>
 }
 
 // FillerPattern.fill: the first open block from the bottom gets the stack's block, true once nothing is open
-pub(crate) fn fillLayer(world: World, min: [i32; 3], max: [i32; 3], stack: Option<&mut ItemStack>) -> bool
+pub(crate) fn fillLayer(
+    world: World,
+    min: [i32; 3],
+    max: [i32; 3],
+    stack: Option<&mut ItemStack>,
+    walk: &mut Walk,
+) -> bool
 {
     for y in min[1]..=max[1]
     {
@@ -181,11 +293,26 @@ pub(crate) fn fillLayer(world: World, min: [i32; 3], max: [i32; 3], stack: Optio
         {
             for z in min[2]..=max[2]
             {
+                match walk.visit()
+                {
+                    Visit::Skip => continue,
+                    Visit::Pause => return false,
+                    Visit::Look => (),
+                }
+
                 let pos: BlockPos = BlockPos::new(x, y, z);
-                if !soft(world, pos)
+                let Some(block) = walk.block(world, min, max, pos)
+                else
+                {
+                    return false;
+                };
+
+                if !soft(block)
                 {
                     continue;
                 }
+
+                walk.act();
 
                 if let Some(stack) = stack
                     && world.placeBlock(pos, 0, stack).unwrap_or(false)
@@ -202,28 +329,38 @@ pub(crate) fn fillLayer(world: World, min: [i32; 3], max: [i32; 3], stack: Optio
 }
 
 // FillerPattern.empty: the lowest layer with something solid loses its last block, true once the box is clear
-fn empty(world: World, min: [i32; 3], max: [i32; 3]) -> bool
+fn empty(world: World, min: [i32; 3], max: [i32; 3], walk: &mut Walk) -> bool
 {
     for y in min[1]..=max[1]
     {
-        let mut last: Option<BlockPos> = None;
-
-        for x in min[0]..=max[0]
+        // the last block of a layer is the first one walking it backwards
+        for x in (min[0]..=max[0]).rev()
         {
-            for z in min[2]..=max[2]
+            for z in (min[2]..=max[2]).rev()
             {
-                let pos: BlockPos = BlockPos::new(x, y, z);
-                if !soft(world, pos) && !unbreakable(world, pos)
+                match walk.visit()
                 {
-                    last = Some(pos);
+                    Visit::Skip => continue,
+                    Visit::Pause => return false,
+                    Visit::Look => (),
                 }
-            }
-        }
 
-        if let Some(pos) = last
-        {
-            stacks::breakBlock(world, pos);
-            return false;
+                let pos: BlockPos = BlockPos::new(x, y, z);
+                let Some(block) = walk.block(world, min, max, pos)
+                else
+                {
+                    return false;
+                };
+
+                if soft(block) || walk.m_hardness.unbreakable(block)
+                {
+                    continue;
+                }
+
+                walk.act();
+                stacks::breakBlock(world, pos);
+                return false;
+            }
         }
     }
 
@@ -231,15 +368,30 @@ fn empty(world: World, min: [i32; 3], max: [i32; 3]) -> bool
 }
 
 // FillerFlattener: fill every hole under the box down to the first solid layer, then clear everything above
-fn flatten(world: World, area: &Area, stack: Option<&mut ItemStack>) -> bool
+fn flatten(world: World, area: &Area, stack: Option<&mut ItemStack>, walk: &mut Walk) -> bool
 {
     let [x0, y0, z0] = area.m_min;
     let [x1, _, z1] = area.m_max;
+    const TOP: i32 = 128;
+
+    // the holes below are only looked for until the clearing above has begun
+    if !walk.start()
+    {
+        return empty(world, area.m_min, [x1, TOP, z1], walk);
+    }
+
     let mut blocked: Vec<bool> = vec![false; (area.size(0) * area.size(2)) as usize];
     let mut last: Option<BlockPos> = None;
 
     for y in (0..y0).rev()
     {
+        let Some(cells) = crate::core::cells(world, [x0, y, z0], [x1, y, z1])
+        else
+        {
+            walk.hold();
+            return false;
+        };
+
         let mut found: bool = false;
 
         for x in x0..=x1
@@ -253,7 +405,7 @@ fn flatten(world: World, area: &Area, stack: Option<&mut ItemStack>) -> bool
                 }
 
                 let pos: BlockPos = BlockPos::new(x, y, z);
-                if soft(world, pos)
+                if soft(cells.block(pos))
                 {
                     found = true;
                     last = Some(pos);
@@ -273,6 +425,8 @@ fn flatten(world: World, area: &Area, stack: Option<&mut ItemStack>) -> bool
 
     if let Some(pos) = last
     {
+        walk.act();
+
         if let Some(stack) = stack
             && world.placeBlock(pos, 0, stack).unwrap_or(false)
         {
@@ -282,12 +436,11 @@ fn flatten(world: World, area: &Area, stack: Option<&mut ItemStack>) -> bool
         return false;
     }
 
-    const TOP: i32 = 128;
-    empty(world, area.m_min, [x1, TOP, z1])
+    empty(world, area.m_min, [x1, TOP, z1], walk)
 }
 
 // FillerFillPyramid: shrinking layers from the side of the box nearest the filler
-fn pyramid(world: World, pos: BlockPos, area: &Area, mut stack: Option<&mut ItemStack>) -> bool
+fn pyramid(world: World, pos: BlockPos, area: &Area, mut stack: Option<&mut ItemStack>, walk: &mut Walk) -> bool
 {
     let up: bool = pos.y <= area.m_min[1];
     let mut height: i32 = if up { area.m_min[1] } else { area.m_max[1] };
@@ -297,7 +450,7 @@ fn pyramid(world: World, pos: BlockPos, area: &Area, mut stack: Option<&mut Item
     {
         let min: [i32; 3] = [area.m_min[0] + step, height, area.m_min[2] + step];
         let max: [i32; 3] = [area.m_max[0] - step, height, area.m_max[2] - step];
-        if !fillLayer(world, min, max, stack.as_deref_mut())
+        if !fillLayer(world, min, max, stack.as_deref_mut(), walk)
         {
             return false;
         }
@@ -310,7 +463,7 @@ fn pyramid(world: World, pos: BlockPos, area: &Area, mut stack: Option<&mut Item
 }
 
 // FillerFillWalls: the floor, the four walls and the roof, each finished before the next
-fn walls(world: World, area: &Area, mut stack: Option<&mut ItemStack>) -> bool
+fn walls(world: World, area: &Area, mut stack: Option<&mut ItemStack>, walk: &mut Walk) -> bool
 {
     let [x0, y0, z0] = area.m_min;
     let [x1, y1, z1] = area.m_max;
@@ -323,19 +476,64 @@ fn walls(world: World, area: &Area, mut stack: Option<&mut ItemStack>) -> bool
         ([x0, y1, z0], [x1, y1, z1]),
     ];
 
-    faces.into_iter().all(|(min, max)| fillLayer(world, min, max, stack.as_deref_mut()))
+    faces.into_iter().all(|(min, max)| fillLayer(world, min, max, stack.as_deref_mut(), walk))
 }
 
-fn iterate(pattern: Pattern, world: World, pos: BlockPos, area: &Area, stack: Option<&mut ItemStack>) -> bool
+fn iterate(
+    pattern: Pattern,
+    world: World,
+    pos: BlockPos,
+    area: &Area,
+    stack: Option<&mut ItemStack>,
+    walk: &mut Walk,
+) -> bool
 {
     match pattern
     {
-        Pattern::FillAll => fillLayer(world, area.m_min, area.m_max, stack),
-        Pattern::Flattener => flatten(world, area, stack),
-        Pattern::Remover => empty(world, area.m_min, area.m_max),
-        Pattern::Walls => walls(world, area, stack),
-        Pattern::Pyramid => pyramid(world, pos, area, stack),
-        Pattern::Stairs => super::stairs::iterate(world, pos, area, stack),
+        Pattern::FillAll => fillLayer(world, area.m_min, area.m_max, stack, walk),
+        Pattern::Flattener => flatten(world, area, stack, walk),
+        Pattern::Remover => empty(world, area.m_min, area.m_max, walk),
+        Pattern::Walls => walls(world, area, stack, walk),
+        Pattern::Pyramid => pyramid(world, pos, area, stack, walk),
+        Pattern::Stairs => super::stairs::iterate(world, pos, area, stack, walk),
+    }
+}
+
+// a pass that resumed past settled cells is walked once more from the first before the pattern counts as done
+fn run(
+    pattern: Pattern,
+    world: World,
+    pos: BlockPos,
+    area: &Area,
+    mut stack: Option<&mut ItemStack>,
+    cursor: &mut Cursor,
+) -> Progress
+{
+    cursor.m_pending = false;
+    let mut looked: i32 = 0;
+
+    loop
+    {
+        let mut walk: Walk = Walk::new(cursor, looked);
+        let finished: bool = iterate(pattern, world, pos, area, stack.as_deref_mut(), &mut walk);
+        looked = walk.m_looked;
+
+        if cursor.m_pending
+        {
+            return Progress::Searched;
+        }
+
+        if !finished
+        {
+            return Progress::Acted;
+        }
+
+        if cursor.m_fresh
+        {
+            return Progress::Done;
+        }
+
+        *cursor = Cursor::fresh();
     }
 }
 
@@ -351,45 +549,64 @@ fn recompute(world: World, pos: BlockPos, state: &mut FillerState)
     state.m_pattern = pattern;
     state.m_done = pattern.is_none() || state.m_forceDone;
     state.m_forceDone = false;
+    state.m_cursor = Cursor::fresh();
     world.markBlockForRender(pos);
 }
 
-// TileFiller.doWork: the first block in its resources is what it places
+// TileFiller.doWork paid before it worked, a call that only searched is not paid for
 fn work(world: World, pos: BlockPos, state: &mut FillerState)
 {
-    if state.m_provider.get_or_insert_with(|| POWER.provider()).useEnergy(WORK_COST, WORK_COST, true) < WORK_COST
+    if state.m_provider.get_or_insert_with(|| POWER.provider()).useEnergy(WORK_COST, WORK_COST, false) < WORK_COST
     {
         return;
     }
 
+    if fill(world, pos, state) == Progress::Searched
+    {
+        return;
+    }
+
+    if let Some(provider) = state.m_provider.as_mut()
+    {
+        provider.useEnergy(WORK_COST, WORK_COST, true);
+    }
+}
+
+// the first block in its resources is what it places
+fn fill(world: World, pos: BlockPos, state: &mut FillerState) -> Progress
+{
     let (Some(area), Some(pattern)) = (state.m_area, state.m_pattern)
     else
     {
-        return;
+        return Progress::Acted;
     };
     if state.m_done
     {
-        return;
+        return Progress::Acted;
     }
 
     let resource: Option<(i32, ItemStack)> =
         (GRID..SLOTS).find_map(|slot| world.tileSlot(pos, slot).filter(stacks::isBlock).map(|stack| (slot, stack)));
 
-    match resource
+    let progress: Progress = match resource
     {
         Some((slot, mut stack)) =>
         {
-            state.m_done = iterate(pattern, world, pos, &area, Some(&mut stack));
+            let progress: Progress = run(pattern, world, pos, &area, Some(&mut stack), &mut state.m_cursor);
             let _ = world.setTileSlot(pos, slot, (stack.count > 0).then_some(stack));
+            progress
         }
 
-        None => state.m_done = iterate(pattern, world, pos, &area, None),
-    }
+        None => run(pattern, world, pos, &area, None, &mut state.m_cursor),
+    };
 
+    state.m_done = progress == Progress::Done;
     if state.m_done
     {
         world.markBlockForRender(pos);
     }
+
+    progress
 }
 
 struct FillerTile;
@@ -420,7 +637,15 @@ impl TileBehavior for FillerTile
         recompute(world, pos, &mut state);
 
         let mut provider: Provider = state.m_provider.take().unwrap_or_else(|| POWER.provider());
-        let ready: bool = provider.update(world, pos);
+        // a walk paused by its budget goes on next tick without waiting for latency or a redstone pulse
+        let ready: bool = if state.m_cursor.m_pending
+        {
+            provider.m_stored >= provider.m_minActivation
+        }
+        else
+        {
+            provider.update(world, pos)
+        };
         state.m_provider = Some(provider);
 
         if ready

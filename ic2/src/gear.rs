@@ -239,7 +239,7 @@ fn jetpack(player: Player) -> Option<(ItemStack, bool)>
 fn thrusting(player: Player, entity: Entity, electric: bool) -> bool
 {
     let falling: bool = entity.info().is_some_and(|info| info.motion[1] < jet::SAFE_FALL);
-    keys::held(player, Key::Jump) || electric && hovering(player) && falling
+    keys::jumping(player) || electric && hovering(player) && falling
 }
 
 // ItemArmorJetpack.useJetpack: the lift, on the player's own client
@@ -265,7 +265,7 @@ fn thrust(player: Player, entity: Entity, info: &EntityInfo, pack: &ItemStack, e
     }
 
     let hover: bool = hovering(player);
-    if keys::held(player, Key::Forward)
+    if keys::forward(player)
     {
         let mut push: f32 = if hover { jet::HOVER_PUSH } else { jet::PUSH };
         if electric
@@ -300,7 +300,7 @@ fn thrust(player: Player, entity: Entity, info: &EntityInfo, pack: &ItemStack, e
 
     if hover
     {
-        let cap: f64 = if electric && keys::held(player, Key::Jump)
+        let cap: f64 = if electric && keys::jumping(player)
         {
             jet::HOVER_RISE
         }
@@ -366,7 +366,7 @@ fn quantumMoves(player: Player, entity: Entity, info: &EntityInfo)
 
     let legs: bool = worn(player, slot::LEGS, "quantum_leggings").is_some_and(|legs| charged(&legs));
     let running: bool = ground && motion[0].abs() + motion[2].abs() > quantum::RUN || wet;
-    if legs && running && suit && keys::held(player, Key::Forward)
+    if legs && running && suit && keys::forward(player)
     {
         let speed: f32 = if wet
         {
@@ -376,7 +376,7 @@ fn quantumMoves(player: Player, entity: Entity, info: &EntityInfo)
         {
             quantum::SPEED
         };
-        if wet && keys::held(player, Key::Jump)
+        if wet && keys::jumping(player)
         {
             motion[1] += quantum::SWIM_LIFT;
             let _ = entity.setMotion(motion);
@@ -399,7 +399,7 @@ fn quantumMoves(player: Player, entity: Entity, info: &EntityInfo)
 
     if motion[1] >= 0.0 && jump > 0.0 && !wet
     {
-        if keys::held(player, Key::Jump) && suit
+        if keys::jumping(player) && suit
         {
             if jump == 1.0
             {
@@ -464,7 +464,7 @@ fn serverArmor(player: Player, ticks: i64)
 
     if let Some(legs) = worn(player, slot::LEGS, "quantum_leggings").filter(charged)
         && keys::held(player, Key::Suit)
-        && keys::held(player, Key::Forward)
+        && keys::forward(player)
     {
         let (ticker, jump): (i32, f32) = quantum(entity);
         let ticker: i32 = ticker + 1;
@@ -480,7 +480,7 @@ fn serverArmor(player: Player, ticks: i64)
 
     if let Some(boots) = worn(player, slot::FEET, "quantum_boots")
     {
-        let jumping: bool = keys::held(player, Key::Jump) && keys::held(player, Key::Suit);
+        let jumping: bool = keys::jumping(player) && keys::held(player, Key::Suit);
         if jumping && entity.flag(EntityField::OnGround) && charged(&boots)
         {
             put(player, slot::FEET, wear(boots.clone(), 1));

@@ -71,6 +71,12 @@ Behaviour follows the 2.1.1 code line by line (audited 2026-11-11 against `refer
 - A chest minecart's item could enter an obsidian pipe as an empty stack; it stays on the ground instead.
 - Large oil geysers that would reach y 128 vanished through a byte cast; they stop at the top layer.
 - An empty tank on top of a column stopped drains from the tanks below it.
+- The quarry and filler rescanned their whole volume from the start before every dig or placement, which near
+  bedrock in a 64 block area cost about 727,000 host calls per dig. They keep their place in the tile and resume,
+  dig and fill order unchanged; before they report done they walk the volume once more from the start, so blocks
+  that changed behind them are still found. A walk looks at no more than 1024 cells per work call and goes on next
+  tick; such a call costs no energy and needs no new redstone pulse. They read a layer of cells in one host call
+  (`World::blocks`) and ask block hardness once per block id, not once per cell.
 - Pipe item ids restarted at 1 each session, so an item could take the place of a saved one with the same id in a
   pipe and vanish; the server gives such an item a fresh id. The obsidian pipe's list of items it dropped held
   entity ids from before a restart, which then named other items it would not pull; the list is dropped at restart.
@@ -149,6 +155,8 @@ Not registered, and why:
 - The steam engine has no job: a job input needs an item or a tag, and the steam engine burns any furnace fuel. It
   reads `machineFuel` instead, so other mods can still add steam fuels with `ctx.machines().fuel`.
 - An engine's tile data gained the burning fuel's energy rate, so engines saved before API 1.40 start empty once.
+- Quarry and filler tile data gained their search place (2026-12-12), so quarries and fillers saved before that
+  start over once: a quarry sets its area again from a landmark or in front of it, a filler needs a new landmark.
 - Plain vanilla inventories (no item handler) keep BuildCraft's own slot walk in `core/stacks.rs`: the loader's
   `insertItem` uses modern furnace sides (fuel from the sides), while 2.1.1 fills the fuel slot only from below and
   joins double chests its own way. Inventories with a handler, any mod's machine, go through `insertItem` and
@@ -171,6 +179,24 @@ Not registered, and why:
   tiles do not store, so synced tile data would resend whole states every tick.
 - No per-entity maps, no code rolled drops. `c:` gears, oil and wrench tags were already explicit.
 - Not run: build and clippy only.
+
+## Loader API 2.3 to 2.6 (2026-12-12)
+
+- Manifest `api = "2.6"`.
+- Items in pipes keep their components: a travelling item's `Stored` row carries them (`#[serde(default)]`, so pipe
+  data saved before reads as stacks without any). The wooden pipe pulls with `takeWhole` and `extractWhole`, pipes
+  deliver with `insertWhole` or `putWhole` (joining only the same item with the same components), drop with
+  `dropWhole`, and the obsidian pipe picks up through `StackRef::Item` and `StackRef::Entity`. The pipe tile answers
+  `insertWhole` only, so what other mods push in keeps its components (from API 2.7 the loader lists it as an item
+  handler by that method). Pipes give nothing to extractors, as in 2.1.1.
+- Machine output goes to inventories and pipes as a whole stack too. Fuel, resource and grid slots that lose one
+  item keep the stack in place under the loader's same-item rule.
+- The quarry's frame check, its layer search and the filler's walks read blocks a layer or box at a time.
+- API 2.7: delivery into a plain inventory keeps 2.1.1's face rule (a furnace takes from the top into its input and
+  from the bottom into its fuel, sides take nothing, a two slot inventory takes into slot 1 from the sides) and then
+  skips any slot `World::slotAccepts` refuses. Pipes no longer fill IC2 machine outputs, the template table's result
+  or a furnace output, and the furnace fuel slot refuses items that are not fuel, which 2.1.1 put there.
+- Not run: one build only.
 
 ## Bugs to check at the end
 

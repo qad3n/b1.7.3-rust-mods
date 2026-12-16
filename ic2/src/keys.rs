@@ -9,9 +9,6 @@ pub(crate) enum Key
     Suit,
     Hover,
     Laser,
-    // the jump and forward keys, which the server cannot see for a remote player
-    Jump,
-    Forward,
 }
 
 struct Binding
@@ -45,6 +42,17 @@ pub(crate) fn entityOf(player: Player) -> Option<Entity>
 pub(crate) fn held(player: Player, key: Key) -> bool
 {
     entityOf(player).is_some_and(|entity| HELD.get(entity).contains(&key))
+}
+
+// the jump key as movement input, which the loader brings a server from the player's client
+pub(crate) fn jumping(player: Player) -> bool
+{
+    entityOf(player).is_some_and(|entity| entity.flag(EntityField::Jumping))
+}
+
+pub(crate) fn forward(player: Player) -> bool
+{
+    entityOf(player).is_some_and(|entity| entity.field(EntityField::MoveForward) > 0.0)
 }
 
 fn record(press: Press, player: Player)
@@ -83,26 +91,6 @@ fn report(key: Key, down: bool)
     }
 }
 
-// the local player's jump and forward keys, sent when they change
-fn reportMovement()
-{
-    let Some((player, info)) = localPlayer().and_then(|player| player.info().map(|info| (player, info)))
-    else
-    {
-        return;
-    };
-    let entity: Entity = Entity { world: World { dimension: info.world }, id: player.id };
-
-    for (key, down) in
-        [(Key::Jump, entity.flag(EntityField::Jumping)), (Key::Forward, entity.field(EntityField::MoveForward) > 0.0)]
-    {
-        if held(player, key) != down
-        {
-            report(key, down);
-        }
-    }
-}
-
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
     ctx.channels().register(CHANNEL, Direction::ToServer, record)?;
@@ -112,12 +100,5 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         let key: Key = binding.m_key;
         ctx.keybinds().register(binding.m_name, binding.m_code, move |down| report(key, down))?;
     }
-
-    ctx.events().on::<TickPost>(Priority::High, |_|
-    {
-        if isClient()
-        {
-            reportMovement();
-        }
-    })
+    Ok(())
 }

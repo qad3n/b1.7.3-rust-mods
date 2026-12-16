@@ -1,5 +1,6 @@
 use super::random;
 use b173_api::prelude::*;
+use b173_api::world::takeWhole;
 
 mod toss
 {
@@ -14,17 +15,44 @@ mod toss
 // BlockMultiID.dropStack and every IC2 drop that copies it
 pub(crate) fn drop(world: World, pos: BlockPos, stack: &ItemStack)
 {
+    let (at, motion): ([f64; 3], [f64; 3]) = throw(world, pos);
+    if let Err(error) = world.dropItem(at, stack, motion, toss::PICKUP_DELAY)
+    {
+        warn(&format!("could not drop {:?} at {pos:?}: {error}", stack.item.name()));
+    }
+}
+
+// empties a machine slot onto the ground with its components and answers whether it held anything
+pub(crate) fn dropSlot(world: World, pos: BlockPos, slot: i32) -> bool
+{
+    let whole: WholeStack = match takeWhole(StackRef::Tile { world: world.dimension, pos, slot }, i32::MAX, false)
+    {
+        Ok(Some(whole)) => whole,
+        Ok(None) => return false,
+        Err(error) =>
+        {
+            warn(&format!("could not empty slot {slot} of the machine at {pos:?}: {error}"));
+            return false;
+        }
+    };
+
+    let (at, motion): ([f64; 3], [f64; 3]) = throw(world, pos);
+    if let Err(error) = world.dropWhole(at, whole, motion, toss::PICKUP_DELAY)
+    {
+        warn(&format!("could not drop slot {slot} of the machine at {pos:?}: {error}"));
+    }
+    true
+}
+
+fn throw(world: World, pos: BlockPos) -> ([f64; 3], [f64; 3])
+{
     let edge: f64 = (1.0 - toss::SPREAD) * 0.5;
     let spot = || random::float(world) * toss::SPREAD + edge;
     let at: [f64; 3] = [pos.x as f64 + spot(), pos.y as f64 + spot(), pos.z as f64 + spot()];
     let half: f64 = toss::SIDEWAYS * 0.5;
     let motion: [f64; 3] =
         [random::float(world) * toss::SIDEWAYS - half, toss::UP, random::float(world) * toss::SIDEWAYS - half];
-
-    if let Err(error) = world.dropItem(at, stack, motion, toss::PICKUP_DELAY)
-    {
-        warn(&format!("could not drop {:?} at {pos:?}: {error}", stack.item.name()));
-    }
+    (at, motion)
 }
 
 // the stack less one item, None once it runs out

@@ -3,7 +3,7 @@
 Source: IndustrialCraft 2 v1.00 for b1.7.3 (ModLoader, Forge), `b1.7.3_files/IndustrialCraft2 v1.00.zip`. Its classes were
 remapped from obfuscated beta names to MCP names with tiny-remapper and `b1.7.3_decomp/mappings/b1.7.3-client.tiny`,
 then decompiled with Vineflower into `reference/src` (never committed).
-Target: b1.7.3_rewrite loader API 1.40, one `ic2-1.00.bmod` for client and server.
+Target: b1.7.3_rewrite loader API 2.5 (manifest `api = "2.5"`), one `ic2-1.00.bmod` for client and server.
 Assets: `assets.toml` cuts the block, cable and item sheets of the zip in
 `mods/ic2_assets/` into sprites and copies the guis and armor layers. Names ship in the port's own
 `assets/ic2/lang/en_US.lang`. The zip has no sounds.
@@ -187,6 +187,23 @@ have (its list names refined iron twice); removed.
   player). In the source all of these are fields of the shared item.
 - `c:` ores, ingots, dusts, plates and storage blocks were already explicit. No code rolled drops.
 - Not run: build and clippy only.
+
+## Loader API 2.4 and 2.5 (2026-12-12)
+
+- Manifest `api = "2.5"`.
+- Machine gauges sync only to players with the screen open (`Reach::Screen`, `Tile::screenSynced`): processing
+  machines, generators, miner and pump, the special machines, storage blocks and transformers. Facing and
+  active are block states and every client tick of these tiles returns at once, so nothing the world draws reads
+  their data. The reactor (smoke reads heat), the personal safe and the Trade-O-Mat stay synced to every watcher.
+- Stacks keep their components: dismantling, the terraformer's blueprint eject and the reactor's ejects empty the
+  slot through `takeWhole` and `dropWhole`; the Trade-O-Mat moves the payment and the chest's own goods with
+  `moveStack` (IC2 copied the offer, the stacks are equal). Count and charge changes in machine slots keep the stack
+  in place under the loader's same-item rule.
+- The jump and forward state of a remote player comes from the loader's movement fields (`EntityField::Jumping`,
+  `MoveForward`), so the client no longer sends them through `ic2:keys`. Suit, hover and laser stay IC2 keys.
+- Output slots (processing `OUTPUT`, induction furnace 2 and 4, matter fabricator `OUTPUT`) refuse inserts from
+  outside; IC2 fills them itself through `setTileSlot`.
+- Not run: one build and `cargo test` only.
 
 ## Bugs to check at the end
 

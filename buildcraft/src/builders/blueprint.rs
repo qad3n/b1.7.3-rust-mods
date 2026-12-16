@@ -309,12 +309,12 @@ fn nextBlock(world: World, origin: BlockPos, blueprint: &Blueprint) -> Option<(B
                 }
 
                 let filled: bool = blueprint.filled(x, y, z);
-                if filled && soft(world, pos)
+                if filled && soft(world.block(pos))
                 {
                     return Some((pos, true));
                 }
 
-                if !filled && !soft(world, pos) && !unbreakable(world, pos)
+                if !filled && !soft(world.block(pos)) && !unbreakable(world.block(pos))
                 {
                     return Some((pos, false));
                 }

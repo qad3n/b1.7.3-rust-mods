@@ -1,6 +1,6 @@
 use super::processing::burnValue;
 use super::screen::{self, Bar};
-use super::{Faces, Look, Machine, registerBlock, setActive};
+use super::{Faces, Look, Machine, Reach, registerBlock, setActive};
 use crate::core::{dir, sound, stacks};
 use crate::electric;
 use crate::energy::{self, EnergyTile, net};
@@ -720,7 +720,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             continue;
         };
 
-        registerBlock(ctx, machine, SourceTile { m_source: source }, true)?;
+        registerBlock(ctx, machine, SourceTile { m_source: source }, Reach::Screen)?;
         registerScreen(ctx, source)?;
         energy::add(source.m_name, source);
     }

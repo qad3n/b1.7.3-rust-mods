@@ -1,5 +1,6 @@
 use crate::core::{AIR, dir, random};
 use b173_api::prelude::*;
+use std::collections::BTreeMap;
 
 // a stack kept in tile data by name, numeric ids move when a world remaps them
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
@@ -8,6 +9,9 @@ pub(crate) struct Stored
     pub(crate) m_item: Identifier,
     pub(crate) m_count: i32,
     pub(crate) m_damage: i32,
+    // pipe data saved before stacks kept their components reads as stacks without any
+    #[serde(default)]
+    pub(crate) m_components: BTreeMap<String, Vec<u8>>,
 }
 
 // the SDK caches item info per content epoch, pipes ask every frame
@@ -15,9 +19,22 @@ pub(crate) fn isBlock(stack: &ItemStack) -> bool { stack.info().is_some_and(|inf
 
 impl Stored
 {
-    pub(crate) fn of(stack: &ItemStack) -> Option<Stored>
+    pub(crate) fn of(stack: &ItemStack) -> Option<Stored> { whole(stack).map(Stored::fromWhole) }
+
+    pub(crate) fn fromWhole(whole: WholeStack) -> Stored
     {
-        Some(Stored { m_item: stack.item.name()?, m_count: stack.count, m_damage: stack.damage })
+        Stored { m_item: whole.item, m_count: whole.count, m_damage: whole.damage, m_components: whole.components }
+    }
+
+    pub(crate) fn toWhole(&self) -> WholeStack
+    {
+        WholeStack
+        {
+            item: self.m_item.clone(),
+            count: self.m_count,
+            damage: self.m_damage,
+            components: self.m_components.clone(),
+        }
     }
 
     pub(crate) fn stack(&self) -> ItemStack
@@ -25,6 +42,12 @@ impl Stored
         let item: ItemRef = ItemRef::Named(self.m_item.clone());
         ItemStack { item, count: self.m_count, damage: self.m_damage }
     }
+}
+
+// a fresh stack has no components so its whole form only names the item
+pub(crate) fn whole(stack: &ItemStack) -> Option<WholeStack>
+{
+    Some(WholeStack { item: stack.item.name()?, count: stack.count, damage: stack.damage, components: BTreeMap::new() })
 }
 
 // a dropped stack the way Utils.dropItems throws it, a random spot inside the block
@@ -43,7 +66,7 @@ pub(crate) fn drop(world: World, pos: BlockPos, stack: ItemStack)
 }
 
 // a machine's output thrown up out of its top when nothing next to it takes it, as the quarry and mining well do
-pub(crate) fn eject(world: World, pos: BlockPos, stack: ItemStack)
+fn eject(world: World, pos: BlockPos, whole: WholeStack)
 {
     const SPREAD: f64 = 0.8;
     const EDGE: f64 = 0.1;
@@ -57,7 +80,7 @@ pub(crate) fn eject(world: World, pos: BlockPos, stack: ItemStack)
     let motion: [f64; 3] =
         [random::gaussian(world) * WOBBLE, random::gaussian(world) * WOBBLE + THROW, random::gaussian(world) * WOBBLE];
 
-    if let Err(error) = world.dropItem(spot, &stack, motion, DELAY)
+    if let Err(error) = world.dropWhole(spot, whole, motion, DELAY)
     {
         warn(&format!("could not eject items at {pos:?}: {error}"));
     }
@@ -65,7 +88,7 @@ pub(crate) fn eject(world: World, pos: BlockPos, stack: ItemStack)
 
 // StackUtil.addToRandomInventory: a random neighbour inventory with room takes what it can, and what is left goes on
 // from that inventory to its own neighbours, as BuildCraft recurses from the inventory it filled
-pub(crate) fn toInventories(world: World, pos: BlockPos, mut stack: ItemStack, from: i32) -> ItemStack
+fn toInventories(world: World, pos: BlockPos, mut whole: WholeStack, from: i32) -> WholeStack
 {
     let mut at: BlockPos = pos;
 
@@ -73,30 +96,30 @@ pub(crate) fn toInventories(world: World, pos: BlockPos, mut stack: ItemStack, f
     {
         let candidates: Vec<i32> = dir::all()
             .filter(|face| *face != dir::reverse(from))
-            .flat_map(|face| takers(world, at, face, &stack).into_iter().filter(|takes| *takes).map(move |_| face))
+            .flat_map(|face| takers(world, at, face, &whole).into_iter().filter(|takes| *takes).map(move |_| face))
             .collect();
         if candidates.is_empty()
         {
-            return stack;
+            return whole;
         }
 
         let face: i32 = candidates[world.random(candidates.len() as i32) as usize];
         let target: BlockPos = dir::step(at, face);
-        let left: i32 = insert(world, target, dir::reverse(face), &stack, false);
-        if left == stack.count || left <= 0
+        let left: i32 = insert(world, target, dir::reverse(face), &whole, false);
+        if left == whole.count || left <= 0
         {
-            stack.count = left;
-            return stack;
+            whole.count = left;
+            return whole;
         }
 
-        stack.count = left;
+        whole.count = left;
         at = target;
     }
 }
 
 // the two ways addToRandomInventory lists a neighbour, so a special inventory that also joins counts twice: as a
 // special inventory asked from the unknown side, and as any joined inventory with room
-fn takers(world: World, at: BlockPos, face: i32, stack: &ItemStack) -> [bool; 2]
+fn takers(world: World, at: BlockPos, face: i32, whole: &WholeStack) -> [bool; 2]
 {
     let target: BlockPos = dir::step(at, face);
     let side: i32 = dir::reverse(face);
@@ -106,17 +129,24 @@ fn takers(world: World, at: BlockPos, face: i32, stack: &ItemStack) -> [bool; 2]
     }
 
     let special: bool = !plain(world, target, side)
-        && world.insertItem(target, dir::UNKNOWN, stack.clone(), true).is_ok_and(|left| left < stack.count);
+        && world.insertWhole(target, dir::UNKNOWN, whole.clone(), true).is_ok_and(|left| left < whole.count);
     let joined: bool = world.capabilities(target, side) & capability::ITEMS != 0
         && crate::machines::connected(world, at, target)
-        && insert(world, target, side, stack, true) < stack.count;
+        && insert(world, target, side, whole, true) < whole.count;
     [special, joined]
 }
 
 // a machine's product: inventories next to it first, then a pipe, then thrown out of the top
 pub(crate) fn output(world: World, pos: BlockPos, stack: ItemStack)
 {
-    let left: ItemStack = toInventories(world, pos, stack, dir::UNKNOWN);
+    let Some(whole) = whole(&stack)
+    else
+    {
+        warn(&format!("a machine at {pos:?} made an item with no name"));
+        return;
+    };
+
+    let left: WholeStack = toInventories(world, pos, whole, dir::UNKNOWN);
     if left.count <= 0
     {
         return;
@@ -205,15 +235,16 @@ fn reach(world: World, pos: BlockPos, face: i32, inserting: bool) -> Vec<(BlockP
 
 // StackUtil.checkAvailableSlot: a special inventory answers itself, a plain one takes the stack an item at a time,
 // joining the first equal stack with room before the first empty slot
-pub(crate) fn insert(world: World, pos: BlockPos, face: i32, stack: &ItemStack, simulate: bool) -> i32
+// the whole calls put a stack with its components and join it only onto the same item with the same components
+pub(crate) fn insert(world: World, pos: BlockPos, face: i32, whole: &WholeStack, simulate: bool) -> i32
 {
     if !plain(world, pos, face)
     {
-        return world.insertItem(pos, face, stack.clone(), simulate).unwrap_or(stack.count);
+        return over(world.insertWhole(pos, face, whole.clone(), simulate), whole.count, pos);
     }
 
-    let limit: i32 = stack.info().map_or(stack.count, |info| info.max_stack);
-    let mut left: i32 = stack.count;
+    let view: ItemStack = ItemStack::ofWhole(whole);
+    let mut left: i32 = whole.count;
 
     for joining in [true, false]
     {
@@ -224,30 +255,32 @@ pub(crate) fn insert(world: World, pos: BlockPos, face: i32, stack: &ItemStack, 
                 break;
             }
 
-            let held: Option<ItemStack> = world.tileSlot(at, slot);
-            let room: i32 = match &held
+            let open: bool = match world.tileSlot(at, slot)
             {
-                Some(held) if joining && same(held, stack) => limit - held.count,
-                None if !joining => limit,
-                _ => 0,
+                Some(held) => joining && same(&held, &view),
+                None => !joining,
             };
-            let moved: i32 = room.clamp(0, left);
-            if moved == 0
+            if !open
             {
                 continue;
             }
 
-            left -= moved;
-
-            if !simulate
-            {
-                let count: i32 = held.map_or(0, |held| held.count) + moved;
-                let _ = world.setTileSlot(at, slot, Some(ItemStack { count, ..stack.clone() }));
-            }
+            let part: WholeStack = WholeStack { count: left, ..whole.clone() };
+            left = over(putWhole(StackRef::Tile { world: world.dimension, pos: at, slot }, part, simulate), left, at);
         }
     }
 
     left
+}
+
+// what an insert left over, all of it when the call failed
+fn over(result: Result<i32>, offered: i32, pos: BlockPos) -> i32
+{
+    result.unwrap_or_else(|error|
+    {
+        warn(&format!("could not insert items at {pos:?}: {error}"));
+        offered
+    })
 }
 
 fn same(first: &ItemStack, second: &ItemStack) -> bool
@@ -257,11 +290,24 @@ fn same(first: &ItemStack, second: &ItemStack) -> bool
 
 // TileWoodenPipe.checkExtract: a special inventory gives what it gives, a plain one its first filled slot BuildCraft
 // reaches; pay sizes the take from what the slot holds
-pub(crate) fn extract(world: World, pos: BlockPos, face: i32, mut pay: impl FnMut(i32) -> i32) -> Option<ItemStack>
+pub(crate) fn extract(world: World, pos: BlockPos, face: i32, mut pay: impl FnMut(i32) -> i32) -> Option<WholeStack>
 {
     if !plain(world, pos, face)
     {
-        return world.extractItem(pos, face, i32::MAX, false);
+        // only BuildCraft's own blocks were an ISpecialInventory that gave for free so another mod's handler pays
+        if crate::core::ours(world, pos)
+        {
+            return taken(world.extractWhole(pos, face, None, i32::MAX, false), pos);
+        }
+
+        let offered: WholeStack = taken(world.extractWhole(pos, face, None, i32::MAX, true), pos)?;
+        let count: i32 = pay(offered.count).clamp(0, offered.count);
+        if count <= 0
+        {
+            return None;
+        }
+
+        return taken(world.extractWhole(pos, face, None, count, false), pos);
     }
 
     let small: bool = smallSlots(world.inventorySize(pos), face, false).is_some();
@@ -280,8 +326,21 @@ pub(crate) fn extract(world: World, pos: BlockPos, face: i32, mut pay: impl FnMu
         })?
     };
 
-    let taken: i32 = pay(held.count).clamp(0, held.count);
-    let rest: Option<ItemStack> = (held.count > taken).then(|| ItemStack { count: held.count - taken, ..held.clone() });
-    let _ = world.setTileSlot(at, slot, rest);
-    Some(ItemStack { count: taken, ..held })
+    let count: i32 = pay(held.count).clamp(0, held.count);
+    if count <= 0
+    {
+        return None;
+    }
+
+    taken(takeWhole(StackRef::Tile { world: world.dimension, pos: at, slot }, count, false), at)
+}
+
+// what a take answered, nothing when the call failed
+fn taken(result: Result<Option<WholeStack>>, pos: BlockPos) -> Option<WholeStack>
+{
+    result.unwrap_or_else(|error|
+    {
+        warn(&format!("could not take items at {pos:?}: {error}"));
+        None
+    })
 }

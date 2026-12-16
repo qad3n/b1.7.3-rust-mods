@@ -1,10 +1,10 @@
 use super::well::MachineBlock;
-use super::{FRAME, Faces, soft, unbreakable};
+use super::{FRAME, Faces, Hardness, soft, unbreakable};
 use crate::core::area::Area;
 use crate::core::items::{gear, material};
 use crate::core::power::{Provider, Setup};
 use crate::core::render::{self, Laser, Scene};
-use crate::core::{dir, stacks, state};
+use crate::core::{SEARCH_BUDGET, dir, stacks, state};
 use b173_api::prelude::*;
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -25,6 +25,8 @@ const FRAME_COST: i32 = 25;
 const DIG_POWER: [i32; 5] = [20, 30, 200, 50, MAX_ENERGY];
 const HARDNESS: f32 = 1.5;
 const RESISTANCE: f32 = 10.0;
+const WORD: usize = u64::BITS as usize;
+const SNOW: &str = "minecraft:snow_layer";
 
 mod bounds
 {
@@ -192,6 +194,56 @@ pub(crate) struct QuarryState
     m_arm: Option<Arm>,
     m_target: [i32; 3],
     m_provider: Provider,
+    m_search: Search,
+}
+
+// what one search call came to
+enum Sweep
+{
+    Target([i32; 3]),
+    Searching,
+    Done,
+}
+
+// where the search for the next block stands between digs, TileQuarry started over from the top every time
+#[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
+struct Search
+{
+    m_open: bool,
+    m_fresh: bool,
+    m_layer: i32,
+    m_step: i32,
+    m_blocked: Vec<u64>,
+    m_pending: bool,
+}
+
+impl Search
+{
+    fn restart(&mut self, top: i32, words: usize)
+    {
+        *self = Search
+        {
+            m_open: true,
+            m_fresh: true,
+            m_layer: top,
+            m_step: 0,
+            m_blocked: vec![0; words],
+            m_pending: false,
+        };
+    }
+
+    fn blocked(&self, index: usize) -> bool
+    {
+        self.m_blocked.get(index / WORD).is_some_and(|word| word >> (index % WORD) & 1 != 0)
+    }
+
+    fn block(&mut self, index: usize)
+    {
+        if let Some(word) = self.m_blocked.get_mut(index / WORD)
+        {
+            *word |= 1 << (index % WORD);
+        }
+    }
 }
 
 // what a client draws of a quarry, sent when it changes
@@ -228,9 +280,13 @@ fn frameArea(pos: BlockPos, area: &Area) -> Area
     Area::new([area.m_min[0], pos.y, area.m_min[2]], [area.m_max[0], pos.y + area.size(1) - 1, area.m_max[2]])
 }
 
-// BluePrintBuilder.findNextBlock for the frame blueprint: a block in the way, or a missing frame piece
-fn nextFrameBlock(world: World, area: &Area) -> Option<(BlockPos, bool)>
+// BluePrintBuilder.findNextBlock for the frame blueprint: a block in the way, or a missing frame piece, and nothing
+// at all when the blocks could not be read
+fn nextFrameBlock(world: World, area: &Area) -> Option<Option<(BlockPos, bool)>>
 {
+    let cells: BlockBox = crate::core::cells(world, area.m_min, area.m_max)?;
+    let mut hardness: Hardness = Hardness::default();
+
     for y in area.m_min[1]..=area.m_max[1]
     {
         for x in area.m_min[0]..=area.m_max[0]
@@ -238,7 +294,8 @@ fn nextFrameBlock(world: World, area: &Area) -> Option<(BlockPos, bool)>
             for z in area.m_min[2]..=area.m_max[2]
             {
                 let pos: BlockPos = BlockPos::new(x, y, z);
-                if y <= 0 || unbreakable(world, pos)
+                let block: i32 = cells.block(pos);
+                if y <= 0 || hardness.unbreakable(block)
                 {
                     continue;
                 }
@@ -246,79 +303,138 @@ fn nextFrameBlock(world: World, area: &Area) -> Option<(BlockPos, bool)>
                 let wanted: bool = frameAt(area, x, y, z);
                 let blocked: bool = if wanted
                 {
-                    !world.is(pos, FRAME)
+                    !blockIs(block, FRAME)
                 }
                 else
                 {
-                    !soft(world, pos)
+                    !soft(block)
                 };
                 if blocked
                 {
-                    return Some((pos, wanted));
+                    return Some(Some((pos, wanted)));
                 }
             }
         }
     }
 
-    None
+    Some(None)
 }
 
-fn canDig(world: World, pos: BlockPos) -> bool
-{
-    !unbreakable(world, pos) && !soft(world, pos) && !world.is(pos, "minecraft:snow_layer")
-}
+// a block the head takes once it is known not to be unbreakable
+fn diggable(block: i32) -> bool { !soft(block) && !blockIs(block, SNOW) }
 
-// TileQuarry.findTarget, sweeping each layer back and forth from three above the quarry down to bedrock
-fn findTarget(world: World, origin: BlockPos, area: &Area) -> Option<[i32; 3]>
+fn canDig(block: i32) -> bool { !unbreakable(block) && diggable(block) }
+
+// TileQuarry.findTarget, sweeping each layer back and forth from three above the quarry down to bedrock, resumed at
+// the last target and run once more from the top without a dig before the area counts as done
+fn findTarget(world: World, origin: BlockPos, area: &Area, search: &mut Search) -> Sweep
 {
     let sizeX: i32 = area.size(0) - 2;
     let sizeZ: i32 = area.size(2) - 2;
-    let mut blocked: Vec<bool> = vec![false; (sizeX.max(0) * sizeZ.max(0)) as usize];
-
-    for y in (0..=origin.y + arm::SEARCH_ABOVE).rev()
+    if sizeX <= 0 || sizeZ <= 0
     {
-        let columns: Vec<i32> = if y % 2 == 0
-        {
-            (0..sizeX).collect()
-        }
-        else
-        {
-            (0..sizeX).rev().collect()
-        };
-
-        for column in columns
-        {
-            let rows: Vec<i32> = if column % 2 == y % 2
-            {
-                (0..sizeZ).collect()
-            }
-            else
-            {
-                (0..sizeZ).rev().collect()
-            };
-
-            for row in rows
-            {
-                let index: usize = (column * sizeZ + row) as usize;
-                if blocked[index]
-                {
-                    continue;
-                }
-
-                let pos: BlockPos = BlockPos::new(area.m_min[0] + column + 1, y, area.m_min[2] + row + 1);
-                if unbreakable(world, pos)
-                {
-                    blocked[index] = true;
-                }
-                else if canDig(world, pos)
-                {
-                    return Some([pos.x, y + 1, pos.z]);
-                }
-            }
-        }
+        return Sweep::Done;
     }
 
-    None
+    let cells: i32 = sizeX * sizeZ;
+    let top: i32 = origin.y + arm::SEARCH_ABOVE;
+    let words: usize = (cells as usize).div_ceil(WORD);
+    if !search.m_open || search.m_blocked.len() != words
+    {
+        search.restart(top, words);
+    }
+
+    search.m_pending = false;
+    let mut looked: i32 = 0;
+    let mut layer: Option<BlockBox> = None;
+    let mut hardness: Hardness = Hardness::default();
+
+    loop
+    {
+        if search.m_layer < 0
+        {
+            if search.m_fresh
+            {
+                search.m_open = false;
+                return Sweep::Done;
+            }
+
+            search.restart(top, words);
+            continue;
+        }
+
+        if search.m_step >= cells
+        {
+            search.m_layer -= 1;
+            search.m_step = 0;
+            continue;
+        }
+
+        if looked >= SEARCH_BUDGET
+        {
+            search.m_pending = true;
+            return Sweep::Searching;
+        }
+
+        looked += 1;
+
+        let y: i32 = search.m_layer;
+        if layer.as_ref().is_none_or(|cells| cells.min.y != y)
+        {
+            let [x, _, z]: [i32; 3] = area.m_min;
+            layer = crate::core::cells(world, [x + 1, y, z + 1], [x + sizeX, y, z + sizeZ]);
+        }
+
+        let Some(cells) = &layer
+        else
+        {
+            search.m_pending = true;
+            return Sweep::Searching;
+        };
+
+        let (column, row): (i32, i32) = cell(y, search.m_step, sizeX, sizeZ);
+        let index: usize = (column * sizeZ + row) as usize;
+        let pos: BlockPos = BlockPos::new(area.m_min[0] + column + 1, y, area.m_min[2] + row + 1);
+        let block: i32 = cells.block(pos);
+
+        let open: bool = !search.blocked(index);
+        if open && hardness.unbreakable(block)
+        {
+            search.block(index);
+        }
+        else if open && diggable(block)
+        {
+            search.m_fresh = false;
+            return Sweep::Target([pos.x, y + 1, pos.z]);
+        }
+
+        search.m_step += 1;
+    }
+}
+
+// the column and row of a layer's step in the order TileQuarry.findTarget walks them
+fn cell(y: i32, step: i32, sizeX: i32, sizeZ: i32) -> (i32, i32)
+{
+    let forward: i32 = step / sizeZ;
+    let column: i32 = if y % 2 == 0
+    {
+        forward
+    }
+    else
+    {
+        sizeX - 1 - forward
+    };
+
+    let across: i32 = step % sizeZ;
+    let row: i32 = if column % 2 == y % 2
+    {
+        across
+    }
+    else
+    {
+        sizeZ - 1 - across
+    };
+    (column, row)
 }
 
 // TileQuarry.setBoundaries: a landmark area next to it, or the default area in front of it
@@ -403,7 +519,13 @@ fn prepare(world: World, pos: BlockPos, state: &mut QuarryState)
         }
     };
 
-    if nextFrameBlock(world, &frameArea(pos, &area)).is_some()
+    let Some(next) = nextFrameBlock(world, &frameArea(pos, &area))
+    else
+    {
+        return;
+    };
+
+    if next.is_some()
     {
         state.m_framed = false;
         state.m_lasers = true;
@@ -437,13 +559,13 @@ fn buildFrame(world: World, pos: BlockPos, state: &mut QuarryState, area: &Area)
 
     state.m_provider.m_work.mark(world.time());
 
-    let Some((target, frame)) = nextFrameBlock(world, &frameArea(pos, area))
+    let Some(Some((target, frame))) = nextFrameBlock(world, &frameArea(pos, area))
     else
     {
         return;
     };
 
-    if !soft(world, target)
+    if !soft(world.block(target))
     {
         stacks::breakBlock(world, target);
     }
@@ -484,15 +606,17 @@ fn work(world: World, pos: BlockPos, state: &mut QuarryState)
         return;
     };
 
-    match findTarget(world, pos, &area)
+    match findTarget(world, pos, &area, &mut state.m_search)
     {
-        Some(target) =>
+        Sweep::Target(target) =>
         {
             arm.setTarget(target.map(f64::from));
             state.m_target = target;
         }
 
-        None =>
+        Sweep::Searching => return,
+
+        Sweep::Done =>
         {
             let middle: f64 = arm.m_sizeX / 2.0;
             arm.setTarget([
@@ -514,7 +638,7 @@ fn reached(world: World, pos: BlockPos, state: &mut QuarryState)
 
     let [x, y, z] = state.m_target;
     let target: BlockPos = BlockPos::new(x, y - 1, z);
-    if !canDig(world, target)
+    if !canDig(world.block(target))
     {
         return;
     }
@@ -543,7 +667,16 @@ fn tick(world: World, pos: BlockPos, state: &mut QuarryState)
 
     let before: View = view(state, 0.0);
 
-    if state.m_provider.update(world, pos)
+    // a search paused by its budget goes on next tick without waiting for latency or a redstone pulse
+    let ready: bool = if state.m_search.m_pending
+    {
+        state.m_provider.m_stored >= state.m_provider.m_minActivation
+    }
+    else
+    {
+        state.m_provider.update(world, pos)
+    };
+    if ready
     {
         work(world, pos, state);
     }

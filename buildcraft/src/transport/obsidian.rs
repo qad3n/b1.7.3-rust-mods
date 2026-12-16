@@ -1,6 +1,7 @@
 use super::joins;
 use super::pipe::{self, PipeState};
 use crate::core::power::Provider;
+use crate::core::stacks::Stored;
 use crate::core::{dir, random};
 use b173_api::prelude::*;
 
@@ -104,7 +105,7 @@ fn pull(world: World, pos: BlockPos, state: &mut PipeState, power: &mut Provider
     popSound(world, info.pos);
 
     let entity: Entity = Entity { world, id: info.id };
-    let stack: Option<ItemStack> = match kind(info).as_deref()
+    let stack: Option<Stored> = match kind(info).as_deref()
     {
         Some(ITEM) =>
         {
@@ -114,39 +115,33 @@ fn pull(world: World, pos: BlockPos, state: &mut PipeState, power: &mut Provider
                 return;
             };
 
+            // the part the energy pays for leaves the rest lying and taking all of it removes the entity
             let used: i32 = power.useEnergy(distance, held.count * distance, true);
-            if distance != 0 && used / distance != held.count
+            let count: i32 = if distance != 0
             {
-                let taken: i32 = used / distance;
-                let rest: ItemStack = ItemStack { count: held.count - taken, ..held.clone() };
-                if let Err(error) = entity.setItemStack(&rest)
-                {
-                    warn(&format!("an obsidian pipe could not split a stack: {error}"));
-                }
-
-                Some(ItemStack { count: taken, ..held })
+                used / distance
             }
             else
             {
-                entity.kill();
-                Some(held)
-            }
+                held.count
+            };
+            take(StackRef::Item { world: world.dimension, id: info.id }, count)
         }
 
         Some(ARROW) =>
         {
             power.useEnergy(distance, distance, true);
             entity.kill();
-            Some(ItemStack::of(ARROW, 1))
+            Stored::of(&ItemStack::of(ARROW, 1))
         }
 
         _ => None,
     };
 
-    if let Some(stack) = stack.filter(|stack| stack.count > 0)
+    if let Some(stack) = stack.filter(|stack| stack.m_count > 0)
     {
-        super::pickup::show(world, info.pos, pos, &stack);
-        pipe::enterFromSuction(world, pos, state, &stack, dir::reverse(face));
+        super::pickup::show(world, info.pos, pos, &stack.stack());
+        pipe::enterFromSuction(world, pos, state, stack, dir::reverse(face));
     }
 }
 
@@ -164,25 +159,22 @@ fn fromCart(world: World, pos: BlockPos, state: &mut PipeState, power: &mut Prov
         return false;
     }
 
-    let Some((slot, held)) = (0..cart.inventorySize())
-        .find_map(|slot| cart.slot(slot).filter(|held| held.count > 0).map(|held| (slot, held)))
+    let Some(slot) = (0..cart.inventorySize()).find(|slot| cart.slot(*slot).is_some_and(|held| held.count > 0))
     else
     {
         return false;
     };
 
-    let rest: Option<ItemStack> = (held.count > 1).then(|| ItemStack { count: held.count - 1, ..held.clone() });
-    if let Err(error) = cart.setSlot(slot, rest.as_ref())
+    let Some(stack) = take(StackRef::Entity { world: world.dimension, id: info.id, slot }, 1)
+    else
     {
-        warn(&format!("an obsidian pipe could not take from a minecart: {error}"));
         return false;
-    }
+    };
 
     power.useEnergy(1, 1, true);
 
     let face: i32 = suckingFace(world, pos);
     let from: [f64; 3] = [info.pos[0], info.pos[1] + LIFT, info.pos[2]];
-    let stack: ItemStack = ItemStack { count: 1, ..held };
     if face == dir::UNKNOWN
     {
         spill(world, from, &stack);
@@ -190,7 +182,7 @@ fn fromCart(world: World, pos: BlockPos, state: &mut PipeState, power: &mut Prov
     }
 
     popSound(world, from);
-    super::pickup::show(world, from, pos, &stack);
+    super::pickup::show(world, from, pos, &stack.stack());
 
     // pullItemIntoPipe takes the item only when one more unit pays for it, otherwise it stays on the ground
     if power.useEnergy(1, 1, true) < 1
@@ -199,19 +191,38 @@ fn fromCart(world: World, pos: BlockPos, state: &mut PipeState, power: &mut Prov
         return true;
     }
 
-    pipe::enterFromSuction(world, pos, state, &stack, dir::reverse(face));
+    pipe::enterFromSuction(world, pos, state, stack, dir::reverse(face));
     true
 }
 
+// takes items from an item entity or a minecart slot with their components
+fn take(at: StackRef, count: i32) -> Option<Stored>
+{
+    if count <= 0
+    {
+        return None;
+    }
+
+    match takeWhole(at, count, false)
+    {
+        Ok(whole) => whole.map(Stored::fromWhole),
+        Err(error) =>
+        {
+            warn(&format!("an obsidian pipe could not take a stack: {error}"));
+            None
+        }
+    }
+}
+
 // the EntityItem trySucc makes beside the cart, with the toss a new EntityItem gets
-fn spill(world: World, at: [f64; 3], stack: &ItemStack)
+fn spill(world: World, at: [f64; 3], stack: &Stored)
 {
     const TOSS: f64 = 0.1;
     const HOP: f64 = 0.2;
     const DELAY: i32 = 10;
 
     let toss = || random::float(world) * TOSS * 2.0 - TOSS;
-    if let Err(error) = world.dropItem(at, stack, [toss(), HOP, toss()], DELAY)
+    if let Err(error) = world.dropWhole(at, stack.toWhole(), [toss(), HOP, toss()], DELAY)
     {
         warn(&format!("an obsidian pipe could not drop a minecart item: {error}"));
     }

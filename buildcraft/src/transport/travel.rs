@@ -89,8 +89,7 @@ fn receives(world: World, pos: BlockPos, face: i32, item: &Traveler) -> bool
         return true;
     }
 
-    let stack: ItemStack = item.m_stack.stack();
-    crate::core::stacks::insert(world, target, dir::reverse(face), &stack, true) < stack.count
+    crate::core::stacks::insert(world, target, dir::reverse(face), &item.m_stack.toWhole(), true) < item.m_stack.m_count
 }
 
 // TilePipe.getPossibleMovements and the iron and diamond overrides
@@ -171,7 +170,7 @@ pub(crate) fn toEntity(world: World, item: &Traveler) -> Option<i32>
     let wobble: f64 = random::float(world) * WOBBLE * 2.0 - WOBBLE;
     let motion: [f64; 3] = std::array::from_fn(|axis| random::gaussian(world) * wobble + push[axis]);
 
-    match world.dropItem(item.m_pos, &item.m_stack.stack(), motion, DELAY)
+    match world.dropWhole(item.m_pos, item.m_stack.toWhole(), motion, DELAY)
     {
         Ok(entity) => Some(entity.id),
 
