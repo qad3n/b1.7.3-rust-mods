@@ -488,13 +488,14 @@ impl BlockBehavior for Aercloud
 {
     fn onEntityCollided(&self, ctx: &mut BlockCtx, entity: Entity)
     {
-        entity.setField(EntityField::FallDistance, 0.0);
-
+        // client particles collide too and the world holds no entity for them
         let Some(info) = entity.info()
         else
         {
             return;
         };
+
+        entity.setField(EntityField::FallDistance, 0.0);
 
         if self.m_bounce && ctx.isAuthority() && info.player.is_some()
         {

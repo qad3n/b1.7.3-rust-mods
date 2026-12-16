@@ -87,6 +87,7 @@ impl EntityBehavior for Cockatrice
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
         if let Some(attacker) = source
+            && entity.world.isAuthority()
         {
             entity.setField(EntityField::TargetId, attacker as f64);
         }

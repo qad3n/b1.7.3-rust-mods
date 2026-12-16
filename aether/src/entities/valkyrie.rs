@@ -207,7 +207,8 @@ impl EntityBehavior for Valkyrie
             return None;
         };
 
-        if target(entity).is_none()
+        // the server's chat reaches the client so a mirror would say it twice
+        if target(entity).is_none() && entity.world.isAuthority()
         {
             let mut current: Mood = mood(entity);
             current.m_chatTime = 0;

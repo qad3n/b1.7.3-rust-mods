@@ -53,13 +53,18 @@ fn empty() -> Option<ItemStack> { Some(ItemStack::of(SKYROOT_BUCKET, 1)) }
 
 // AetherEventHandler.onEntityInteract: an empty skyroot bucket milks cows and flying cows, one bucket of a stack at
 // a time
-pub(crate) fn milk(player: Player) -> bool
+pub(crate) fn milk(world: World, player: Player) -> bool
 {
     let Some(held) = player.held().filter(|held| held.item.is(SKYROOT_BUCKET))
     else
     {
         return false;
     };
+
+    if !world.isAuthority()
+    {
+        return true;
+    }
 
     let milked: ItemStack = ItemStack::of(MILK_BUCKET, 1);
     if held.count <= 1
@@ -194,7 +199,7 @@ impl ItemBehavior for SkyrootBucket
             target.info().filter(|info| info.kind.as_ref().is_some_and(|kind| kind.to_string() == COW));
         if let Some(player) = cow.and_then(|cow| milker(world, &cow))
         {
-            milk(player);
+            milk(world, player);
         }
     }
 

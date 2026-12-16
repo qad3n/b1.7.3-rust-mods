@@ -114,8 +114,11 @@ impl EntityBehavior for Aerbunny
             entity.world.playSound(info.pos, "aether.aemob.aerbunny.lift", 1.0, 1.0);
         }
 
-        let carried: bool = entity.riding() == Some(player.id);
-        let _ = entity.mount(if carried { None } else { Some(player.id) });
+        if entity.world.isAuthority()
+        {
+            let carried: bool = entity.riding() == Some(player.id);
+            let _ = entity.mount(if carried { None } else { Some(player.id) });
+        }
 
         true
     }

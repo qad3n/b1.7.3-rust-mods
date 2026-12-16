@@ -437,10 +437,11 @@ fn crushEntities(entity: Entity, info: &EntityInfo, state: &mut Sync, motion: &m
     }
 }
 
+// the server's chat reaches the client so a mirror says nothing
 fn chat(entity: Entity, player: Player, key: &str)
 {
     let mut motion: Slide = slide(entity);
-    if motion.m_chatTime <= 0
+    if motion.m_chatTime <= 0 && entity.world.isAuthority()
     {
         say(player, key);
         motion.m_chatTime = slide::CHAT_COOLDOWN;

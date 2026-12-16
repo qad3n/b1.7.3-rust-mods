@@ -42,7 +42,7 @@ impl EntityBehavior for FlyingCow
     {
         if let Some(held) = player.held().filter(|held| held.item.is(BUCKET))
         {
-            if held.count == 1
+            if held.count == 1 && entity.world.isAuthority()
             {
                 let _ = player.setHeld(Some(ItemStack::of(MILK_BUCKET, 1)));
             }
@@ -50,7 +50,7 @@ impl EntityBehavior for FlyingCow
             return true;
         }
 
-        if crate::gear::milk(player)
+        if crate::gear::milk(entity.world, player)
         {
             return true;
         }

@@ -31,7 +31,10 @@ impl EntityBehavior for Mimic
 {
     fn onTick(&self, entity: Entity, _info: &EntityInfo)
     {
-        entity.setField(EntityField::AttackStrength, mimic::ATTACK);
+        if entity.world.isAuthority()
+        {
+            entity.setField(EntityField::AttackStrength, mimic::ATTACK);
+        }
     }
 
     // EntityMimic.attackEntityFrom: other mimics cannot hurt it, axes hurt it more
@@ -48,7 +51,10 @@ impl EntityBehavior for Mimic
             return None;
         }
 
-        entity.setField(EntityField::TargetId, attacker as f64);
+        if entity.world.isAuthority()
+        {
+            entity.setField(EntityField::TargetId, attacker as f64);
+        }
 
         let axe: bool = attackerInfo.is_some_and(|info| info.player.is_some())
             && Player { id: attacker }.held().is_some_and(|held| isAxe(&held));

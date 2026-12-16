@@ -183,6 +183,8 @@ impl EntityBehavior for Moa
     {
         let mut current: MoaState = state(entity);
         let held: Option<ItemStack> = player.held();
+        // a mirroring client only answers the click and the server makes the change
+        let owned: bool = entity.world.isAuthority();
         if current.m_playerGrown
             && let Some(held) = &held
         {
@@ -193,9 +195,12 @@ impl EntityBehavior for Moa
                 current.m_hungerSeconds = moa::HUNGER_SECONDS + entity.world.random(moa::HUNGER_SECONDS);
                 current.m_baby = current.m_fed < moa::FEEDS_TO_GROW;
 
-                let left: i32 = held.count - 1;
-                let _ = player.setHeld((left > 0).then_some(ItemStack { count: left, ..held.clone() }));
-                let _ = entity.setSynced(&current);
+                if owned
+                {
+                    let left: i32 = held.count - 1;
+                    let _ = player.setHeld((left > 0).then_some(ItemStack { count: left, ..held.clone() }));
+                    let _ = entity.setSynced(&current);
+                }
 
                 return true;
             }
@@ -204,8 +209,11 @@ impl EntityBehavior for Moa
             {
                 current.m_sitting = !current.m_sitting;
 
-                let _ = entity.setSynced(&current);
-                let _ = player.setHeld(Some(ItemStack { damage: held.damage + 2, ..held.clone() }));
+                if owned
+                {
+                    let _ = entity.setSynced(&current);
+                    let _ = player.setHeld(Some(ItemStack { damage: held.damage + 2, ..held.clone() }));
+                }
 
                 return true;
             }
@@ -226,14 +234,17 @@ impl EntityBehavior for Moa
 
             current.m_saddled = true;
 
-            let _ = entity.setSynced(&current);
-            let left: i32 = held.count - 1;
-            let _ = player.setHeld((left > 0).then_some(ItemStack { count: left, ..held }));
+            if owned
+            {
+                let _ = entity.setSynced(&current);
+                let left: i32 = held.count - 1;
+                let _ = player.setHeld((left > 0).then_some(ItemStack { count: left, ..held }));
+            }
 
             return true;
         }
 
-        if entity.rider().is_none() && entity.world.isAuthority()
+        if entity.rider().is_none() && owned
         {
             let _ = Entity { world: entity.world, id: player.id }.mount(Some(entity.id));
         }

@@ -108,7 +108,7 @@ impl EntityBehavior for Aerwhale
     {
         entity.setField(EntityField::FireTicks, 0.0);
 
-        if info.pos[1] < course::DESPAWN_Y
+        if info.pos[1] < course::DESPAWN_Y && entity.world.isAuthority()
         {
             entity.kill();
         }

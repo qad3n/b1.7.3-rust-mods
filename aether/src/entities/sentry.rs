@@ -221,6 +221,7 @@ impl EntityBehavior for Sentry
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
         if let Some(attacker) = source
+            && entity.world.isAuthority()
         {
             if let Err(error) = SEARCHES.update(entity, |search| search.m_target = Some(attacker))
             {

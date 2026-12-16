@@ -111,6 +111,11 @@ impl BlockBehavior for Stairs
 {
     fn onPlacedBy(&self, ctx: &mut BlockCtx, entity: Entity)
     {
+        if !ctx.isAuthority()
+        {
+            return;
+        }
+
         names::setProperty(ctx, state::FACING, state::QUARTERS[quarter(entity)]);
     }
 }
