@@ -20,6 +20,9 @@ Build: `./build.sh`. Test: `../../tools/modport/test.sh deploy ports/discs`, the
 - Look: a new burned disc takes damage 1 to 9, picked from its song hash, and `icon` draws that record's sprite, so it
   looks like a crafted record. Discs burned before this keep damage 0 and the burned disc sprite. They still play,
   eject and wipe. The wipe recipe takes any damage.
+- Name: a burned disc shows its song title as its name in the hotbar and the tooltip. `ItemBehavior::name` reads the
+  `discs:song` component through `StackRef::Hooked`. The component is registered as synced, so a multiplayer client
+  names the disc too. A disc without a title keeps the item name. The damage 1 to 9 look is unchanged.
 
 ## Open items
 

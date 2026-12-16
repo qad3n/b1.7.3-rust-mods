@@ -157,6 +157,13 @@ impl ItemBehavior for BurnedDisc
             };
         itemSlot(&sprite).unwrap_or(0)
     }
+
+    // the song title names the disc and a disc without one keeps the item name
+    fn name(&self, _stack: ItemStack) -> Option<String>
+    {
+        let burned: Burned = stackComponent(StackRef::Hooked, SONG);
+        (!burned.title.is_empty()).then_some(burned.title)
+    }
 }
 
 // the same song always gets the same record look
@@ -404,6 +411,9 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         Setting::int(config::MEGABYTES, config::DEFAULT_MEGABYTES, 1..=config::MOST_MEGABYTES)
             .label("Largest Song (MB)"),
     ])?;
+
+    // synced so a multiplayer client can name the disc by its song
+    ctx.components().register(SONG, true)?;
 
     ctx.items()
         .register(BLANK, ItemSpecBuilder::new().texture("discs:item/blank_disc").maxStack(1).behavior(BlankDisc))?;
