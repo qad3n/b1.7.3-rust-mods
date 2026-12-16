@@ -57,26 +57,6 @@ mod art
 const LABELS: [(&str, i32, i32); 5] =
     [("Prev.", 16, 160), ("Next", 218, 160), ("Book", 32, -5), ("of Lore:", 24, 4), ("Item :", 75, 0)];
 
-// AetherLore.getLoreEntryKey reads the 1.7.10 unlocalized names, which differ from this port's registry names
-const LORE_KEYS: [(&str, &str); 16] = [
-    ("golden_dart", "dart_golden"),
-    ("poison_dart", "dart_poison"),
-    ("enchanted_dart", "dart_enchanted"),
-    ("golden_dart_shooter", "dart_shooter_golden"),
-    ("poison_dart_shooter", "dart_shooter_poison"),
-    ("enchanted_dart_shooter", "dart_shooter_enchanted"),
-    ("blue_gummy_swet", "gummy_swet_blue"),
-    ("golden_gummy_swet", "gummy_swet_golden"),
-    ("skyroot_bucket", "skyroot_bucket_empty"),
-    ("skyroot_water_bucket", "skyroot_bucket_water"),
-    ("skyroot_poison_bucket", "skyroot_bucket_poison"),
-    ("skyroot_remedy_bucket", "skyroot_bucket_remedy"),
-    ("skyroot_milk_bucket", "skyroot_bucket_milk"),
-    ("bronze_key", "dungeon_key_bronze"),
-    ("silver_key", "dungeon_key_silver"),
-    ("golden_key", "dungeon_key_golden"),
-];
-
 const LOOT_COLOR: &str = "\u{a7}a";
 const COMMON_COLOR: &str = "\u{a7}f";
 
@@ -92,9 +72,8 @@ fn loreKey(stack: &ItemStack) -> String
         return format!("lore.minecraft.{}", id.path());
     }
 
-    let path: &str = id.path();
-    let key: &str = LORE_KEYS.iter().find(|(name, _)| *name == path).map_or(path, |(_, key)| key);
-    format!("aether.lore.{key}")
+    // assets.toml renames the source's lore keys to the registry names
+    format!("aether.lore.{}", id.path())
 }
 
 // FontRenderer.listFormattedStringToWidth: words fill a line up to the width, a word too long for any line is cut

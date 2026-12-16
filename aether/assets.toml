@@ -83,12 +83,60 @@ parts = [
 ]
 
 # block and item names, screen text, boss titles and book of lore entries under the port's namespace
+# the first rule a key matches wins so the renames from the source's keys to the registry names come first
 [[lang]]
 from = "assets/aether_legacy/lang/en_US.lang"
 rules = [
+    { from = "item.dart_golden.", to = "item.aether.golden_dart." },
+    { from = "lore.aether_legacy.dart_golden", to = "aether.lore.golden_dart" },
+    { from = "item.dart_poison.", to = "item.aether.poison_dart." },
+    { from = "lore.aether_legacy.dart_poison", to = "aether.lore.poison_dart" },
+    { from = "item.dart_enchanted.", to = "item.aether.enchanted_dart." },
+    { from = "lore.aether_legacy.dart_enchanted", to = "aether.lore.enchanted_dart" },
+    { from = "item.dart_shooter_golden.", to = "item.aether.golden_dart_shooter." },
+    { from = "lore.aether_legacy.dart_shooter_golden", to = "aether.lore.golden_dart_shooter" },
+    { from = "item.dart_shooter_poison.", to = "item.aether.poison_dart_shooter." },
+    { from = "lore.aether_legacy.dart_shooter_poison", to = "aether.lore.poison_dart_shooter" },
+    { from = "item.dart_shooter_enchanted.", to = "item.aether.enchanted_dart_shooter." },
+    { from = "lore.aether_legacy.dart_shooter_enchanted", to = "aether.lore.enchanted_dart_shooter" },
+    { from = "item.gummy_swet_blue.", to = "item.aether.blue_gummy_swet." },
+    { from = "lore.aether_legacy.gummy_swet_blue", to = "aether.lore.blue_gummy_swet" },
+    { from = "item.gummy_swet_golden.", to = "item.aether.golden_gummy_swet." },
+    { from = "lore.aether_legacy.gummy_swet_golden", to = "aether.lore.golden_gummy_swet" },
+    { from = "item.skyroot_bucket_empty.", to = "item.aether.skyroot_bucket." },
+    { from = "lore.aether_legacy.skyroot_bucket_empty", to = "aether.lore.skyroot_bucket" },
+    { from = "item.skyroot_bucket_water.", to = "item.aether.skyroot_water_bucket." },
+    { from = "lore.aether_legacy.skyroot_bucket_water", to = "aether.lore.skyroot_water_bucket" },
+    { from = "item.skyroot_bucket_poison.", to = "item.aether.skyroot_poison_bucket." },
+    { from = "lore.aether_legacy.skyroot_bucket_poison", to = "aether.lore.skyroot_poison_bucket" },
+    { from = "item.skyroot_bucket_remedy.", to = "item.aether.skyroot_remedy_bucket." },
+    { from = "lore.aether_legacy.skyroot_bucket_remedy", to = "aether.lore.skyroot_remedy_bucket" },
+    { from = "item.skyroot_bucket_milk.", to = "item.aether.skyroot_milk_bucket." },
+    { from = "lore.aether_legacy.skyroot_bucket_milk", to = "aether.lore.skyroot_milk_bucket" },
+    { from = "item.dungeon_key_bronze.", to = "item.aether.bronze_key." },
+    { from = "lore.aether_legacy.dungeon_key_bronze", to = "aether.lore.bronze_key" },
+    { from = "item.dungeon_key_silver.", to = "item.aether.silver_key." },
+    { from = "lore.aether_legacy.dungeon_key_silver", to = "aether.lore.silver_key" },
+    { from = "item.dungeon_key_golden.", to = "item.aether.golden_key." },
+    { from = "lore.aether_legacy.dungeon_key_golden", to = "aether.lore.golden_key" },
+    { from = "skyroot_slab.", to = "tile.aether.skyroot_slab." },
+    { from = "carved_slab.", to = "tile.aether.carved_slab." },
+    { from = "angelic_slab.", to = "tile.aether.angelic_slab." },
+    { from = "hellfire_slab.", to = "tile.aether.hellfire_slab." },
+    { from = "holystone_slab.", to = "tile.aether.holystone_slab." },
+    { from = "mossy_holystone_slab.", to = "tile.aether.mossy_holystone_slab." },
+    { from = "holystone_brick_slab.", to = "tile.aether.holystone_brick_slab." },
+    { from = "aerogel_slab.", to = "tile.aether.aerogel_slab." },
     { from = "tile.", to = "tile.aether." },
     { from = "item.", to = "item.aether." },
     { from = "gui.", to = "aether.gui." },
     { from = "title.aether_legacy.", to = "aether.title.", cut = ".name" },
     { from = "lore.aether_legacy.", to = "aether.lore." },
+]
+
+# the opened treasure chest is its own block here and the source names it like the locked one
+[[lang]]
+from = "assets/aether_legacy/lang/en_US.lang"
+rules = [
+    { from = "tile.treasure_chest.", to = "tile.aether.unlocked_treasure_chest." },
 ]

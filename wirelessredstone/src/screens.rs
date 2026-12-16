@@ -314,7 +314,13 @@ impl Screen for FrequencyScreen
 // the stack can leave the hand while the screen is open so an empty hand reads as frequency 0
 fn heldFreq() -> i32
 {
-    localPlayer().map_or(0, |player| stackComponent::<i32>(StackRef::Held { player: player.id }, items::FREQ))
+    let Some(player) = localPlayer().filter(|player| player.held().is_some())
+    else
+    {
+        return 0;
+    };
+
+    stackComponent::<i32>(StackRef::Held { player: player.id }, items::FREQ)
 }
 
 // GuiRedstoneWirelessRemote and GuiRedstoneWirelessTriangulator, the frequency of the held stack

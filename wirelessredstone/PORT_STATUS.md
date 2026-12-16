@@ -139,6 +139,9 @@ Not run: multiplayer with two players, crafting in a table, a texture pack repla
   sends the change to multiplayer clients.
 - Pulse closed the remote gui from inside its own mouse callback; the host reentered the screen with `Close` and the
   wasm trapped (`panic_already_borrowed`), which killed the mod. The close waits for the next client tick now.
+- Dropping the remote or triangulator with its gui open logged `no stack at Held` every frame: the gui read the
+  frequency from the hand without checking it held anything. An empty hand now reads as frequency 0. The server
+  paths and the triangulator needle already checked the hand, and the sniffer reads no stack.
 
 ## Loader API 1.48 to 1.55 (registries and data pass, 2026-11-11)
 
