@@ -1,8 +1,12 @@
 use b173_api::prelude::*;
+use b173_api::world::itemSlot;
 use std::cell::Cell;
 
 const BLANK: &str = "blank_disc";
 const BURNED: &str = "burned_disc";
+const BURNED_SPRITE: &str = "discs:item/burned_disc";
+// recipe stack damage that takes every damage value of an item
+const ANY_DAMAGE: i32 = -1;
 const SCREEN: &str = "burn";
 const BURN: &str = "burn";
 const PLAY: &str = "play";
@@ -141,6 +145,28 @@ impl ItemBehavior for BurnedDisc
 
         Use::Done(None)
     }
+
+    // damage one to nine picks a record look and discs burned before that keep damage zero and their own look
+    fn icon(&self, damage: i32) -> i32
+    {
+        let sprite: String =
+            match usize::try_from(damage.saturating_sub(1)).ok().and_then(|index| super::DISCS.get(index))
+            {
+                Some(disc) => super::sprite(disc),
+                None => BURNED_SPRITE.to_owned(),
+            };
+        itemSlot(&sprite).unwrap_or(0)
+    }
+}
+
+// the same song always gets the same record look
+fn look(hash: &str) -> i32
+{
+    const STEP: u32 = 31;
+
+    let mixed: u32 = hash.bytes().fold(0, |sum, byte| sum.wrapping_mul(STEP).wrapping_add(u32::from(byte)));
+    let looks: u32 = super::DISCS.len() as u32;
+    (mixed % looks) as i32 + 1
 }
 
 #[derive(Default)]
@@ -350,8 +376,9 @@ fn finish(player: Player, info: MediaInfo)
 
     let burned: Burned = Burned { hash: info.hash, title: info.title, seconds: info.seconds };
     let title: String = burned.title.clone();
+    let disc: ItemStack = ItemStack::of(BURNED, 1).withDamage(look(&burned.hash));
     let written: Result<()> = player
-        .setSlot(slot, Some(ItemStack::of(BURNED, 1)))
+        .setSlot(slot, Some(disc))
         .and_then(|()| setStackComponent(StackRef::Inventory { player: player.id, slot }, SONG, &burned));
 
     match written
@@ -382,7 +409,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         .register(BLANK, ItemSpecBuilder::new().texture("discs:item/blank_disc").maxStack(1).behavior(BlankDisc))?;
     ctx.items().register(
         BURNED,
-        ItemSpecBuilder::new().texture("discs:item/burned_disc").maxStack(1).tag(super::DISC_TAG).behavior(BurnedDisc),
+        ItemSpecBuilder::new().texture(BURNED_SPRITE).maxStack(1).tag(super::DISC_TAG).behavior(BurnedDisc),
     )?;
 
     ctx.recipes()
@@ -391,8 +418,12 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         .key('C', "minecraft:coal")
         .key('F', "minecraft:flint")
         .build()?;
-    // a burned disc wipes back to blank
-    ctx.recipes().shapeless("wipe_disc", ItemStack::of(BLANK, 1), &[ItemStack::of(BURNED, 1)])?;
+    // a burned disc of any look wipes back to blank
+    ctx.recipes().shapeless(
+        "wipe_disc",
+        ItemStack::of(BLANK, 1),
+        &[ItemStack::of(BURNED, 1).withDamage(ANY_DAMAGE)],
+    )?;
 
     ctx.screens().register(SCREEN, ScreenBuilder::new("", layout::WIDTH, layout::HEIGHT), BurnScreen::default())?;
     ctx.channels().register::<String>(BURN, Direction::ToServer, requested)?;

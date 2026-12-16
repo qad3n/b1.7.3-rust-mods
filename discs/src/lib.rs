@@ -16,16 +16,16 @@ fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
     for disc in DISCS
     {
-        let spec: ItemSpecBuilder = ItemSpecBuilder::new()
-            .texture(&format!("discs:item/record_{disc}"))
-            .tag(DISC_TAG)
-            .record(disc, &format!("C418 - {disc}"));
+        let spec: ItemSpecBuilder =
+            ItemSpecBuilder::new().texture(&sprite(disc)).tag(DISC_TAG).record(disc, &format!("C418 - {disc}"));
         ctx.items().register(&format!("record_{disc}"), spec)?;
     }
 
     creeper(ctx)?;
     blank::register(ctx)
 }
+
+pub(crate) fn sprite(disc: &str) -> String { format!("discs:item/record_{disc}") }
 
 fn skeleton(query: &LootQuery) -> bool
 {
