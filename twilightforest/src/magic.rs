@@ -58,7 +58,10 @@ fn transformation(world: World, pos: BlockPos)
 
     let (x, z): (i32, i32) = (pos.x + dx, pos.z + dz);
     let inside: bool = f64::from(dx).hypot(f64::from(dz)) < f64::from(reach);
-    if !inside || biomes::biomeAt(world, BlockPos::new(x, pos.y, z)) == Biome::EnchantedForest
+
+    // a beta overworld column keeps no biome of its own so only the forest's columns can turn
+    let turnable: bool = inside && crate::world::isTwilight(world);
+    if !turnable || biomes::biomeAt(world, BlockPos::new(x, pos.y, z)) == Biome::EnchantedForest
     {
         return;
     }

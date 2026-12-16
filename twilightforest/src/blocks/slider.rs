@@ -138,6 +138,11 @@ impl BlockBehavior for Slider
     // BlockRotatedPillar.onBlockPlaced lays the pillar along the clicked face's axis
     fn onPlaced(&self, ctx: &mut BlockCtx, face: i32)
     {
+        if !ctx.isAuthority()
+        {
+            return;
+        }
+
         let axis: usize = match Face::fromIndex(face)
         {
             Some(Face::North | Face::South) => 2,

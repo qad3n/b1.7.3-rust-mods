@@ -259,7 +259,7 @@ impl BlockBehavior for AuroraTint
 {
     fn onAdded(&self, ctx: &mut BlockCtx)
     {
-        if !self.m_pale
+        if !self.m_pale && ctx.isAuthority()
         {
             let pos: BlockPos = ctx.pos();
             let phase: i32 = (pos.x + pos.z).abs() % aurora::PHASES;
@@ -360,6 +360,11 @@ impl BlockBehavior for Shield
     // BlockTFShield.onBlockPlacedBy, the inside faces the player that set it
     fn onPlacedBy(&self, ctx: &mut BlockCtx, entity: Entity)
     {
+        if !ctx.isAuthority()
+        {
+            return;
+        }
+
         let Some(info) = entity.info()
         else
         {

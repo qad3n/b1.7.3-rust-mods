@@ -162,7 +162,8 @@ Assets: never committed, `assets.toml` builds them from the player's jar in `mod
   the enchanted forest (loader api 1.16 biome overrides, saved and synced).
 - Loader api 1.13 and 1.14 features: castle runes glow a pixel off castle brick (RenderBlockTFCastleMagic), giant
   blocks show a quarter of a quarter of the vanilla face (GiantBlockIcon), nagastone heads and bodies refit to their
-  neighbors with every source shape, sprite and turn (BlockTFNagastone, RenderBlockTFNagastone), the stronghold
+  neighbors with every source shape, sprite and turn (BlockTFNagastone, RenderBlockTFNagastone; an unchanged
+  shape is not rewritten, as 1.7 skips the notify, so touching heads no longer refit each other forever), the stronghold
   shield is dug only from its inside face at the player's stone speed, a used trophy pedestal cannot be broken.
 - Loader api 1.12 features: TwilightForestSeed seeds the dimension (WorldProviderTwilightForest.getSeed), the
   ur-ghast's tantrum storms the overworld for 6000 ticks, the hydra dies over 200 ticks with a head falling every
@@ -425,6 +426,7 @@ Not converted, and why:
 - TFClientProxy.spawnParticle classes are loader mod particles (api 1.24, `particles.rs`): a beta particle recolored, resized, retimed or weighted toward each EntityFX; their own textures and animated fading are not reproduced.
 - The tree of transformation's enchanted forest columns color grass and leaves and steer loader spawning, but the
   port's own biome lookups (biome locks, its spawn lists) still read the generated biome; the SDK has no biome query.
+  Outside the forest the tree only chimes: a beta overworld column has no stored biome to turn (1.7 rewrites it).
 - Death tome uses the 1.7 enchanting book texture, which beta and the jar do not have.
 - Structure warnings from the translated Java (unused locals, never read assignments) are still to be cleaned.
 - The stronghold shields from StructureTFMajorFeatureStart.addShieldFor are unused in 2.4.3 and not ported.

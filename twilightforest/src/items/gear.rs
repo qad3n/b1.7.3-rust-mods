@@ -408,7 +408,10 @@ impl ItemBehavior for Shatter
             world.playSound(info.pos, "random.glass", 1.0, 0.5);
         }
 
-        let _ = Player { id: attacker }.damageHeld(GLASS.m_uses + 1);
+        if world.isAuthority()
+        {
+            let _ = Player { id: attacker }.damageHeld(GLASS.m_uses + 1);
+        }
 
         false
     }

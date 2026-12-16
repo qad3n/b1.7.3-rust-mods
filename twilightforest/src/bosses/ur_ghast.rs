@@ -694,7 +694,7 @@ impl EntityBehavior for UrGhast
     {
         let world: World = entity.world;
         // the tantrum drips are each client's own
-        if world.isAuthority() || !shown::<Shown>(entity).m_tantrum
+        if !isClient() || !shown::<Shown>(entity).m_tantrum
         {
             return;
         }
@@ -728,6 +728,11 @@ impl EntityBehavior for UrGhast
         {
             amount
         };
+        if !world.isAuthority()
+        {
+            return Some(dealt);
+        }
+
         brain.m_untilPhase -= dealt;
         if brain.m_untilPhase <= 0
         {

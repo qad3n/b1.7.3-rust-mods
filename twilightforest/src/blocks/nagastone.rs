@@ -133,7 +133,19 @@ pub(crate) fn sourceState(source: i32) -> (&'static str, &'static str, &'static 
 
 fn setSource(ctx: &BlockCtx, source: i32)
 {
+    if !ctx.isAuthority()
+    {
+        return;
+    }
+
     let (_, property, value): (&str, &str, &str) = sourceState(source);
+
+    // beta notifies neighbours even for an unchanged state so two touching heads would refit each other forever
+    if ctx.stateAt().is_some_and(|state| state.get(property) == Some(value))
+    {
+        return;
+    }
+
     if let Err(error) = ctx.world().setProperty(ctx.pos(), property, value)
     {
         warn(&format!("nagastone at {:?}: {}", ctx.pos(), error.0));

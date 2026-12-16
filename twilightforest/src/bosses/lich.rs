@@ -428,6 +428,11 @@ impl EntityBehavior for TwilightLich
         {
             world.playSound(at, "random.break", 1.0, pitch);
 
+            if !world.isAuthority()
+            {
+                return None;
+            }
+
             if source.is_some() && amount > lich::SHIELD_CRACK
             {
                 lich.m_shield -= 1;

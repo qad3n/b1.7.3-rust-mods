@@ -476,6 +476,11 @@ impl BlockBehavior for MagicCore
 
     fn onActivated(&self, ctx: &mut BlockCtx, _player: Player) -> bool
     {
+        if !ctx.isAuthority()
+        {
+            return true;
+        }
+
         let Some(state) = ctx.stateAt()
         else
         {
@@ -488,7 +493,7 @@ impl BlockBehavior for MagicCore
             warn(&format!("magic core at {:?}: {}", ctx.pos(), error.0));
         }
 
-        if stopped && ctx.isAuthority()
+        if stopped
         {
             let _ = ctx.world().scheduleTick(ctx.pos(), ctx.block(), CORE_INTERVAL);
         }

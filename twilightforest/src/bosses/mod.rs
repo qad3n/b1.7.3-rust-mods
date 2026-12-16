@@ -144,6 +144,13 @@ pub(crate) struct Synced<T>
     pub m_shown: T,
 }
 
+// the bar alone out of any boss's synced slot, the named form skips the boss's own shown state
+#[derive(Deserialize, Default)]
+struct Barred
+{
+    m_bar: BossBar,
+}
+
 pub(crate) fn bar(entity: Entity, name: &str, info: &EntityInfo) -> BossBar
 {
     BossBar
@@ -187,8 +194,7 @@ fn drawBar(draw: &mut Draw, width: i32)
     {
         other.kind.as_ref().filter(|kind| kind.namespace() == "twilightforest" && BARRED.contains(&kind.path()))?;
 
-        // postcard ignores trailing bytes so the bar decodes without the boss's own shown state
-        let shown: BossBar = Entity { world, id: other.id }.synced::<Synced<()>>().m_bar;
+        let shown: BossBar = Entity { world, id: other.id }.synced::<Barred>().m_bar;
         (shown.m_maxHealth > 0 && shown.m_health > 0).then_some(shown)
     });
     let Some(shown) = found
@@ -224,6 +230,11 @@ fn featureCenter(world: World, at: [f64; 3]) -> [i32; 2]
 
 pub(crate) fn conquer(world: World, at: [f64; 3])
 {
+    if !world.isAuthority()
+    {
+        return;
+    }
+
     let center: [i32; 2] = featureCenter(world, at);
     let mut conquered: Conquered = worldData(CONQUERED);
     if !conquered.m_centers.contains(&center)
