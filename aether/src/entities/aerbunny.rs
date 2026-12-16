@@ -196,6 +196,8 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             drops: Some(vec![drop("minecraft:string", [1, 1])]),
             sounds: sounds("", "aether.aemob.aerbunny.hurt", "aether.aemob.aerbunny.death"),
             model: Some(EntityModelSpec { shadow: 0.3, ..model::model() }),
+            // the pose puffs and leans the bunny by its rise and fall
+            send_velocity: Some(true),
             ..EntitySpec::default()
         },
         Some(std::rc::Rc::new(Aerbunny)),

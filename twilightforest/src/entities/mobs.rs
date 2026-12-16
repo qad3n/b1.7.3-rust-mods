@@ -1603,6 +1603,8 @@ fn registerMob(ctx: &mut RegisterCtx, mob: &'static Mob) -> Result<()>
             sounds,
             model: Some(EntityModelSpec { shadow: mob.m_shadow, ..wornModel(mob) }),
             spawn: super::spawns::creatureSpawn(mob),
+            // a client kicks up the golem's dust only while it walks
+            send_velocity: matches!(mob.m_aura, Aura::Golem).then_some(true),
             ..EntitySpec::default()
         },
         Some(Rc::new(Posed { m_mob: mob })),
