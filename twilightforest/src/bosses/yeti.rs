@@ -407,7 +407,7 @@ fn think(entity: Entity, info: &EntityInfo, brain: &mut Brain)
 fn effects(entity: Entity, info: &EntityInfo)
 {
     // drawn by each client itself, the loader would echo server particles to them
-    if entity.world.isAuthority()
+    if !isClient()
     {
         return;
     }
@@ -712,7 +712,7 @@ impl EntityBehavior for FallingIce
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
-        if !world.isAuthority()
+        if isClient()
         {
             for _ in 0..2
             {
@@ -724,7 +724,9 @@ impl EntityBehavior for FallingIce
                     [0.0, -1.0, 0.0],
                 );
             }
-
+        }
+        if !world.isAuthority()
+        {
             return;
         }
 

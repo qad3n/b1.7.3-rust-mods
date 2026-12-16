@@ -289,23 +289,28 @@ impl ItemBehavior for PeacockFan
         {
             Self::gust(world, player, &info);
         }
-        else if world.isAuthority()
-        {
-            Self::fan(world, &info);
-            wearHeld(player, 1);
-        }
         else
         {
-            let (low, high): ([i32; 3], [i32; 3]) = eyeBox(&info);
-            let aim: [f64; 3] = look(info.yaw, info.pitch);
-            let puffs: i32 = 30;
-            for _ in 0..puffs
+            if world.isAuthority()
             {
-                let at: [f64; 3] = [0, 1, 2].map(|axis|
+                Self::fan(world, &info);
+                wearHeld(player, 1);
+            }
+
+            if isClient()
+            {
+                let (low, high): ([i32; 3], [i32; 3]) = eyeBox(&info);
+                let aim: [f64; 3] = look(info.yaw, info.pitch);
+                let puffs: i32 = 30;
+                for _ in 0..puffs
                 {
-                    f64::from(low[axis]) + f64::from(crate::math::fraction(world)) * f64::from(high[axis] - low[axis])
-                });
-                world.particle("explode", at, aim);
+                    let at: [f64; 3] = [0, 1, 2].map(|axis|
+                    {
+                        f64::from(low[axis])
+                            + f64::from(crate::math::fraction(world)) * f64::from(high[axis] - low[axis])
+                    });
+                    world.particle("explode", at, aim);
+                }
             }
         }
         let volume: f32 = 1.0 + crate::math::fraction(world);

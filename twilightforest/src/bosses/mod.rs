@@ -197,7 +197,9 @@ fn drawBar(draw: &mut Draw, width: i32)
 
     draw.centered(width / 2, hud::TITLE_Y, &shown.m_name, hud::TITLE);
     draw.rect(left, hud::TOP, hud::WIDTH, hud::HEIGHT, hud::BACK);
-    draw.rect(left, hud::TOP, shown.m_health * hud::WIDTH / shown.m_maxHealth.max(1), hud::HEIGHT, hud::FILL);
+    // a boss healed or synced past its max would draw the fill beyond the bar
+    let health: i32 = shown.m_health.clamp(0, shown.m_maxHealth.max(0));
+    draw.rect(left, hud::TOP, health * hud::WIDTH / shown.m_maxHealth.max(1), hud::HEIGHT, hud::FILL);
 }
 
 // ChunkProviderTwilightForest.setStructureConquered, kept as the feature centers whose boss is beaten

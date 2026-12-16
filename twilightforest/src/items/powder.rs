@@ -45,7 +45,7 @@ impl ItemBehavior for Powder
             return Use::Pass;
         };
 
-        if world.isAuthority()
+        if !isClient()
         {
             return Use::Pass;
         }
@@ -95,7 +95,9 @@ impl ItemBehavior for Powder
             return;
         };
 
-        for _ in 0..30
+        // the burst is drawn by each client since the item use runs on both sides
+        let bursts: i32 = if isClient() { 30 } else { 0 };
+        for _ in 0..bursts
         {
             let jitter = || f64::from(crate::math::fraction(world) - 0.5);
             crate::particles::spawn(

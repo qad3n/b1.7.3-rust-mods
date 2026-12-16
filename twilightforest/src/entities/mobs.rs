@@ -1385,7 +1385,7 @@ impl EntityBehavior for Posed
             }
         }
 
-        if !entity.world.isAuthority()
+        if isClient()
         {
             give(self.m_mob, entity, info);
         }

@@ -16,7 +16,7 @@ use b173_api::prelude::*;
 
 pub(crate) const MINI_GHAST: &str = "twilightforest:mini_ghast";
 pub(crate) const TOWER_GHAST: &str = "twilightforest:tower_ghast";
-pub(crate) const PENGUIN: &str = "twilightforest:penguin";
+pub(crate) const PENGUIN: &str = "twilightforest:glacier_penguin";
 pub(crate) const RAVEN: &str = "twilightforest:forest_raven";
 pub(crate) const SKELETON_DRUID: &str = "twilightforest:skeleton_druid";
 pub(crate) const SWARM_SPIDER: &str = "twilightforest:swarm_spider";

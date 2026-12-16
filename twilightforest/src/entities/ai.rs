@@ -472,10 +472,9 @@ pub(crate) fn tick(ai: Ai, entity: Entity, info: &EntityInfo)
 
     // the breath's puffs are each client's own
     if let Ai::Breather(breath) = ai
-        && !entity.world.isAuthority()
+        && isClient()
     {
         super::breath::puff(entity, info, breath);
-        return;
     }
 
     if !entity.world.isAuthority()

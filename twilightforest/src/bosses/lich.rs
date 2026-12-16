@@ -362,9 +362,12 @@ impl EntityBehavior for TwilightLich
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
-        if !world.isAuthority()
+        if isClient()
         {
             sparkle(entity, info);
+        }
+        if !world.isAuthority()
+        {
             return;
         }
 

@@ -251,13 +251,12 @@ impl EntityBehavior for Ram
         let done: bool = fleece.m_colors == ALL_COLORS && !fleece.m_rewarded;
 
         // checkAndAnimateColors runs on the client, the reward on the server
+        if done && isClient()
+        {
+            sparkle(world, info, world.random(COLORS as i32) as usize, tuning::DONE_SPARKS);
+        }
         if !world.isAuthority()
         {
-            if done
-            {
-                sparkle(world, info, world.random(COLORS as i32) as usize, tuning::DONE_SPARKS);
-            }
-
             return;
         }
 

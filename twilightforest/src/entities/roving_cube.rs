@@ -77,9 +77,12 @@ impl EntityBehavior for Cube
     {
         let world: World = entity.world;
         // the sparks are the client's own, as TF draws them on the remote world only
-        if !world.isAuthority()
+        if isClient()
         {
             sparks(world, info);
+        }
+        if !world.isAuthority()
+        {
             return;
         }
 

@@ -1339,9 +1339,12 @@ impl EntityBehavior for Hydra
             return;
         }
 
-        if !world.isAuthority()
+        if isClient()
         {
             deathPuffs(world, info);
+        }
+        if !world.isAuthority()
+        {
             return;
         }
 
@@ -1496,7 +1499,7 @@ impl EntityBehavior for Part
 
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
-        if self.m_head && !entity.world.isAuthority()
+        if self.m_head && isClient()
         {
             mouthParticles(entity.world, info, entity.synced());
         }
@@ -1594,9 +1597,12 @@ impl EntityBehavior for Mortar
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
-        if !world.isAuthority()
+        if isClient()
         {
             world.particle("smoke", info.pos, [0.0; 3]);
+        }
+        if !world.isAuthority()
+        {
             return;
         }
 

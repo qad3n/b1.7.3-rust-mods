@@ -353,7 +353,8 @@ Not converted, and why:
   `ctx.blocks().states` in `blocks/`, `items/`, `bosses/`, `machines.rs`.
 - Tags (`tags.rs`): block tags (soil, logs, leaves, stony, giant blocks, mazestone, plains and cave plants, thorn
   ground), item tags (logs, leaves, planks, saplings, `c:ingots/*`, `c:storage_blocks/knightmetal`, tool and armor
-  tags), entity tags (`armored`, `lich_poppable`, `naga_prey`). Code asks tags, so other mods' content joins.
+  tags), entity tags (`armored`, `lich_poppable`, `naga_prey`, `hunted`, the shared
+  `c:bosses` with every boss and its parts). Code asks tags, so other mods' content joins.
 - Recipes: `ctx.recipes()` (`recipes.rs`), the ore map takes `c:storage_blocks/*` through `shapelessTagged`; the
   uncrafting table reverses whatever `recipeList()` holds, any mod's recipes included.
 - Machines: uncrafting table and cinder furnace in `ctx.machines()` (`machines.rs`); the table refuses any stack with
@@ -420,6 +421,19 @@ Not converted, and why:
 - Cinder furnace: the title sits left like other mod screens instead of centred.
 - A player placed trophy pedestal is never latent (beta block items place the default state).
 - Moss patches puff a gray spore one tick in ten (BlockTFPlant), a recolored smoke since beta has no townaura.
+- Seen-only effects (critter turns and glow, boss and mob particles, trap and jet effects, spawner smoke, shot
+  trails, breath puffs, magic powder and peacock fan bursts) are drawn where `isClient()` holds, so they show in
+  single player and never run on a dedicated server.
+- Single player entry to the twilight forest shows beta's "Building terrain" screen for more than 10 s: beta's
+  `prepareWorld` loads 289 chunks around the player and the forest generates them at about 25 ms each. A dedicated
+  server sends chunks as they generate. By reading, a populated forest chunk made about 20000 block reads and 5000
+  writes, one host call each. Population now reads its loaded 2 by 2 chunk area in 8 by 8 by 8 box reads (api 2.6,
+  `GenWorld::withArea`), about 7000 read calls; writes stay one call each. Not timed yet.
+- Peaceful (api 2.2): boss spawners wait while the world is peaceful, the naga puts its spawner back and leaves, the
+  hydra and its parts stay, and the other bosses are removed as in the source. Difficulty reads follow the source:
+  naga health 120, 200 or 250 set once when it first thinks, hydra head activity and flame tracking on hard, tome and
+  nature bolt lengths. A beta dedicated server always runs at easy, or peaceful with `spawn-monsters=false`, where
+  the bosses then wait for good.
 
 ## Remaining, in order
 

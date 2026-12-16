@@ -196,9 +196,12 @@ fn sweat(entity: Entity, info: &EntityInfo)
 // the sweat is the client's own, the pack habits run where the world is owned
 pub(crate) fn kobold(entity: Entity, info: &EntityInfo)
 {
-    if !entity.world.isAuthority()
+    if isClient()
     {
         sweat(entity, info);
+    }
+    if !entity.world.isAuthority()
+    {
         return;
     }
 
