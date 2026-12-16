@@ -1,5 +1,5 @@
 use super::projectile::{self, POISON_NEEDLE};
-use super::{closestPlayer, creature, onAetherGrass, store};
+use super::{closestPlayer, creature, onAetherGrass, peaceful, store};
 use crate::models::{Program, aechor_plant as model};
 use crate::names::{block, item};
 use b173_api::math::floor;
@@ -113,21 +113,27 @@ impl EntityBehavior for AechorPlant
 
                 if reload == plant::READY && seen
                 {
-                    let [dx, dz] = [player.pos[0] - info.pos[0], player.pos[2] - info.pos[2]];
-                    let flat: f64 = (dx * dx + dz * dz + 0.1).sqrt();
-                    let lift: f64 = 0.1 + flat * 0.5 + (info.pos[1] - player.pos[1]) * 0.25;
-                    let aim: [f64; 3] = [muzzle[0] + dx / flat * 1.5, muzzle[1] + lift, muzzle[2] + dz / flat * 1.5];
+                    // the plant still reloads on peaceful but its needle never leaves
+                    if !peaceful(world)
+                    {
+                        let [dx, dz] = [player.pos[0] - info.pos[0], player.pos[2] - info.pos[2]];
+                        let flat: f64 = (dx * dx + dz * dz + 0.1).sqrt();
+                        let lift: f64 = 0.1 + flat * 0.5 + (info.pos[1] - player.pos[1]) * 0.25;
+                        let aim: [f64; 3] =
+                            [muzzle[0] + dx / flat * 1.5, muzzle[1] + lift, muzzle[2] + dz / flat * 1.5];
 
-                    world.playSound(info.pos, "random.bow", 1.0, 1.2);
-                    projectile::fire(
-                        world,
-                        POISON_NEEDLE,
-                        muzzle,
-                        aim,
-                        plant::SHOT_SPEED + lift * plant::SHOT_LIFT,
-                        1.0,
-                        Some(entity.id),
-                    );
+                        world.playSound(info.pos, "random.bow", 1.0, 1.2);
+                        projectile::fire(
+                            world,
+                            POISON_NEEDLE,
+                            muzzle,
+                            aim,
+                            plant::SHOT_SPEED + lift * plant::SHOT_LIFT,
+                            1.0,
+                            Some(entity.id),
+                        );
+                    }
+
                     reload = plant::RELOAD;
                 }
 

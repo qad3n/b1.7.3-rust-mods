@@ -1,5 +1,5 @@
 use super::projectile::{self, ZEPHYR_SNOWBALL};
-use super::{closestPlayer, monster, onAetherGrass, sounds, store};
+use super::{closestPlayer, monster, onAetherGrass, peaceful, sounds, store};
 use crate::models::{Program, zephyr as model};
 use b173_api::math::{distanceSquared, sub};
 use b173_api::prelude::*;
@@ -58,6 +58,12 @@ impl EntityBehavior for Zephyr
     fn onAi(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
+        if world.isAuthority() && peaceful(world)
+        {
+            entity.kill();
+            return;
+        }
+
         let mut course: Course = COURSES.get(entity);
         let mut motion: [f64; 3] = info.motion;
         let offset: [f64; 3] = sub(course.m_waypoint, info.pos);

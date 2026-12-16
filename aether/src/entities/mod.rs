@@ -25,11 +25,35 @@ mod zephyr;
 use crate::names::block;
 use b173_api::math::{blockOf, distanceSquared};
 use b173_api::prelude::*;
+use std::cell::Cell;
 
 pub(crate) const BIOME: &str = "aether:highlands";
 
 // EntityAetherAnimal.getCanSpawnHere: on aether grass in some light
 const SPAWN_LIGHT: i32 = 9;
+
+// beta's difficulty levels as the options screen and server.properties number them
+pub(crate) mod difficulty
+{
+    pub const PEACEFUL: i32 = 0;
+    pub const EASY: i32 = 1;
+    pub const NORMAL: i32 = 2;
+    pub const HARD: i32 = 3;
+}
+
+// how the EntityItem constructor throws a new item and how long World.spawnItem keeps it from being picked up
+mod toss
+{
+    pub const SIDEWAYS: f64 = 0.2;
+    pub const UP: f64 = 0.2;
+    pub const PICKUP_DELAY: i32 = 10;
+}
+
+thread_local!
+{
+    // a client whose loader cannot mirror the difficulty would warn every tick
+    static UNREAD: Cell<bool> = const { Cell::new(false) };
+}
 
 // writes per-entity state and logs a failed host call since the next tick reads the default
 pub(crate) fn store<T>(state: &EntityState<T>, entity: Entity, value: &T)

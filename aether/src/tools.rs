@@ -40,20 +40,22 @@ impl ItemBehavior for Holystone
     }
 }
 
-// ItemGravititeTool.onItemUse: a block the tool could mine floats up when there is room above it
+// ItemGravititeTool.onItemUse: a block the tool mines at full speed floats up when there is room above it
 struct Gravitite;
 
 #[item_behavior]
 impl ItemBehavior for Gravitite
 {
-    fn onUseOnBlock(&self, world: World, _player: Player, stack: ItemStack, pos: BlockPos, _face: i32) -> Use
+    fn onUseOnBlock(&self, world: World, player: Player, stack: ItemStack, pos: BlockPos, _face: i32) -> Use
     {
         let block: i32 = world.block(pos);
         let info: BlockInfo = World::blockInfo(block);
-        if block == 0
+        let stuck: bool = block == 0
             || info.hardness < 0.0
             || !world.isAir(pos.offset(0, 1, 0))
-            || !world.tileData::<Vec<u8>>(pos).is_empty()
+            || world.hasTile(pos)
+            || !player.toolEffective(block);
+        if stuck
         {
             return Use::Pass;
         }

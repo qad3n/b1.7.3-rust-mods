@@ -1,7 +1,7 @@
 use super::{BossBar, Home, TRAPDOOR_HIGH_X, TRAPDOOR_LOW_X, freeBox, say, trapdoors};
 use crate::entities::crystal::{self, Kind};
 use crate::entities::valkyrie::{self, AIR_SINAGE, GROUND_SINAGE, valkyriePose};
-use crate::entities::{fraction, store};
+use crate::entities::{fraction, peaceful, store};
 use crate::models::Phases;
 use crate::names::item::VICTORY_MEDAL;
 use crate::names::{AIR, Pick, handle, holds};
@@ -324,7 +324,13 @@ impl EntityBehavior for ValkyrieQueen
         valkyrie::glide(entity, info, &mut thinking.m_lastMotionY);
         state.m_bar.m_health = entity.field(EntityField::Health) as i32;
 
-        if state.m_ready
+        if state.m_ready && peaceful(world)
+        {
+            // the source keeps the hall sealed with nobody to fight so the door opens until the difficulty rises
+            entity.setField(EntityField::TargetId, -1.0);
+            unlockDoor(world, hall(entity));
+        }
+        else if state.m_ready
         {
             entity.setField(EntityField::MoveSpeed, queen::SPEED);
             sealEntrances(world, hall(entity));
@@ -396,6 +402,13 @@ impl EntityBehavior for ValkyrieQueen
         }
 
         let player: Player = Player { id: attacker.id };
+        if peaceful(world)
+        {
+            poof(world, entity.info()?.pos);
+            chat(entity, player, "gui.queen.peaceful");
+            return None;
+        }
+
         let mut state: Sync = sync(entity);
         if !state.m_ready
         {
@@ -488,7 +501,8 @@ fn challenge(message: Challenge, player: Player)
         player.slot(message.m_slot).is_some_and(|stack| stack.item.is(VICTORY_MEDAL) && stack.count >= queen::MEDALS);
     let boss: Entity = Entity { world, id: message.m_queen };
     let isQueen: bool = boss.info().and_then(|queen| queen.kind).is_some_and(|kind| kind.path() == NAME);
-    if !paid || !isQueen
+    let refused: bool = !paid || !isQueen || peaceful(world);
+    if refused
     {
         return;
     }
@@ -500,6 +514,8 @@ fn challenge(message: Challenge, player: Player)
 
     let _ = boss.setSynced(&state);
 }
+
+fn localWorld() -> World { World { dimension: localPlayer().and_then(Player::info).map_or(0, |info| info.world) } }
 
 mod dialog
 {
@@ -567,14 +583,7 @@ impl Dialogue
 {
     fn title(&self) -> String
     {
-        let name: String = Entity
-        {
-            world: World { dimension: localPlayer().and_then(Player::info).map_or(0, |info| info.world) },
-            id: self.m_queen,
-        }
-        .synced::<Sync>()
-        .m_bar
-        .m_name;
+        let name: String = Entity { world: localWorld(), id: self.m_queen }.synced::<Sync>().m_bar.m_name;
         format!("[{}{name}{}]", dialog::NAME_COLOR, dialog::RESET)
     }
 
@@ -647,6 +656,7 @@ impl Dialogue
             }
 
             (Stage::Greeting, _) => self.finish("gui.queen.answer.2"),
+            (Stage::Medals, 0) if peaceful(localWorld()) => self.finish("gui.queen.peaceful"),
             (Stage::Medals, 0) => match self.m_medalSlot
             {
                 Some(slot) =>
@@ -733,7 +743,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         NAME,
         EntitySpec
         {
-            template: Identifier::parse("minecraft:neutral_monster").ok(),
+            template: Identifier::parse("minecraft:lasting_neutral_monster").ok(),
             texture: Some(TEXTURE.to_owned()),
             health: Some(queen::HEALTH),
             speed: Some(0.0),

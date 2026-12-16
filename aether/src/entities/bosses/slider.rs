@@ -417,7 +417,12 @@ fn crushEntities(entity: Entity, info: &EntityInfo, state: &mut Sync, motion: &m
         .filter(|other| other.id != entity.id && other.health.is_some())
     {
         let hit: Entity = Entity { world: entity.world, id: other.id };
-        if !crate::damage::hit(hit, slide::CRUSH, Some(entity.id), crate::damage::kind::MOB)
+        if !crate::damage::hit(
+            hit,
+            crate::damage::scaled(&other, slide::CRUSH),
+            Some(entity.id),
+            crate::damage::kind::MOB,
+        )
         {
             continue;
         }

@@ -1,4 +1,4 @@
-use super::{fraction, store};
+use super::{fraction, peaceful, store};
 use crate::models::{DEGREES_PER_RADIAN, Phases, Program, WALK_RATE, valkyrie as model};
 use crate::names::item::VICTORY_MEDAL;
 use b173_api::math;
@@ -164,6 +164,11 @@ impl EntityBehavior for Valkyrie
             chatItUp(entity, Player { id: goal.id }, "playerdead.");
             entity.setField(EntityField::TargetId, -1.0);
         }
+
+        if target(entity).is_some() && peaceful(entity.world)
+        {
+            entity.setField(EntityField::TargetId, -1.0);
+        }
     }
 
     // EntityValkyrie.interact: turns to the player and talks, prouder words for a pile of medals
@@ -191,11 +196,11 @@ impl EntityBehavior for Valkyrie
         true
     }
 
-    // EntityValkyrie.attackEntityFrom: only players hurt it, anything else is shrugged off and the fire put out
+    // EntityValkyrie.attackEntityFrom: only players hurt it and never on peaceful, anything else is shrugged off and the fire put out
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
         let attacker: Option<EntityInfo> = source.and_then(|id| Entity { world: entity.world, id }.info());
-        let Some(player) = attacker.filter(|attacker| attacker.player.is_some())
+        let Some(player) = attacker.filter(|attacker| attacker.player.is_some() && !peaceful(entity.world))
         else
         {
             entity.setField(EntityField::FireTicks, 0.0);
@@ -373,7 +378,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         NAME,
         EntitySpec
         {
-            template: Identifier::parse("minecraft:neutral_monster").ok(),
+            template: Identifier::parse("minecraft:lasting_neutral_monster").ok(),
             texture: Some(TEXTURE.to_owned()),
             size: Some([0.8, 1.6]),
             health: Some(50),

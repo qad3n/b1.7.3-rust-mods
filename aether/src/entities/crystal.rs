@@ -1,4 +1,4 @@
-use super::{fraction, lookOf, store};
+use super::{fraction, hard, lookOf, store};
 use crate::effects::Effect;
 use crate::models::{DEGREES_PER_RADIAN, Program, crystal as model};
 use b173_api::math::{floor, yawTowards};
@@ -309,6 +309,19 @@ fn touch(entity: Entity, info: &EntityInfo, look: Look, state: &mut Flight) -> b
         .filter(|other| other.id != entity.id && other.health.is_some())
     {
         let victim: Entity = Entity { world, id: other.id };
+        if other.kind.as_ref().is_some_and(|kind| kind.path() == NAME)
+        {
+            let theirs: Look = victim.synced();
+            if theirs.m_kind == look.m_kind || !hard(world)
+            {
+                continue;
+            }
+
+            // two crystals of different kinds crash and both burst on hard
+            burst(entity, info, look.m_kind);
+            burst(victim, &other, theirs.m_kind);
+            return true;
+        }
 
         let hits: bool = match look.m_kind
         {
@@ -317,11 +330,16 @@ fn touch(entity: Entity, info: &EntityInfo, look: Look, state: &mut Flight) -> b
             Kind::Cloud => !isBoss(&other),
             Kind::Thunder => state.m_target == Some(other.id),
         };
-        if !hits || other.kind.as_ref().is_some_and(|kind| kind.path() == NAME)
+        if !hits
         {
             continue;
         }
-        if !crate::damage::hit(victim, crystal::DAMAGE, Some(entity.id), crate::damage::kind::THROWN)
+        if !crate::damage::hit(
+            victim,
+            crate::damage::scaled(&other, crystal::DAMAGE),
+            Some(entity.id),
+            crate::damage::kind::THROWN,
+        )
         {
             continue;
         }

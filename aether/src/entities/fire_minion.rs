@@ -91,7 +91,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         NAME,
         EntitySpec
         {
-            template: Identifier::parse("minecraft:monster").ok(),
+            template: Identifier::parse("minecraft:lasting_monster").ok(),
             texture: Some(SPIRIT_TEXTURE.to_owned()),
             size: Some([1.1, 1.8]),
             health: Some(40),

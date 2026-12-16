@@ -258,7 +258,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         NAME,
         EntitySpec
         {
-            template: Identifier::parse("minecraft:monster").ok(),
+            template: Identifier::parse("minecraft:lasting_monster").ok(),
             texture: Some(SLEEPING.to_owned()),
             size: Some([0.85, 0.85]),
             // 1.7 max health default, the class sets none

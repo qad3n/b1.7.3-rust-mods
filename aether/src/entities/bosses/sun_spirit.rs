@@ -209,7 +209,12 @@ fn burn(entity: Entity, info: &EntityInfo)
         }
 
         let victim: Entity = Entity { world, id: other.id };
-        crate::damage::hit(victim, spirit::BURN_DAMAGE, Some(entity.id), crate::damage::kind::MOB);
+        crate::damage::hit(
+            victim,
+            crate::damage::scaled(&other, spirit::BURN_DAMAGE),
+            Some(entity.id),
+            crate::damage::kind::MOB,
+        );
         victim.setField(EntityField::FireTicks, spirit::BURN_TICKS);
     }
 }

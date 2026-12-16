@@ -1,3 +1,4 @@
+use crate::entities::difficulty;
 use b173_api::prelude::*;
 
 // the vanilla damage types closest to the source's DamageSources, other mods read them through damageType
@@ -24,6 +25,23 @@ pub(crate) fn hit(victim: Entity, amount: i32, source: Option<i32>, kind: &str) 
         warn(&format!("damage as {kind}: {error}"));
         false
     })
+}
+
+// EntityPlayer.attackEntityFrom's difficulty rule for a living attacker on the ghast template, which beta only applies to mobs
+pub(crate) fn scaled(victim: &EntityInfo, amount: i32) -> i32
+{
+    if victim.player.is_none()
+    {
+        return amount;
+    }
+
+    match crate::entities::difficulty(World { dimension: victim.world })
+    {
+        difficulty::PEACEFUL => 0,
+        difficulty::EASY => amount / 3 + 1,
+        difficulty::HARD => amount * 3 / 2,
+        _ => amount,
+    }
 }
 
 // whether the hit an attack event or onHurt call is handling has one of these types

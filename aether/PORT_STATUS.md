@@ -67,7 +67,6 @@ Teleporting a test player into terrain suffocates it: check `loader column` firs
 - Resolved: Slider crush now bounces and stops only when its damage lands, as applyEntityCollision does.
 - Clippy: clean except five `module_inception` warnings (constant modules named after their file) and one complex type.
 - Valkyrie and queen arm swing on attack not shown (b1.7.3 mobs have no swing).
-- Sun Spirit ice slowness and crystal crashes on hard difficulty skipped.
 - Repulsion shield cancels hits whose damage type is a projectile (arrow, thrown, fireball). The source asks whether
   the hit's attacker is a projectile, which for vanilla arrows is the shooter, so its cancel almost never fired; the
   port follows its intent. Deflection itself matches the source.
@@ -405,6 +404,28 @@ config as it stands when the game starts. Not verified in game.
   worn list sent again. None of them were saved in the Java. The sun altar's sky packet stays since it also sets
   the client's sky time.
 - Not run: build and clippy only.
+
+## Done (loader API 2.2, difficulty pass, 2026-12-12)
+
+- Manifest `api = "2.2"`. `entities::difficulty` reads the world's difficulty, clamps it to 0 to 3, and plays as
+  normal with one warning per session when the loader cannot say (an older client that has no mirrored value).
+- Difficulty rule: a dedicated beta server has no difficulty setting. It plays easy, or peaceful with
+  `spawn-monsters=false`. Single player follows the options screen.
+- Peaceful as the source: valkyries, the Valkyrie Queen, fire minions and sentries stay (`lasting_monster` and
+  `lasting_neutral_monster` templates, as EntityAetherMob and EntitySentry never despawn). Valkyries drop their
+  target and refuse every hit. The queen poofs and answers "Sorry, I don't fight with weaklings" to a hit, her
+  dialogue refuses the medals and the server refuses a challenge. Zephyrs vanish as EntityZephyr does, aechor plants
+  reload but never shoot. Cockatrices, swets, whirlwinds and mimics vanish through the monster template. The Slider,
+  the Sun Spirit, aerwhales, crystals and mini clouds stay, as EntityFlying does.
+- Fixed beside the source: a queen duel that goes peaceful opens the hall door until the difficulty rises again. The
+  source keeps the hall sealed with nobody to fight.
+- Slider crushes, Sun Spirit burns and crystal hits on a player follow beta's difficulty rule for mob damage
+  (nothing on peaceful, a third plus one on easy, half again on hard), as the source's damage sources are difficulty
+  scaled and beta applies the rule only to its own mobs.
+- Two crystals of different kinds crash and both burst on hard, as EntityCrystal.applyEntityCollision.
+- Gravitite tools lift only blocks they mine at full speed (`toolEffective`) and never a block with a tile entity,
+  vanilla or mod (`hasTile`).
+- Not run: build only.
 
 ## Todo, in order
 
