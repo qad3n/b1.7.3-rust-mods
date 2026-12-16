@@ -122,6 +122,8 @@ struct Shown
     m_weapon: Weapon,
 }
 
+// each knight's state, apart from the home the spawner gives it in the entity data
+static STATES: EntityState<Knight> = EntityState::new("knight").saved();
 // the formation a leader hands out reaches every knight this tick
 static ORDERS: EntityState<Option<Formation>> = EntityState::new("order");
 
@@ -224,7 +226,7 @@ fn knightsNear(world: World, at: [f64; 3]) -> Vec<(Entity, Knight)>
         .map(|near|
         {
             let other: Entity = Entity { world, id: near.id };
-            (other, other.data::<Knight>())
+            (other, STATES.get(other))
         })
         .collect();
     found.sort_by_key(|(_, state)| state.m_number);
@@ -421,7 +423,7 @@ fn think(entity: Entity, info: &EntityInfo, state: &mut Knight)
 fn trail(entity: Entity, info: &EntityInfo)
 {
     // drawn by each client itself, the loader would echo server particles to them
-    if entity.world.isAuthority()
+    if !isClient()
     {
         return;
     }
@@ -464,10 +466,10 @@ impl EntityBehavior for KnightPhantom
             return;
         }
 
-        let mut state: Knight = entity.data();
+        let mut state: Knight = STATES.get(entity);
         think(entity, info, &mut state);
 
-        let _ = entity.setData(&state);
+        store(&STATES, entity, &state);
         let shown: Shown = Shown { m_charging: state.m_formation.charging(), m_weapon: state.m_weapon };
         if entity.synced::<Shown>() != shown
         {
@@ -568,9 +570,10 @@ pub(crate) fn spawnGroup(world: World, pos: BlockPos)
         };
 
         let state: Knight = Knight { m_number: number, m_weapon: WEAPONS[(number % 3) as usize], ..Knight::default() };
-        if spawned.setData(&state).is_err() || spawned.setData(&Home { m_home: Some([pos.x, pos.y, pos.z]) }).is_err()
+        store(&STATES, spawned, &state);
+        if let Err(error) = spawned.setData(&Home { m_home: Some([pos.x, pos.y, pos.z]) })
         {
-            warn("knight phantom lost its number or home");
+            warn(&format!("knight phantom home: {}", error.0));
         }
     }
 }

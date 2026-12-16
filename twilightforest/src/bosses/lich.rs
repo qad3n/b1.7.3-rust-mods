@@ -73,10 +73,12 @@ struct Brain
 }
 
 static BRAINS: EntityState<Brain> = EntityState::new("brain");
+// the lich, clone or minion state, apart from the home the spawner gives the lich in the entity data
+static STATES: EntityState<Lich> = EntityState::new("lich").saved();
 
 fn state(entity: Entity) -> Lich
 {
-    let lich: Lich = entity.data();
+    let lich: Lich = STATES.get(entity);
     if lich.m_started || lich.m_clone
     {
         return lich;
@@ -87,7 +89,7 @@ fn state(entity: Entity) -> Lich
 
 fn save(entity: Entity, lich: Lich, bar: BossBar)
 {
-    let _ = entity.setData(&lich);
+    store(&STATES, entity, &lich);
     sync(entity, Synced { m_bar: bar, m_shown: lich });
 }
 
@@ -117,7 +119,7 @@ fn mine(world: World, info: &EntityInfo, kind: &str, master: i32) -> Vec<EntityI
         {
             other.kind.as_ref().is_some_and(|found| found.namespace() == "twilightforest" && found.path() == kind)
         })
-        .filter(|other| Entity { world, id: other.id }.data::<Lich>().m_master == master)
+        .filter(|other| STATES.get(Entity { world, id: other.id }).m_master == master)
         .collect()
 }
 
@@ -301,7 +303,7 @@ fn caster(entity: Entity, info: &EntityInfo, lich: &mut Lich, brain: &mut Brain,
                 && let Some(minion) =
                     crate::entities::spawnAt(world, &format!("twilightforest:{MINION}"), spot, info.yaw)
             {
-                let _ = minion.setData(&Lich { m_master: entity.id, ..Lich::default() });
+                store(&STATES, minion, &Lich { m_master: entity.id, ..Lich::default() });
 
                 minion.setField(EntityField::TargetId, f64::from(goal.id));
                 world.playSound(spot, "random.pop", 1.0, 2.0);
@@ -502,7 +504,7 @@ impl EntityBehavior for Minion
             return;
         }
 
-        let master: i32 = entity.data::<Lich>().m_master;
+        let master: i32 = STATES.get(entity).m_master;
         if (Entity { world: entity.world, id: master }).info().is_none_or(|lich| !lich.alive)
         {
             entity.setField(EntityField::Health, 0.0);
@@ -513,7 +515,7 @@ impl EntityBehavior for Minion
     // EntityTFLichMinion.attackEntityFrom, a blow from its own lich spurs it on with speed five and strength two
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
-        let master: i32 = entity.data::<Lich>().m_master;
+        let master: i32 = STATES.get(entity).m_master;
         if entity.world.isAuthority() && source == Some(master)
         {
             let (speed, strength, ticks): (i32, i32, i32) = (4, 1, 200);

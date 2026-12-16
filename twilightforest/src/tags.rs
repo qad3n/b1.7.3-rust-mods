@@ -22,6 +22,9 @@ pub(crate) const ARMORED: &str = "twilightforest:armored";
 pub(crate) const LICH_POPPABLE: &str = "twilightforest:lich_poppable";
 // the animals a naga's body bites harder
 pub(crate) const NAGA_PREY: &str = "twilightforest:naga_prey";
+// the forest mobs whose death at a player's hand earns twilight hunter as each one's onDeath does
+pub(crate) const HUNTED: &str = "twilightforest:hunted";
+pub(crate) const HOSTILE: &str = "c:hostile";
 
 struct TagRow
 {

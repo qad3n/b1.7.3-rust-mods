@@ -63,6 +63,8 @@ struct Brain
 }
 
 static BRAINS: EntityState<Brain> = EntityState::new("brain");
+// not saved so a segment that outlives a reload finds no naga and removes itself
+static OWNERS: EntityState<Owner> = EntityState::new("owner");
 
 fn inHome(home: Option<[i32; 3]>, at: [f64; 3]) -> bool
 {
@@ -274,7 +276,7 @@ fn keepSegments(entity: Entity, info: &EntityInfo, brain: &mut Brain)
             return;
         };
 
-        let _ = segment.setData(&Owner { m_naga: entity.id });
+        store(&OWNERS, segment, &Owner { m_naga: entity.id });
 
         brain.m_segments.push(segment.id);
     }
@@ -305,7 +307,6 @@ fn moveSegments(entity: Entity, info: &EntityInfo, brain: &Brain)
 
         let dest: [f64; 3] = [0, 1, 2].map(|axis| leader.pos[axis] + naga::SPACING * diff[axis]);
         let _ = segment.setPosition(dest);
-        let _ = segment.setMotion(diff.map(|axis| axis * naga::SPACING));
         let flat: f64 = f64::from(sqrt(diff[0] * diff[0] + diff[2] * diff[2]));
 
         if index == 0
@@ -594,20 +595,25 @@ impl EntityBehavior for Segment
             return;
         }
 
-        let owner: Owner = entity.data();
-        let alive: bool = Entity { world: entity.world, id: owner.m_naga }.info().is_some_and(|naga| naga.alive);
+        let alive: bool = OWNERS
+            .find(entity)
+            .and_then(|owner| Entity { world: entity.world, id: owner.m_naga }.info())
+            .is_some_and(|naga| naga.alive);
         if !alive
         {
             entity.kill();
         }
     }
 
+    // EntityTFNagaSegment is no living thing so it never walks falls or slides on its own
+    fn onTravel(&self, _entity: Entity, _info: &EntityInfo, _strafe: f32, _forward: f32) -> bool { true }
+
     // EntityTFNagaSegment.attackEntityFrom, two thirds of the hit goes to the naga and blasts and fire pass by
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
-        let owner: Owner = entity.data();
         let shrugged: bool = crate::combat::hurtBy(crate::combat::kind::EXPLOSION) || crate::combat::burning();
-        if source.is_some() && !shrugged && entity.world.isAuthority()
+        let owner: Option<Owner> = OWNERS.find(entity);
+        if let Some(owner) = owner.filter(|_| source.is_some() && !shrugged && entity.world.isAuthority())
         {
             let passed: i32 = (f64::from(amount) * 2.0 / 3.0).round() as i32;
             crate::combat::forward(Entity { world: entity.world, id: owner.m_naga }, passed, source);
@@ -691,6 +697,10 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             name: Some(LABEL.to_owned()),
             model: Some(model),
             persistent: true,
+            // the naga places every segment each tick so the client gets each place at once and no push or motion
+            immovable: true,
+            update_frequency: Some(1),
+            send_velocity: Some(false),
             ..EntitySpec::default()
         },
         Some(Rc::new(Segment)),

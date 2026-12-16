@@ -19,7 +19,7 @@ mod life
 
 const MAIN_SLOTS: i32 = 36;
 const HOTBAR: i32 = 9;
-const ARMOR_SLOTS: i32 = 4;
+pub(crate) const ARMOR_SLOTS: i32 = 4;
 // beta ItemArmor reduces by three eight six and three for helmet chestplate leggings and boots whatever the material
 const ARMOR_POINTS: [i32; 4] = [3, 8, 6, 3];
 

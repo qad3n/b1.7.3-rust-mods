@@ -1,6 +1,7 @@
+use crate::items::{ARMOR_FIRST_SLOT, armorName, armorWorn};
 use crate::names::item;
 use crate::world::biomes::{self, Biome};
-use crate::world::features::Feature;
+use crate::world::features::{self, Feature};
 use b173_api::math::{blockOf, floor};
 use b173_api::prelude::*;
 
@@ -347,6 +348,34 @@ const STEPS: [Step; 32] = [
 
 // the player data bits progress lived in before the loader kept mod achievements
 const LEGACY_KEY: &str = "progress";
+// InventoryPlayer.getSizeInventory counts the armor slots after the main ones
+const INVENTORY: i32 = ARMOR_FIRST_SLOT + crate::charms::ARMOR_SLOTS;
+const FIERY_ARMOR: &str = "fiery";
+const NAGA_ARMOR: &str = "naga";
+// the naga set has only the chest and leg pieces of the head to feet armor slots
+const NAGA_CHEST: usize = 1;
+const NAGA_LEGS: usize = 2;
+// beta has no food bar so a hydra chop eaten at one heart stands in for one eaten with the bar empty
+const STARVING: i32 = 2;
+
+// a mob killed by a player near the feature it guards as its onDeath checks with getNearestFeature
+struct Lair
+{
+    m_kind: &'static str,
+    m_feature: Feature,
+    m_gate: Gate,
+}
+
+// a redcap sapper is a redcap too so it counts in a small hill as well
+const LAIRS: [Lair; 7] = [
+    Lair { m_kind: "redcap", m_feature: Feature::SmallHill, m_gate: Gate::Hill1 },
+    Lair { m_kind: "redcap_sapper", m_feature: Feature::SmallHill, m_gate: Gate::Hill1 },
+    Lair { m_kind: "redcap_sapper", m_feature: Feature::MediumHill, m_gate: Gate::Hill2 },
+    Lair { m_kind: "twilight_wraith", m_feature: Feature::LargeHill, m_gate: Gate::Hill3 },
+    Lair { m_kind: "swarm_spider", m_feature: Feature::HedgeMaze, m_gate: Gate::Hedge },
+    Lair { m_kind: "tower_broodling", m_feature: Feature::HedgeMaze, m_gate: Gate::Hedge },
+    Lair { m_kind: "hedge_spider", m_feature: Feature::HedgeMaze, m_gate: Gate::Hedge },
+];
 
 fn id(gate: Gate) -> String { format!("twilightforest:{}", STEPS[gate as usize].m_name) }
 
@@ -424,6 +453,12 @@ fn pickedUp(player: Player, stack: &ItemStack)
         grant(player, *gate);
     }
 
+    let scepters: [&str; 3] = [item::SCEPTER_TWILIGHT, item::SCEPTER_LIFE_DRAIN, item::SCEPTER_ZOMBIE];
+    if completes(player, stack, &scepters)
+    {
+        grant(player, Gate::LichScepters);
+    }
+
     let trophies: [(&str, Gate); 5] = [
         (item::HYDRA_TROPHY, Gate::KillHydra),
         (item::NAGA_TROPHY, Gate::KillNaga),
@@ -435,6 +470,131 @@ fn pickedUp(player: Player, stack: &ItemStack)
     if let Some((_, gate)) = trophies.iter().find(|(name, _)| stack.item.is(name))
     {
         grant(player, *gate);
+    }
+}
+
+// the source scanned the inventory before the stack landed so the stack counts toward the set here
+fn completes(player: Player, stack: &ItemStack, set: &[&str]) -> bool
+{
+    if !set.iter().any(|name| stack.item.is(name))
+    {
+        return false;
+    }
+
+    set.iter().all(|name| stack.item.is(name) || carries(player, name))
+}
+
+fn carries(player: Player, name: &str) -> bool
+{
+    (0..INVENTORY).any(|slot| player.slot(slot).is_some_and(|stack| stack.item.is(name)))
+}
+
+// each forest mob's onDeath grants twilight hunter to its killer and the achievement of a lair it died in
+fn hunted(event: &mut Event)
+{
+    let EventData::Death { entity: target, source, .. } = event.data().clone()
+    else
+    {
+        return;
+    };
+    let world: World = World { dimension: target.world };
+    if !world.isAuthority() || !crate::tags::entityTagged(&target, crate::tags::HUNTED)
+    {
+        return;
+    }
+    let Some(player) = crate::bosses::killer(world, source)
+    else
+    {
+        return;
+    };
+
+    grant(player, Gate::Hunter);
+
+    let Some(kind) = target.kind.as_ref().filter(|kind| kind.namespace() == modId())
+    else
+    {
+        return;
+    };
+    let (feature, _): (Feature, [i32; 2]) =
+        features::nearest(world.seed(), floor(target.pos[0]) >> 4, floor(target.pos[2]) >> 4);
+
+    for lair in LAIRS.iter().filter(|lair| lair.m_kind == kind.path() && lair.m_feature == feature)
+    {
+        grant(player, lair.m_gate);
+    }
+}
+
+// TFEventListener.onCrafting grants for a focus or an empty map and for the second naga armor piece
+fn crafted(event: &mut Event)
+{
+    let (Some(player), Some(stack), Some(world)) = (event.player(), event.stack(), event.world())
+    else
+    {
+        return;
+    };
+    if !world.isAuthority()
+    {
+        return;
+    }
+
+    let maps: [(&str, Gate); 4] = [
+        (item::MAGIC_MAP_FOCUS, Gate::MagicMapFocus),
+        (item::EMPTY_MAGIC_MAP, Gate::MagicMap),
+        (item::EMPTY_MAZE_MAP, Gate::MazeMap),
+        (item::EMPTY_ORE_MAP, Gate::OreMap),
+    ];
+    if let Some((_, gate)) = maps.iter().find(|(name, _)| stack.item.is(name))
+    {
+        grant(player, *gate);
+    }
+
+    // checkPlayerForNagaArmorer looked for a scale where it meant the chest piece
+    let chest: String = armorName(NAGA_ARMOR, NAGA_CHEST);
+    let legs: String = armorName(NAGA_ARMOR, NAGA_LEGS);
+    if completes(player, &stack, &[chest.as_str(), legs.as_str()])
+    {
+        grant(player, Gate::NagaArmors);
+    }
+}
+
+// TFEventListener.rightClickBlock grants for a fiery sword or pick in hand with any fiery armor worn
+fn wielded(event: &mut Event)
+{
+    let (Some(player), Some(world)) = (event.player(), event.world())
+    else
+    {
+        return;
+    };
+    if !world.isAuthority()
+    {
+        return;
+    }
+
+    let fiery: bool =
+        player.held().is_some_and(|stack| stack.item.is(item::FIERY_SWORD) || stack.item.is(item::FIERY_PICK));
+    if fiery && armorWorn(player, FIERY_ARMOR) > 0
+    {
+        grant(player, Gate::FierySet);
+    }
+}
+
+// ItemTFHydraChops.onEaten runs here since beta food is eaten the moment it is used
+fn eaten(event: &mut Event)
+{
+    let (Some(player), Some(stack), Some(world)) = (event.player(), event.stack(), event.world())
+    else
+    {
+        return;
+    };
+    if !world.isAuthority() || !stack.item.is(item::HYDRA_CHOP)
+    {
+        return;
+    }
+
+    let starving: bool = player.info().and_then(|info| info.health).is_some_and(|health| health <= STARVING);
+    if starving
+    {
+        grant(player, Gate::HydraChop);
     }
 }
 
@@ -584,6 +744,12 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     })?;
 
     ctx.events().on::<TickPost>(Priority::Normal, |_| checkPlayers())?;
+    ctx.events().on::<LivingDeath>(Priority::Normal, hunted)?;
+    ctx.events().on::<ItemCrafted>(Priority::Normal, crafted)?;
+    // left clicks reach the source's interact event too and a broken block is the nearest beta has
+    ctx.events().on::<PlayerInteract>(Priority::Normal, wielded)?;
+    ctx.events().on::<BlockBreak>(Priority::Normal, wielded)?;
+    ctx.events().on::<ItemUse>(Priority::Normal, eaten)?;
 
     ctx.commands().registerWithUsage("tfprogress", Permission::Op, "<player> <boss>", |command|
     {

@@ -115,7 +115,8 @@ Assets: never committed, `assets.toml` builds them from the player's jar in `mod
 - Portal (BlockTFPortal, TFTeleporter, TFTickHandler.PortalEntityItem): a diamond tossed into a flower ringed pool,
   lightning, travel both ways, portals remembered in world data instead of the source's 200 block scan.
 - Progression (TFAchievementPage on the loader's mod achievements with beta toasts, old player data bits adopted once), biome enforcement
-  (TFBiome*.enforceProgession), item pickups that advance it, config (TwilightForestMod.loadConfiguration).
+  (TFBiome*.enforceProgession), item pickups, forest mob kills (Twilight Hunter, hollow hills, hedge maze), crafting
+  (maps, focus, naga armor) and fiery gear that advance it, config (TwilightForestMod.loadConfiguration).
 - Damage types: hits carry the vanilla type of the source's DamageSource (mob, player, thrown, fireball, explosion,
   in_fire, cactus, magic), parts pass their hit on under its type, and the ur-ghast, knight phantoms, goblin knight
   riders, death tome, termites and naga segments (no blasts or fire) check the type as the source does. Wither and anvil hits have no beta type and
@@ -387,8 +388,10 @@ Not converted, and why:
   spawner declare their tile there too. Effects, particles and achievements use the builders.
 - Tiles kept registered on their own: the cinder furnace's (shared by its lit and unlit blocks), the tower machine
   tiles (shared), and the critter and trophy tiles, whose names differ from their blocks and are saved in chunks.
-- Per-entity state lives in `EntityState<T>`: goblin, lich, breath, goblin knight, naga, redcap, yeti, snow queen,
-  ur-ghast, hydra (and its head and neck parts), the mob AI timers, knight formation orders and kobold panic. The
+- Per-entity state lives in `EntityState<T>`: goblin, lich, breath, goblin knight, naga (and its segments' owner,
+  unsaved so a segment left after a reload removes itself), redcap, yeti, snow queen, ur-ghast, hydra (and its head
+  and neck parts), knight phantoms, the mob AI timers, knight formation orders and kobold panic. Entity data holds
+  only the home a boss spawner gives its boss. The
   `ai::forget` calls on death are gone. Bosses that keep ticking while they die still clear their brain in
   `onDeath`. The snow queen's ice shields now name their queen instead of searching every brain.
 - `c:raw_materials/ironwood` is declared for raw ironwood instead of being guessed from the name.
