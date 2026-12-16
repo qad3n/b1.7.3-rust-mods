@@ -198,6 +198,11 @@ Not registered, and why:
   or a furnace output, and the furnace fuel slot refuses items that are not fuel, which 2.1.1 put there.
 - Not run: one build only.
 
+## Multiplayer client sweep (2026-12-13)
+
+- Only the server sets a placed machine's facing (`facePlacer`: mining well, builder, architect table) and a marker's support on placement. The block sweep logged `could not set facing` from a multiplayer client.
+- Breaking a mining well or quarry by hand ran over the 20 ms guest budget on the client. The cost is the state texture hook (`textureFor`) that the dig overlay calls for every face every frame. Each call builds the state, crosses into the guest and asks the host for the sprite slot again. The pump uses the cached metadata hook and stays under budget. The fix needs a loader cache, see `docs/modloader-review/pass2/reports/PX5.md`.
+
 ## Bugs to check at the end
 
 - Checked live on the test server: a redstone engine powers a wooden pipe that pulls from a chest into stone pipes

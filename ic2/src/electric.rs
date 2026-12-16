@@ -220,8 +220,9 @@ impl ItemBehavior for BatteryIcon
             hum.set(hum.get() + 1);
             hum.get()
         });
-        if ticks % HUM_EVERY == 0
-            && let Some(info) = player.info()
+        // the server's sound reaches the holder too so a mirroring client stays quiet
+        let hum: bool = ticks % HUM_EVERY == 0 && world.isAuthority();
+        if hum && let Some(info) = player.info()
         {
             world.playSound(info.pos, &crate::core::sound("battery"), 1.0, 1.0);
         }

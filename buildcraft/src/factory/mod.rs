@@ -56,6 +56,11 @@ impl Faces
 // BlockQuarry, BlockMiningWell and BlockBuilder face away from the player who placed them
 pub(crate) fn facePlacer(ctx: &mut BlockCtx, entity: Entity)
 {
+    if !ctx.isAuthority()
+    {
+        return;
+    }
+
     let Some(info) = entity.info()
     else
     {

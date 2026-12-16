@@ -205,6 +205,11 @@ have (its list names refined iron twice); removed.
   outside; IC2 fills them itself through `setTileSlot`.
 - Not run: one build and `cargo test` only.
 
+## Multiplayer client sweep (2026-12-13)
+
+- Resin no longer reads or shortens the fall of an entity the client does not hold. The block sweep logged `no entity N` and `entity value fall_stored` every tick on a multiplayer client because resin ran `multiplyFall` before checking the entity.
+- Only the server changes the world: machine facing (`setFacing`), the teleporter registry on removal, scaffold collapse under a living thing, dynamite placement and the remote, resin placement, cell filling, the wrench clearing a luminator or a defused block, and the terraformer blueprint eject. A mirroring client predicts the held stack and waits for the server's block.
+
 ## Bugs to check at the end
 
 - Named states need a look: rubber wood resin holes on the right face, cable paint colors, machine fronts and

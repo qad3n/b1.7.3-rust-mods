@@ -140,6 +140,11 @@ impl ItemBehavior for ResinItem
             return Use::Pass;
         }
 
+        if !world.isAuthority()
+        {
+            return Use::Done(stacks::less(stack, 1));
+        }
+
         if let Err(error) = world.place(above, RESIN)
         {
             warn(&format!("could not place resin at {above:?}: {error}"));
@@ -277,6 +282,11 @@ impl ItemBehavior for EmptyCell
         {
             return Use::Pass;
         };
+
+        if !world.isAuthority()
+        {
+            return Use::Done(stacks::less(stack, 1));
+        }
 
         let _ = world.clear(pos);
         if let Err(error) = player.give(filled)

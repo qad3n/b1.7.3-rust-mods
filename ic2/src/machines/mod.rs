@@ -59,8 +59,14 @@ pub(crate) fn setActive(world: World, pos: BlockPos, on: bool)
     }
 }
 
+// a mirroring client leaves the turn to the server and gets the new state from it
 pub(crate) fn setFacing(world: World, pos: BlockPos, face: i32)
 {
+    if !world.isAuthority()
+    {
+        return;
+    }
+
     let Some(state) = world.stateAt(pos)
     else
     {

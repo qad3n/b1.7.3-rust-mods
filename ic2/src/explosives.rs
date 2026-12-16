@@ -318,6 +318,11 @@ impl BlockBehavior for ExplosiveBlock
 
     fn onClicked(&self, ctx: &mut BlockCtx, player: Player)
     {
+        if !ctx.isAuthority()
+        {
+            return;
+        }
+
         let Some(state) = ctx.stateAt()
         else
         {
@@ -546,7 +551,11 @@ impl ItemBehavior for DynamiteItem
             return Use::Done(Some(stack));
         }
 
-        let _ = world.place(at, DYNAMITE_BLOCK);
+        if world.isAuthority()
+        {
+            let _ = world.place(at, DYNAMITE_BLOCK);
+        }
+
         Use::Done(stacks::less(stack, 1))
     }
 }
@@ -759,6 +768,11 @@ impl ItemBehavior for Remote
         if let Some(info) = player.info()
         {
             world.playSound(info.pos, &sound("remote"), 1.0, 1.0);
+        }
+
+        if !world.isAuthority()
+        {
+            return Use::Done(Some(stack));
         }
 
         let fired: Vec<BlockPos> = REMOTES.with(|remotes|

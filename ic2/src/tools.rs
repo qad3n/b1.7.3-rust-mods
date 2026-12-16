@@ -95,9 +95,9 @@ fn useWrench(world: World, player: Player, stack: ItemStack, pos: BlockPos, face
             // BlockLuminator.wrench keeps its metadata, the facing, as the item damage
             let facing: i32 = machines::facingAt(world, pos);
             stacks::drop(world, pos, &ItemStack::of("ic2:luminator", 1).withDamage(facing));
+            let _ = world.clear(pos);
         }
 
-        let _ = world.clear(pos);
         net::changed(world);
         wearWrench(player, stack, wrench::DISMANTLE);
         world.playSound(center, &sound("wrench"), 1.0, 1.0);
@@ -120,7 +120,11 @@ fn useWrench(world: World, player: Player, stack: ItemStack, pos: BlockPos, face
             stacks::drop(world, pos, &ItemStack { item, count: 1, damage: 0 });
         }
 
-        let _ = world.clear(pos);
+        if world.isAuthority()
+        {
+            let _ = world.clear(pos);
+        }
+
         wearWrench(player, stack, wrench::DEFUSE);
         world.playSound(center, &sound("wrench"), 1.0, 1.0);
         return true;

@@ -589,17 +589,15 @@ fn terraTick(world: World, pos: BlockPos, state: &mut Terra)
 }
 
 // TileEntityTerra.ejectBlueprint, through the wrench
+// a mirroring client only predicts the eject from the slot it sees and the server drops the blueprint
 pub(crate) fn eject(world: World, pos: BlockPos) -> bool
 {
-    let Some(stack) = world.tileSlot(pos, terra::BLUEPRINT)
-    else
+    if !world.isAuthority()
     {
-        return false;
-    };
+        return world.tileSlot(pos, terra::BLUEPRINT).is_some();
+    }
 
-    stacks::drop(world, pos, &stack);
-    stacks::set(world, pos, terra::BLUEPRINT, None);
-    true
+    stacks::dropSlot(world, pos, terra::BLUEPRINT)
 }
 
 pub(crate) fn isTerraformer(world: World, pos: BlockPos) -> bool { world.is(pos, MACHINE.m_name) }

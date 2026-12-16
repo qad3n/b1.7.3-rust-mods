@@ -51,8 +51,12 @@ pub(crate) fn placed(ctx: &mut BlockCtx, face: i32)
 {
     let world: World = ctx.world();
     let pos: BlockPos = ctx.pos();
-    let support: i32 = dir::reverse(face.clamp(dir::DOWN, dir::EAST));
+    if !ctx.isAuthority()
+    {
+        return;
+    }
 
+    let support: i32 = dir::reverse(face.clamp(dir::DOWN, dir::EAST));
     if holds(world, pos, support)
     {
         lean(world, pos, support);

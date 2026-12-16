@@ -1,4 +1,4 @@
-use super::{Faces, Look, Machine, registerBlock};
+use super::{Faces, Look, Machine, Reach, registerBlock};
 use crate::core::{dir, random};
 use crate::energy::net;
 use crate::energy::storage::{Bank, anyBankAt, bankEnergy, setBankEnergy};
@@ -259,7 +259,13 @@ impl TileBehavior for TeleporterTile
         }
     }
 
-    fn onRemoved(&self, ctx: &mut BlockCtx) { unregister(ctx.world(), ctx.pos()); }
+    fn onRemoved(&self, ctx: &mut BlockCtx)
+    {
+        if ctx.isAuthority()
+        {
+            unregister(ctx.world(), ctx.pos());
+        }
+    }
 }
 
 // BlockMachine2.blockActivated with a transmitter: the teleporter's target becomes the transmitter's frequency
@@ -291,4 +297,7 @@ pub(crate) fn tune(world: World, pos: BlockPos, player: Player, transmitter: Ite
     player.chat(&format!("Frequency of Transmitter set to: {}", link.m_own));
 }
 
-pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()> { registerBlock(ctx, &MACHINE, TeleporterTile, false) }
+pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
+{
+    registerBlock(ctx, &MACHINE, TeleporterTile, Reach::Local)
+}

@@ -402,7 +402,11 @@ impl BlockBehavior for RubberSheet
 
         if living && !supportsWeight(ctx)
         {
-            let _ = world.clear(pos);
+            if ctx.isAuthority()
+            {
+                let _ = world.clear(pos);
+            }
+
             return;
         }
 
@@ -451,12 +455,14 @@ impl BlockBehavior for Resin
 
     fn onEntityCollided(&self, _ctx: &mut BlockCtx, entity: Entity)
     {
-        crate::gear::multiplyFall(entity, resin::FALL);
+        // a mirroring client is told about entities it never holds so the absent one is simply skipped
         let Some(info) = entity.info()
         else
         {
             return;
         };
+
+        crate::gear::multiplyFall(entity, resin::FALL);
         let [x, y, z] = info.motion;
         let _ = entity.setMotion([x * resin::SLOW_SIDEWAYS, y * resin::SLOW_DOWN, z * resin::SLOW_SIDEWAYS]);
     }
