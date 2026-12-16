@@ -236,7 +236,7 @@ impl Provider
         Some(EnergyDemand { kind: kind(), min: i64::from(self.m_minReceived), max: i64::from(self.m_maxReceived) })
     }
 
-    // the loader's receiveEnergy for a provider, engines hand over a packet they already sized to the demand
+    // the loader's receiveEnergy for a provider, only what fits so another mod's sender keeps the rest
     pub(crate) fn take(&mut self, amount: i64, simulate: bool) -> i64
     {
         if self.m_redstone || amount <= 0
@@ -244,13 +244,14 @@ impl Provider
             return 0;
         }
 
-        let amount: i32 = amount.min(i64::from(i32::MAX)) as i32;
+        let room: i64 = i64::from(self.m_maxStored) - i64::from(self.m_stored);
+        let taken: i32 = amount.min(room).max(0) as i32;
         if !simulate
         {
-            self.receive(amount);
+            self.receive(taken);
         }
 
-        i64::from(amount)
+        i64::from(taken)
     }
 }
 

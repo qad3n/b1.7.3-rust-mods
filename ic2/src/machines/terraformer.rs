@@ -658,15 +658,17 @@ impl TileBehavior for TerraTile
         }
     }
 
-    fn energyDemand(&self, ctx: &mut BlockCtx, _face: i32) -> Option<EnergyDemand>
+    fn energyDemand(&self, ctx: &mut BlockCtx, face: i32) -> Option<EnergyDemand>
     {
-        TERRAFORMER.demands(ctx.world(), ctx.pos()).then(|| energy::demand(terra::INPUT)).flatten()
+        let room: bool = TERRAFORMER.demands(ctx.world(), ctx.pos());
+        energy::demand(ctx.world(), ctx.pos(), face, room, terra::INPUT)
     }
 
-    fn receiveEnergy(&self, ctx: &mut BlockCtx, _face: i32, amount: i64, simulate: bool) -> i64
+    fn receiveEnergy(&self, ctx: &mut BlockCtx, face: i32, amount: i64, simulate: bool) -> i64
     {
         let mut state: Terra = ctx.tileData();
-        let taken: i32 = (amount.clamp(0, i64::from(terra::INPUT)) as i32).min(terra::CAPACITY - state.m_energy).max(0);
+        let offered: i32 = amount.clamp(0, i64::from(terra::INPUT)) as i32;
+        let taken: i32 = offered.min(terra::CAPACITY - state.m_energy).max(0);
 
         if !simulate
         {
@@ -674,7 +676,7 @@ impl TileBehavior for TerraTile
             let _ = ctx.setTileData(&state);
         }
 
-        i64::from(taken)
+        energy::accepted(ctx.world(), ctx.pos(), face, offered, taken)
     }
 }
 

@@ -49,7 +49,10 @@ BuildCraft plays as 2.1.1 did. These only add compatibility with other mods:
 
 - Gears sit in `c:gears/*`, and any item in `c:tools/wrench` turns machines.
 - Machines take `buildcraft:mj` (worth 10 base units) and other mods' energy that converts to it; engines power
-  any mod's machine that takes a convertible kind.
+  any mod's machine that takes a convertible kind. A machine takes from another mod's sender only what fits, so that
+  sender keeps the rest; an engine still loses what a full BuildCraft machine or engine refuses, as in 2.1.1.
+- A wooden pipe pays a unit of energy per item pulled from another mod's item handler, as it does for a chest. The
+  auto workbench and filler (2.1.1's `ISpecialInventory`) still give for free.
 - Pipes and machines reach every mod's inventories and tanks through the loader, BuildCraft's own slot rules kept
   for two and three slot inventories such as the furnace.
 - A pipe carries one fluid at a time by name; 2.1.1 had only oil.
@@ -68,6 +71,9 @@ Behaviour follows the 2.1.1 code line by line (audited 2026-11-11 against `refer
 - A chest minecart's item could enter an obsidian pipe as an empty stack; it stays on the ground instead.
 - Large oil geysers that would reach y 128 vanished through a byte cast; they stop at the top layer.
 - An empty tank on top of a column stopped drains from the tanks below it.
+- Pipe item ids restarted at 1 each session, so an item could take the place of a saved one with the same id in a
+  pipe and vanish; the server gives such an item a fresh id. The obsidian pipe's list of items it dropped held
+  entity ids from before a restart, which then named other items it would not pull; the list is dropped at restart.
 - Engines drop their fuel when broken, as every other BuildCraft machine drops its contents.
 
 ## Audit against 2.1.1 (2026-11-11, second pass)

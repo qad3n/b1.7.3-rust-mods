@@ -272,16 +272,16 @@ impl TileBehavior for StoreTile
 
     fn energyDemand(&self, ctx: &mut BlockCtx, face: i32) -> Option<EnergyDemand>
     {
-        let room: bool = self.m_store.demands(ctx.world(), ctx.pos());
-        if !room || !self.m_store.accepts(ctx.world(), ctx.pos(), face)
+        if !self.m_store.accepts(ctx.world(), ctx.pos(), face)
         {
             return None;
         }
 
-        super::demand(self.m_store.m_output)
+        let room: bool = self.m_store.demands(ctx.world(), ctx.pos());
+        super::demand(ctx.world(), ctx.pos(), face, room, self.m_store.m_output)
     }
 
-    fn receiveEnergy(&self, ctx: &mut BlockCtx, _face: i32, amount: i64, simulate: bool) -> i64
+    fn receiveEnergy(&self, ctx: &mut BlockCtx, face: i32, amount: i64, simulate: bool) -> i64
     {
         let mut charge: Charge = ctx.tileData();
         let offered: i32 = amount.clamp(0, i64::from(self.m_store.m_output)) as i32;
@@ -293,7 +293,7 @@ impl TileBehavior for StoreTile
             let _ = ctx.setTileData(&charge);
         }
 
-        i64::from(taken)
+        super::accepted(ctx.world(), ctx.pos(), face, offered, taken)
     }
 }
 

@@ -616,19 +616,19 @@ impl TileBehavior for SpecialTile
         }
     }
 
-    fn energyDemand(&self, ctx: &mut BlockCtx, _face: i32) -> Option<EnergyDemand>
+    fn energyDemand(&self, ctx: &mut BlockCtx, face: i32) -> Option<EnergyDemand>
     {
         let special: &Special = self.m_special;
-        let full: bool = ctx.tileData::<State>().m_energy >= special.room();
-        if !special.sink() || full
+        if !special.sink()
         {
             return None;
         }
 
-        energy::demand(special.m_input)
+        let room: bool = ctx.tileData::<State>().m_energy < special.room();
+        energy::demand(ctx.world(), ctx.pos(), face, room, special.m_input)
     }
 
-    fn receiveEnergy(&self, ctx: &mut BlockCtx, _face: i32, amount: i64, simulate: bool) -> i64
+    fn receiveEnergy(&self, ctx: &mut BlockCtx, face: i32, amount: i64, simulate: bool) -> i64
     {
         let special: &Special = self.m_special;
         let mut state: State = ctx.tileData();
@@ -641,7 +641,7 @@ impl TileBehavior for SpecialTile
             let _ = ctx.setTileData(&state);
         }
 
-        i64::from(taken)
+        energy::accepted(ctx.world(), ctx.pos(), face, offered, taken)
     }
 }
 

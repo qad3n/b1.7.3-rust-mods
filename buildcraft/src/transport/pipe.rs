@@ -6,7 +6,7 @@ use crate::core::stacks::{self, Stored};
 use crate::core::{dir, items, state};
 use b173_api::prelude::*;
 use std::cell::{Cell, RefCell};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 const ITEM_CHANNEL: &str = "pipe_item";
 // TilePipe sends an item's place at most once a second and its liquid levels every 50 ticks
@@ -49,13 +49,23 @@ thread_local!
     static CLIENT: RefCell<HashMap<(i32, BlockPos), PipeState>> = RefCell::new(HashMap::new());
     // EntityPassiveItem ids, unique on this side for the session
     static NEXT_ID: Cell<u32> = const { Cell::new(1) };
+    // pipes that dropped items this session since entity ids saved before a restart name other entities
+    static DROPPED: RefCell<HashSet<(i32, BlockPos)>> = RefCell::new(HashSet::new());
 }
 
 pub(crate) fn load(world: World, pos: BlockPos) -> PipeState
 {
     if world.isAuthority()
     {
-        return world.tileData(pos);
+        let mut state: PipeState = world.tileData(pos);
+        let stale: bool =
+            !state.m_dropped.is_empty() && !DROPPED.with(|dropped| dropped.borrow().contains(&(world.dimension, pos)));
+        if stale
+        {
+            state.m_dropped.clear();
+        }
+
+        return state;
     }
 
     CLIENT.with(|pipes| pipes.borrow().get(&(world.dimension, pos)).cloned()).unwrap_or_default()
@@ -131,6 +141,12 @@ fn enter(kind: Kind, world: World, pos: BlockPos, state: &mut PipeState, mut ite
     if face != dir::UP && face != dir::DOWN
     {
         item.m_pos[1] = pos.y as f64 + travel::FLOOR;
+    }
+
+    // ids restart with the session so the server renumbers an item that meets a saved one with its id
+    while world.isAuthority() && state.m_items.iter().any(|held| held.m_id == item.m_id)
+    {
+        item.m_id = nextId();
     }
 
     // TilePipe.entityEntering, createItemPacket stirs the item's numbers each time it is sent
@@ -236,10 +252,10 @@ fn deliver(world: World, pos: BlockPos, state: &mut PipeState, item: Traveler)
 
     let mut rest: Traveler = item;
     rest.m_stack.m_count = left;
-    dropped(state, travel::toEntity(world, &rest));
+    dropped(world, pos, state, travel::toEntity(world, &rest));
 }
 
-fn dropped(state: &mut PipeState, entity: Option<i32>)
+fn dropped(world: World, pos: BlockPos, state: &mut PipeState, entity: Option<i32>)
 {
     let Some(entity) = entity
     else
@@ -247,6 +263,7 @@ fn dropped(state: &mut PipeState, entity: Option<i32>)
         return;
     };
 
+    DROPPED.with(|dropped| dropped.borrow_mut().insert((world.dimension, pos)));
     state.m_dropped.push(entity);
 
     if state.m_dropped.len() > DROPPED_MEMORY
@@ -284,7 +301,7 @@ fn moveItems(kind: Kind, world: World, pos: BlockPos, state: &mut PipeState)
         let next: i32 = travel::destination(kind, world, pos, &item);
         if next == dir::UNKNOWN
         {
-            dropped(state, travel::toEntity(world, &item));
+            dropped(world, pos, state, travel::toEntity(world, &item));
             continue;
         }
 

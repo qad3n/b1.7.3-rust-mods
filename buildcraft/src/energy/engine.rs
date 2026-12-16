@@ -344,9 +344,19 @@ fn push(row: &EngineRow, world: World, pos: BlockPos, state: &mut EngineState)
         return;
     }
 
-    let taken: i64 =
-        world.sendEnergy(dir::step(pos, face), dir::reverse(face), &power::kind(), i64::from(offered), false);
-    state.m_energy -= taken.clamp(0, i64::from(offered)) as i32;
+    let target: BlockPos = dir::step(pos, face);
+    let taken: i64 = world.sendEnergy(target, dir::reverse(face), &power::kind(), i64::from(offered), false);
+
+    // a full BuildCraft machine loses the rest of the packet as PowerProvider.receiveEnergy does
+    let spent: i64 = if crate::core::ours(world, target)
+    {
+        i64::from(offered)
+    }
+    else
+    {
+        taken.clamp(0, i64::from(offered))
+    };
+    state.m_energy -= spent as i32;
 }
 
 fn burnSteam(world: World, pos: BlockPos, state: &mut EngineState, powered: bool, row: &EngineRow)

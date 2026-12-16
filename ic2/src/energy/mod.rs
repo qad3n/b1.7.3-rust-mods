@@ -77,9 +77,32 @@ pub(crate) fn connects(world: World, from: BlockPos, to: BlockPos, face: i32) ->
 }
 
 // TileEntityElecMachine and the storage blocks take EU from other mods' engines and cables, never above their rating
-pub(crate) fn demand(max: i32) -> Option<EnergyDemand>
+pub(crate) fn demand(world: World, pos: BlockPos, face: i32, room: bool, max: i32) -> Option<EnergyDemand>
 {
+    if !room && !voids(world, pos, face)
+    {
+        return None;
+    }
+
     Some(EnergyDemand { kind: kind(), min: 1, max: i64::from(max) })
+}
+
+// what another mod's sender pays for a packet the block took part of
+pub(crate) fn accepted(world: World, pos: BlockPos, face: i32, offered: i32, taken: i32) -> i64
+{
+    if taken < offered && voids(world, pos, face)
+    {
+        return i64::from(offered);
+    }
+
+    i64::from(taken)
+}
+
+// a full block wastes what an engine pushes as a BuildCraft machine does while a loader kept store keeps its energy
+fn voids(world: World, pos: BlockPos, face: i32) -> bool
+{
+    let sender: BlockPos = crate::core::dir::step(pos, face);
+    world.energyLevel(sender, crate::core::dir::reverse(face), &kind()).is_none()
 }
 
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>

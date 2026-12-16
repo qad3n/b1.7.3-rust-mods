@@ -799,24 +799,26 @@ impl TileBehavior for DiggerTile
         }
     }
 
-    fn energyDemand(&self, ctx: &mut BlockCtx, _face: i32) -> Option<EnergyDemand>
+    fn energyDemand(&self, ctx: &mut BlockCtx, face: i32) -> Option<EnergyDemand>
     {
         let (_, input): (i32, i32) = self.m_digger.rates();
-        self.m_digger.demands(ctx.world(), ctx.pos()).then(|| energy::demand(input)).flatten()
+        let room: bool = self.m_digger.demands(ctx.world(), ctx.pos());
+        energy::demand(ctx.world(), ctx.pos(), face, room, input)
     }
 
-    fn receiveEnergy(&self, ctx: &mut BlockCtx, _face: i32, amount: i64, simulate: bool) -> i64
+    fn receiveEnergy(&self, ctx: &mut BlockCtx, face: i32, amount: i64, simulate: bool) -> i64
     {
         let (capacity, input): (i32, i32) = self.m_digger.rates();
         let energy: i32 = self.m_digger.energy(ctx.world(), ctx.pos());
-        let taken: i32 = (amount.clamp(0, i64::from(input)) as i32).min(capacity - energy).max(0);
+        let offered: i32 = amount.clamp(0, i64::from(input)) as i32;
+        let taken: i32 = offered.min(capacity - energy).max(0);
 
         if !simulate
         {
             self.m_digger.setEnergy(ctx.world(), ctx.pos(), energy + taken);
         }
 
-        i64::from(taken)
+        energy::accepted(ctx.world(), ctx.pos(), face, offered, taken)
     }
 }
 

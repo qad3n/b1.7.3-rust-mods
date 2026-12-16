@@ -579,19 +579,20 @@ impl TileBehavior for ProcessTile
         }
     }
 
-    fn energyDemand(&self, ctx: &mut BlockCtx, _face: i32) -> Option<EnergyDemand>
+    fn energyDemand(&self, ctx: &mut BlockCtx, face: i32) -> Option<EnergyDemand>
     {
-        let rates: Rates = self.m_process.m_rates;
-        let work: Work = ctx.tileData();
-        if self.m_process.m_kind == Kind::IronFurnace || work.m_energy >= rates.capacity() - rates.m_input
+        if self.m_process.m_kind == Kind::IronFurnace
         {
             return None;
         }
 
-        energy::demand(rates.m_input)
+        let rates: Rates = self.m_process.m_rates;
+        let work: Work = ctx.tileData();
+        let room: bool = work.m_energy < rates.capacity() - rates.m_input;
+        energy::demand(ctx.world(), ctx.pos(), face, room, rates.m_input)
     }
 
-    fn receiveEnergy(&self, ctx: &mut BlockCtx, _face: i32, amount: i64, simulate: bool) -> i64
+    fn receiveEnergy(&self, ctx: &mut BlockCtx, face: i32, amount: i64, simulate: bool) -> i64
     {
         let rates: Rates = self.m_process.m_rates;
         let mut work: Work = ctx.tileData();
@@ -604,7 +605,7 @@ impl TileBehavior for ProcessTile
             let _ = ctx.setTileData(&work);
         }
 
-        i64::from(taken)
+        energy::accepted(ctx.world(), ctx.pos(), face, offered, taken)
     }
 }
 

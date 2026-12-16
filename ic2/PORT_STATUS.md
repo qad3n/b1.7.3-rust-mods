@@ -28,9 +28,11 @@ Build: `./build.sh`. Test: `../../tools/modport/test.sh deploy ports/ic2`.
 - Charge stays in item damage exactly as IC2 kept it (1 full, max-1 empty), so recipe damages carry over unchanged.
 - The energy net (`energy/net.rs`) is a port of `EnergyNet`: cheapest-path discovery from each source with cable loss,
   packets split by 1/loss, shocks, cable burn-out, overload explosions. Paths are cached per source and dropped for the
-  whole dimension when any IC2 energy block or any player-placed block changes. EU is registered as `ic2:eu` with worth
-  4 (2.5 EU per BuildCraft MJ); IC2 sinks take foreign energy through `energyDemand`/`receiveEnergy` capped at their
-  rating, and IC2 sources feed foreign sinks next to cables or generators.
+  whole dimension when any IC2 energy block changes or a player places or breaks a block on or beside one. EU is
+  registered as `ic2:eu` with worth 4 (2.5 EU per BuildCraft MJ); IC2 sinks take foreign energy through
+  `energyDemand`/`receiveEnergy` capped at their rating, and a full one keeps its demand and wastes what an engine
+  pushes, as a BuildCraft machine does, so the engine never explodes for want of a receiver (a sender with a loader kept
+  buffer keeps what does not fit), and IC2 sources feed foreign sinks next to cables or generators.
 
 ## Registries
 
