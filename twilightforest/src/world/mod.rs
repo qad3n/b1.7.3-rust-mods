@@ -84,7 +84,7 @@ fn own(name: &str) -> Option<Identifier> { Identifier::parse(&format!("twilightf
 
 fn biomeColumns(chunk: &ChunkInfo) -> ChunkBiomes
 {
-    ChunkBiomes { biomes: biomes::chunk(chunk.seed, chunk.x, chunk.z).to_vec() }
+    ChunkBiomes::of(biomes::chunk(chunk.seed, chunk.x, chunk.z))
 }
 
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
