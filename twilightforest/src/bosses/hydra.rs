@@ -1,5 +1,5 @@
 use super::{Synced, bar, killer, sync};
-use crate::entities::{clear, store};
+use crate::entities::{clear, store, throw, thrower};
 use crate::math::look;
 use crate::models::{Program, tf_hydra, tf_hydra_head, tf_hydra_mortar, tf_hydra_neck};
 use crate::names::item;
@@ -740,7 +740,13 @@ fn launchMortar(world: World, from: [f64; 3], yaw: f32, pitch: f32, mega: bool, 
 
     let aim: [f64; 3] = look(yaw, pitch - mortar::LIFT);
     let _ = shell.setMotion(aim.map(|axis| axis * mortar::SPEED));
-    let _ = shell.setData(&Shell { m_owner: owner, m_mega: mega, m_fuse: mortar::FUSE, m_landed: false });
+    let _ = shell.setData(&Shell { m_mega: mega, m_fuse: mortar::FUSE, m_landed: false });
+
+    // a hydra is never a player so no save names the thrower
+    if let Some(owner) = owner
+    {
+        throw(shell, owner);
+    }
 }
 
 // HydraHeadContainer.addMouthParticles, drawn on the clients from the shown state
@@ -1568,14 +1574,13 @@ impl EntityBehavior for Part
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Shell
 {
-    m_owner: Option<i32>,
     m_mega: bool,
     m_fuse: i32,
     m_landed: bool,
 }
 
 // EntityTFHydraMortar.detonate, a small fiery blast or, when its target hid, a big one
-fn detonate(entity: Entity, at: [f64; 3], state: &Shell)
+fn detonate(entity: Entity, at: [f64; 3], state: &Shell, owner: Option<i32>)
 {
     let world: World = entity.world;
 
@@ -1598,7 +1603,7 @@ fn detonate(entity: Entity, at: [f64; 3], state: &Shell)
         if near.health.is_some() && !hydraPart(&near)
         {
             let victim: Entity = Entity { world, id: near.id };
-            if crate::combat::hit(victim, mortar::DAMAGE, state.m_owner, crate::combat::kind::FIREBALL)
+            if crate::combat::hit(victim, mortar::DAMAGE, owner, crate::combat::kind::FIREBALL)
             {
                 victim.setField(EntityField::FireTicks, mortar::BURN);
             }
@@ -1627,6 +1632,7 @@ impl EntityBehavior for Mortar
         }
 
         let mut state: Shell = entity.data();
+        let owner: Option<i32> = thrower(entity, None);
         if state.m_landed
         {
             let _ = entity.setMotion([info.motion[0] * 0.9, 0.0, info.motion[2] * 0.9]);
@@ -1634,7 +1640,7 @@ impl EntityBehavior for Mortar
             state.m_fuse -= 1;
             if state.m_fuse <= 0
             {
-                detonate(entity, info.pos, &state);
+                detonate(entity, info.pos, &state, owner);
                 return;
             }
 
@@ -1646,13 +1652,13 @@ impl EntityBehavior for Mortar
         let to: [f64; 3] = info.pos;
         let from: [f64; 3] = sub(to, info.motion);
         let struck: bool = world
-            .entitiesAlong(from, to, mortar::HIT_RADIUS, state.m_owner)
+            .entitiesAlong(from, to, mortar::HIT_RADIUS, owner)
             .iter()
             .any(|hit| hit.health.is_some() && !hydraPart(hit));
 
         if struck
         {
-            detonate(entity, to, &state);
+            detonate(entity, to, &state, owner);
             return;
         }
 
@@ -1660,7 +1666,7 @@ impl EntityBehavior for Mortar
         {
             if state.m_mega
             {
-                detonate(entity, block.point, &state);
+                detonate(entity, block.point, &state, owner);
                 return;
             }
 

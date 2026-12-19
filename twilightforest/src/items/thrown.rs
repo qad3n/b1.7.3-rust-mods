@@ -43,7 +43,9 @@ mod cube
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Flight
 {
-    m_owner: i32,
+    // EntityThrowable saves its player thrower's name
+    #[serde(rename = "m_ownerUid", default)]
+    m_owner: Option<EntityUid>,
     m_velocity: [f64; 3],
     m_returning: bool,
     m_smashed: i32,
@@ -94,7 +96,8 @@ fn launch(world: World, player: Player, kind: &'static str, speed: f64) -> bool
 
     let velocity: [f64; 3] = aim.map(|axis| axis * speed);
     let _ = thrown.setMotion(velocity);
-    let _ = thrown.setData(&Flight { m_owner: player.id, m_velocity: velocity, ..Flight::default() });
+    let uid: Option<EntityUid> = crate::entities::throw(thrown, player.id);
+    let _ = thrown.setData(&Flight { m_owner: uid, m_velocity: velocity, ..Flight::default() });
 
     setOut(thrower, kind, Some(thrown.id));
     world.playSound(info.pos, "random.bow", 1.0, 1.0 / (crate::math::fraction(world) * 0.4 + 1.2));
@@ -144,7 +147,8 @@ impl EntityBehavior for ChainBall
         let mut state: Flight = entity.data();
         state.m_age += 1;
         // only a player throws the ball, one summoned without a thrower falls apart
-        let thrower: Option<Player> = world.players().into_iter().find(|player| player.id == state.m_owner);
+        let id: Option<i32> = crate::entities::thrower(entity, state.m_owner);
+        let thrower: Option<Player> = world.players().into_iter().find(|player| Some(player.id) == id);
         let Some(owner) = thrower.and_then(Player::info)
         else
         {
@@ -160,14 +164,14 @@ impl EntityBehavior for ChainBall
 
         if state.m_returning && away < chain::CATCH
         {
-            setOut(Entity { world, id: state.m_owner }, CHAIN_BALL, None);
+            setOut(Entity { world, id: owner.id }, CHAIN_BALL, None);
             entity.kill();
             return;
         }
 
         let to: [f64; 3] = info.pos;
         let from: [f64; 3] = sub(to, info.motion);
-        if hitLiving(world, from, to, state.m_owner, chain::DAMAGE)
+        if hitLiving(world, from, to, owner.id, chain::DAMAGE)
         {
             state.m_age += 60;
         }
@@ -262,7 +266,8 @@ impl EntityBehavior for Cube
         }
 
         let mut state: Flight = entity.data();
-        let player: Option<Player> = world.players().into_iter().find(|player| player.id == state.m_owner);
+        let id: Option<i32> = crate::entities::thrower(entity, state.m_owner);
+        let player: Option<Player> = world.players().into_iter().find(|player| Some(player.id) == id);
         let Some((player, owner)) = player.and_then(|player| player.info().map(|info| (player, info)))
         else
         {
@@ -275,7 +280,7 @@ impl EntityBehavior for Cube
         let returning: bool = state.m_blocked || !using;
         if returning && distance(owner.pos, info.pos) < cube::CATCH
         {
-            setOut(Entity { world: entity.world, id: state.m_owner }, CUBE, None);
+            setOut(Entity { world: entity.world, id: owner.id }, CUBE, None);
             entity.kill();
             return;
         }
@@ -305,7 +310,7 @@ impl EntityBehavior for Cube
 
         let to: [f64; 3] = info.pos;
         let from: [f64; 3] = sub(to, info.motion);
-        hitLiving(world, from, to, state.m_owner, cube::DAMAGE);
+        hitLiving(world, from, to, owner.id, cube::DAMAGE);
 
         let center: BlockPos = blockOf(to);
 

@@ -229,7 +229,9 @@ impl ItemBehavior for LifeDrain
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Loyal
 {
-    m_owner: Option<i32>,
+    // EntityTameable saves its owner's name
+    #[serde(rename = "m_ownerUid", default)]
+    m_owner: Option<EntityUid>,
     m_age: i32,
     m_cooldown: i32,
 }
@@ -269,7 +271,9 @@ impl ItemBehavior for ZombieWand
 
         if let Some(spawned) =
             crate::entities::spawnAt(world, &format!("twilightforest:{LOYAL_ZOMBIE}"), hit.point, info.yaw)
-            && spawned.setData(&Loyal { m_owner: Some(player.id), ..Loyal::default() }).is_ok()
+            && spawned
+                .setData(&Loyal { m_owner: crate::entities::throw(spawned, player.id), ..Loyal::default() })
+                .is_ok()
         {
             // ItemTFZombieWand, a minute of strength two
             crate::effects::give(spawned, crate::effects::Effect::Strength, zombie::STRENGTH, zombie::STRENGTH_TICKS);
@@ -307,13 +311,14 @@ impl EntityBehavior for LoyalZombie
             entity.setField(EntityField::FireTicks, zombie::BURN);
         }
 
-        let owner: Option<EntityInfo> = state.m_owner.and_then(|id| Entity { world, id }.info());
+        let tamer: Option<i32> = crate::entities::thrower(entity, state.m_owner);
+        let owner: Option<EntityInfo> = tamer.and_then(|id| Entity { world, id }.info());
         let foe: Option<EntityInfo> = world
             .entitiesNear(info.pos, zombie::SEARCH)
             .into_iter()
             .filter(|near|
             {
-                near.id != entity.id && Some(near.id) != state.m_owner && near.player.is_none() && near.health.is_some()
+                near.id != entity.id && Some(near.id) != tamer && near.player.is_none() && near.health.is_some()
             })
             .filter(|near| crate::combat::monster(world, near))
             .min_by(|a, b| distance(a.pos, info.pos).total_cmp(&distance(b.pos, info.pos)));

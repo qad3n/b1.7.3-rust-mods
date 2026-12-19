@@ -62,11 +62,8 @@ struct Shot
     m_critical: bool,
 }
 
-#[derive(Serialize, Deserialize, Default, Clone, Copy)]
-struct Homing
-{
-    m_target: Option<i32>,
-}
+// EntitySeekerArrow.homingTarget is not saved so a reloaded arrow looks for a new one
+static TARGETS: EntityState<Option<i32>> = EntityState::new("seeker_target");
 
 // the vector from a creature's eyes to the arrow, normalized
 fn fromEyes(world: World, arrow: [f64; 3], target: &EntityInfo) -> [f64; 3]
@@ -257,16 +254,16 @@ impl EntityBehavior for Seeker
             return;
         }
 
-        let mut state: Homing = entity.data();
+        let mut target: Option<i32> = TARGETS.get(entity);
         let mut motion: [f64; 3] = info.motion;
 
-        match state.m_target
+        match target
         {
-            None => state.m_target = Self::find(entity, info),
-            Some(target) => match Self::pull(entity.world, info, target)
+            None => target = Self::find(entity, info),
+            Some(id) => match Self::pull(entity.world, info, id)
             {
                 Some(pull) => motion = sub(motion, pull),
-                None => state.m_target = None,
+                None => target = None,
             },
         }
 
@@ -277,7 +274,7 @@ impl EntityBehavior for Seeker
             warn(&format!("seeker arrow motion: {}", error.0));
         }
 
-        if let Err(error) = entity.setData(&state)
+        if let Err(error) = TARGETS.set(entity, &target)
         {
             warn(&format!("seeker arrow target: {}", error.0));
         }

@@ -1,6 +1,6 @@
 use super::{home, killer};
 use crate::entities::ai::{eyes, face};
-use crate::entities::{clear, store};
+use crate::entities::{clear, store, throw, thrower};
 use crate::items::{put, texture};
 use crate::math::look;
 use crate::models::{Program, bipedPose, tf_yeti_alpha};
@@ -202,7 +202,8 @@ fn throwBomb(world: World, from: [f64; 3], to: [f64; 3], owner: Option<i32>)
     crate::world::palette::withPlain("minecraft:ice", |state| bomb.setCarried(state));
 
     let _ = bomb.setMotion(delta.map(|axis| axis / length * bomb::SPEED));
-    let _ = bomb.setData(&Bomb { m_owner: owner, ..Bomb::default() });
+    let uid: Option<EntityUid> = owner.and_then(|owner| throw(bomb, owner));
+    let _ = bomb.setData(&Bomb { m_owner: uid, ..Bomb::default() });
     let pitch: f32 = 1.0 / (crate::math::fraction(world) * 0.4 + 0.8);
     world.playSound(from, "random.bow", 1.0, pitch);
 }
@@ -530,7 +531,9 @@ impl EntityBehavior for YetiAlpha
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Bomb
 {
-    m_owner: Option<i32>,
+    // EntityThrowable saves a player thrower's name
+    #[serde(rename = "m_ownerUid", default)]
+    m_owner: Option<EntityUid>,
     m_age: i32,
     m_zone: Option<i32>,
 }
@@ -603,6 +606,7 @@ impl EntityBehavior for IceBomb
     {
         let world: World = entity.world;
         let mut state: Bomb = entity.data();
+        let owner: Option<i32> = if world.isAuthority() { thrower(entity, state.m_owner) } else { None };
         if let Some(left) = state.m_zone
         {
             for _ in 0..20
@@ -624,7 +628,7 @@ impl EntityBehavior for IceBomb
 
             if left % bomb::ZONE_PERIOD == 0
             {
-                zone(entity, info.pos, state.m_owner);
+                zone(entity, info.pos, owner);
             }
 
             if left <= 1
@@ -657,7 +661,7 @@ impl EntityBehavior for IceBomb
         let to: [f64; 3] = info.pos;
         let from: [f64; 3] = sub(to, info.motion);
         let struck: bool = world
-            .entitiesAlong(from, to, bomb::HIT_RADIUS, state.m_owner)
+            .entitiesAlong(from, to, bomb::HIT_RADIUS, owner)
             .iter()
             .any(|hit| hit.id != entity.id && hit.health.is_some())
             || world.rayTrace(from, to, false).is_some();
@@ -665,7 +669,7 @@ impl EntityBehavior for IceBomb
         if struck
         {
             let ownNear: bool =
-                state.m_owner.and_then(|owner| Entity { world, id: owner }.info()).is_some_and(|owner|
+                owner.and_then(|owner| Entity { world, id: owner }.info()).is_some_and(|owner|
                 {
                     owner.kind.as_ref().is_some_and(|kind| kind.path() == NAME)
                         && distance(owner.pos, to) <= bomb::OWN_RANGE

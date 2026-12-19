@@ -262,8 +262,10 @@ struct Builder
     m_stopped: i32,
     m_made: i32,
     m_last: Option<[i32; 3]>,
-    m_player: Option<i32>,
 }
+
+// the player a builder follows, TileEntityTFTowerBuilder saves none so a reload picks the nearest again
+static FOLLOWED: Attachment<i32> = Attachment::new("tower_builder_player");
 
 struct BuilderTile;
 
@@ -330,12 +332,10 @@ impl BuilderTile
     {
         let center: [f64; 3] = crate::math::center(pos);
 
-        if state.m_player.is_none()
-        {
-            state.m_player = nearestPlayer(world, center, builder::RANGE).map(|info| info.id);
-        }
-
-        let looking: Option<EntityInfo> = state.m_player.and_then(|id| world.entity(id));
+        let player: Option<i32> = FOLLOWED
+            .get((world, pos))
+            .or_else(|| Self::follow(world, pos, nearestPlayer(world, center, builder::RANGE).map(|info| info.id)));
+        let looking: Option<EntityInfo> = player.and_then(|id| world.entity(id));
 
         state.m_ticks += 1;
 
@@ -363,9 +363,25 @@ impl BuilderTile
         if blocked
         {
             state.m_making = false;
-            state.m_player = None;
+            Self::follow(world, pos, None);
             state.m_stopped = 0;
         }
+    }
+
+    fn follow(world: World, pos: BlockPos, player: Option<i32>) -> Option<i32>
+    {
+        let result: Result<()> = match player
+        {
+            Some(id) => FOLLOWED.set((world, pos), &id),
+            None => FOLLOWED.clear((world, pos)),
+        };
+
+        if let Err(error) = result
+        {
+            warn(&format!("tower builder player: {}", error.0));
+        }
+
+        player
     }
 }
 
@@ -391,7 +407,7 @@ impl TileBehavior for BuilderTile
             return;
         }
 
-        state.m_player = None;
+        Self::follow(world, pos, None);
         state.m_stopped += 1;
 
         let _ = ctx.setTileData(&state);
@@ -693,10 +709,10 @@ struct Charge
 {
     m_ticks: i32,
     m_charges: i32,
-    // the mini ghasts already counted so one death charges once however long it lasts
-    #[serde(default)]
-    m_dying: Vec<i32>,
 }
+
+// the mini ghasts already counted so one death charges once however long it lasts, the Java trap saves none
+static DYING: Attachment<Vec<i32>> = Attachment::new("ghast_trap_dying");
 
 pub(crate) fn trapCharged(world: World, pos: BlockPos) -> bool
 {
@@ -789,24 +805,35 @@ fn gather(ctx: &mut BlockCtx)
         .map(|found| found.id)
         .collect();
 
-    // an entity number lasts one session and is handed out again, so only ghasts still dying here stay counted
-    let counted: usize = charge.m_dying.len();
-    charge.m_dying.retain(|id| dying.contains(id));
-    let mut changed: bool = charge.m_dying.len() != counted;
+    let mut counted: Vec<i32> = DYING.getOr(&*ctx);
+    let before: usize = counted.len();
+    counted.retain(|id| dying.contains(id));
+    let mut changed: bool = counted.len() != before;
+    let charges: i32 = charge.m_charges;
 
     for id in dying
     {
-        if charge.m_charges >= trap::CHARGES || charge.m_dying.contains(&id)
+        if charge.m_charges >= trap::CHARGES || counted.contains(&id)
         {
             continue;
         }
 
-        charge.m_dying.push(id);
+        counted.push(id);
         charge.m_charges += 1;
         changed = true;
     }
 
     if !changed
+    {
+        return;
+    }
+
+    if let Err(error) = DYING.set(&*ctx, &counted)
+    {
+        warn(&format!("ghast trap dying: {}", error.0));
+    }
+
+    if charge.m_charges == charges
     {
         return;
     }
@@ -1228,6 +1255,8 @@ pub(crate) fn registerTiles(ctx: &mut RegisterCtx) -> Result<()>
     ];
 
     ctx.attachments().declare(&CLIENT_TICKS)?;
+    ctx.attachments().declare(&DYING)?;
+    ctx.attachments().declare(&FOLLOWED)?;
 
     for (name, sync, behavior) in tiles
     {

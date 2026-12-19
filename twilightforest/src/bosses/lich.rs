@@ -56,7 +56,6 @@ mod lich
 struct Lich
 {
     m_clone: bool,
-    m_master: i32,
     m_shield: i32,
     m_minions: i32,
     // a fresh lich starts with its whole shield and all its minions to call
@@ -75,6 +74,8 @@ struct Brain
 static BRAINS: EntityState<Brain> = EntityState::new("brain");
 // the lich, clone or minion state, apart from the home the spawner gives the lich in the entity data
 static STATES: EntityState<Lich> = EntityState::new("lich").saved();
+// the lich a clone or minion serves, EntityTFLich.masterLich and EntityTFLichMinion.master are not saved
+static MASTERS: EntityState<i32> = EntityState::new("lich_master");
 
 fn state(entity: Entity) -> Lich
 {
@@ -110,17 +111,43 @@ fn phase(lich: &Lich) -> i32
     }
 }
 
+fn near(world: World, info: &EntityInfo, kind: &str) -> impl Iterator<Item = EntityInfo>
+{
+    world.entitiesNear(info.pos, lich::SEARCH).into_iter().filter(move |other|
+    {
+        other.kind.as_ref().is_some_and(|found| found.namespace() == "twilightforest" && found.path() == kind)
+    })
+}
+
 fn mine(world: World, info: &EntityInfo, kind: &str, master: i32) -> Vec<EntityInfo>
 {
-    world
-        .entitiesNear(info.pos, lich::SEARCH)
-        .into_iter()
-        .filter(|other|
-        {
-            other.kind.as_ref().is_some_and(|found| found.namespace() == "twilightforest" && found.path() == kind)
-        })
-        .filter(|other| STATES.get(Entity { world, id: other.id }).m_master == master)
-        .collect()
+    near(world, info, kind).filter(|other| MASTERS.find(Entity { world, id: other.id }) == Some(master)).collect()
+}
+
+// findNewMaster on EntityTFLich and EntityTFLichMinion, a servant without a lich joins one nearby with room for it
+fn master(entity: Entity, info: &EntityInfo, kind: &str, room: usize, particle: &str) -> Option<i32>
+{
+    if let Some(master) = MASTERS.find(entity)
+    {
+        return Some(master);
+    }
+
+    let world: World = entity.world;
+    let found: EntityInfo = near(world, info, NAME).find(|other|
+    {
+        let lich: Entity = Entity { world, id: other.id };
+        !state(lich).m_clone && mine(world, other, kind, other.id).len() < room
+    })?;
+    let lich: Entity = Entity { world, id: found.id };
+    store(&MASTERS, entity, &found.id);
+
+    trail(world, eyes(entity, info), eyes(lich, &found), particle);
+    if let Some(goal) = target(lich)
+    {
+        entity.setField(EntityField::TargetId, f64::from(goal.id));
+    }
+
+    Some(found.id)
 }
 
 // EntityTFLich.findVecInLOSOf, a standing spot the target can see
@@ -275,7 +302,8 @@ fn caster(entity: Entity, info: &EntityInfo, lich: &mut Lich, brain: &mut Brain,
                     && let Some(clone) =
                         crate::entities::spawnAt(world, &format!("twilightforest:{NAME}"), spot, info.yaw)
                 {
-                    save(clone, Lich { m_clone: true, m_master: entity.id, ..Lich::default() }, BossBar::default());
+                    save(clone, Lich { m_clone: true, ..Lich::default() }, BossBar::default());
+                    store(&MASTERS, clone, &entity.id);
                     clone.setField(EntityField::TargetId, f64::from(goal.id));
                     trail(world, info.pos, spot, "portal");
                 }
@@ -303,7 +331,7 @@ fn caster(entity: Entity, info: &EntityInfo, lich: &mut Lich, brain: &mut Brain,
                 && let Some(minion) =
                     crate::entities::spawnAt(world, &format!("twilightforest:{MINION}"), spot, info.yaw)
             {
-                store(&STATES, minion, &Lich { m_master: entity.id, ..Lich::default() });
+                store(&MASTERS, minion, &entity.id);
 
                 minion.setField(EntityField::TargetId, f64::from(goal.id));
                 world.playSound(spot, "random.pop", 1.0, 2.0);
@@ -372,7 +400,11 @@ impl EntityBehavior for TwilightLich
         }
 
         let mut lich: Lich = state(entity);
-        if lich.m_clone && (Entity { world, id: lich.m_master }).info().is_none_or(|master| !master.alive)
+        let gone: bool = lich.m_clone
+            && master(entity, info, NAME, lich::MAX_CLONES, "portal")
+                .and_then(|id| Entity { world, id }.info())
+                .is_none_or(|master| !master.alive);
+        if gone
         {
             entity.kill();
             return;
@@ -505,15 +537,15 @@ struct Minion;
 impl EntityBehavior for Minion
 {
     // EntityTFLichMinion.onLivingUpdate, a minion falls when its lich is gone
-    fn onTick(&self, entity: Entity, _info: &EntityInfo)
+    fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         if !entity.world.isAuthority()
         {
             return;
         }
 
-        let master: i32 = STATES.get(entity).m_master;
-        if (Entity { world: entity.world, id: master }).info().is_none_or(|lich| !lich.alive)
+        let master: Option<i32> = master(entity, info, MINION, lich::MAX_MINIONS, "smoke");
+        if master.and_then(|id| Entity { world: entity.world, id }.info()).is_none_or(|lich| !lich.alive)
         {
             entity.setField(EntityField::Health, 0.0);
             entity.kill();
@@ -523,8 +555,8 @@ impl EntityBehavior for Minion
     // EntityTFLichMinion.attackEntityFrom, a blow from its own lich spurs it on with speed five and strength two
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
-        let master: i32 = STATES.get(entity).m_master;
-        if entity.world.isAuthority() && source == Some(master)
+        let spurred: bool = source.is_some_and(|source| MASTERS.find(entity) == Some(source));
+        if entity.world.isAuthority() && spurred
         {
             let (speed, strength, ticks): (i32, i32, i32) = (4, 1, 200);
             crate::effects::give(entity, crate::effects::Effect::Speed, speed, ticks);

@@ -24,6 +24,8 @@ pub(crate) const UR_GHAST: &str = "twilightforest:ur_ghast";
 
 // beta saves no attack strength and a joining entity is not in its world yet so the first tick after each load sets it
 static ARMED: EntityState<bool> = EntityState::new("armed");
+// who threw or tamed an entity this session, the Java entity saves only a player's name so a reload drops the rest
+static THROWERS: EntityState<i32> = EntityState::new("thrower");
 
 // writes per-entity state and logs a failed host call since the next tick reads the default
 pub(crate) fn store<T>(state: &EntityState<T>, entity: Entity, value: &T)
@@ -43,6 +45,34 @@ where T: Serialize + serde::de::DeserializeOwned + Default
     {
         warn(&format!("entity {} state: {error}", entity.id));
     }
+}
+
+// keeps the thrower or tamer and gives the uid a save names it by when it is a player
+pub(crate) fn throw(entity: Entity, owner: i32) -> Option<EntityUid>
+{
+    store(&THROWERS, entity, &owner);
+
+    let thrower: Entity = Entity { world: entity.world, id: owner };
+    let player: bool = thrower.info().is_some_and(|info| info.player.is_some());
+    if !player
+    {
+        return None;
+    }
+
+    thrower.uid()
+}
+
+// the thrower, a saved player found again in the same world after a reload
+pub(crate) fn thrower(entity: Entity, uid: Option<EntityUid>) -> Option<i32>
+{
+    if let Some(owner) = THROWERS.find(entity)
+    {
+        return Some(owner);
+    }
+
+    let found: EntityInfo = uid.and_then(EntityUid::find).filter(|found| found.world == entity.world.dimension)?;
+    store(&THROWERS, entity, &found.id);
+    Some(found.id)
 }
 
 // EntityMob.attackEntityAsMob hits as hard as the attack damage attribute

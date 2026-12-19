@@ -71,7 +71,9 @@ mod orbit
 #[derive(Serialize, Deserialize, Default, Clone)]
 struct Orbit
 {
-    m_owner: i32,
+    // EntityTFCharmEffect saves its owner's name
+    #[serde(rename = "m_ownerUid", default)]
+    m_owner: Option<EntityUid>,
     m_offset: f64,
     m_age: i32,
     m_texture: String,
@@ -83,6 +85,7 @@ fn release(world: World, owner: &EntityInfo, charm: &str)
     world.playSound(owner.pos, "mob.zombie.unfect", volume, pitch);
 
     let texture: String = crate::items::texture(&charm.replace('_', ""));
+    let uid: Option<EntityUid> = Entity { world, id: owner.id }.uid();
 
     for offset in [0.0, std::f64::consts::PI]
     {
@@ -93,7 +96,7 @@ fn release(world: World, owner: &EntityInfo, charm: &str)
             continue;
         };
 
-        let orbit: Orbit = Orbit { m_owner: owner.id, m_offset: offset, m_age: 0, m_texture: texture.clone() };
+        let orbit: Orbit = Orbit { m_owner: uid, m_offset: offset, m_age: 0, m_texture: texture.clone() };
         if let Err(error) = effect.setSynced(&orbit)
         {
             warn(&format!("charm effect: {}", error.0));
@@ -117,7 +120,7 @@ impl EntityBehavior for CharmEffect
         let mut state: Orbit = entity.synced();
         state.m_age += 1;
 
-        let owner: Option<EntityInfo> = Entity { world, id: state.m_owner }.info().filter(|owner| owner.alive);
+        let owner: Option<EntityInfo> = state.m_owner.and_then(EntityUid::find).filter(|owner| owner.alive);
         let Some(owner) = owner.filter(|_| state.m_age <= orbit::LIFETIME)
         else
         {

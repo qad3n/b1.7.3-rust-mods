@@ -1,3 +1,4 @@
+use super::{throw, thrower};
 use crate::combat::kind;
 use crate::models::Program;
 use b173_api::math::{blockOf, distance, length, sub};
@@ -256,7 +257,9 @@ pub(crate) const SHOTS: [Shot; 11] = [
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Flight
 {
-    m_owner: Option<i32>,
+    // EntityThrowable saves a player thrower's name
+    #[serde(rename = "m_ownerUid", default)]
+    m_owner: Option<EntityUid>,
     m_age: i32,
 }
 
@@ -286,7 +289,8 @@ pub(crate) fn fire(
     let length: f64 = length(delta).max(1.0e-4);
     let motion: [f64; 3] = delta.map(|axis| (axis / length + wobble(world, spread)) * speed);
     let _ = entity.setMotion(motion);
-    let _ = entity.setData(&Flight { m_owner: owner, m_age: 0 });
+    let uid: Option<EntityUid> = owner.and_then(|owner| throw(entity, owner));
+    let _ = entity.setData(&Flight { m_owner: uid, m_age: 0 });
 
     if let Some(owner) = owner
     {
@@ -457,10 +461,11 @@ impl EntityBehavior for Thrown
             return;
         }
 
+        let owner: Option<i32> = thrower(entity, state.m_owner);
         let to: [f64; 3] = info.pos;
         let from: [f64; 3] = sub(to, info.motion);
         let hit: Option<EntityInfo> =
-            entity.world.entitiesAlong(from, to, flight::HIT_RADIUS, state.m_owner).into_iter().find(|hit|
+            entity.world.entitiesAlong(from, to, flight::HIT_RADIUS, owner).into_iter().find(|hit|
             {
                 let passed: bool =
                     self.m_shot.m_passes.is_some_and(|kind| hit.kind.as_ref().is_some_and(|hit| hit.path() == kind));
@@ -469,7 +474,7 @@ impl EntityBehavior for Thrown
 
         if let Some(target) = hit
         {
-            land(self.m_shot, entity, to, Some(&target), state.m_owner);
+            land(self.m_shot, entity, to, Some(&target), owner);
             return;
         }
 
@@ -480,7 +485,7 @@ impl EntityBehavior for Thrown
                 crate::items::moonworm::attach(entity.world, block.pos, block.face);
             }
 
-            land(self.m_shot, entity, block.point, None, state.m_owner);
+            land(self.m_shot, entity, block.point, None, owner);
             return;
         }
 
