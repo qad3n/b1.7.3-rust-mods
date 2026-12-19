@@ -772,7 +772,7 @@ impl TileBehavior for TrapTile
 fn gather(ctx: &mut BlockCtx)
 {
     let mut charge: Charge = ctx.tileData();
-    if charge.m_dying.len() >= trap::CHARGES as usize
+    if charge.m_charges >= trap::CHARGES
     {
         return;
     }
@@ -781,29 +781,36 @@ fn gather(ctx: &mut BlockCtx)
     let pos: BlockPos = ctx.pos();
     let center: [f64; 3] = [f64::from(pos.x) + 0.5, f64::from(pos.y) + 0.5, f64::from(pos.z) + 0.5];
     let wanted: Option<Identifier> = Identifier::parse(crate::entities::MINI_GHAST).ok();
+    let dying: Vec<i32> = world
+        .entitiesNear(center, trap::CHARGE_REACH[1])
+        .into_iter()
+        .filter(|found| found.kind.is_some() && found.kind == wanted && within(found.pos, center, trap::CHARGE_REACH))
+        .filter(|found| Entity { world, id: found.id }.field(EntityField::DeathTime) > 0.0)
+        .map(|found| found.id)
+        .collect();
 
-    for found in world.entitiesNear(center, trap::CHARGE_REACH[1])
+    // an entity number lasts one session and is handed out again, so only ghasts still dying here stay counted
+    let counted: usize = charge.m_dying.len();
+    charge.m_dying.retain(|id| dying.contains(id));
+    let mut changed: bool = charge.m_dying.len() != counted;
+
+    for id in dying
     {
-        let ghast: bool = found.kind.is_some() && found.kind == wanted;
-        if !ghast || charge.m_dying.contains(&found.id) || !within(found.pos, center, trap::CHARGE_REACH)
+        if charge.m_charges >= trap::CHARGES || charge.m_dying.contains(&id)
         {
             continue;
         }
 
-        let dying: bool = Entity { world, id: found.id }.field(EntityField::DeathTime) > 0.0;
-        if dying && charge.m_dying.len() < trap::CHARGES as usize
-        {
-            charge.m_dying.push(found.id);
-        }
+        charge.m_dying.push(id);
+        charge.m_charges += 1;
+        changed = true;
     }
 
-    let charges: i32 = charge.m_dying.len() as i32;
-    if charges == charge.m_charges
+    if !changed
     {
         return;
     }
 
-    charge.m_charges = charges;
     if let Err(error) = ctx.setTileData(&charge)
     {
         warn(&format!("ghast trap charge: {}", error.0));
