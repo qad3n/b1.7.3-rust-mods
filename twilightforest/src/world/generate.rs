@@ -73,6 +73,56 @@ impl Area
         Some((cube as usize, cell as usize))
     }
 
+    // marks the read cells within reach of a write for a live read, a cube at a time so an unread cube costs nothing
+    fn stale(&mut self, pos: BlockPos, reach: i32)
+    {
+        let low: [i32; 3] =
+            [(pos.x - reach - self.m_x).max(0), (pos.y - reach).max(0), (pos.z - reach - self.m_z).max(0)];
+        let high: [i32; 3] = [
+            (pos.x + reach - self.m_x).min(cache::WIDTH - 1),
+            (pos.y + reach).min(crate::world::WORLD_HEIGHT - 1),
+            (pos.z + reach - self.m_z).min(cache::WIDTH - 1),
+        ];
+        if (0..3).any(|axis| low[axis] > high[axis])
+        {
+            return;
+        }
+
+        // the part of the marked box inside one cube along an axis, in the cube's own cells
+        let inside = |axis: usize, cube: i32|
+        {
+            let start: i32 = cube * cache::EDGE;
+            (low[axis] - start).max(0)..=(high[axis] - start).min(cache::EDGE - 1)
+        };
+
+        for cubeY in low[1] / cache::EDGE..=high[1] / cache::EDGE
+        {
+            for cubeZ in low[2] / cache::EDGE..=high[2] / cache::EDGE
+            {
+                for cubeX in low[0] / cache::EDGE..=high[0] / cache::EDGE
+                {
+                    let index: usize = ((cubeY * cache::ACROSS + cubeZ) * cache::ACROSS + cubeX) as usize;
+                    let Some(cube) = self.m_cubes.get_mut(index).filter(|cube| cube.m_cells.is_some())
+                    else
+                    {
+                        continue;
+                    };
+
+                    for y in inside(1, cubeY)
+                    {
+                        for z in inside(2, cubeZ)
+                        {
+                            for x in inside(0, cubeX)
+                            {
+                                cube.m_stale[((y * cache::EDGE + z) * cache::EDGE + x) as usize] = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     fn reset(&mut self) { self.m_cubes.iter_mut().for_each(|cube| *cube = Cube::default()); }
 }
 
@@ -292,26 +342,7 @@ impl GenWorld
     {
         if let Some(area) = &self.m_area
         {
-            let mut area: RefMut<Area> = area.borrow_mut();
-            for y in pos.y - reach..=pos.y + reach
-            {
-                for z in pos.z - reach..=pos.z + reach
-                {
-                    for x in pos.x - reach..=pos.x + reach
-                    {
-                        let Some((index, cell)) = area.find(BlockPos::new(x, y, z))
-                        else
-                        {
-                            continue;
-                        };
-
-                        if let Some(stale) = area.m_cubes.get_mut(index).and_then(|cube| cube.m_stale.get_mut(cell))
-                        {
-                            *stale = true;
-                        }
-                    }
-                }
-            }
+            area.borrow_mut().stale(pos, reach);
         }
 
         self.touch(pos);
