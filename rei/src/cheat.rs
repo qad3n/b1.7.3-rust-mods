@@ -40,7 +40,7 @@ pub(crate) fn button() -> &'static str { MODES[usize::from(enabled())].0 }
 
 pub(crate) fn mode() -> &'static str { MODES[usize::from(enabled())].1 }
 
-fn post<T: Serialize>(channel: &str, target: Target, message: &T)
+pub(crate) fn post<T: Serialize>(channel: &str, target: Target, message: &T)
 {
     if let Err(error) = send(channel, target, message)
     {

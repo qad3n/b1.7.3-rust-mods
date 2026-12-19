@@ -1,5 +1,6 @@
 use crate::catalog::{self, Catalog, Entry, Key};
 use crate::display::{self, Display, Tab};
+use crate::transfer::{self, Pattern};
 use crate::{cheat, config, spawner};
 use b173_api::prelude::*;
 use std::cell::{Ref, RefCell};
@@ -76,6 +77,7 @@ mod text
     pub const LEFT: &str = "rei.text.rei.left_arrow";
     pub const RIGHT: &str = "rei.text.rei.right_arrow";
     pub const CRAFTABLE: &str = "Craftable Only";
+    pub const TRANSFER: &str = "Move Items";
 }
 
 // counted in client ticks so the pace never follows the frame rate
@@ -130,7 +132,6 @@ mod tab
 
 const LEFT_BUTTON: i32 = 0;
 const RIGHT_BUTTON: i32 = 1;
-const INVENTORY_SLOTS: i32 = 36;
 const CRAFTABLE_ICON: &str = "minecraft:crafting_table";
 
 type Rect = [i32; 4];
@@ -265,6 +266,8 @@ struct State
     m_hovered: Option<Key>,
     m_mouse: [i32; 2],
     m_slots: Vec<(Rect, Key)>,
+    // the plus under a crafting recipe and whether the items for it are there
+    m_transfer: Option<(Rect, bool)>,
     m_generation: i32,
 }
 
@@ -274,19 +277,7 @@ thread_local!
     static STATE: RefCell<State> = RefCell::new(State { m_dirty: true, ..State::default() });
 }
 
-fn heldItems() -> Vec<(Key, i32)>
-{
-    let Some(player) = localPlayer()
-    else
-    {
-        return Vec::new();
-    };
-
-    (0..INVENTORY_SLOTS)
-        .filter_map(|slot| player.slot(slot))
-        .filter_map(|stack| Key::ofStack(&stack).map(|key| (key, stack.count)))
-        .collect()
-}
+fn heldItems() -> Vec<(Key, i32)> { localPlayer().map_or_else(Vec::new, |player| transfer::held(player, 0)) }
 
 fn holding() -> bool { localPlayer().and_then(|player| player.cursor()).is_some() }
 
@@ -540,6 +531,25 @@ impl State
         true
     }
 
+    // the recipe goes into the open grid and the page closes on it, right click moves as many sets as fit
+    fn transfer(&mut self, catalog: &Catalog, all: bool)
+    {
+        let Some(&Display::Recipe(index)) = self.m_view.as_ref().map(View::display)
+        else
+        {
+            return;
+        };
+
+        let Some(pattern) = Pattern::of(&catalog.m_recipes[index])
+        else
+        {
+            return;
+        };
+
+        transfer::send(pattern, all);
+        self.close();
+    }
+
     // cheating gives a full stack on left click and one on right click
     fn clickItem(&mut self, catalog: &Catalog, key: Key, button: i32)
     {
@@ -584,6 +594,17 @@ impl State
         {
             view.m_tab = tab;
             view.m_index = 0;
+            return true;
+        }
+
+        if let Some((rect, ready)) = self.m_transfer
+            && inside(point, rect)
+        {
+            if ready
+            {
+                self.transfer(catalog, button == RIGHT_BUTTON);
+            }
+
             return true;
         }
 
@@ -684,6 +705,7 @@ struct Painter<'a>
     // extra tooltip lines for the hovered stack, as a drop's count and chance
     m_notes: Vec<String>,
     m_slots: Vec<(Rect, Key)>,
+    m_transfer: Option<(Rect, bool)>,
     m_detailed: bool,
 }
 
@@ -693,6 +715,29 @@ impl Painter<'_>
     {
         let [x, y, w, h] = rect;
         self.m_draw.button(0, x, y, w, h, label);
+    }
+
+    // a square button whose label turns red on a warning, answers whether the mouse is over it
+    fn labeled(&mut self, rect: Rect, label: &str, warning: bool) -> bool
+    {
+        self.button(rect, "");
+
+        let hovered: bool = inside(self.m_mouse, rect);
+        let tint: u32 = if hovered
+        {
+            color::BUTTON_HOVER
+        }
+        else if warning
+        {
+            color::GIVE_MODE
+        }
+        else
+        {
+            color::TEXT
+        };
+        let [x, y, w, h] = rect;
+        self.m_draw.centered(x + w / 2, y + (h - layout::FONT_HEIGHT) / 2, label, tint);
+        hovered
     }
 
     fn texture(&mut self, x: i32, y: i32, uv: [i32; 4])
@@ -909,26 +954,7 @@ impl Painter<'_>
 
     fn toggles(&mut self, state: &State, layout: &Layout)
     {
-        self.button(layout.m_cheat, "");
-
-        let [x, y, w, _] = layout.m_cheat;
-        let overCheat: bool = inside(self.m_mouse, layout.m_cheat);
-        let tint: u32 = if overCheat
-        {
-            color::BUTTON_HOVER
-        }
-        else if cheat::enabled()
-        {
-            color::GIVE_MODE
-        }
-        else
-        {
-            color::TEXT
-        };
-        let textTop: i32 = (layout::BAR - layout::FONT_HEIGHT) / 2;
-        self.m_draw.centered(x + w / 2, y + textTop, cheat::button(), tint);
-
-        if overCheat
+        if self.labeled(layout.m_cheat, cheat::button(), cheat::enabled())
         {
             self.m_hint = Some(cheat::mode().to_owned());
         }
@@ -974,8 +1000,39 @@ impl Painter<'_>
         let catalog: &Catalog = self.m_catalog;
         let recipe: &RecipeView = &catalog.m_recipes[index];
         let body: i32 = page::GRID as i32 * layout::CELL;
-        self.recipe(recipe, (top + bottom - body) / 2);
+        let bodyTop: i32 = (top + bottom - body) / 2;
+        self.recipe(recipe, bodyTop);
+        self.transfer(recipe, bodyTop);
         (catalog.name(Key::of(&recipe.output)), recipe.id.as_ref().map(Identifier::to_string))
+    }
+
+    // the plus under the output shows only when the open window has a grid the recipe fits
+    fn transfer(&mut self, recipe: &RecipeView, top: i32)
+    {
+        let Some(ready) = Pattern::of(recipe).and_then(|pattern| transfer::ready(&pattern))
+        else
+        {
+            return;
+        };
+
+        let x: i32 = page::OUTPUT_LEFT + (layout::ICON - page::BUTTON_WIDTH) / 2;
+        let y: i32 = top + layout::CELL + layout::ICON + page::OUTPUT_FRAME + layout::SPACING;
+        let rect: Rect = [x, y, page::BUTTON_WIDTH, page::BUTTON_HEIGHT];
+
+        if self.labeled(rect, "+", !ready)
+        {
+            let hint: &str = if ready
+            {
+                text::TRANSFER
+            }
+            else
+            {
+                transfer::MISSING
+            };
+            self.m_hint = Some(hint.to_owned());
+        }
+
+        self.m_transfer = Some((rect, ready));
     }
 
     fn view(&mut self, view: &View, container: Rect)
@@ -1041,6 +1098,7 @@ fn drawFrame(draw: &mut Draw, state: &mut State, size: [i32; 2], mouse: [i32; 2]
     state.m_hovered = None;
     state.m_mouse = mouse;
     state.m_slots.clear();
+    state.m_transfer = None;
 
     if state.m_hidden
     {
@@ -1068,6 +1126,7 @@ fn drawFrame(draw: &mut Draw, state: &mut State, size: [i32; 2], mouse: [i32; 2]
         m_hint: None,
         m_notes: Vec::new(),
         m_slots: Vec::new(),
+        m_transfer: None,
         m_detailed: state.m_view.is_some(),
     };
     painter.toggles(state, &layout);
@@ -1086,6 +1145,7 @@ fn drawFrame(draw: &mut Draw, state: &mut State, size: [i32; 2], mouse: [i32; 2]
     painter.tooltip(layout.m_screen);
     state.m_hovered = painter.m_hovered;
     state.m_slots = painter.m_slots;
+    state.m_transfer = painter.m_transfer;
 }
 
 // the item list, search field and recipe pages beside a vanilla container screen

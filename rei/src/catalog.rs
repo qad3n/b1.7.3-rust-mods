@@ -11,7 +11,7 @@ const ORIGIN_STYLE: &str = "§9§o";
 const CHEST: &str = "minecraft:chest";
 
 // an item and damage pair, the identity every list, filter and recipe lookup works on
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize, Deserialize)]
 pub(crate) struct Key
 {
     pub m_id: i32,
@@ -43,8 +43,10 @@ impl Key
     // a recipe ingredient with damage -1 takes every damage of its item
     pub(crate) fn accepts(self, other: Self) -> bool
     {
-        self.m_id == other.m_id && (self.m_damage == ANY_DAMAGE || self.m_damage == other.m_damage)
+        self.m_id == other.m_id && (self.wildcard() || self.m_damage == other.m_damage)
     }
+
+    pub(crate) fn wildcard(self) -> bool { self.m_damage == ANY_DAMAGE }
 
     pub(crate) fn stack(self, count: i32) -> ItemStack
     {
@@ -488,11 +490,11 @@ fn members(tag: &Identifier) -> Vec<Key>
 }
 
 // greedy, exact damages first so a wildcard ingredient never takes the one stack an exact ingredient needs
-fn covers(held: &[(Key, i32)], needed: &[Key]) -> bool
+pub(crate) fn covers(held: &[(Key, i32)], needed: &[Key]) -> bool
 {
     let mut left: Vec<(Key, i32)> = held.to_vec();
     let mut ordered: Vec<Key> = needed.to_vec();
-    ordered.sort_by_key(|key| key.m_damage == ANY_DAMAGE);
+    ordered.sort_by_key(|key| key.wildcard());
 
     ordered.iter().all(|ingredient|
     {
