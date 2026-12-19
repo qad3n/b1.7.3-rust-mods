@@ -21,15 +21,17 @@ pub(crate) struct Home
     pub m_door: Option<[[i32; 3]; 2]>,
 }
 
-// what the boss bar shows: AetherNameGen name, health and the player it is fighting
+// what the boss bar shows: AetherNameGen name and health
 #[derive(Serialize, Deserialize, Default, Clone, PartialEq)]
 pub(crate) struct BossBar
 {
     pub m_name: String,
     pub m_health: i32,
     pub m_maxHealth: i32,
-    pub m_focus: Option<i32>,
 }
+
+// the player a boss fights, mirrored for the bar, the Java target is not saved so a reload drops it
+static FOCUS: Attachment<i32> = Attachment::new("boss_focus").synced();
 
 mod bar
 {
@@ -169,7 +171,7 @@ fn drawBar(draw: &mut Draw, width: i32)
     {
         let kind: Identifier = other.kind.filter(|kind| kind.namespace() == "aether")?;
         let shown: BossBar = barOf(kind.path(), Entity { world, id: other.id })?;
-        (shown.m_focus == Some(local.id) && shown.m_health > 0).then_some(shown)
+        (focus(Entity { world, id: other.id }) == Some(local.id) && shown.m_health > 0).then_some(shown)
     });
     let Some(shown) = found
     else
@@ -186,8 +188,25 @@ fn drawBar(draw: &mut Draw, width: i32)
     draw.texture(bar::SHEET, left, bar::TOP, 0, 0, filled, bar::HEIGHT);
 }
 
+pub(crate) fn focus(boss: Entity) -> Option<i32> { FOCUS.get(boss) }
+
+pub(crate) fn setFocus(boss: Entity, player: Option<i32>)
+{
+    let result: Result<()> = match player
+    {
+        Some(id) => FOCUS.set(boss, &id),
+        None => FOCUS.clear(boss),
+    };
+
+    if let Err(error) = result
+    {
+        warn(&format!("boss focus: {error}"));
+    }
+}
+
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
+    ctx.attachments().declare(&FOCUS)?;
     slider::register(ctx)?;
     valkyrie_queen::register(ctx)?;
     sun_spirit::register(ctx)?;

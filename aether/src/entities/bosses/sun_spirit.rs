@@ -1,4 +1,4 @@
-use super::{BossBar, Home, bossName, freeBox};
+use super::{BossBar, Home, bossName, focus, freeBox, setFocus};
 use crate::entities::crystal::{self, Kind};
 use crate::entities::fire_minion::{SPIRIT_TEXTURE, spiritPose};
 use crate::entities::{fraction, store};
@@ -124,7 +124,6 @@ fn sync(entity: Entity) -> Sync
             m_name: bossName(entity.world, NAME),
             m_health: spirit::HEALTH,
             m_maxHealth: spirit::HEALTH,
-            m_focus: None,
         };
 
         let _ = entity.setSynced(&state);
@@ -342,7 +341,7 @@ fn reset(entity: Entity, home: &Home, sync: &mut Sync, state: &mut Mind, loser: 
     state.m_chatCount = spirit::CHAT_PAUSE;
     door(entity.world, home, false, AIR);
     sync.m_freezing = false;
-    sync.m_bar.m_focus = None;
+    setFocus(entity, None);
     entity.setField(EntityField::Health, spirit::HEALTH as f64);
     sync.m_bar.m_health = spirit::HEALTH;
 }
@@ -363,7 +362,7 @@ impl EntityBehavior for SunSpirit
         let home: Home = entity.data();
         let mut state: Mind = mind(entity);
         let target: Option<EntityInfo> =
-            sync(entity).m_bar.m_focus.and_then(|id| Entity { world, id }.info()).filter(|target| target.alive);
+            focus(entity).and_then(|id| Entity { world, id }.info()).filter(|target| target.alive);
 
         match target
         {
@@ -408,7 +407,7 @@ impl EntityBehavior for SunSpirit
         let health: i32 = entity.field(EntityField::Health) as i32;
         state.m_bar.m_health = health.max(0);
 
-        if let Some(id) = state.m_bar.m_focus
+        if let Some(id) = focus(entity)
             && (Entity { world, id }).info().is_none_or(|target| !target.alive)
         {
             reset(entity, &home, &mut state, &mut thinking, Player { id });
@@ -449,7 +448,7 @@ impl EntityBehavior for SunSpirit
             return false;
         }
 
-        let fighting: bool = sync(entity).m_bar.m_focus.is_some();
+        let fighting: bool = focus(entity).is_some();
 
         // the Java read this flag but never set it, it is set here once a player heard the whole warning
         let repeat: bool = crate::config::enabled(crate::config::REPEAT_SPIRIT_DIALOGUE);
@@ -488,10 +487,7 @@ impl EntityBehavior for SunSpirit
 
                 setMind(entity, state);
 
-                let mut synced: Sync = sync(entity);
-                synced.m_bar.m_focus = Some(player.id);
-
-                let _ = entity.setSynced(&synced);
+                setFocus(entity, Some(player.id));
 
                 door(world, &entity.data(), false, Pick::of(LOCKED));
                 true
@@ -527,9 +523,9 @@ impl EntityBehavior for SunSpirit
         if world.isAuthority()
             && let Some(info) = entity.info()
             && let Ok(minion) = world.spawnEntity("aether:fire_minion", info.pos)
-            && let Some(focus) = sync(entity).m_bar.m_focus
+            && let Some(target) = focus(entity)
         {
-            minion.setField(EntityField::TargetId, focus as f64);
+            minion.setField(EntityField::TargetId, target as f64);
         }
 
         Some(amount)
@@ -548,7 +544,7 @@ impl EntityBehavior for SunSpirit
         let mut state: Sync = sync(entity);
         state.m_freezing = true;
 
-        if let Some(id) = state.m_bar.m_focus
+        if let Some(id) = focus(entity)
         {
             line(Player { id }, AQUA, "dead");
 

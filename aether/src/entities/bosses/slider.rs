@@ -1,4 +1,4 @@
-use super::{BossBar, Home, TRAPDOOR_HIGH_X, TRAPDOOR_LOW_X, bossName, pitch, say, trapdoors, unlock};
+use super::{BossBar, Home, TRAPDOOR_HIGH_X, TRAPDOOR_LOW_X, bossName, focus, pitch, say, setFocus, trapdoors, unlock};
 use crate::entities::{fraction, store};
 use crate::models::{Program, slider as model};
 use crate::names::{Pick, numeric};
@@ -120,7 +120,6 @@ fn sync(entity: Entity) -> Sync
             m_name: bossName(entity.world, NAME),
             m_health: slide::HEALTH,
             m_maxHealth: slide::HEALTH,
-            m_focus: None,
         };
 
         let _ = entity.setSynced(&state);
@@ -207,7 +206,7 @@ fn reset(entity: Entity, state: &mut Sync, motion: &mut Slide)
     motion.m_moveTime = 0;
     openDoor(entity);
     state.m_awake = false;
-    state.m_bar.m_focus = None;
+    setFocus(entity, None);
     state.m_bar.m_health = slide::HEALTH;
     entity.setField(EntityField::Health, slide::HEALTH as f64);
 
@@ -290,9 +289,7 @@ fn closeDoor(entity: Entity)
 fn act(entity: Entity, info: &EntityInfo, state: &mut Sync, motion: &mut Slide)
 {
     let world: World = entity.world;
-    let target: Option<EntityInfo> = state
-        .m_bar
-        .m_focus
+    let target: Option<EntityInfo> = focus(entity)
         .and_then(|id| Entity { world, id }.info())
         .filter(|target| target.alive && target.health.unwrap_or(0) > 0);
 
@@ -560,7 +557,7 @@ impl EntityBehavior for Slider
         if !state.m_awake
         {
             world.playSound(info.pos, sound::AWAKEN, sound::VOLUME, pitch(world));
-            state.m_bar.m_focus = Some(player.id);
+            setFocus(entity, Some(player.id));
             closeDoor(entity);
             state.m_awake = true;
         }

@@ -24,13 +24,15 @@ mod cloud
     pub const WOBBLE: f64 = 0.2;
 }
 
-// which player a cloud keeps to and on which shoulder
+// which shoulder a cloud keeps to
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Bond
 {
-    m_owner: i32,
     m_left: bool,
 }
+
+// the player a cloud keeps to, EntityMiniCloud.owner is not saved so a cloud loses it on a reload
+static OWNERS: EntityState<i32> = EntityState::new("owner");
 
 // the Java saves it as ShotTimer
 static RELOADS: EntityState<i32> = EntityState::new("reload").saved();
@@ -68,7 +70,8 @@ impl EntityBehavior for MiniCloud
         }
 
         let bond: Bond = entity.synced();
-        let owner: Option<EntityInfo> = Entity { world, id: bond.m_owner }.info().filter(|owner| owner.alive);
+        let owner: Option<EntityInfo> =
+            OWNERS.find(entity).and_then(|id| Entity { world, id }.info()).filter(|owner| owner.alive);
         let Some(owner) = owner.filter(|_| entity.field(EntityField::TicksExisted) < cloud::LIFESPAN)
         else
         {
@@ -123,8 +126,7 @@ impl EntityBehavior for MiniCloud
     // its owner's own clouds and walls never hurt it
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
-        let bond: Bond = entity.synced();
-        (source.is_some() && source != Some(bond.m_owner)).then_some(amount)
+        (source.is_some() && source != OWNERS.find(entity)).then_some(amount)
     }
 
     fn pose(&self, _input: &PoseInput) -> Pose
@@ -160,7 +162,7 @@ impl ItemBehavior for CloudStaff
             .filter(|other|
             {
                 other.kind.as_ref().is_some_and(|kind| kind.path() == NAME)
-                    && Entity { world, id: other.id }.synced::<Bond>().m_owner == player.id
+                    && OWNERS.find(Entity { world, id: other.id }) == Some(player.id)
             })
             .collect();
 
@@ -171,7 +173,8 @@ impl ItemBehavior for CloudStaff
                 if let Ok(cloud) =
                     world.spawnEntity(&format!("aether:{NAME}"), [info.pos[0], info.pos[1] + cloud::LIFT, info.pos[2]])
                 {
-                    let _ = cloud.setSynced(&Bond { m_owner: player.id, m_left: left });
+                    let _ = cloud.setSynced(&Bond { m_left: left });
+                    store(&OWNERS, cloud, &player.id);
                 }
             }
 

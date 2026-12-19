@@ -272,9 +272,11 @@ const PARACHUTE: &str = "parachute";
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Chute
 {
-    m_rider: i32,
     m_golden: bool,
 }
+
+// EntityParachute.ridingPlayer is not saved, so a chute loses its rider on a reload
+static RIDER: Attachment<i32> = Attachment::new("parachute_rider").synced();
 
 // EntityParachute over a player, drawn as the cloud its item is made of
 fn open(world: World, player: Player, info: &EntityInfo, golden: bool)
@@ -296,7 +298,11 @@ fn open(world: World, player: Player, info: &EntityInfo, golden: bool)
     };
     chute.setField(EntityField::Block, f64::from(numeric(cloud)));
 
-    let _ = chute.setSynced(&Chute { m_rider: player.id, m_golden: golden });
+    let _ = chute.setSynced(&Chute { m_golden: golden });
+    if let Err(error) = RIDER.set(chute, &player.id)
+    {
+        warn(&format!("parachute rider: {error}"));
+    }
 }
 
 // what is left of a parachute after one opening, the cold one is used up and the golden one wears
@@ -396,8 +402,9 @@ impl EntityBehavior for Parachute
         };
         entity.setField(EntityField::Block, f64::from(numeric(name)));
 
-        let rider: Entity = Entity { world, id: chute.m_rider };
-        let Some(seat) = rider.info().filter(|seat| seat.alive)
+        let rider: Option<Entity> = RIDER.get(entity).map(|id| Entity { world, id });
+        let seat: Option<EntityInfo> = rider.and_then(Entity::info).filter(|seat| seat.alive);
+        let (Some(rider), Some(seat)) = (rider, seat)
         else
         {
             if world.isAuthority()
@@ -425,7 +432,7 @@ impl EntityBehavior for Parachute
 
         let _ = entity.setPosition([seat.pos[0], seat.pos[1] + chute::ABOVE, seat.pos[2]]);
         let _ = entity.setMotion(seat.motion);
-        let local: bool = localPlayer().is_some_and(|player| player.id == chute.m_rider);
+        let local: bool = localPlayer().is_some_and(|player| player.id == rider.id);
         if local || world.isAuthority()
         {
             if seat.motion[1] < chute::FALL
@@ -462,5 +469,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         },
         Some(std::rc::Rc::new(Parachute)),
     )?;
+    ctx.attachments().declare(&RIDER)?;
     Ok(())
 }

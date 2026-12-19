@@ -1,3 +1,4 @@
+use super::store;
 use crate::damage::kind;
 use crate::models::Program;
 use b173_api::math::{length, sub};
@@ -24,6 +25,8 @@ pub(crate) struct Shot
     pub m_burn: f64,
     // EntityDartBase.getStack and EntityArrow, what a player who shot it picks up once it is stuck
     pub m_pickup: Option<&'static str>,
+    // EntityProjectileBase keeps a player thrower's name through a save, EntityArrow keeps no shooter
+    pub m_named: bool,
 }
 
 // what happens where a shot lands besides its damage
@@ -83,6 +86,7 @@ pub(crate) const SHOTS: [Shot; 8] = [
         m_impact: Impact::Stick,
         m_burn: 0.0,
         m_pickup: Some("golden_dart"),
+        m_named: false,
     },
     Shot
     {
@@ -99,6 +103,7 @@ pub(crate) const SHOTS: [Shot; 8] = [
         m_impact: Impact::Stick,
         m_burn: 0.0,
         m_pickup: Some("poison_dart"),
+        m_named: false,
     },
     Shot
     {
@@ -115,6 +120,7 @@ pub(crate) const SHOTS: [Shot; 8] = [
         m_impact: Impact::Stick,
         m_burn: 0.0,
         m_pickup: Some("enchanted_dart"),
+        m_named: false,
     },
     Shot
     {
@@ -131,6 +137,7 @@ pub(crate) const SHOTS: [Shot; 8] = [
         m_impact: Impact::Stick,
         m_burn: 0.0,
         m_pickup: Some("poison_dart"),
+        m_named: false,
     },
     // EntityZephyrSnowball: no gravity, flings what it hits, gone after 150 ticks
     Shot
@@ -148,6 +155,7 @@ pub(crate) const SHOTS: [Shot; 8] = [
         m_impact: Impact::Vanish,
         m_burn: 0.0,
         m_pickup: None,
+        m_named: true,
     },
     // EntityHammerProjectile: straight and fast, hurts what it hits and knocks it up
     Shot
@@ -165,6 +173,7 @@ pub(crate) const SHOTS: [Shot; 8] = [
         m_impact: Impact::Blast,
         m_burn: 0.0,
         m_pickup: None,
+        m_named: true,
     },
     // EntityLightningKnife: thrown, calls lightning where it lands
     Shot
@@ -182,6 +191,7 @@ pub(crate) const SHOTS: [Shot; 8] = [
         m_impact: Impact::Lightning,
         m_burn: 0.0,
         m_pickup: None,
+        m_named: true,
     },
     // EntityPhoenixArrow: an arrow that sets what it hits alight
     Shot
@@ -199,6 +209,7 @@ pub(crate) const SHOTS: [Shot; 8] = [
         m_impact: Impact::Stick,
         m_burn: 100.0,
         m_pickup: Some("minecraft:arrow"),
+        m_named: false,
     },
 ];
 
@@ -213,7 +224,9 @@ mod throwable
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Flight
 {
-    m_owner: Option<i32>,
+    // a player thrower of a shot whose Java class saves its name
+    #[serde(rename = "m_ownerUid", default)]
+    m_owner: Option<EntityUid>,
     m_stuck: bool,
     m_age: i32,
     // EntityArrow.canBePickedUp, a player's shot only
@@ -221,6 +234,9 @@ struct Flight
     // EntityArrow.arrowShake, a stuck shot quivers before it can be picked up
     m_shake: i32,
 }
+
+// the shooter while the shot is loaded, gone after a reload unless its Java class saved a player's name
+static OWNERS: EntityState<i32> = EntityState::new("owner");
 
 // fires a shot from a point toward a target point with a speed and EntityArrow.setThrowableHeading's spread
 pub(crate) fn fire(
@@ -240,15 +256,36 @@ pub(crate) fn fire(
     let motion: [f64; 3] =
         [(dx / length + jitter()) * speed, (dy / length + jitter()) * speed, (dz / length + jitter()) * speed];
     let _ = entity.setMotion(motion);
-    let pickup: bool = owner.and_then(|owner| world.entity(owner)).is_some_and(|shooter| shooter.player.is_some());
-    let _ = entity.setData(&Flight { m_owner: owner, m_pickup: pickup, ..Flight::default() });
+    let thrower: Option<EntityInfo> = owner.and_then(|owner| world.entity(owner));
+    let pickup: bool = thrower.is_some_and(|thrower| thrower.player.is_some());
+    let named: bool = pickup && SHOTS.iter().any(|shot| shot.m_name == name && shot.m_named);
+    let uid: Option<EntityUid> = owner.filter(|_| named).and_then(|id| Entity { world, id }.uid());
+    let _ = entity.setData(&Flight { m_owner: uid, m_pickup: pickup, ..Flight::default() });
 
     if let Some(owner) = owner
     {
-        entity.setField(EntityField::Shooter, owner as f64);
+        aim(entity, owner);
     }
 
     Some(entity)
+}
+
+fn aim(entity: Entity, owner: i32)
+{
+    store(&OWNERS, entity, &owner);
+    entity.setField(EntityField::Shooter, owner as f64);
+}
+
+fn shooter(entity: Entity, flight: &Flight) -> Option<i32>
+{
+    if let Some(owner) = OWNERS.find(entity)
+    {
+        return Some(owner);
+    }
+
+    let owner: i32 = flight.m_owner.and_then(EntityUid::find).filter(|found| found.world == entity.world.dimension)?.id;
+    aim(entity, owner);
+    Some(owner)
 }
 
 struct Projectile
@@ -487,15 +524,16 @@ impl EntityBehavior for Projectile
             entity.world.particle("reddust", [to[0], to[1] + 0.2, to[2]], [1.0, 1.0, 1.0]);
         }
 
+        let owner: Option<i32> = shooter(entity, &flight);
         if let Some(target) =
-            entity.world.entitiesAlong(from, to, 0.3, flight.m_owner).into_iter().find(|hit| hit.id != entity.id)
+            entity.world.entitiesAlong(from, to, 0.3, owner).into_iter().find(|hit| hit.id != entity.id)
         {
             if self.m_shot.m_impact == Impact::Blast
             {
                 crate::damage::hit(
                     Entity { world: entity.world, id: target.id },
                     throwable::HAMMER_DAMAGE,
-                    flight.m_owner,
+                    owner,
                     kind::MOB,
                 );
             }
@@ -505,7 +543,7 @@ impl EntityBehavior for Projectile
                 bowhit(entity.world, to);
             }
 
-            strike(self.m_shot, entity.world, &target, motion, flight.m_owner);
+            strike(self.m_shot, entity.world, &target, motion, owner);
             land(self.m_shot, entity, to);
             return;
         }

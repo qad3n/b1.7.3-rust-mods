@@ -1,4 +1,4 @@
-use super::{BossBar, Home, TRAPDOOR_HIGH_X, TRAPDOOR_LOW_X, freeBox, say, trapdoors};
+use super::{BossBar, Home, TRAPDOOR_HIGH_X, TRAPDOOR_LOW_X, focus, freeBox, say, setFocus, trapdoors};
 use crate::entities::crystal::{self, Kind};
 use crate::entities::valkyrie::{self, AIR_SINAGE, GROUND_SINAGE, valkyriePose};
 use crate::entities::{fraction, peaceful, store};
@@ -88,7 +88,6 @@ fn sync(entity: Entity) -> Sync
             m_name: format!("{name}, {}", translate("aether.title.valkyrie_queen")),
             m_health: queen::HEALTH,
             m_maxHealth: queen::HEALTH,
-            m_focus: None,
         };
 
         let _ = entity.setSynced(&state);
@@ -284,7 +283,7 @@ fn standDown(entity: Entity, sync: &mut Sync, loser: Option<Player>)
     entity.setField(EntityField::TargetId, -1.0);
     unlockDoor(entity.world, hall(entity));
     sync.m_ready = false;
-    sync.m_bar.m_focus = None;
+    setFocus(entity, None);
 }
 
 fn watchClosest(entity: Entity, info: &EntityInfo)
@@ -335,8 +334,8 @@ impl EntityBehavior for ValkyrieQueen
             entity.setField(EntityField::MoveSpeed, queen::SPEED);
             sealEntrances(world, hall(entity));
 
-            let focus: Option<EntityInfo> = state.m_bar.m_focus.and_then(|id| Entity { world, id }.info());
-            match focus
+            let target: Option<EntityInfo> = focus(entity).and_then(|id| Entity { world, id }.info());
+            match target
             {
                 Some(target) if target.alive && target.health.unwrap_or(0) > 0 =>
                 {
@@ -417,13 +416,13 @@ impl EntityBehavior for ValkyrieQueen
             return None;
         }
 
-        if state.m_bar.m_focus.is_none()
+        if focus(entity).is_none()
         {
             let mut thinking: Mind = mind(entity);
             thinking.m_chatTime = 0;
             setMind(entity, thinking);
             chat(entity, player, "gui.queen.fight");
-            state.m_bar.m_focus = Some(attacker.id);
+            setFocus(entity, Some(attacker.id));
             entity.setField(EntityField::TargetId, attacker.id as f64);
         }
         else
@@ -452,7 +451,7 @@ impl EntityBehavior for ValkyrieQueen
         unlockDoor(world, hall);
         unlockTreasure(world, hall);
 
-        if let Some(id) = sync(entity).m_bar.m_focus
+        if let Some(id) = focus(entity)
         {
             let mut thinking: Mind = mind(entity);
             thinking.m_chatTime = 0;
@@ -510,7 +509,7 @@ fn challenge(message: Challenge, player: Player)
     let _ = player.setSlot(message.m_slot, None);
     let mut state: Sync = sync(boss);
     state.m_ready = true;
-    state.m_bar.m_focus = Some(player.id);
+    setFocus(boss, Some(player.id));
 
     let _ = boss.setSynced(&state);
 }
