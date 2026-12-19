@@ -71,7 +71,7 @@ fn suckingBox(pos: BlockPos, face: i32, distance: i32) -> Option<([f64; 3], [f64
 fn kind(info: &EntityInfo) -> Option<String> { info.kind.as_ref().map(Identifier::to_string) }
 
 // canSuck: alive, not just dropped by this pipe, and paid for at a unit of energy per block of distance
-fn canSuck(state: &PipeState, power: &mut Provider, info: &EntityInfo, distance: i32) -> bool
+fn canSuck(dropped: &[i32], power: &mut Provider, info: &EntityInfo, distance: i32) -> bool
 {
     if !info.alive
     {
@@ -80,7 +80,7 @@ fn canSuck(state: &PipeState, power: &mut Provider, info: &EntityInfo, distance:
 
     match kind(info).as_deref()
     {
-        Some(ITEM) => !pipe::droppedIds(state).contains(&info.id) && power.useEnergy(1, distance, false) >= distance,
+        Some(ITEM) => !dropped.contains(&info.id) && power.useEnergy(1, distance, false) >= distance,
 
         Some(ARROW) => power.useEnergy(1, distance, false) >= distance,
         _ => false,
@@ -229,7 +229,14 @@ fn spill(world: World, at: [f64; 3], stack: &Stored)
 }
 
 // trySucc, entities in the slab in the order the world lists them
-fn trySuck(world: World, pos: BlockPos, state: &mut PipeState, power: &mut Provider, distance: i32) -> bool
+fn trySuck(
+    world: World,
+    pos: BlockPos,
+    state: &mut PipeState,
+    power: &mut Provider,
+    distance: i32,
+    dropped: &[i32],
+) -> bool
 {
     let Some((min, max)) = suckingBox(pos, suckingFace(world, pos), distance)
     else
@@ -239,7 +246,7 @@ fn trySuck(world: World, pos: BlockPos, state: &mut PipeState, power: &mut Provi
 
     for info in world.entitiesIn(min, max)
     {
-        if canSuck(state, power, &info, distance)
+        if canSuck(dropped, power, &info, distance)
         {
             pull(world, pos, state, power, &info, distance);
             return true;
@@ -257,9 +264,10 @@ fn trySuck(world: World, pos: BlockPos, state: &mut PipeState, power: &mut Provi
 // TileObsidianPipe.doWork, the nearest slab with something to take wins
 pub(crate) fn work(world: World, pos: BlockPos, state: &mut PipeState, power: &mut Provider)
 {
+    let dropped: Vec<i32> = pipe::droppedIds(world, pos);
     for distance in 1..=REACH
     {
-        if trySuck(world, pos, state, power, distance)
+        if trySuck(world, pos, state, power, distance, &dropped)
         {
             return;
         }
@@ -282,7 +290,7 @@ pub(crate) fn touched(world: World, pos: BlockPos, state: &mut PipeState, entity
         return;
     };
 
-    if canSuck(state, &mut power, &info, 0)
+    if canSuck(&pipe::droppedIds(world, pos), &mut power, &info, 0)
     {
         pull(world, pos, state, &mut power, &info, 0);
     }

@@ -78,8 +78,8 @@ Behaviour follows the 2.1.1 code line by line (audited 2026-11-11 against `refer
   tick; such a call costs no energy and needs no new redstone pulse. They read a layer of cells in one host call
   (`World::blocks`) and ask block hardness once per block id, not once per cell.
 - Pipe item ids restarted at 1 each session, so an item could take the place of a saved one with the same id in a
-  pipe and vanish; the server gives such an item a fresh id. The obsidian pipe's list of items it dropped held
-  entity ids from before a restart, which then named other items it would not pull; the list is dropped at restart.
+  pipe and vanish; the server gives such an item a fresh id. The obsidian pipe's list of items it dropped lives only
+  in memory, as TileObsidianPipe keeps it, so a reload forgets it and no saved entity id names another item.
 - Engines drop their fuel when broken, as every other BuildCraft machine drops its contents.
 
 ## Audit against 2.1.1 (2026-11-11, second pass)

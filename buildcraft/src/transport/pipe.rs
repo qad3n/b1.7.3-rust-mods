@@ -6,7 +6,7 @@ use crate::core::stacks::{self, Stored};
 use crate::core::{dir, items, state};
 use b173_api::prelude::*;
 use std::cell::{Cell, RefCell};
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 const ITEM_CHANNEL: &str = "pipe_item";
 // TilePipe sends an item's place at most once a second and its liquid levels every 50 ticks
@@ -29,7 +29,6 @@ pub(crate) struct PipeState
     pub(crate) m_power: Option<Provider>,
     m_liquidToExtract: i32,
     m_lastPower: bool,
-    m_dropped: Vec<i32>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
@@ -42,6 +41,8 @@ struct ItemPacket
 
 // what a pipe carries of liquid, kept by the loader on the pipe's tile for the clients near it
 static LIQUID: Attachment<Liquid> = Attachment::new("pipe_liquid").synced();
+// the item entities a pipe dropped lately, TileObsidianPipe does not save them so a reload forgets them
+static DROPPED: Attachment<Vec<i32>> = Attachment::new("pipe_dropped");
 
 thread_local!
 {
@@ -49,23 +50,13 @@ thread_local!
     static CLIENT: RefCell<HashMap<(i32, BlockPos), PipeState>> = RefCell::new(HashMap::new());
     // EntityPassiveItem ids, unique on this side for the session
     static NEXT_ID: Cell<u32> = const { Cell::new(1) };
-    // pipes that dropped items this session since entity ids saved before a restart name other entities
-    static DROPPED: RefCell<HashSet<(i32, BlockPos)>> = RefCell::new(HashSet::new());
 }
 
 pub(crate) fn load(world: World, pos: BlockPos) -> PipeState
 {
     if world.isAuthority()
     {
-        let mut state: PipeState = world.tileData(pos);
-        let stale: bool =
-            !state.m_dropped.is_empty() && !DROPPED.with(|dropped| dropped.borrow().contains(&(world.dimension, pos)));
-        if stale
-        {
-            state.m_dropped.clear();
-        }
-
-        return state;
+        return world.tileData(pos);
     }
 
     CLIENT.with(|pipes| pipes.borrow().get(&(world.dimension, pos)).cloned()).unwrap_or_default()
@@ -228,7 +219,7 @@ pub(crate) fn toRandomPipe(world: World, pos: BlockPos, from: i32, whole: &Whole
 }
 
 // what happens to an item at the end of a pipe: the next pipe, an inventory, or the floor
-fn deliver(world: World, pos: BlockPos, state: &mut PipeState, item: Traveler)
+fn deliver(world: World, pos: BlockPos, item: Traveler)
 {
     let target: BlockPos = dir::step(pos, item.m_dir);
     if kindAt(world, target).is_some()
@@ -251,10 +242,10 @@ fn deliver(world: World, pos: BlockPos, state: &mut PipeState, item: Traveler)
 
     let mut rest: Traveler = item;
     rest.m_stack.m_count = left;
-    dropped(world, pos, state, travel::toEntity(world, &rest));
+    dropped(world, pos, travel::toEntity(world, &rest));
 }
 
-fn dropped(world: World, pos: BlockPos, state: &mut PipeState, entity: Option<i32>)
+fn dropped(world: World, pos: BlockPos, entity: Option<i32>)
 {
     let Some(entity) = entity
     else
@@ -262,12 +253,17 @@ fn dropped(world: World, pos: BlockPos, state: &mut PipeState, entity: Option<i3
         return;
     };
 
-    DROPPED.with(|dropped| dropped.borrow_mut().insert((world.dimension, pos)));
-    state.m_dropped.push(entity);
+    let mut ids: Vec<i32> = droppedIds(world, pos);
+    ids.push(entity);
 
-    if state.m_dropped.len() > DROPPED_MEMORY
+    if ids.len() > DROPPED_MEMORY
     {
-        state.m_dropped.remove(0);
+        ids.remove(0);
+    }
+
+    if let Err(error) = DROPPED.set((world, pos), &ids)
+    {
+        warn(&format!("a pipe at {pos:?} could not remember a dropped item: {error}"));
     }
 }
 
@@ -285,7 +281,7 @@ fn moveItems(kind: Kind, world: World, pos: BlockPos, state: &mut PipeState)
         {
             if !item.m_toCenter && travel::endReached(pos, &item)
             {
-                deliver(world, pos, state, item);
+                deliver(world, pos, item);
             }
             else
             {
@@ -300,7 +296,7 @@ fn moveItems(kind: Kind, world: World, pos: BlockPos, state: &mut PipeState)
         let next: i32 = travel::destination(kind, world, pos, &item);
         if next == dir::UNKNOWN
         {
-            dropped(world, pos, state, travel::toEntity(world, &item));
+            dropped(world, pos, travel::toEntity(world, &item));
             continue;
         }
 
@@ -744,7 +740,7 @@ pub(crate) fn enterFromSuction(world: World, pos: BlockPos, state: &mut PipeStat
     enter(Kind::Obsidian, world, pos, state, item, face);
 }
 
-pub(crate) fn droppedIds(state: &PipeState) -> &[i32] { &state.m_dropped }
+pub(crate) fn droppedIds(world: World, pos: BlockPos) -> Vec<i32> { DROPPED.get((world, pos)).unwrap_or_default() }
 
 fn onItemPacket(packet: ItemPacket)
 {
@@ -789,5 +785,6 @@ pub(crate) fn registerChannels(ctx: &mut RegisterCtx) -> Result<()>
 {
     ctx.channels().register(ITEM_CHANNEL, Direction::ToClient, |packet: ItemPacket, _player| onItemPacket(packet))?;
     ctx.attachments().declare(&LIQUID)?;
+    ctx.attachments().declare(&DROPPED)?;
     ctx.attachments().watch(&LIQUID, onLiquid)
 }
