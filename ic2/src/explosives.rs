@@ -824,9 +824,11 @@ struct Beam
     m_explosive: bool,
     m_start: [f64; 3],
     m_heading: [f64; 3],
-    m_owner: i32,
     m_age: i32,
 }
+
+// the shooter, EntityMiningLaser.owner is not saved so a reloaded beam has none
+static OWNERS: EntityState<i32> = EntityState::new("laser_owner");
 
 // EntityMiningLaser: burns through blocks until its range runs out, sets what it hits alight
 struct LaserBeam;
@@ -859,7 +861,8 @@ impl EntityBehavior for LaserBeam
 
         let from: [f64; 3] = info.pos;
         let to: [f64; 3] = [0, 1, 2].map(|axis| from[axis] + beam.m_heading[axis] * beam::LIFETIME_SPEED);
-        let exclude: Option<i32> = (beam.m_age < beam::OWNER_GRACE).then_some(beam.m_owner);
+        let owner: Option<i32> = OWNERS.find(entity);
+        let exclude: Option<i32> = owner.filter(|_| beam.m_age < beam::OWNER_GRACE);
         let target: Option<EntityInfo> = world
             .entitiesAlong(from, to, beam::HIT_RADIUS, exclude)
             .into_iter()
@@ -876,7 +879,7 @@ impl EntityBehavior for LaserBeam
 
             let damage: i32 = (f64::from(beam.m_range).powi(2) - travelled).max(0.0).sqrt() as i32;
             let victim: Entity = Entity { world, id: target.id };
-            if victim.damage(damage, Some(beam.m_owner))
+            if victim.damage(damage, owner)
             {
                 let fire: f64 = victim.field(EntityField::FireTicks);
                 victim.setField(EntityField::FireTicks, fire + beam::FIRE_PER_DAMAGE * f64::from(damage));
@@ -933,9 +936,12 @@ pub(crate) fn fireLaser(world: World, shooter: &EntityInfo, aim: [f32; 2], range
     };
 
     let heading: [f64; 3] = math::look(aim[0], aim[1]);
-    let beam: Beam =
-        Beam { m_range: range, m_explosive: explosive, m_start: at, m_heading: heading, m_owner: shooter.id, m_age: 0 };
+    let beam: Beam = Beam { m_range: range, m_explosive: explosive, m_start: at, m_heading: heading, m_age: 0 };
     let _ = entity.setData(&beam);
+    if let Err(error) = OWNERS.set(entity, &shooter.id)
+    {
+        warn(&format!("mining laser owner: {error}"));
+    }
 }
 
 fn projectile(texture: &str) -> EntitySpec
