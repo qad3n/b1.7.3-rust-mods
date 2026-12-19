@@ -21,7 +21,7 @@ const PI: f32 = std::f32::consts::PI;
 
 struct Carver<'a>
 {
-    m_blocks: &'a mut [u16],
+    m_blocks: &'a mut [u32],
     m_ids: &'a Carvable,
     m_trollsteinn: i32,
     m_seed: i64,
@@ -33,7 +33,7 @@ impl Carver<'_>
 {
     fn index(&self, x: i32, y: i32, z: i32) -> usize { ((x * 16 + z) as usize) * self.m_ids.m_height + y as usize }
 
-    fn at(&self, index: usize) -> i32 { i32::from(self.m_blocks[index]) }
+    fn at(&self, index: usize) -> i32 { self.m_blocks[index] as i32 }
 
     fn water(&self, block: i32) -> bool { block == self.m_ids.m_water || block == self.m_ids.m_flowingWater }
 
@@ -280,12 +280,12 @@ fn carveStep(carver: &mut Carver, moss: &Random, pos: [f64; 3], width: f64, heig
                     hitGrass = false;
                     placed
                 };
-                carver.m_blocks[index] = replacement as u16;
+                carver.m_blocks[index] = replacement as u32;
 
                 if hitGrass && index > 0 && carver.at(index - 1) == ids.m_dirt
                 {
                     let top: i32 = carver.topBlock(x + originX, z + originZ);
-                    carver.m_blocks[index - 1] = top as u16;
+                    carver.m_blocks[index - 1] = top as u32;
                 }
             }
         }
@@ -480,7 +480,7 @@ fn carveRavine(carver: &mut Carver, seed: i64, mut pos: [f64; 3], size: f32, mut
                         if hitGrass && index > 0 && carver.at(index - 1) == ids.m_dirt
                         {
                             let top: i32 = carver.topBlock(x + originX, z + originZ);
-                            carver.m_blocks[index - 1] = top as u16;
+                            carver.m_blocks[index - 1] = top as u32;
                         }
                     }
                 }
@@ -535,7 +535,7 @@ fn sweep(carver: &mut Carver, run: fn(&mut Carver, &Random, i32, i32))
     }
 }
 
-pub(crate) fn carve(chunk: &ChunkInfo, blocks: &mut [u16], ids: &Carvable)
+pub(crate) fn carve(chunk: &ChunkInfo, blocks: &mut [u32], ids: &Carvable)
 {
     let mut carver: Carver = Carver
     {

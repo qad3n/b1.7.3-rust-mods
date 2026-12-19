@@ -83,7 +83,7 @@ fn withNoises<T>(seed: i64, run: impl FnOnce(&Noises) -> T) -> T
 // the chunk while it is shaped, 256 tall as the source works on it
 struct Tall
 {
-    m_blocks: Vec<u16>,
+    m_blocks: Vec<u32>,
     m_meta: Vec<u8>,
 }
 
@@ -100,7 +100,7 @@ impl Tall
             return 0;
         }
 
-        i32::from(self.m_blocks[Self::index(x, y, z)])
+        self.m_blocks[Self::index(x, y, z)] as i32
     }
 
     fn set(&mut self, x: i32, y: i32, z: i32, block: i32, meta: i32)
@@ -111,7 +111,7 @@ impl Tall
         }
 
         let index: usize = Self::index(x, y, z);
-        self.m_blocks[index] = block as u16;
+        self.m_blocks[index] = block as u32;
         self.m_meta[index] = meta as u8;
     }
 }
@@ -928,7 +928,7 @@ pub(crate) fn generate(chunk: &ChunkInfo, blocks: &mut ChunkBlocks)
             for y in 0..HEIGHT
             {
                 let index: usize = Tall::index(x, y, z);
-                blocks.setWithMeta(x, y, z, i32::from(tall.m_blocks[index]), i32::from(tall.m_meta[index]));
+                blocks.setWithMeta(x, y, z, tall.m_blocks[index] as i32, i32::from(tall.m_meta[index]));
             }
         }
     }

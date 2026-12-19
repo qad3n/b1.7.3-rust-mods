@@ -160,7 +160,7 @@ fn density(noise: &Noise, x: i32, z: i32) -> Vec<f64>
 }
 
 // ChunkProviderAether.setBlocksInChunk, trilinear interpolation of the 3x33x3 density into holystone
-fn shape(blocks: &mut ChunkBlocks, buffer: &[f64], holystone: u16)
+fn shape(blocks: &mut ChunkBlocks, buffer: &[f64], holystone: u32)
 {
     let at = |cellX: usize, cellZ: usize, layer: usize| buffer[(cellX * noise::CELLS + cellZ) * noise::LAYERS + layer];
     let vertical: f64 = 1.0 / cell::HEIGHT as f64;
@@ -226,12 +226,12 @@ fn shape(blocks: &mut ChunkBlocks, buffer: &[f64], holystone: u16)
 // the ids a chunk buffer stores for the island layers, resolved once per chunk
 struct Layers
 {
-    m_stone: u16,
-    m_top: u16,
-    m_filler: u16,
+    m_stone: u32,
+    m_top: u32,
+    m_filler: u32,
 }
 
-fn stored(name: &'static str) -> u16 { numeric(name) as u16 }
+fn stored(name: &'static str) -> u32 { numeric(name) as u32 }
 
 // ChunkProviderAether.buildSurfaces, z outside and x inside as the Java draws its randoms
 fn surface(blocks: &mut ChunkBlocks, random: &Random, layers: &Layers)
@@ -242,13 +242,13 @@ fn surface(blocks: &mut ChunkBlocks, random: &Random, layers: &Layers)
         {
             let mut depth: i32 = -1;
             let thickness: i32 = (surface::DEPTH + random.nextDouble() * surface::DEPTH_JITTER) as i32;
-            let mut top: u16 = layers.m_top;
-            let mut filler: u16 = layers.m_filler;
+            let mut top: u32 = layers.m_top;
+            let mut filler: u32 = layers.m_filler;
 
             for y in (0..chunk::HEIGHT).rev()
             {
                 let index: usize = ChunkBlocks::index(x, y, z);
-                let block: u16 = blocks.m_blocks[index];
+                let block: u32 = blocks.m_blocks[index];
                 if block == 0
                 {
                     depth = -1;
@@ -299,7 +299,7 @@ fn quicksoil(blocks: &mut ChunkBlocks, random: &Random)
             });
             if let Some(y) = found
             {
-                quicksoilDisc(blocks, x, y, z, i32::from(stored(block::QUICKSOIL)));
+                quicksoilDisc(blocks, x, y, z, stored(block::QUICKSOIL) as i32);
             }
         }
     }
@@ -429,5 +429,5 @@ pub(crate) fn generate(chunkInfo: &ChunkInfo, blocks: &mut ChunkBlocks)
     shape(blocks, &buffer, layers.m_stone);
     surface(blocks, &random, &layers);
     quicksoil(blocks, &random);
-    largeClouds(blocks, chunkInfo, i32::from(stored(block::COLD_AERCLOUD)));
+    largeClouds(blocks, chunkInfo, stored(block::COLD_AERCLOUD) as i32);
 }
