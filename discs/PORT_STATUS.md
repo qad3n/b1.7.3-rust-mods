@@ -12,8 +12,12 @@ Build: `./build.sh`. Test: `../../tools/modport/test.sh deploy ports/discs`, the
 - Records: the nine discs register as vanilla records (`ItemSpecBuilder::record`), tagged `c:music_discs`, and play
   with "Now playing: C418 - <name>". A creeper killed by a skeleton's arrow drops one of all eleven (`lib.rs`).
 - Blank discs (`blank.rs`): crafted from four coal around a flint. Right click opens the burn screen. The server imports
-  the song with the loader media API, then turns the first blank disc in the inventory into a burned disc with the
-  `discs:song` component (hash, title, length). Only one burn runs at a time. The limits are set in the config.
+  the song with the loader media API, then turns the disc into a burned disc with the `discs:song` component (hash,
+  title, length). The disc is the blank in hand, else the first blank, and it carries the synced `discs:burning`
+  component while the import runs, so its name reads "Burning... m:ss" and counts up each second wherever it is moved
+  in the inventory. Failure, or a login after a burn ended while away, turns marked discs back into fresh blanks. Only
+  one burn runs at a time. The limits are set in the config.
+- Burn screen: the title draws flat like vanilla container titles, not with the shadow `Draw::centered` adds.
 - Burned discs: they go into an empty jukebox with their component (`insertHeld`). Every tracking player streams the
   song from the same moment, and the loader shows its title as the now playing line. Ejecting stops it. A burned disc
   in the crafting grid wipes back to blank.
@@ -32,4 +36,6 @@ Build: `./build.sh`. Test: `../../tools/modport/test.sh deploy ports/discs`, the
   client still downloads leave only the last one playing for that client.
 - Fixed in the loader (pass 2): D1 (Cancel and Burn closed the screen inside its callback and trapped the mod) and C4
   (on a server every click on a burned disc was rejected).
-- The disc burns the first blank in the inventory when the import ends, not the one that was right clicked.
+- A marked disc put in a chest or dropped keeps its last "Burning..." name; the burn then goes to the first blank in the
+  inventory. The SDK cannot remove a component (`encodeStored` is never empty), so only inventory discs are reset.
+- Progress is elapsed time only: the media API reports Running with no stage or percent.

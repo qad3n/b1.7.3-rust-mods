@@ -11,11 +11,13 @@ const SCREEN: &str = "burn";
 const BURN: &str = "burn";
 const PLAY: &str = "play";
 const SONG: &str = "discs:song";
+const PROGRESS: &str = "discs:burning";
 const JUKEBOX: &str = "minecraft:jukebox";
 const EMPTY_JUKEBOX: i32 = 0;
 const INVENTORY_SLOTS: i32 = 36;
 const MAX_LINK: usize = 512;
 const SECONDS_PER_MINUTE: i64 = 60;
+const TICKS_PER_SECOND: i64 = 20;
 const BYTES_PER_MEGABYTE: i64 = 1024 * 1024;
 
 mod config
@@ -51,7 +53,7 @@ mod layout
     pub const BUTTON_WIDTH: i32 = 96;
     pub const BUTTON_HEIGHT: i32 = 20;
     pub const CANCEL_X: i32 = 114;
-    // the caret shows for half of every second
+    // the caret blinks on and off every six ticks as in vanilla text fields
     pub const BLINK_TICKS: i32 = 6;
 }
 
@@ -87,10 +89,18 @@ struct Started
     song: Song,
 }
 
+// the one import a server runs at a time, the player it is for and how long it has run
+#[derive(Clone, Copy)]
+struct Burn
+{
+    m_job: i32,
+    m_player: i32,
+    m_ticks: i64,
+}
+
 thread_local!
 {
-    // the one import a server runs at a time and the player it is for
-    static BURNING: Cell<Option<(i32, i32)>> = const { Cell::new(None) };
+    static BURNING: Cell<Option<Burn>> = const { Cell::new(None) };
 }
 
 struct BlankDisc;
@@ -107,6 +117,16 @@ impl ItemBehavior for BlankDisc
         }
 
         Use::Pass
+    }
+
+    // the disc being burned counts the seconds in its name so the player sees the burn still runs
+    fn name(&self, _stack: ItemStack) -> Option<String>
+    {
+        let seconds: Option<i64> = stackComponent(StackRef::Hooked, PROGRESS);
+        seconds.map(|seconds| {
+            let (minutes, rest): (i64, i64) = (seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE);
+            format!("{} {minutes}:{rest:02}", translate("item.discs.blank_disc.burning"))
+        })
     }
 }
 
@@ -236,7 +256,10 @@ impl Screen for BurnScreen
     fn draw(&mut self, draw: &mut Draw, _mouse: [i32; 2], _partial: f32)
     {
         draw.panel(0, 0, layout::WIDTH, layout::HEIGHT);
-        draw.centered(layout::WIDTH / 2, layout::TITLE_Y, &translate("gui.discs.burn.title"), color::TITLE);
+
+        // centered always draws a shadow and container titles draw flat
+        let title: String = translate("gui.discs.burn.title");
+        draw.text((layout::WIDTH - textWidth(&title)) / 2, layout::TITLE_Y, &title, color::TITLE);
 
         let (x, y, width, height): (i32, i32, i32, i32) =
             (layout::FIELD_X, layout::FIELD_Y, layout::FIELD_WIDTH, layout::FIELD_HEIGHT);
@@ -312,6 +335,50 @@ fn blankSlot(player: Player) -> Option<i32>
     (0..INVENTORY_SLOTS).find(|slot| player.slot(*slot).is_some_and(|stack| stack.item.is(BLANK)))
 }
 
+// the blank disc that shows the burn in its name
+fn marked(player: Player) -> Option<i32>
+{
+    (0..INVENTORY_SLOTS).find(|slot| {
+        let at: StackRef = StackRef::Inventory { player: player.id, slot: *slot };
+        let blank: bool = player.slot(*slot).is_some_and(|stack| stack.item.is(BLANK));
+        blank && stackComponent::<Option<i64>>(at, PROGRESS).is_some()
+    })
+}
+
+fn mark(at: StackRef, seconds: i64)
+{
+    if let Err(error) = setStackComponent(at, PROGRESS, &Some(seconds))
+    {
+        warn(&format!("burn progress not shown: {error}"));
+    }
+}
+
+// a component cannot be taken off a stack so a disc left marked goes back to a fresh blank
+fn clear(player: Player)
+{
+    while let Some(slot) = marked(player)
+    {
+        if let Err(error) = player.setSlot(slot, Some(ItemStack::of(BLANK, 1)))
+        {
+            warn(&format!("burn mark not cleared: {error}"));
+            return;
+        }
+    }
+}
+
+// the disc in hand when it is blank as the burn screen opens from it and otherwise the first blank
+fn chosen(player: Player, slot: i32) -> StackRef
+{
+    if player.held().is_some_and(|stack| stack.item.is(BLANK))
+    {
+        StackRef::Held { player: player.id }
+    }
+    else
+    {
+        StackRef::Inventory { player: player.id, slot }
+    }
+}
+
 // a player asked to burn a link, the server downloads it once nothing else is burning
 fn requested(link: String, player: Player)
 {
@@ -321,11 +388,12 @@ fn requested(link: String, player: Player)
         return;
     }
 
-    if blankSlot(player).is_none()
+    let Some(slot) = blankSlot(player)
+    else
     {
         player.chat(&translate("chat.discs.no_blank"));
         return;
-    }
+    };
 
     if BURNING.get().is_some()
     {
@@ -333,17 +401,19 @@ fn requested(link: String, player: Player)
         return;
     }
 
-    let limit: MediaLimit = MediaLimit
-    {
+    let limit: MediaLimit = MediaLimit {
         seconds: (Config.getInt(config::MINUTES) * SECONDS_PER_MINUTE) as i32,
         bytes: Config.getInt(config::MEGABYTES) * BYTES_PER_MEGABYTE,
     };
+
+    clear(player);
 
     match importMedia(link, limit)
     {
         Ok(job) =>
         {
-            BURNING.set(Some((job, player.id)));
+            BURNING.set(Some(Burn { m_job: job, m_player: player.id, m_ticks: 0 }));
+            mark(chosen(player, slot), 0);
             player.chat(&translate("chat.discs.burning"));
         }
         Err(error) => player.chat(&format!("{} {error}", translate("chat.discs.failed"))),
@@ -352,29 +422,52 @@ fn requested(link: String, player: Player)
 
 fn tick()
 {
-    let Some((job, id)) = BURNING.get()
+    let Some(mut burn) = BURNING.get()
     else
     {
         return;
     };
 
-    let player: Player = Player { id };
-    match mediaStatus(job)
+    let player: Player = Player { id: burn.m_player };
+    match mediaStatus(burn.m_job)
     {
-        MediaStatus::Running => return,
+        MediaStatus::Running =>
+        {
+            burn.m_ticks += 1;
+            BURNING.set(Some(burn));
+            count(player, burn.m_ticks);
+            return;
+        }
         MediaStatus::Done(info) => finish(player, info),
-        MediaStatus::Failed(reason) => player.chat(&format!("{} {reason}", translate("chat.discs.failed"))),
-        MediaStatus::Unknown =>
-        {}
+        MediaStatus::Failed(reason) =>
+        {
+            clear(player);
+            player.chat(&format!("{} {reason}", translate("chat.discs.failed")));
+        }
+        MediaStatus::Unknown => clear(player),
     }
 
     BURNING.set(None);
 }
 
-// the first blank disc in the inventory becomes the burned one
+// the marked disc counts up once a second wherever the player moved it
+fn count(player: Player, ticks: i64)
+{
+    if ticks % TICKS_PER_SECOND != 0
+    {
+        return;
+    }
+
+    if let Some(slot) = marked(player)
+    {
+        mark(StackRef::Inventory { player: player.id, slot }, ticks / TICKS_PER_SECOND);
+    }
+}
+
+// the marked disc becomes the burned one or the first blank when the player let that one go
 fn finish(player: Player, info: MediaInfo)
 {
-    let Some(slot) = blankSlot(player)
+    let Some(slot) = marked(player).or_else(|| blankSlot(player))
     else
     {
         player.chat(&translate("chat.discs.no_blank"));
@@ -392,6 +485,21 @@ fn finish(player: Player, info: MediaInfo)
     {
         Ok(()) => player.chat(&format!("{} {title}", translate("chat.discs.burned"))),
         Err(error) => warn(&format!("burned disc not given: {error}")),
+    }
+}
+
+// a burn that ended while its player was away left the disc marked
+fn login(event: &mut Event)
+{
+    let Some(player) = event.player()
+    else
+    {
+        return;
+    };
+
+    if event.world().is_some_and(World::isAuthority)
+    {
+        clear(player);
     }
 }
 
@@ -414,6 +522,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 
     // synced so a multiplayer client can name the disc by its song
     ctx.components().register(SONG, true)?;
+    ctx.components().register(PROGRESS, true)?;
 
     ctx.items()
         .register(BLANK, ItemSpecBuilder::new().texture("discs:item/blank_disc").maxStack(1).behavior(BlankDisc))?;
@@ -438,5 +547,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     ctx.screens().register(SCREEN, ScreenBuilder::new("", layout::WIDTH, layout::HEIGHT), BurnScreen::default())?;
     ctx.channels().register::<String>(BURN, Direction::ToServer, requested)?;
     ctx.channels().register::<Started>(PLAY, Direction::ToClient, started)?;
-    ctx.events().on::<TickPost>(Priority::Normal, |_| tick())
+    ctx.events().on::<TickPost>(Priority::Normal, |_| tick())?;
+    ctx.events().on::<PlayerLogin>(Priority::Normal, login)
 }
