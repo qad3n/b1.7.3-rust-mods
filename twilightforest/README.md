@@ -9,3 +9,10 @@ Original mod: [The Twilight Forest](https://www.curseforge.com/minecraft/mc-mods
 The textures, sounds and lang files belong to the original authors and are not in this repository or in the `.bmod`. Put your own
 `TwilightForest-2.4.3.jar` in the game's `mods/twilightforest_assets/` folder. On its next launch the client builds the
 mod's art from it, following `assets.toml`.
+
+## Credits
+
+- Creator: Benimatic (Ben Mazur)
+- Later development: Team Twilight, see the [source](https://github.com/TeamTwilight/twilightforest)
+
+This port is unofficial and not endorsed by them.

@@ -19,6 +19,11 @@ the strings the port shows out of it, following `assets.toml`.
 
 The release build lands in `out/rei-<version>.bmod`. Drop it into the `mods/` folder of the client and the server.
 
+## Credits
+
+Roughly Enough Items is made by [shedaniel](https://github.com/shedaniel), with translations by its community. It began as a fork of Almost
+Enough Items. This port is unofficial and not endorsed by them.
+
 ## License
 
 MIT like the original mod.

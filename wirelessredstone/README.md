@@ -8,7 +8,7 @@ Original mod: ali4z's [forum thread](https://www.minecraftforum.net/forums/mappi
 
 ## Assets
 
-The textures belong to the original author and are not in this repository or in the `.bmod`. Put your own copies of the six original zips
+The textures belong to the original authors and are not in this repository or in the `.bmod`. Put your own copies of the six original zips
 (`WirelessRedstone14.zip`, `WirelessRedstoneClocker02.zip`, `WirelessRedstonePowerConfigurator05.zip`,
 `WirelessRemote04.zip`, `WirelessSniffer05.zip`, `WirelessTriangulator04.zip`) in the game's
 `mods/wirelessredstone_assets/` folder. On its next launch the client builds the mod's art from them, following
@@ -22,3 +22,16 @@ The textures belong to the original author and are not in this repository or in 
 
 The release build lands in `out/wirelessredstone-<version>.bmod`. Drop it into the `mods/` folder of the client and
 the server.
+
+## Credits
+
+From the original mod's forum thread:
+
+- Programming and GUI layout: ali4z and Eurymachus
+- Block textures: Misacorp and dann494
+- Item textures: up-a-notch, triangulator by dann494
+- GUI backgrounds: Dyz-69
+- Testers: advtech, Regelneef and Sedekus
+
+The thread also thanks the many people who gave feedback, texture packs, guides and translations. This port is
+unofficial and not endorsed by them.

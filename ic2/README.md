@@ -18,3 +18,12 @@ texture pack may add them under `assets/ic2/sounds/`.
 ```
 ./build.sh
 ```
+
+## Credits
+
+- Creator and project lead: Alblaka
+- IC2 Dev Team over the years, as listed by the [FTB Wiki](https://ftb.fandom.com/wiki/IndustrialCraft_2): Player,
+  RichardG, Thunderdark, alexthesax, Feanturi, Lurch1985, Drashian, Elemtalist, tahu44, GregoriusT, Aroma1997, estebes
+  and Chocohead
+
+The team's home is the [IC2 forum](https://forum.industrial-craft.net). This port is unofficial and not endorsed by them.

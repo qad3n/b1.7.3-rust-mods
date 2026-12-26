@@ -17,3 +17,12 @@ The textures and gui images belong to the original authors and are not in this r
 ```
 ./build.sh
 ```
+
+## Credits
+
+- Creator and code: SpaceToad
+- Art: plashal, credited for the pixels in the BuildCraft 2.0.0 release post
+- Later development: the BuildCraft team, among them Krapht, SirSengir, CovertJaguar, asiekierka and AlexIIL, see the
+  [source](https://github.com/BuildCraft/BuildCraft)
+
+This port is unofficial and not endorsed by them.
