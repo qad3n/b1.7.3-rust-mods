@@ -3,7 +3,7 @@ version = "0.1.0"
 name = "Wireless Redstone"
 description = "Port of ali4z's Wireless Redstone 1.4 and its Clocker, Power Configurator, Remote, Sniffer and Triangulator addons"
 authors = ["ali4z and Eurymachus (original mod)", "b173 port"]
-license = "not owned by the port, rights stay with the original authors, free non-commercial use, see LICENSE"
+license = "LGPL-3.0 code, art stays with the original authors and is extracted from the original zips"
 api = "2.0"
 side = "both"
 

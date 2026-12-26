@@ -35,3 +35,7 @@ From the original mod's forum thread:
 
 The thread also thanks the many people who gave feedback, texture packs, guides and translations. This port is
 unofficial and not endorsed by them.
+
+## License
+
+Code is LGPL-3.0 like the original mod, see [LICENSE](LICENSE) and [COPYING](COPYING). The art stays with its authors.

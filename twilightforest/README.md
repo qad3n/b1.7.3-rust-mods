@@ -16,3 +16,7 @@ mod's art from it, following `assets.toml`.
 - Later development: Team Twilight, see the [source](https://github.com/TeamTwilight/twilightforest)
 
 This port is unofficial and not endorsed by them.
+
+## License
+
+Code is LGPL-2.1 or later like the original mod, see [LICENSE](LICENSE). Assets stay with their authors.
