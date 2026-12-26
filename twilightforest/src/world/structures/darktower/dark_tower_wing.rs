@@ -429,53 +429,45 @@ pub(crate) fn addHalfFloors(
             {
                 dark_tower_wing::makeHalfFloor(this, world, sbb, rotation, y, spacing);
 
-                'case4:
+                match random.nextIntBounded(8)
                 {
-                    match random.nextIntBounded(8)
+                    0 if this.m_size.get() < 11 =>
                     {
-                        // todo falls through to the next case
-                        0 =>
-                        {
-                            if this.m_size.get() < 11
-                            {
-                                dark_tower_wing::decorateReappearingFloor(this, world, random, sbb, rotation, y);
-                                break 'case4;
-                            }
-                        }
-
-                        1 =>
-                        {
-                            dark_tower_wing::decorateSpawner(this, world, random, sbb, rotation, y);
-                        }
-
-                        2 =>
-                        {
-                            this.decorateLounge(world, random, sbb, rotation, y);
-                        }
-
-                        3 =>
-                        {
-                            dark_tower_wing::decorateLibrary(this, world, random, sbb, rotation, y);
-                        }
-
-                        4 =>
-                        {
-                            dark_tower_wing::decorateExperimentPulser(this, world, random, sbb, rotation, y);
-                        }
-
-                        5 =>
-                        {
-                            dark_tower_wing::decorateExperimentLamp(this, world, random, sbb, rotation, y);
-                        }
-
-                        6 =>
-                        {
-                            dark_tower_wing::decoratePuzzleChest(this, world, random, sbb, rotation, y);
-                        }
-
-                        _ =>
-                        {}
+                        dark_tower_wing::decorateReappearingFloor(this, world, random, sbb, rotation, y);
                     }
+
+                    0 | 1 =>
+                    {
+                        dark_tower_wing::decorateSpawner(this, world, random, sbb, rotation, y);
+                    }
+
+                    2 =>
+                    {
+                        this.decorateLounge(world, random, sbb, rotation, y);
+                    }
+
+                    3 =>
+                    {
+                        dark_tower_wing::decorateLibrary(this, world, random, sbb, rotation, y);
+                    }
+
+                    4 =>
+                    {
+                        dark_tower_wing::decorateExperimentPulser(this, world, random, sbb, rotation, y);
+                    }
+
+                    5 =>
+                    {
+                        dark_tower_wing::decorateExperimentLamp(this, world, random, sbb, rotation, y);
+                    }
+
+                    6 =>
+                    {
+                        dark_tower_wing::decoratePuzzleChest(this, world, random, sbb, rotation, y);
+                    }
+
+                    _ =>
+                    {}
                 }
             }
             dark_tower_wing::addStairsDown6(this, world, sbb, rotation, y, this.m_size.get() - 2, spacing);

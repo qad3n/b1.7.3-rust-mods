@@ -274,146 +274,130 @@ pub(crate) fn decorateFloor8(
 {
     let hasTreasure: bool = this.m_treasureFloor.get() == floor;
 
-    'case1:
+    match random.nextIntBounded(8)
     {
-        match random.nextIntBounded(8)
+        0 if ice_tower_wing::noDoorAreaRotated(this, 9, bottom + 5, 1, 10, top + 1, 7, ladderUpDir) =>
         {
-            // todo falls through to the next case
-            0 =>
-            {
-                if ice_tower_wing::noDoorAreaRotated(this, 9, bottom + 5, 1, 10, top + 1, 7, ladderUpDir)
-                {
-                    ice_tower_wing::decorateWraparoundWallSteps(
-                        this,
-                        world,
-                        random,
-                        bottom,
-                        top,
-                        ladderUpDir,
-                        ladderDownDir,
-                        hasTreasure,
-                        sbb,
-                    );
-                    break 'case1;
-                }
-            }
-            // todo falls through to the next case
-            1 =>
-            {
-                if ice_tower_wing::noDoorAreaRotated(this, 7, bottom, 0, 10, top + 1, 10, ladderUpDir)
-                {
-                    ice_tower_wing::decorateFarWallSteps(
-                        this,
-                        world,
-                        random,
-                        bottom,
-                        top,
-                        ladderUpDir,
-                        ladderDownDir,
-                        hasTreasure,
-                        sbb,
-                    );
-                    break 'case1;
-                }
-            }
-            // todo falls through to the next case
-            2 =>
-            {
-                if ice_tower_wing::noDoorAreaRotated(this, 9, bottom + 5, 1, 10, top + 1, 7, ladderUpDir)
-                {
-                    ice_tower_wing::decorateWraparoundWallStepsPillars(
-                        this,
-                        world,
-                        random,
-                        bottom,
-                        top,
-                        ladderUpDir,
-                        ladderDownDir,
-                        hasTreasure,
-                        sbb,
-                    );
-                    break 'case1;
-                }
-            }
-
-            3 =>
-            {
-                ice_tower_wing::decoratePlatform(
-                    this,
-                    world,
-                    random,
-                    bottom,
-                    top,
-                    ladderUpDir,
-                    ladderDownDir,
-                    hasTreasure,
-                    sbb,
-                );
-            }
-
-            4 =>
-            {
-                ice_tower_wing::decoratePillarParkour(
-                    this,
-                    world,
-                    random,
-                    bottom,
-                    top,
-                    ladderUpDir,
-                    ladderDownDir,
-                    hasTreasure,
-                    sbb,
-                );
-            }
-
-            5 =>
-            {
-                ice_tower_wing::decoratePillarPlatforms(
-                    this,
-                    world,
-                    random,
-                    bottom,
-                    top,
-                    ladderUpDir,
-                    ladderDownDir,
-                    hasTreasure,
-                    sbb,
-                );
-            }
-
-            6 =>
-            {
-                ice_tower_wing::decoratePillarPlatformsOutside(
-                    this,
-                    world,
-                    random,
-                    bottom,
-                    top,
-                    ladderUpDir,
-                    ladderDownDir,
-                    hasTreasure,
-                    sbb,
-                );
-            }
-
-            7 =>
-            {
-                ice_tower_wing::decorateQuadPillarStairs(
-                    this,
-                    world,
-                    random,
-                    bottom,
-                    top,
-                    ladderUpDir,
-                    ladderDownDir,
-                    hasTreasure,
-                    sbb,
-                );
-            }
-
-            _ =>
-            {}
+            ice_tower_wing::decorateWraparoundWallSteps(
+                this,
+                world,
+                random,
+                bottom,
+                top,
+                ladderUpDir,
+                ladderDownDir,
+                hasTreasure,
+                sbb,
+            );
         }
+
+        0 | 1 if ice_tower_wing::noDoorAreaRotated(this, 7, bottom, 0, 10, top + 1, 10, ladderUpDir) =>
+        {
+            ice_tower_wing::decorateFarWallSteps(
+                this,
+                world,
+                random,
+                bottom,
+                top,
+                ladderUpDir,
+                ladderDownDir,
+                hasTreasure,
+                sbb,
+            );
+        }
+
+        0..=2 if ice_tower_wing::noDoorAreaRotated(this, 9, bottom + 5, 1, 10, top + 1, 7, ladderUpDir) =>
+        {
+            ice_tower_wing::decorateWraparoundWallStepsPillars(
+                this,
+                world,
+                random,
+                bottom,
+                top,
+                ladderUpDir,
+                ladderDownDir,
+                hasTreasure,
+                sbb,
+            );
+        }
+
+        0..=3 =>
+        {
+            ice_tower_wing::decoratePlatform(
+                this,
+                world,
+                random,
+                bottom,
+                top,
+                ladderUpDir,
+                ladderDownDir,
+                hasTreasure,
+                sbb,
+            );
+        }
+
+        4 =>
+        {
+            ice_tower_wing::decoratePillarParkour(
+                this,
+                world,
+                random,
+                bottom,
+                top,
+                ladderUpDir,
+                ladderDownDir,
+                hasTreasure,
+                sbb,
+            );
+        }
+
+        5 =>
+        {
+            ice_tower_wing::decoratePillarPlatforms(
+                this,
+                world,
+                random,
+                bottom,
+                top,
+                ladderUpDir,
+                ladderDownDir,
+                hasTreasure,
+                sbb,
+            );
+        }
+
+        6 =>
+        {
+            ice_tower_wing::decoratePillarPlatformsOutside(
+                this,
+                world,
+                random,
+                bottom,
+                top,
+                ladderUpDir,
+                ladderDownDir,
+                hasTreasure,
+                sbb,
+            );
+        }
+
+        7 =>
+        {
+            ice_tower_wing::decorateQuadPillarStairs(
+                this,
+                world,
+                random,
+                bottom,
+                top,
+                ladderUpDir,
+                ladderDownDir,
+                hasTreasure,
+                sbb,
+            );
+        }
+
+        _ =>
+        {}
     }
 }
 

@@ -916,60 +916,45 @@ pub(crate) fn decorateLibraryTreasure(
     sbb: StructureBox,
 )
 {
-    'case1:
+    match random.nextIntBounded(4)
     {
-        match random.nextIntBounded(4)
+        0 if !tower_wing::ladderPos(this, 2, 1, ladderUpDir, ladderDownDir) =>
         {
-            // todo falls through to the next case
-            0 =>
-            {
-                if !tower_wing::ladderPos(this, 2, 1, ladderUpDir, ladderDownDir)
-                {
-                    this.placeTreasure(world, random, 2, top - 2, 1, Table::TowerLibrary, sbb);
-                    break 'case1;
-                }
-            }
-            // todo falls through to the next case
-            1 =>
-            {
-                if !tower_wing::ladderPos(this, this.m_size.get() - 2, 2, ladderUpDir, ladderDownDir)
-                {
-                    this.placeTreasure(world, random, this.m_size.get() - 2, top - 2, 2, Table::TowerLibrary, sbb);
-                    break 'case1;
-                }
-            }
-            // todo falls through to the next case
-            2 =>
-            {
-                if !tower_wing::ladderPos(
-                    this,
-                    this.m_size.get() - 3,
-                    this.m_size.get() - 2,
-                    ladderUpDir,
-                    ladderDownDir,
-                )
-                {
-                    this.placeTreasure(
-                        world,
-                        random,
-                        this.m_size.get() - 3,
-                        top - 2,
-                        this.m_size.get() - 2,
-                        Table::TowerLibrary,
-                        sbb,
-                    );
-                    break 'case1;
-                }
-            }
-
-            3 if !tower_wing::ladderPos(this, 1, this.m_size.get() - 3, ladderUpDir, ladderDownDir) =>
-            {
-                this.placeTreasure(world, random, 1, top - 2, this.m_size.get() - 3, Table::TowerLibrary, sbb);
-            }
-
-            _ =>
-            {}
+            this.placeTreasure(world, random, 2, top - 2, 1, Table::TowerLibrary, sbb);
         }
+
+        0 | 1 if !tower_wing::ladderPos(this, this.m_size.get() - 2, 2, ladderUpDir, ladderDownDir) =>
+        {
+            this.placeTreasure(world, random, this.m_size.get() - 2, top - 2, 2, Table::TowerLibrary, sbb);
+        }
+
+        0..=2
+            if !tower_wing::ladderPos(
+                this,
+                this.m_size.get() - 3,
+                this.m_size.get() - 2,
+                ladderUpDir,
+                ladderDownDir,
+            ) =>
+        {
+            this.placeTreasure(
+                world,
+                random,
+                this.m_size.get() - 3,
+                top - 2,
+                this.m_size.get() - 2,
+                Table::TowerLibrary,
+                sbb,
+            );
+        }
+
+        0..=3 if !tower_wing::ladderPos(this, 1, this.m_size.get() - 3, ladderUpDir, ladderDownDir) =>
+        {
+            this.placeTreasure(world, random, 1, top - 2, this.m_size.get() - 3, Table::TowerLibrary, sbb);
+        }
+
+        _ =>
+        {}
     }
 }
 

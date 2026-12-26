@@ -414,87 +414,73 @@ pub(crate) fn decorateFloor(
     }
     else if isBottom
     {
-        'case2:
+        match decoRNG.nextIntBounded(4)
         {
-            match decoRNG.nextIntBounded(4)
+            0 =>
             {
-                0 =>
-                {
-                    dark_tower_main::decorateAquarium(this, world, decoRNG, sbb, rotation, y);
-                }
-
-                1 =>
-                {
-                    dark_tower_main::decorateBotanical(this, world, decoRNG, sbb, rotation, y);
-                }
-                // todo falls through to the next case
-                2 =>
-                {
-                    if (y + this.m_box.get().m_min[1]) > 64
-                    {
-                        dark_tower_main::decorateNetherwart(this, world, decoRNG, sbb, rotation, y, isTop);
-                        break 'case2;
-                    }
-                }
-
-                3 =>
-                {
-                    dark_tower_main::decorateForge(this, world, decoRNG, sbb, rotation, y);
-                }
-
-                _ =>
-                {}
+                dark_tower_main::decorateAquarium(this, world, decoRNG, sbb, rotation, y);
             }
+
+            1 =>
+            {
+                dark_tower_main::decorateBotanical(this, world, decoRNG, sbb, rotation, y);
+            }
+
+            2 if (y + this.m_box.get().m_min[1]) > 64 =>
+            {
+                dark_tower_main::decorateNetherwart(this, world, decoRNG, sbb, rotation, y, isTop);
+            }
+
+            2 | 3 =>
+            {
+                dark_tower_main::decorateForge(this, world, decoRNG, sbb, rotation, y);
+            }
+
+            _ =>
+            {}
         }
     }
     else
     {
-        'case2:
+        match decoRNG.nextIntBounded(8)
         {
-            match decoRNG.nextIntBounded(8)
+            0 | 1 =>
             {
-                0 | 1 =>
-                {
-                    dark_tower_main::decorateReappearingMaze(this, world, decoRNG, sbb, rotation, y);
-                }
-
-                2 =>
-                {
-                    dark_tower_main::decorateUnbuilderMaze(this, world, decoRNG, sbb, rotation, y);
-                }
-
-                3 =>
-                {
-                    dark_tower_main::decorateAquarium(this, world, decoRNG, sbb, rotation, y);
-                }
-
-                4 =>
-                {
-                    dark_tower_main::decorateBotanical(this, world, decoRNG, sbb, rotation, y);
-                }
-                // todo falls through to the next case
-                5 =>
-                {
-                    if (y + this.m_box.get().m_min[1]) > 64
-                    {
-                        dark_tower_main::decorateNetherwart(this, world, decoRNG, sbb, rotation, y, isTop);
-                        break 'case2;
-                    }
-                }
-
-                6 =>
-                {
-                    this.decorateLounge(world, decoRNG, sbb, rotation, y);
-                }
-
-                7 =>
-                {
-                    dark_tower_main::decorateForge(this, world, decoRNG, sbb, rotation, y);
-                }
-
-                _ =>
-                {}
+                dark_tower_main::decorateReappearingMaze(this, world, decoRNG, sbb, rotation, y);
             }
+
+            2 =>
+            {
+                dark_tower_main::decorateUnbuilderMaze(this, world, decoRNG, sbb, rotation, y);
+            }
+
+            3 =>
+            {
+                dark_tower_main::decorateAquarium(this, world, decoRNG, sbb, rotation, y);
+            }
+
+            4 =>
+            {
+                dark_tower_main::decorateBotanical(this, world, decoRNG, sbb, rotation, y);
+            }
+
+            5 if (y + this.m_box.get().m_min[1]) > 64 =>
+            {
+                dark_tower_main::decorateNetherwart(this, world, decoRNG, sbb, rotation, y, isTop);
+            }
+
+            5 | 6 =>
+            {
+                this.decorateLounge(world, decoRNG, sbb, rotation, y);
+            }
+
+            7 =>
+            {
+                dark_tower_main::decorateForge(this, world, decoRNG, sbb, rotation, y);
+            }
+
+            _ =>
+            {}
         }
     }
 }

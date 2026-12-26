@@ -108,7 +108,7 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
                 this.placeBlock(world, blk("tf:nagastone"), 11, fx, 1, DIAMETER, sbb);
                 this.placeBlock(world, blk("tf:nagastone"), 11, fx, 1, 0, sbb);
             }
-            // todo falls through to the next case
+
             11 =>
             {
                 this.placeBlock(world, blk("tf:nagastone"), 6, fx, 3, DIAMETER, sbb);
@@ -218,7 +218,7 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
                 this.placeBlock(world, blk("tf:nagastone"), 9, DIAMETER, 1, fz, sbb);
                 this.placeBlock(world, blk("tf:nagastone"), 9, 0, 1, fz, sbb);
             }
-            // todo falls through to the next case
+
             11 =>
             {
                 this.placeBlock(world, blk("tf:nagastone"), 4, DIAMETER, 3, fz, sbb);
