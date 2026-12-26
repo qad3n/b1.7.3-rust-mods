@@ -9,9 +9,7 @@ use b173_api::terrain::{Random, math};
 
 mod gold
 {
-    // MapGenGoldenDungeon and its components
     pub const ODDS: [i32; 2] = [140, 170];
-    // the island reaches 27 above and below its center
     pub const BASE: [i32; 2] = [50, 100];
     pub const GRID: i32 = 10;
     pub const STUBS_MIN: i32 = 8;
@@ -59,7 +57,6 @@ pub(crate) fn canSpawn(random: &Random, chunkX: i32, chunkZ: i32) -> bool
     !rare && chunkX % gold::GRID == 0 && chunkZ % gold::GRID == 0
 }
 
-// MapGenGoldenDungeon.Start: the island, a ring of stub islands and the hall facing one of four ways
 pub(crate) struct Start
 {
     m_direction: i32,
@@ -115,7 +112,6 @@ const IDS: Ids = Ids
     m_lockedLight: Pick::of("locked_light_hellfire_stone"),
 };
 
-// BlocksAether.isGood: open air or cloud an island may grow into
 fn good(ids: &Ids, block: i32) -> bool { block == 0 || blockIs(block, ids.m_cloud) }
 
 pub(crate) fn generate(world: &GenWorld, random: &Random, start: &Start, clip: StructureBox)
@@ -134,8 +130,6 @@ pub(crate) fn generate(world: &GenWorld, random: &Random, start: &Start, clip: S
     hall(&mut writer, &IDS, start.m_direction);
 }
 
-// the squashed sphere shared by the island and its stubs: grass over dirt where open above, holystone below
-// shape is the size, radius, horizontal divisor, squash start, squash shift and lowest grass layer
 fn sphere(writer: &Writer, ids: &Ids, at: [i32; 3], shape: Shape, flowers: bool)
 {
     let Shape { m_size: size, m_radius: radius, m_divisor: divisor, m_squash: squash, m_floor: floor } = shape;
@@ -232,7 +226,6 @@ fn islandFlowers(writer: &Writer, ids: &Ids, x: i32, y: i32, z: i32)
     }
 }
 
-// AetherGenUtils.generateFlower
 fn flower(writer: &Writer, ids: &Ids, pick: Pick, at: [i32; 3])
 {
     let random: &Random = writer.m_random;
@@ -250,7 +243,6 @@ fn flower(writer: &Writer, ids: &Ids, pick: Pick, at: [i32; 3])
     }
 }
 
-// ComponentGoldenIsland.generateBaseIsland, which gives up early on finding locked angelic stone
 fn island(writer: &Writer, ids: &Ids)
 {
     let mut found: i32 = 0;
@@ -293,7 +285,6 @@ fn island(writer: &Writer, ids: &Ids)
     }
 }
 
-// ComponentGoldenIsland.generateCaves, a worm of air through the island's stone, grass and dirt
 fn cave(writer: &Writer, ids: &Ids, at: [i32; 3], size: i32)
 {
     let random: &Random = writer.m_random;
@@ -348,7 +339,6 @@ fn cave(writer: &Writer, ids: &Ids, at: [i32; 3], size: i32)
     }
 }
 
-// ComponentGoldenIslandStub.generate
 fn stubIsland(writer: &Writer, ids: &Ids, at: [i32; 3])
 {
     let shape: Shape =
@@ -356,7 +346,6 @@ fn stubIsland(writer: &Writer, ids: &Ids, at: [i32; 3])
     sphere(writer, ids, at, shape, false);
 }
 
-// ComponentGoldenDungeon.generate: the sun spirit's hellfire hall and the tunnel out of the island
 fn hall(writer: &mut Writer, ids: &Ids, direction: i32)
 {
     let radius: i32 = (gold::ISLAND as f64 * gold::HALL_SHRINK).floor() as i32;
@@ -467,7 +456,6 @@ fn tunnel(writer: &mut Writer, ids: &Ids, wid: i32, direction: i32)
     }
 }
 
-// one block of the tunnel through solid island: floor, air with walls, and a hellfire mouth at the hall
 fn tunnelBlock(writer: &mut Writer, ids: &Ids, at: [i32; 3], depth: i32, k: i32)
 {
     let [a, j, b] = at;

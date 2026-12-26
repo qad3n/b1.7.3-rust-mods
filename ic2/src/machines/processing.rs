@@ -8,10 +8,8 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 
 const SCRAP: &str = "ic2:scrap";
-// items the recycler refuses, sticks and scrap in IC2
 const RECYCLER_BLACKLIST: &str = "ic2:recycler_blacklist";
 
-// the slots of a processing machine: input, fuel or battery, output, and the canner's can
 mod slot
 {
     pub const INPUT: i32 = 0;
@@ -25,7 +23,6 @@ const fn look(idle: [&'static str; 4], active: [&'static str; 4]) -> Look
     Look { m_idle: idle, m_active: active, m_faces: Faces::Machine }
 }
 
-// BlockMachine.setHardness
 const HARDNESS: f32 = 2.0;
 const SLOTS: i32 = 3;
 const ANY_DAMAGE: i32 = -1;
@@ -120,7 +117,6 @@ pub(crate) static MACHINES: [Machine; 8] = [
     machine("machine", look(["machine_top"; 4], ["machine_top"; 4]), 0.0, "machine", 0),
 ];
 
-// TileEntityElectricMachine's numbers: EU a tick, ticks per operation and the packet rating
 #[derive(Clone, Copy)]
 struct Rates
 {
@@ -131,7 +127,6 @@ struct Rates
 
 impl Rates
 {
-    // TileEntityElectricMachine's constructor: room for a whole operation plus one packet
     fn capacity(self) -> i32 { self.m_consume * self.m_length + self.m_input - 1 }
 }
 
@@ -147,7 +142,6 @@ enum Kind
     Canner,
 }
 
-// the processing machine a block is, its rates and sounds
 struct Process
 {
     m_name: &'static str,
@@ -180,8 +174,7 @@ static PROCESSES: [Process; 7] = [
     process("canning_machine", Kind::Canner, (1, 600, 32), "machineCannerLoop", 64),
 ];
 
-// one job of TileEntityMacerator, TileEntityExtractor or TileEntityCompressor.initRecipes, an input starting with #
-// is a tag so other mods' ores, ingots and blocks take part
+// a leading # marks an input tag
 struct Job
 {
     m_input: &'static str,
@@ -237,7 +230,6 @@ const COMPRESSOR: [Job; 10] = [
 
 thread_local!
 {
-    // FurnaceRecipes.getSmeltingResult by input item name, rebuilt when the content changes
     static SMELTING: RefCell<(i32, HashMap<Identifier, StackData>)> = RefCell::new((-1, HashMap::new()));
 }
 
@@ -265,8 +257,6 @@ pub(crate) fn smelted(input: &ItemStack) -> Option<ItemStack>
     })
 }
 
-// the machine registry's first output for the input, so recipes other mods add for a machine run in it too
-// the loader's job for the input, so jobs other mods add for a machine run in it too
 fn registered(machine: &str, input: &ItemStack) -> Option<ItemStack>
 {
     let job: std::rc::Rc<JobMatch> = findJob(machine, &[Some(input.clone())], &[])?;
@@ -274,7 +264,6 @@ fn registered(machine: &str, input: &ItemStack) -> Option<ItemStack>
     output.stack.clone().map(|stack| ItemStack { count: output.count, ..ItemStack::fromRaw(stack) })
 }
 
-// TileEntityElectricMachine.getResultFor per machine
 fn result(process: &Process, input: &ItemStack) -> Option<ItemStack>
 {
     match process.m_kind
@@ -290,7 +279,7 @@ pub(crate) struct Work
 {
     pub(crate) m_energy: i32,
     pub(crate) m_progress: i32,
-    // the iron furnace's burning fuel and the canner's fuel quality
+    // iron furnace fuel or canner fuel quality
     pub(crate) m_fuel: i32,
     pub(crate) m_maxFuel: i32,
     m_soundTicks: i32,
@@ -309,7 +298,6 @@ impl Slots
     fn set(&self, slot: i32, stack: Option<ItemStack>) { stacks::set(self.m_world, self.m_pos, slot, stack); }
 }
 
-// TileEntityElecMachine.provideEnergy: a battery, redstone or a single-use battery in the fuel slot
 pub(crate) fn provide(slots: &(World, BlockPos), slot: i32, energy: &mut i32, capacity: i32) -> bool
 {
     const SINGLE_USE: i32 = 1000;
@@ -323,7 +311,7 @@ pub(crate) fn provide(slots: &(World, BlockPos), slot: i32, energy: &mut i32, ca
 
     if electric::isBattery(&fuel)
     {
-        // ItemBattery.getEnergyFrom ignores the request, a machine may hold more than its capacity
+        // a machine may hold more than its capacity
         *energy += electric::take(&mut fuel, 1);
         stacks::set(world, pos, slot, Some(fuel));
         return true;
@@ -340,7 +328,6 @@ pub(crate) fn provide(slots: &(World, BlockPos), slot: i32, energy: &mut i32, ca
     true
 }
 
-// TileEntityElectricMachine.canOperate for the result machines and the recycler
 fn canOperate(process: &Process, slots: &Slots) -> bool
 {
     let Some(input) = slots.get(slot::INPUT)
@@ -366,7 +353,6 @@ fn canOperate(process: &Process, slots: &Slots) -> bool
     }
 }
 
-// TileEntityElectricMachine.operate and the recycler's
 fn operate(process: &Process, slots: &Slots, work: &mut Work)
 {
     const RECYCLE_CHANCE: i32 = 8;
@@ -411,8 +397,6 @@ fn loopSound(process: &Process, world: World, pos: BlockPos, work: &mut Work)
     }
 }
 
-// the matched job's length and draw, so a job any mod adds runs at its own pace; IC2's own jobs carry IC2's rates
-// and the furnaces and the canner, which run no jobs, keep them
 fn pace(process: &Process, slots: &Slots) -> Rates
 {
     let Some(job) = slots.get(slot::INPUT).and_then(|input| findJob(process.m_name, &[Some(input)], &[]))
@@ -434,12 +418,10 @@ fn pace(process: &Process, slots: &Slots) -> Rates
     {
         energy.amount / i64::from(job.duration)
     };
-    // a job with less energy than ticks would give the gauges a zero divisor
     let consume: i32 = i32::try_from(perTick).unwrap_or(process.m_rates.m_consume).max(1);
     Rates { m_consume: consume, m_length: job.duration, ..process.m_rates }
 }
 
-// TileEntityElectricMachine.updateEntity
 fn electricTick(process: &Process, world: World, pos: BlockPos, work: &mut Work)
 {
     let slots: Slots = Slots { m_world: world, m_pos: pos };
@@ -487,16 +469,12 @@ fn electricTick(process: &Process, world: World, pos: BlockPos, work: &mut Work)
     setActive(world, pos, operating);
 }
 
-// TileEntityIronFurnace.getFuelValueFor: lava burns a tenth as long and the fuel can only in IC2's burners, as fuel
-// entries of the iron furnace and the generator; every other fuel burns as long as in a furnace
 pub(crate) const OWN_FUELS: [(&str, i32); 2] = [("minecraft:lava_bucket", 2000), ("ic2:fuel_can", 720000)];
 
 fn ironFuel(stack: &ItemStack) -> i32 { machineFuel("iron_furnace", stack, true) }
 
-// TileEntityGenerator.gainFuel reads the iron furnace's values through its own fuel entries
 pub(crate) fn burnValue(stack: &ItemStack) -> i32 { machineFuel("generator", stack, true) }
 
-// the iron furnace fuels as recipe viewers list them, an input starting with # is a tag
 pub(crate) const FUELS: [(&str, i32); 7] = [
     ("#minecraft:logs", 300),
     ("#minecraft:planks", 300),
@@ -507,7 +485,6 @@ pub(crate) const FUELS: [(&str, i32); 7] = [
     ("ic2:fuel_can", 720000),
 ];
 
-// TileEntityIronFurnace.updateEntity
 fn ironTick(process: &Process, world: World, pos: BlockPos, work: &mut Work)
 {
     let slots: Slots = Slots { m_world: world, m_pos: pos };
@@ -610,7 +587,6 @@ impl TileBehavior for ProcessTile
     }
 }
 
-// TileEntityElecMachine as an IEnergySink: takes from every side, blows up on a packet above its rating
 impl EnergyTile for Process
 {
     fn accepts(&self, _world: World, _pos: BlockPos, _face: i32) -> bool { self.m_kind != Kind::IronFurnace }
@@ -649,7 +625,6 @@ mod canning
     mod rules
     {
         pub const NAME: &str = "canning_machine";
-        // TileEntityCanner: food takes 50 ticks a can, fuel is pumped in every 100 ticks for 600
         pub const FOOD_TICKS: i32 = 50;
         pub const FUEL_STEP: i32 = 100;
         pub const FUEL_DONE: i32 = 600;
@@ -677,7 +652,6 @@ mod canning
         }
     }
 
-    // TileEntityCanner.getFoodValue: half the food's healing, rounded up, as cans
     fn cans(heal: i32) -> i32
     {
         const HALVES: f64 = 2.0;
@@ -685,7 +659,6 @@ mod canning
         (f64::from(heal) / HALVES).ceil() as i32
     }
 
-    // the canning job for a food and the cans beside it: how many cans it fills and how long it takes
     fn food(world: World, pos: BlockPos, input: &ItemStack) -> Option<(i32, i32)>
     {
         let can: Option<ItemStack> = world.tileSlot(pos, slot::CAN);
@@ -693,7 +666,6 @@ mod canning
         Some((job.outputs.first()?.count, job.duration))
     }
 
-    // a fuel cell's quality is the canner's fuel entry, redstone and glowstone add a share of what is already in
     fn fuel(stack: &ItemStack, quality: i32) -> i32
     {
         let entry: i32 = machineFuel(rules::NAME, stack, false);
@@ -729,7 +701,6 @@ mod canning
         }
     }
 
-    // the progress step of TileEntityCanner.updateEntity
     pub(super) fn advance(world: World, pos: BlockPos, work: &mut Work)
     {
         work.m_progress += 1;
@@ -776,7 +747,6 @@ mod canning
         }
     }
 
-    // a page a food with the cans it fills, and the fuel can with what each fuel adds
     pub(super) fn pages(ctx: &mut RegisterCtx, name: &str, consume: i32) -> Result<()>
     {
         const FUELS: [(&str, i32); 2] =
@@ -784,7 +754,6 @@ mod canning
 
         ctx.machines().register(name, None, &[name])?;
 
-        // a job per food, its cans and ticks from TileEntityCanner, which the tick matches
         for (food, heal) in crate::items::FOODS
         {
             let cans: i32 = cans(heal);
@@ -820,7 +789,6 @@ mod canning
         Ok(())
     }
 
-    // TileEntityCanner.operate
     pub(super) fn operate(world: World, pos: BlockPos, work: &mut Work)
     {
         let (Some(input), Some(can)) = (world.tileSlot(pos, slot::INPUT), world.tileSlot(pos, slot::CAN))
@@ -879,7 +847,6 @@ mod canning
     }
 }
 
-// GuiIronFurnace, GuiElecFurnace, GuiMacerator and the rest: the fuel or energy flame and the progress arrow
 struct ProcessScreen
 {
     m_process: &'static Process,
@@ -1002,7 +969,6 @@ fn registerScreen(ctx: &mut RegisterCtx, process: &'static Process) -> Result<()
         .background(&background)
         .playerInventory(screen::INVENTORY[0], screen::INVENTORY[1]);
 
-    // ContainerElectricMachine, ContainerIronFurnace and ContainerCanner slot positions
     let [input, fuel, output, can]: [[i32; 2]; 4] = match process.m_kind
     {
         Kind::Canner => [[69, 17], [30, 45], [119, 35], [69, 53]],
@@ -1021,7 +987,6 @@ fn registerScreen(ctx: &mut RegisterCtx, process: &'static Process) -> Result<()
     ctx.screens().register(process.m_name, builder, ProcessScreen { m_process: process, m_pos: None })
 }
 
-// an input written as an item, or as a tag when it starts with #
 pub(crate) fn input(recipe: MachineRecipeBuilder, input: &str) -> MachineRecipeBuilder
 {
     match input.strip_prefix('#')
@@ -1031,7 +996,6 @@ pub(crate) fn input(recipe: MachineRecipeBuilder, input: &str) -> MachineRecipeB
     }
 }
 
-// a job's input written as an item, or as a tag when it starts with #
 pub(crate) fn jobInput(job: JobBuilder, input: &str, count: i32) -> JobBuilder
 {
     match input.strip_prefix('#')
@@ -1041,7 +1005,6 @@ pub(crate) fn jobInput(job: JobBuilder, input: &str, count: i32) -> JobBuilder
     }
 }
 
-// a table machine's jobs in the machine registry, which its tick matches and recipe viewers show
 fn registerJobs(ctx: &mut RegisterCtx, process: &Process, jobs: &[Job], rates: &str) -> Result<()>
 {
     let Rates { m_consume: consume, m_length: length, .. } = process.m_rates;
@@ -1059,7 +1022,6 @@ fn registerJobs(ctx: &mut RegisterCtx, process: &Process, jobs: &[Job], rates: &
     Ok(())
 }
 
-// what each processing machine does as recipe viewers show it, the furnaces join smelting
 fn registerPages(ctx: &mut RegisterCtx, process: &Process) -> Result<()>
 {
     const SCRAP_CHANCE: f32 = 1.0 / 8.0;
@@ -1085,7 +1047,6 @@ fn registerPages(ctx: &mut RegisterCtx, process: &Process) -> Result<()>
         Kind::Compressor => registerJobs(ctx, process, &COMPRESSOR, &rates),
         Kind::Recycler =>
         {
-            // any mod may add to the blacklist, the recycler takes every item outside it
             ctx.tags().add(RegistryKind::Item, RECYCLER_BLACKLIST, &["minecraft:stick", SCRAP])?;
             ctx.machines().register(process.m_name, None, &[process.m_name])?;
             ctx.machines()
@@ -1121,7 +1082,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         }
     }
 
-    // the plain machine block is a crafting part with no tile of its own
+    // crafting part without a tile
     let frame: &Machine = &MACHINES[MACHINES.len() - 1];
     ctx.blocks().register(
         frame.m_name,

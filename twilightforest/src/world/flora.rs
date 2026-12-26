@@ -1,7 +1,7 @@
 use super::biomes::Biome;
 use b173_api::terrain::Random;
 
-// what each twilight biome sets on its TFBiomeDecorator, rows in Biome order
+// rows in Biome order
 pub(crate) struct Decor
 {
     pub m_trees: i32,
@@ -19,13 +19,11 @@ pub(crate) struct Decor
     pub m_mangroves: i32,
     pub m_lakes: i32,
     pub m_lava: f32,
-    // BiomeDecorator.generateLakes, which also gates the cave springs
     pub m_springs: bool,
 }
 
-// TwilightForestMod.canopyCoverage at its config default
 pub(crate) const CANOPY: f32 = 1.7;
-// the source turns a decoration off with a large negative count
+// the source disables decorations with this count
 const NONE: i32 = -999;
 const NO_CANOPY: f32 = -999.0;
 
@@ -98,20 +96,20 @@ const DECOR: [Decor; 19] = [
 
 pub(crate) fn decor(biome: Biome) -> &'static Decor { &DECOR[biome as usize] }
 
-// the trees a biome's func_150567_a hands out, beta substitutes noted where a kind is missing
+// from func_150567_a of each biome
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Grow
 {
     Oak,
     Birch,
     BigOak,
-    // WorldGenShrub of jungle wood, a beta oak bush
+    // beta oak bush for the jungle shrub
     Shrub,
-    // WorldGenSwamp drapes vines that beta lacks, a plain oak stands in
+    // plain oak without the vines beta lacks
     Swamp,
     Taiga1,
     Taiga2,
-    // WorldGenMegaPineTree has no beta wood, the tall taiga spruce stands in
+    // tall taiga spruce for the mega pine
     MegaPine,
     LargeWinter,
     SmallRainbow,
@@ -120,7 +118,7 @@ pub(crate) enum Grow
 
 fn chance(random: &Random, odds: i32) -> bool { random.nextIntBounded(odds) == 0 }
 
-// TFBiomeBase.func_150567_a
+// from TFBiomeBase.func_150567_a
 fn plainTree(random: &Random) -> Grow
 {
     if chance(random, 5)
@@ -231,7 +229,6 @@ pub(crate) fn tree(biome: Biome, random: &Random) -> Grow
     }
 }
 
-// the plant a biome's func_76730_b hands to WorldGenTallGrass
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Grass
 {
@@ -330,7 +327,6 @@ pub(crate) fn grass(biome: Biome, random: &Random) -> Grass
     }
 }
 
-// the 1.7 BlockFlower kinds, beta keeps only the rose and the dandelion so each takes the nearer colour
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Flower
 {
@@ -338,7 +334,7 @@ pub(crate) enum Flower
     Dandelion,
 }
 
-// BlockFlower.field_149859_a in order, poppy orchid allium houstonia then the tulips and the oxeye daisy
+// order of BlockFlower.field_149859_a
 const KINDS: [Flower; 9] = [
     Flower::Rose,
     Flower::Rose,
@@ -356,7 +352,7 @@ const HOUSTONIA: usize = 3;
 const TULIPS: usize = 4;
 const OXEYE: usize = 8;
 
-// func_150572_a of each biome, the flower picked for one flower patch
+// from func_150572_a of each biome
 pub(crate) fn flower(biome: Biome, random: &Random, x: i32, z: i32) -> Flower
 {
     match biome

@@ -1,8 +1,6 @@
 use b173_api::prelude::*;
 use std::rc::Rc;
 
-// the 1.7 potions the source hands out that beta's attributes can carry, on the loader's status effects; hunger,
-// blindness, jump boost, resistance and fire resistance have no beta stat and stay out
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Effect
 {
@@ -13,7 +11,6 @@ pub(crate) enum Effect
     Regeneration,
 }
 
-// PotionHealth's pulse, every interval ticks the amount of health, and Potion's modifier per level
 mod pulse
 {
     pub const POISON_TICKS: i32 = 25;
@@ -26,10 +23,9 @@ mod pulse
     pub const STRONGER: f64 = 1.3;
 }
 
-// EntityLivingBase.updatePotionEffects: a coloured swirl on half the ticks somewhere inside the body
 mod swirl
 {
-    // beta has no spell particle, the red dust mote reads its motion as a colour and drifts up the same way
+    // red dust replaces the missing spell particle
     pub const PARTICLE: &str = "reddust";
     pub const ODDS: i32 = 2;
     pub const HALF: f64 = 0.5;
@@ -45,14 +41,12 @@ struct EffectRow
     m_name: &'static str,
     m_color: u32,
     m_beneficial: bool,
-    // Potion's attribute modifier, scaled once more per level
     m_modifier: Option<(&'static str, f64, ModifierOperation)>,
-    // PotionHealth ticks, every interval heals a positive amount or hurts a negative one
+    // positive heals and negative hurts
     m_interval: i32,
     m_amount: i32,
 }
 
-// Potion.moveSlowdown, moveSpeed, damageBoost, poison and regeneration with their 1.7 colors and modifiers
 const EFFECTS: [EffectRow; 5] = [
     EffectRow
     {
@@ -111,7 +105,7 @@ fn row(effect: Effect) -> &'static EffectRow
     EFFECTS.iter().find(|row| row.m_effect == effect).expect("every effect has a row")
 }
 
-// EntityLivingBase.addPotionEffect, level 0 is the first level
+// from EntityLivingBase.addPotionEffect with level 0 as first
 pub(crate) fn give(target: Entity, effect: Effect, level: i32, ticks: i32)
 {
     let name: String = format!("twilightforest:{}", row(effect).m_name);
@@ -129,7 +123,7 @@ struct Swirl
 #[effect_behavior]
 impl EffectBehavior for Swirl
 {
-    // the server spawns them for every watcher, the loader hides the ones on a player's own first person view
+    // the loader hides a player's own swirls
     fn onTick(&self, entity: Entity, _level: i32, _ticks: i32)
     {
         let world: World = entity.world;

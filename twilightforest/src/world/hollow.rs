@@ -3,18 +3,16 @@ use crate::names::block;
 use b173_api::prelude::*;
 use b173_api::terrain::Random;
 
-// TFGenHollowTree, a giant hollow oak with a ladder up its middle, a full crown and roots
 mod hollow
 {
     pub const HEIGHT_BASE: i32 = 32;
     pub const HEIGHT_SPREAD: i32 = 64;
     pub const DIAMETER_SPREAD: i32 = 4;
     pub const LEAF_DUNGEON_ODDS: i32 = 8;
-    // beta's world ends at 128, the source's 256 tall trees are cut down to fit under it
+    // trees are cut down to beta's height limit
     pub const CEILING: i32 = 127;
 }
 
-// one ring of branches around the trunk, TFGenHollowTree.buildBranchRing
 struct Ring
 {
     m_height: i32,
@@ -137,7 +135,6 @@ impl Hollow<'_>
         }
     }
 
-    // TFGenHollowTree.makeLeafDungeon, a leafy ball hiding a swarm spider spawner and a chest
     fn leafDungeon(&self, at: [i32; 3])
     {
         let [x, y, z] = at;
@@ -162,7 +159,6 @@ impl Hollow<'_>
         );
     }
 
-    // TFGenHollowTree.makeRoot, wood while it is in the open and roots once it goes underground
     fn root(&self, height: i32, length: f64, angle: f64, tilt: f64)
     {
         let [x, y, z] = self.m_origin;
@@ -219,7 +215,7 @@ impl Hollow<'_>
 
                 3 =>
                 {
-                    // the source's switch falls through from roots into small branches
+                    // the source's switch falls through here
                     self.root(height, length, angle, ring.m_tilt);
                     self.smallBranch(start, length, angle, ring.m_tilt, ring.m_leafy);
                 }
@@ -234,7 +230,6 @@ impl Hollow<'_>
         (f64::from(dx.abs().max(dz.abs())) + f64::from(dx.abs().min(dz.abs())) * 0.5) as i32
     }
 
-    // the buried part of TFGenHollowTree.buildTrunk, bark where air touches it and roots elsewhere
     fn base(&self)
     {
         let [x, y, z] = self.m_origin;
@@ -275,7 +270,6 @@ impl Hollow<'_>
         }
     }
 
-    // TFGenHollowTree.buildTrunk, a round shell of wood with a ladder up its inside where the source hangs vines
     fn trunk(&self, height: i32)
     {
         let [x, y, z] = self.m_origin;
@@ -283,7 +277,7 @@ impl Hollow<'_>
         let hollowRadius: i32 = diameter / 2;
 
         self.base();
-        // beta has no vines, a ladder on the same inner wall climbs the same way
+        // a ladder replaces the vines beta lacks
         let ladderOnEastWall: Placed = super::palette::meta("minecraft:ladder", 4);
 
         for dx in -diameter..=diameter
@@ -308,7 +302,6 @@ impl Hollow<'_>
         }
     }
 
-    // TFGenHollowStump.buildTrunk, a ragged ring of bark a few blocks high
     fn stumpTrunk(&self)
     {
         let [x, y, z] = self.m_origin;
@@ -458,7 +451,6 @@ pub(crate) fn tree(builder: &Builder, random: &Random, x: i32, y: i32, z: i32) -
     true
 }
 
-// TFGenTreeOfTime, a small hollow tree of timewood with the clock set into its trunk
 pub(crate) fn time(builder: &Builder, random: &Random, x: i32, y: i32, z: i32) -> bool
 {
     let height: i32 = 8;
@@ -497,7 +489,6 @@ pub(crate) fn time(builder: &Builder, random: &Random, x: i32, y: i32, z: i32) -
     true
 }
 
-// TFGenHollowStump, the stub of a hollow tree on its roots
 pub(crate) fn stump(builder: &Builder, random: &Random, x: i32, y: i32, z: i32) -> bool
 {
     let radius: i32 = random.nextIntBounded(2) + 2;

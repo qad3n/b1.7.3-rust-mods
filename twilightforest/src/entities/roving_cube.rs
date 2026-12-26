@@ -2,10 +2,7 @@ use crate::models::{Program, tf_cube_of_annihilation};
 use b173_api::math::{flatLength, floor};
 use b173_api::prelude::*;
 
-// EntityTFRovingCube with EntityAICubeMoveToRedstoneSymbols and EntityAICubeCenterOnSymbol, it drifts to the middle
-// of a ring of eight redstone wires and sits there
 const NAME: &str = "roving_cube";
-// Entity.getEyeHeight of a 2.1 high mob less the quarter block the sparks start under it
 const EYE: f32 = 2.1 * 0.85 - 0.25;
 
 mod tuning
@@ -29,7 +26,6 @@ struct Symbol
     m_pos: Option<[i32; 3]>,
 }
 
-// a free block ringed by redstone wire on all eight sides
 fn symbol(world: World, x: i32, y: i32, z: i32) -> bool
 {
     let ring: [[i32; 2]; 8] = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
@@ -76,7 +72,6 @@ impl EntityBehavior for Cube
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
-        // the sparks are the client's own, as TF draws them on the remote world only
         if isClient()
         {
             sparks(world, info);
@@ -113,7 +108,6 @@ impl EntityBehavior for Cube
         let _ = entity.setMotion([dx / gap * step, info.motion[1], dz / gap * step]);
     }
 
-    // RenderTFRovingCube spins the cube of annihilation model twice its size, see through and unlit
     fn pose(&self, input: &PoseInput) -> Pose
     {
         let mut program: Program = Program::new();
@@ -140,7 +134,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         NAME,
         EntitySpec
         {
-            // the source cube runs no target task so it never fights back
+            // the source cube never fights back
             template: Identifier::parse("minecraft:passive_monster").ok(),
             texture: Some("twilightforest:model/cubeofannihilation".to_owned()),
             size: Some([1.2, 2.1]),

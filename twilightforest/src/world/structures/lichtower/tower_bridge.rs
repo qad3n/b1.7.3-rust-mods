@@ -8,7 +8,6 @@ pub(crate) fn new(i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, dire
     Rc::new(this)
 }
 
-// ComponentTFTowerBridge constructor
 pub(crate) fn init(this: &Piece, i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, direction: i32)
 {
     tower_wing::init7(this, i, x, y, z, 3, 3, direction);
@@ -16,14 +15,12 @@ pub(crate) fn init(this: &Piece, i: i32, x: i32, y: i32, z: i32, pSize: i32, pHe
     this.m_dHeight.set(pHeight);
 }
 
-// ComponentTFTowerBridge.func_74861_a
 pub(crate) fn build(this: &Piece, _parent: &Piece, list: &mut Pieces, random: &Random)
 {
     let dest: Vec<i32> = vec![2, 1, 1];
     this.makeTowerWing(list, random, 1, dest[0], dest[1], dest[2], this.m_dSize.get(), this.m_dHeight.get(), 0);
 }
 
-// ComponentTFTowerBridge.getWingBB
 pub(crate) fn getWingBB(this: &Piece) -> StructureBox
 {
     let dest: Vec<i32> = this.offsetTower(2, 1, 1, this.m_dSize.get(), this.mode());
@@ -41,7 +38,6 @@ pub(crate) fn getWingBB(this: &Piece) -> StructureBox
     )
 }
 
-// ComponentTFTowerBridge.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     for x in 0..3

@@ -25,7 +25,7 @@ mod cloud
 mod ore
 {
     pub const DIRT_CHANCE: i32 = 3;
-    // block size, veins per chunk, highest y
+    // block size and veins per chunk and top
     pub const DIRT: (i32, i32, i32) = (32, 20, 128);
     pub const ICESTONE: (i32, i32, i32) = (16, 10, 128);
     pub const AMBROSIUM: (i32, i32, i32) = (16, 15, 128);
@@ -43,7 +43,7 @@ mod feature
     pub const OAK_CHANCE: i32 = 30;
     pub const DUNGEON_OAKS: i32 = 25;
     pub const HOLIDAY_TREE_CHANCE: i32 = 15;
-    // AetherBiomeDecorator draws tall grass heights over twice the 1.7 world, the patches then sink to the ground
+    // patches sink from twice the 1.7 world height
     pub const GRASS_PATCHES: i32 = 10;
     pub const GRASS_HEIGHT: i32 = 512;
     pub const GRASS_TRIES: i32 = 128;
@@ -54,7 +54,6 @@ mod feature
     pub const PLANT_SPREAD: i32 = 8;
     pub const PLANT_RISE: i32 = 4;
     pub const HEIGHT: i32 = 128;
-    // decoration lands in the chunk diagonal from the populated one, as vanilla populate does
     pub const OFFSET: i32 = 8;
 }
 
@@ -74,7 +73,7 @@ impl Decorator<'_>
 
     fn shouldSpawn(&self, chance: i32) -> bool { self.nextInt(chance) == 0 }
 
-    // AetherBiomeDecorator.generateClouds, the height argument draws before the chance as the Java call evaluates it
+    // height is drawn before the chance
     fn clouds(&self, block: &'static str, amount: i32, chance: i32, base: i32)
     {
         let height: i32 = self.nextInt(cloud::BASE_SPREAD) + base;
@@ -88,7 +87,6 @@ impl Decorator<'_>
         }
     }
 
-    // AetherBiomeDecorator.spawnOre
     fn ore(&self, block: &'static str, (size, veins, top): (i32, i32, i32))
     {
         for _ in 0..veins
@@ -100,7 +98,6 @@ impl Decorator<'_>
         }
     }
 
-    // AetherBiomeDecorator.generateFoilage
     fn plants(&self, block: &'static str)
     {
         for _ in 0..feature::PLANT_PATCHES
@@ -112,7 +109,6 @@ impl Decorator<'_>
         }
     }
 
-    // AetherBiomeDecorator.decorate's crystal island
     fn crystalIsland(&self)
     {
         if self.shouldSpawn(feature::CRYSTAL_ISLAND_CHANCE)
@@ -150,7 +146,7 @@ impl Decorator<'_>
         }
     }
 
-    // AetherConfig.shouldLoadHolidayContent: the Java draws its chance only when the trees are on
+    // the chance is drawn only when enabled
     fn holidayTrees(&self)
     {
         if crate::config::enabled(crate::config::CHRISTMAS_CONTENT) && self.shouldSpawn(feature::HOLIDAY_TREE_CHANCE)
@@ -161,7 +157,6 @@ impl Decorator<'_>
         }
     }
 
-    // AetherConfig.tallgrassEnabled
     fn tallGrass(&self)
     {
         if !crate::config::enabled(crate::config::TALL_GRASS)
@@ -200,7 +195,6 @@ impl Decorator<'_>
         }
     }
 
-    // ChunkProviderAether.populate's silver and gold dungeons, before the decorator
     fn dungeons(&self)
     {
         let world: World = self.m_world.m_world;
@@ -209,13 +203,9 @@ impl Decorator<'_>
         super::dungeons::structures(self.m_world, self.m_random, &chunk);
     }
 
-    // ChunkProviderAether.populate's bronze dungeon, after the decorator
     fn bronze(&self) { super::dungeons::bronze(self.m_world, self.m_random, self.m_x, self.m_z); }
 }
 
-// one step of ChunkProviderAether.populate, a named feature placed in this order on the chunk's random, so the
-// loader lists every Aether decoration and players can turn one off; holiday trees and tall grass follow their
-// config options, off as in the Java config
 struct Decoration
 {
     m_name: &'static str,
@@ -353,7 +343,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     Ok(())
 }
 
-// AetherGenClouds.generate, every loop bound draws a fresh random on each check as the Java condition does
+// every bound check draws a fresh random
 fn cloudPuffs(world: &GenWorld, random: &Random, block: &'static str, amount: i32, x: i32, y: i32, z: i32)
 {
     let (mut xIn, mut yIn, mut zIn): (i32, i32, i32) = (x, y + random.nextIntBounded(cloud::RISE), z);
@@ -401,7 +391,6 @@ fn cloudPuffs(world: &GenWorld, random: &Random, block: &'static str, amount: i3
     }
 }
 
-// AetherGenMinable.generate, WorldGenMinable restricted to holystone
 fn minable(world: &GenWorld, random: &Random, block: &'static str, size: i32, x: i32, y: i32, z: i32)
 {
     let angle: f32 = random.nextFloat() * std::f32::consts::PI;
@@ -458,7 +447,6 @@ fn minable(world: &GenWorld, random: &Random, block: &'static str, size: i32, x:
     }
 }
 
-// AetherGenFoilage.generate
 fn plantPatch(world: &GenWorld, random: &Random, block: &'static str, x: i32, y: i32, z: i32)
 {
     for _ in 0..feature::PLANT_TRIES
@@ -476,7 +464,6 @@ fn plantPatch(world: &GenWorld, random: &Random, block: &'static str, x: i32, y:
     }
 }
 
-// WorldGenTallGrass.generate: the patch sinks through air and leaves to the ground, then grass takes root around it
 fn grassPatch(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     const TALL_GRASS: Pick = Pick::with("minecraft:tallgrass", &[("meta", "1")]);
@@ -504,7 +491,6 @@ fn grassPatch(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
     }
 }
 
-// AetherGenFloatingIsland.generate, a tiny grass island holding a crystal tree
 fn crystalIsland(world: &GenWorld, random: &Random, j: i32, k: i32, l: i32) -> bool
 {
     let clear: bool = (j - 6..j + 12).all(|x| (k - 6..k + 17).all(|y| (l - 6..l + 12).all(|z| world.isAir(x, y, z))));
@@ -625,7 +611,6 @@ fn crossSkippingCenter(world: &GenWorld, j: i32, y: i32, l: i32, radius: i32, bl
     }
 }
 
-// ChunkProviderAether.populate
 pub(crate) fn populate(chunkInfo: ChunkInfo)
 {
     let world: World = World { dimension: chunkInfo.world };

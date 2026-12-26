@@ -11,7 +11,6 @@ const SADDLE_TEXTURE: &str = "aether:entity/moa/moa_saddle";
 const BLACK_SADDLE_TEXTURE: &str = "aether:entity/moa/black_moa_saddle";
 const PARTS: u16 = 11;
 
-// AetherMoaTypes: name, egg tint, air jumps, mounted speed
 struct MoaType
 {
     m_name: &'static str,
@@ -30,7 +29,6 @@ const BLACK: u8 = 3;
 
 mod moa
 {
-    // EntityMoa.onMountedJump and onUpdate
     pub const GROUND_JUMP: f32 = 0.89;
     pub const AIR_JUMP: f32 = 0.7;
     pub const EGG_SECONDS: i32 = 775;
@@ -79,7 +77,6 @@ fn state(entity: Entity) -> MoaState
 
 fn moaType(state: &MoaState) -> &'static MoaType { &TYPES[(state.m_kind as usize).min(TYPES.len() - 1)] }
 
-// EntityMoa.getMaxJumps and getRemainingJumps of the moa an entity is, None for anything else
 pub(crate) fn jumps(entity: Entity) -> Option<(i32, i32)>
 {
     let moa: bool = entity.info()?.kind?.to_string() == format!("aether:{NAME}");
@@ -88,7 +85,6 @@ pub(crate) fn jumps(entity: Entity) -> Option<(i32, i32)>
 
 fn eggName(kind: &MoaType) -> String { format!("{}_moa_egg", kind.m_name) }
 
-// TileEntityIncubator.updateEntity: a hatched moa is a player grown baby of the egg's type
 pub(crate) fn hatch(world: World, egg: &ItemStack, pos: [f64; 3]) -> bool
 {
     let Some(kind) = TYPES.iter().position(|kind| egg.item.is(&eggName(kind)))
@@ -114,7 +110,6 @@ pub(crate) fn hatch(world: World, egg: &ItemStack, pos: [f64; 3]) -> bool
     moa.setSynced(&state).is_ok()
 }
 
-// every moa egg item with its kind's name, as recipe viewers list what hatches
 pub(crate) fn eggs() -> impl Iterator<Item = (&'static str, String)>
 {
     TYPES.iter().map(|kind| (kind.m_name, eggName(kind)))
@@ -125,13 +120,11 @@ struct Moa;
 #[entity_behavior]
 impl EntityBehavior for Moa
 {
-    // EntityMoa.onUpdate: hunger and eggs
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         entity.setField(EntityField::FallDistance, 0.0);
         super::mount::seat(entity, super::mount::ride::MOA_SEAT);
 
-        // a moa jumping by itself rises a little more every tick of the jump
         if entity.world.isAuthority() && entity.rider().is_none() && entity.flag(EntityField::Jumping)
         {
             let [x, y, z] = info.motion;
@@ -178,12 +171,10 @@ impl EntityBehavior for Moa
         }
     }
 
-    // EntityMoa.interact and EntitySaddleMount.interact for player raised moas
     fn onInteract(&self, entity: Entity, player: Player) -> bool
     {
         let mut current: MoaState = state(entity);
         let held: Option<ItemStack> = player.held();
-        // a mirroring client only answers the click and the server makes the change
         let owned: bool = entity.world.isAuthority();
         if current.m_playerGrown
             && let Some(held) = &held
@@ -264,7 +255,6 @@ impl EntityBehavior for Moa
         }
     }
 
-    // a moa leaps high from the ground, then flaps as many times as its type allows once it falls
     fn onTravel(&self, entity: Entity, _info: &EntityInfo, _strafe: f32, _forward: f32) -> bool
     {
         let kind: &MoaType = moaType(&state(entity));
@@ -285,7 +275,6 @@ impl EntityBehavior for Moa
         crate::config::spawnRoll(entity, "moa") && super::onAetherGrass(info)
     }
 
-    // MoaRenderer: the type's sheet, the saddle layer, babies at full size and adults at 1.8
     fn pose(&self, input: &PoseInput) -> Pose
     {
         let current: MoaState = b173_api::fromBytes(&input.synced).unwrap_or_default();
@@ -328,7 +317,6 @@ impl EntityBehavior for Moa
     }
 }
 
-// EntityMoa.onDeath: a saddled moa drops its saddle
 pub(crate) fn loot(ctx: &mut RegisterCtx) -> Result<()>
 {
     const SADDLED: &str = "moa_saddled";
@@ -355,7 +343,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             size: Some([1.0, 2.0]),
             health: Some(35),
             spawn: creature(5),
-            // EntityMoa.dropFewItems, three feathers every time
             drops: Some(vec![super::drop("minecraft:feather", [3, 3])]),
             sounds: super::sounds("aether.aemob.moa.say", "aether.aemob.moa.say", "aether.aemob.moa.say"),
             model: Some(EntityModelSpec

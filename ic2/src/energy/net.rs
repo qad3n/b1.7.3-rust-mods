@@ -6,29 +6,23 @@ use std::collections::{BTreeMap, HashMap, VecDeque};
 
 mod loss
 {
-    // EnergyNet.minConductionLoss and the least a whole path loses
     pub const MIN_CONDUCTION: f64 = 1.0e-4;
     pub const MIN_PATH: f64 = 0.1;
-    // emitEnergyFrom rounds each share to five decimals before flooring it
     pub const ROUNDING: f64 = 100000.0;
 }
 
 mod shock
 {
-    // onTick turns the shock energy an entity took into damage, a point per 64 EU rounded up
     pub const PER_DAMAGE: i32 = 64;
     pub const REACH: i32 = 1;
 }
 
-// EnergyNet.getValidReceivers walks the axes in this order: -x, +x, -y, +y, -z, +z
 const ORDER: [i32; 6] = [dir::WEST, dir::EAST, dir::DOWN, dir::UP, dir::NORTH, dir::SOUTH];
 
-// EnergyNet.EnergyPath from one source to one sink
 #[derive(Clone)]
 struct Path
 {
     m_target: BlockPos,
-    // the side of the target the energy comes in at
     m_face: i32,
     m_conductors: Vec<(BlockPos, &'static Conductor)>,
     m_min: [i32; 3],
@@ -41,15 +35,11 @@ struct Path
 
 thread_local!
 {
-    // EnergyNet.energySourceToEnergyPathMap per dimension, dropped whenever a block of the net changes
     static PATHS: RefCell<HashMap<i32, HashMap<BlockPos, Vec<Path>>>> = RefCell::new(HashMap::new());
-    // EnergyNet.entityLivingToShockEnergyMap, paid out once a tick
     static SHOCKS: RefCell<BTreeMap<(i32, i32), i32>> = const { RefCell::new(BTreeMap::new()) };
-    // bumped by every change of the net, so an emit that burnt a cable or blew up a sink drops its stale paths
     static EPOCH: std::cell::Cell<u64> = const { std::cell::Cell::new(0) };
 }
 
-// addTileEntity and removeTileEntity rediscover every source's paths, dropping them all does the same lazily
 pub(crate) fn changed(world: World)
 {
     PATHS.with(|paths| paths.borrow_mut().remove(&world.dimension));
@@ -62,10 +52,8 @@ struct Link
     m_loss: f64,
 }
 
-// what the path search needs to know about the blocks around a source, the world itself outside of tests
 trait Layout
 {
-    // the tile at pos takes part in the net and sends energy out of a face
     fn emits(&self, pos: BlockPos, face: i32) -> Option<bool>;
     fn accepts(&self, pos: BlockPos, face: i32) -> bool;
     fn conductor(&self, pos: BlockPos) -> Option<&'static Conductor>;
@@ -108,7 +96,6 @@ impl Layout for Live
     }
 }
 
-// the blocks next to one that energy can move into, as getValidReceivers for a forward search
 fn receivers(layout: &dyn Layout, pos: BlockPos) -> Vec<(BlockPos, i32)>
 {
     ORDER
@@ -119,7 +106,6 @@ fn receivers(layout: &dyn Layout, pos: BlockPos) -> Vec<(BlockPos, i32)>
         .collect()
 }
 
-// EnergyNet.discover from a source: the cheapest way to every sink, cables relaxed again when a cheaper way appears
 fn discover(layout: &dyn Layout, source: BlockPos, limit: f64) -> Vec<Path>
 {
     let mut reached: HashMap<BlockPos, Link> = HashMap::new();
@@ -168,7 +154,6 @@ fn discover(layout: &dyn Layout, source: BlockPos, limit: f64) -> Vec<Path>
     reached.iter().filter_map(|(target, link)| path(layout, source, &reached, *target, link)).collect()
 }
 
-// walks back from a sink to the source along the links, collecting the cables and their weakest ratings
 fn path(
     layout: &dyn Layout,
     source: BlockPos,
@@ -237,7 +222,6 @@ fn inject(world: World, path: &Path, amount: i32) -> i32
     }
 }
 
-// TileEntityCable.removeConductor: the cable burns away with a fizz and smoke
 fn burn(world: World, pos: BlockPos)
 {
     const FIZZ_VOLUME: f32 = 0.5;
@@ -270,7 +254,7 @@ fn near(info: &EntityInfo, pos: BlockPos) -> bool
     inside(info.pos[0], pos.x) && inside(info.pos[1], pos.y) && inside(info.pos[2], pos.z)
 }
 
-// the living things standing by the cables of a path take the energy the weakest insulation cannot hold back
+// only energy above the weakest insulation shocks
 fn shockAround(world: World, path: &Path, conducted: i32)
 {
     let reach: f64 = f64::from(shock::REACH);
@@ -330,13 +314,11 @@ fn deliver(world: World, path: &mut Path, share: i32) -> i32
     share - left
 }
 
-// one sink's part of a packet, weighted by 1/loss and rounded to five decimals before it is floored
 fn share(amount: i32, weight: f64, loss: f64) -> i32
 {
     ((f64::from(amount) / weight / loss * loss::ROUNDING).round() / loss::ROUNDING).floor() as i32
 }
 
-// EnergyNet.emitEnergyFrom: the packet split between demanding sinks by how little each path loses, what is left
 pub(crate) fn emit(world: World, source: BlockPos, amount: i32) -> i32
 {
     let epoch: u64 = EPOCH.with(std::cell::Cell::get);
@@ -362,7 +344,6 @@ pub(crate) fn emit(world: World, source: BlockPos, amount: i32) -> i32
     amount - used
 }
 
-// EnergyNet.getTotalEnergyConducted for the EU-reader: what passed through a cable or into a sink so far
 pub(crate) fn conducted(world: World, pos: BlockPos) -> i64
 {
     PATHS.with(|paths|
@@ -386,7 +367,6 @@ pub(crate) fn conducted(world: World, pos: BlockPos) -> i64
     })
 }
 
-// EnergyNet.onTick
 fn payShocks()
 {
     let shocks: BTreeMap<(i32, i32), i32> = SHOCKS.with(|shocks| std::mem::take(&mut *shocks.borrow_mut()));
@@ -403,7 +383,6 @@ fn payShocks()
     }
 }
 
-// mod_IC2.explodeMachineAt: an overloaded machine goes up in a small IC2 explosion
 pub(crate) fn overload(world: World, pos: BlockPos)
 {
     const POWER: f32 = 2.5;
@@ -421,7 +400,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     ctx.events().on::<BlockBreak>(Priority::Low, |event| touched(event))
 }
 
-// a player's block counts only on or beside a block of the net since that is the only way another mod's sink joins it
 fn touched(event: &Event)
 {
     let (Some(world), Some(pos)) = (event.world(), event.pos())
@@ -444,8 +422,6 @@ mod tests
     use super::*;
     use crate::energy::cable::conductorOf;
 
-    // a cable's paint, a generator sending from every side, a sink taking from every side, a storage block sending
-    // out of its facing only
     #[derive(Clone, Copy)]
     enum Part
     {
@@ -467,7 +443,6 @@ mod tests
             Fake { m_parts: parts.iter().map(|([x, y, z], part)| (BlockPos::new(*x, *y, *z), *part)).collect() }
         }
 
-        // TileEntityCable.canInteractWithCable from the side of the cable at pos
         fn cableAllows(&self, pos: BlockPos, face: i32) -> bool
         {
             let own: i32 = match self.m_parts.get(&pos)
@@ -577,7 +552,6 @@ mod tests
     #[test]
     fn theCheapestRouteWins()
     {
-        // a long glass fibre loop beats a short line of bare HV cable
         let hv: Part = Part::Cable("hv_cable", 0);
         let glass: Part = Part::Cable("glass_fibre_cable", 0);
         let mut parts: Vec<([i32; 3], Part)> =

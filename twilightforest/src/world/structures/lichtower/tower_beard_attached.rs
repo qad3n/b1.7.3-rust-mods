@@ -8,7 +8,6 @@ pub(crate) fn new(i: i32, wing: &Piece) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFTowerBeardAttached constructor
 pub(crate) fn init(this: &Piece, i: i32, wing: &Piece)
 {
     tower_beard::init(this, i, wing);
@@ -18,13 +17,11 @@ pub(crate) fn init(this: &Piece, i: i32, wing: &Piece)
     ));
 }
 
-// ComponentTFTowerBeardAttached.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     tower_beard_attached::makeAttachedBeard(this, world, random, sbb)
 }
 
-// ComponentTFTowerBeardAttached.makeAttachedBeard
 pub(crate) fn makeAttachedBeard(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     for y in 0..=this.m_height.get()

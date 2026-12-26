@@ -9,7 +9,6 @@ use b173_api::prelude::*;
 
 pub(crate) const TEMPLATE: &str = "buildcraft:template";
 
-// the dyes BuildCraftBuilders' recipes take, by beta dye damage
 pub(crate) mod dye
 {
     use b173_api::prelude::*;
@@ -20,7 +19,6 @@ pub(crate) mod dye
 
     pub fn stack(damage: i32) -> ItemStack { ItemStack::of("minecraft:dye", 1).withDamage(damage) }
 
-    // the filler, builder and template table share one shape around a landmark and a crafting table
     pub fn recipe(
         ctx: &mut RegisterCtx,
         name: &str,
@@ -41,7 +39,6 @@ pub(crate) mod dye
     }
 }
 
-// Utils.getNearbyAreaProvider then IAreaProvider.removeFromWorld, the box a machine takes from a landmark beside it
 pub(crate) fn takeArea(world: World, pos: BlockPos) -> Option<Area>
 {
     let (marker, area) = marker::areaNear(world, pos)?;
@@ -49,7 +46,6 @@ pub(crate) fn takeArea(world: World, pos: BlockPos) -> Option<Area>
     Some(area)
 }
 
-// ItemTemplate.getItemNameIS: "Template #N" for a drawn template, "Blank Template" otherwise
 struct TemplateItem;
 
 #[item_behavior]
@@ -63,7 +59,7 @@ impl ItemBehavior for TemplateItem
 
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
-    // ItemTemplate keeps the blueprint number in its damage, as beta maps keep theirs, and names itself after it
+    // damage holds the blueprint number
     ctx.items().register(
         "template",
         ItemSpecBuilder::new().texture("buildcraft:item/template").maxStack(1).behavior(TemplateItem),

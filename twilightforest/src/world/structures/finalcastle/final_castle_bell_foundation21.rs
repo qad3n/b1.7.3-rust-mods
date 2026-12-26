@@ -8,7 +8,6 @@ pub(crate) fn new(random: &Random, i: i32, sideTower: &Piece) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleBellFoundation21 constructor
 pub(crate) fn init(this: &Piece, random: &Random, i: i32, sideTower: &Piece)
 {
     final_castle_foundation13::init(this, random, i, sideTower);
@@ -18,7 +17,6 @@ pub(crate) fn init(this: &Piece, random: &Random, i: i32, sideTower: &Piece)
     ));
 }
 
-// ComponentTFFinalCastleBellFoundation21.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     if this.m_groundLevel.get() < 0

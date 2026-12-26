@@ -14,18 +14,13 @@ pub(crate) type Pieces = Vec<Rc<Piece>>;
 
 mod limits
 {
-    // StructureBoundingBox's four argument constructor spans this column height
     pub const COLUMN_TOP: i32 = 512;
-    // getAverageGroundLevel tests the clip at this height
     pub const SAMPLE_Y: i32 = 64;
-    // getSampledDirtLevel searches down from here and answers this when it finds nothing
     pub const DIRT_TOP: i32 = 90;
     pub const NO_DIRT: i32 = 256;
-    // World.setBlock flag sending the change to clients
     pub const NOTIFY: i32 = 2;
 }
 
-// a block as the structure code passes it around, a 1.7 or TF name before placing or an id read back from the world
 #[derive(Clone, Copy, Debug)]
 pub(crate) enum Blk
 {
@@ -45,7 +40,6 @@ thread_local!
 
 impl Blk
 {
-    // the beta block id and metadata this block places as, resolved again after every remap
     pub(crate) fn resolve(self, meta: i32) -> (i32, i32)
     {
         match self
@@ -61,7 +55,6 @@ impl Blk
 
     pub(crate) fn id(self) -> i32 { self.resolve(0).0 }
 
-    // the registry name this block places as, for the generators that take a name
     pub(crate) fn qualified(self) -> &'static str
     {
         let Self::Named(name) = self
@@ -78,7 +71,7 @@ impl Blk
     }
 }
 
-// a beta block's registry name from its 1.7 path, kept for the life of the mod so the palette can key by it
+// leaked names kept for the palette keys
 fn vanillaName(path: &'static str) -> &'static str
 {
     QUALIFIED.with(|names| *names.borrow_mut().entry(path).or_insert_with(|| String::leak(format!("minecraft:{path}"))))
@@ -86,7 +79,7 @@ fn vanillaName(path: &'static str) -> &'static str
 
 impl PartialEq for Blk
 {
-    // blocks read back from the world compare by id, named blocks by the block they place as
+    // named blocks compare by the block they place
     fn eq(&self, other: &Self) -> bool
     {
         match (self, other)
@@ -98,7 +91,7 @@ impl PartialEq for Blk
     }
 }
 
-// pieces compared by address, as Java compares component references
+// compares addresses like Java references
 pub(crate) trait PieceRef
 {
     fn address(&self) -> Option<*const Piece>;
@@ -126,19 +119,16 @@ impl PieceRef for Option<Rc<Piece>>
 
 pub(crate) fn same(a: &impl PieceRef, b: &impl PieceRef) -> bool { a.address() == b.address() }
 
-// StructureComponent.findIntersecting
 pub(crate) fn intersecting(list: &Pieces, check: StructureBox) -> Option<Rc<Piece>>
 {
     list.iter().find(|piece| piece.m_box.get().intersects(&check)).cloned()
 }
 
-// StructureTFComponent.findIntersectingExcluding
 pub(crate) fn intersectingExcept(list: &Pieces, check: StructureBox, exclude: &Piece) -> Option<Rc<Piece>>
 {
     list.iter().find(|piece| !same(*piece, &exclude) && piece.m_box.get().intersects(&check)).cloned()
 }
 
-// StructureTFComponent.getComponentToAddBoundingBox
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn boxFor(
     x: i32,
@@ -162,7 +152,6 @@ pub(crate) fn boxFor(
     }
 }
 
-// StructureTFComponent.getComponentToAddBoundingBox2
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn boxFor2(
     x: i32,
@@ -186,7 +175,6 @@ pub(crate) fn boxFor2(
     }
 }
 
-// StructureBoundingBox.getComponentToAddBoundingBox, the vanilla rotation the stronghold pieces use
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn vanillaBox(
     x: i32,
@@ -222,7 +210,6 @@ pub(crate) fn vanillaBox(
     }
 }
 
-// the StructureBoundingBox methods the SDK box lacks
 pub(crate) trait BoxExt
 {
     fn empty() -> StructureBox;
@@ -266,7 +253,6 @@ impl BoxExt for StructureBox
     fn expand(&mut self, other: &StructureBox) { self.include(other); }
 }
 
-// the World methods the structure code calls, on the generation world
 pub(crate) trait WorldExt
 {
     fn place(&self, x: i32, y: i32, z: i32, block: Blk, data: i32, flags: i32);
@@ -298,7 +284,6 @@ impl WorldExt for GenWorld
     }
 }
 
-// StructureTFDecorator, the blocks a tower family builds with
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Deco
 {
@@ -348,7 +333,6 @@ impl Default for Deco
 
 impl Deco
 {
-    // StructureDecoratorDarkTower
     pub(crate) fn dark_tower() -> Self
     {
         Self
@@ -367,7 +351,6 @@ impl Deco
         }
     }
 
-    // StructureDecoratorIceTower
     pub(crate) fn ice_tower() -> Self
     {
         Self
@@ -387,7 +370,6 @@ impl Deco
         }
     }
 
-    // StructureDecoratorMushroomTower
     pub(crate) fn mushroom_tower() -> Self
     {
         Self
@@ -405,7 +387,6 @@ impl Deco
         }
     }
 
-    // StructureTFDecoratorStronghold
     pub(crate) fn decorator_stronghold() -> Self
     {
         Self
@@ -424,7 +405,6 @@ impl Deco
         }
     }
 
-    // StructureTFDecoratorCastle
     pub(crate) fn decorator_castle() -> Self
     {
         Self
@@ -444,7 +424,6 @@ impl Deco
     }
 }
 
-// the BlockSelector subclasses, the selection kept per thread as StructureComponent.BlockSelector keeps it per object
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Stones
 {
@@ -459,7 +438,6 @@ impl Stones
 {
     pub(crate) fn stronghold() -> Self { Self::Stronghold }
 
-    // BlockSelector.selectBlocks
     pub(crate) fn select(self, random: &Random, x: i32, _y: i32, z: i32, wall: bool)
     {
         let picked: (Blk, i32) = if wall
@@ -563,7 +541,6 @@ pub(crate) fn floorF(value: f32) -> i32 { floor(f64::from(value)) }
 
 pub(crate) fn floor(value: f64) -> i32 { b173_api::terrain::math::floor(value) }
 
-// StructureComponent and StructureTFComponent, the helpers every piece builds with
 #[allow(clippy::too_many_arguments)]
 impl Piece
 {
@@ -582,7 +559,6 @@ impl Piece
         self.m_box.set(bounds);
     }
 
-    // StructureTFComponent.getXWithOffsetAsIfRotated, getXWithOffset when turned zero
     pub(crate) fn xTurned(&self, x: i32, z: i32, turn: i32) -> i32
     {
         let mode: i32 = self.mode();
@@ -637,13 +613,11 @@ impl Piece
         }
     }
 
-    // StructureComponent.placeBlockAtCurrentPosition
     pub(crate) fn placeBlock(&self, world: &GenWorld, block: Blk, meta: i32, x: i32, y: i32, z: i32, sbb: StructureBox)
     {
         self.placeTurned(world, block, meta, x, y, z, 0, sbb);
     }
 
-    // StructureComponent.getBlockAtCurrentPosition
     pub(crate) fn getBlock(&self, world: &GenWorld, x: i32, y: i32, z: i32, sbb: StructureBox) -> Blk
     {
         self.getTurned(world, x, y, z, 0, sbb)
@@ -686,7 +660,6 @@ impl Piece
         self.getBlock(world, x, y, z, sbb).id() == 0
     }
 
-    // StructureComponent.fillWithMetadataBlocks
     pub(crate) fn fillMeta(
         &self,
         world: &GenWorld,
@@ -729,7 +702,6 @@ impl Piece
         }
     }
 
-    // StructureComponent.fillWithBlocks
     pub(crate) fn fill(
         &self,
         world: &GenWorld,
@@ -748,7 +720,6 @@ impl Piece
         self.fillMeta(world, sbb, minX, minY, minZ, maxX, maxY, maxZ, edge, 0, inside, 0, always);
     }
 
-    // StructureComponent.fillWithAir
     pub(crate) fn fillAir(
         &self,
         world: &GenWorld,
@@ -773,7 +744,6 @@ impl Piece
         }
     }
 
-    // StructureComponent.fillWithRandomizedBlocks
     pub(crate) fn fillSelected(
         &self,
         world: &GenWorld,
@@ -808,7 +778,6 @@ impl Piece
         }
     }
 
-    // StructureComponent.randomlyFillWithBlocks
     pub(crate) fn fillRandomly(
         &self,
         world: &GenWorld,
@@ -844,7 +813,6 @@ impl Piece
         }
     }
 
-    // StructureComponent.randomlyPlaceBlock
     pub(crate) fn placeRandomly(
         &self,
         world: &GenWorld,
@@ -864,13 +832,11 @@ impl Piece
         }
     }
 
-    // StructureComponent.fillCurrentPositionBlocksDownwards
     pub(crate) fn fillDown(&self, world: &GenWorld, block: Blk, meta: i32, x: i32, y: i32, z: i32, sbb: StructureBox)
     {
         self.fillDownTurned(world, block, meta, x, y, z, 0, sbb);
     }
 
-    // StructureTFComponent.fillToGroundRotated
     pub(crate) fn fillDownTurned(
         &self,
         world: &GenWorld,
@@ -896,7 +862,6 @@ impl Piece
         }
     }
 
-    // StructureComponent.isLiquidInStructureBoundingBox
     pub(crate) fn liquidIn(&self, world: &GenWorld, sbb: StructureBox) -> bool
     {
         let bounds: StructureBox = self.m_box.get();
@@ -948,7 +913,6 @@ impl Piece
         false
     }
 
-    // StructureTFComponent.fillBlocksRotated
     pub(crate) fn fillTurned(
         &self,
         world: &GenWorld,
@@ -992,7 +956,6 @@ impl Piece
         self.fillTurned(world, sbb, minX, minY, minZ, maxX, maxY, maxZ, AIR, 0, turn);
     }
 
-    // StructureTFComponent.randomlyFillBlocksRotated
     pub(crate) fn fillRandomlyTurned(
         &self,
         world: &GenWorld,
@@ -1031,7 +994,6 @@ impl Piece
         }
     }
 
-    // StructureTFComponent.placeSpawnerAtCurrentPosition
     pub(crate) fn placeSpawner(
         &self,
         world: &GenWorld,
@@ -1069,7 +1031,7 @@ impl Piece
         }
     }
 
-    // StructureTFComponent.placeTreasureAtCurrentPosition, beta has no trapped chest so every chest is plain
+    // beta has no trapped chests
     pub(crate) fn placeTreasure(
         &self,
         world: &GenWorld,
@@ -1147,7 +1109,7 @@ impl Piece
         }
     }
 
-    // StructureTFComponent.placeSignAtCurrentPosition, the sign stands without text since the port has no sign text call
+    // signs stay blank without a sign text call
     pub(crate) fn placeSign(
         &self,
         world: &GenWorld,
@@ -1166,13 +1128,12 @@ impl Piece
         }
     }
 
-    // StructureTFComponent.offsetTowerCoords
     pub(crate) fn offsetTower(&self, x: i32, y: i32, z: i32, size: i32, dir: i32) -> Vec<i32>
     {
         self.offsetTowerBase(x, y, z, size, dir).to_vec()
     }
 
-    // StructureTFComponent.offsetTowerCCoords, which the castle and troll cave pieces override
+    // the castle and troll cave pieces override this
     pub(crate) fn offsetTowerAt(&self, x: i32, y: i32, z: i32, size: i32, dir: i32) -> [i32; 3]
     {
         self.offsetTowerCCoords(x, y, z, size, dir)
@@ -1192,20 +1153,18 @@ impl Piece
         }
     }
 
-    // StructureTFComponent.getStairMeta
     pub(crate) fn stairMeta(&self, dir: i32) -> i32 { [0, 2, 1, 3][((self.mode() + dir) % 4) as usize] }
 
-    // StructureTFComponent.getLadderMeta
     pub(crate) fn ladderMeta(&self, dir: i32) -> i32 { [4, 2, 5, 3][((self.mode() + dir) % 4) as usize] }
 
     pub(crate) fn ladderMetaTurned(&self, dir: i32, turn: i32) -> i32 { self.ladderMeta(dir + turn) }
 
-    // StructureTFComponent.nullifySkyLight, beta relights generated chunks so the dark pockets come from the walls alone
+    // beta relights generated chunks on its own
     pub(crate) fn darken(&self, _world: &GenWorld) {}
 
     pub(crate) fn darkenAt(&self, _world: &GenWorld, _sx: i32, _sy: i32, _sz: i32, _dx: i32, _dy: i32, _dz: i32) {}
 
-    // StructureTFComponent.getAverageGroundLevel, which the labyrinth entrance pieces override
+    // the labyrinth entrance pieces override this
     pub(crate) fn groundLevel(&self, world: &GenWorld, sbb: StructureBox) -> i32
     {
         self.getAverageGroundLevel(world, sbb)
@@ -1232,7 +1191,6 @@ impl Piece
         if count == 0 { -1 } else { total / count }
     }
 
-    // StructureTFComponent.getSampledDirtLevel, the first ground, stone or grass block down the clip's middle
     pub(crate) fn dirtLevel(&self, world: &GenWorld, sbb: StructureBox) -> i32
     {
         let (x, z): (i32, i32) = (sbb.centerX(), sbb.centerZ());
@@ -1242,7 +1200,6 @@ impl Piece
     }
 }
 
-// a value java may leave null, read where the java code has already checked it
 pub(crate) trait Nullable<T>
 {
     fn piece(&self) -> &T;
@@ -1253,7 +1210,6 @@ impl<T> Nullable<T> for Option<T>
     fn piece(&self) -> &T { self.as_ref().expect("structure value checked for null before use") }
 }
 
-// the Material classes structure code tests blocks against
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Material
 {
@@ -1267,7 +1223,6 @@ pub(crate) enum Material
 
 impl Blk
 {
-    // Block.getMaterial for the materials the structures ask about
     pub(crate) fn material(self) -> Material
     {
         let id: i32 = self.id();
@@ -1282,19 +1237,15 @@ impl Blk
         }
     }
 
-    // Block.isReplaceable at the spot, the block read from there
     pub(crate) fn isReplaceable(self, world: &GenWorld, x: i32, y: i32, z: i32) -> bool { world.isReplaceable(x, y, z) }
 
-    // Block.canBeReplacedByLeaves, anything that does not fill its space
     pub(crate) fn canBeReplacedByLeaves(self, world: &GenWorld, x: i32, y: i32, z: i32) -> bool
     {
         !world.isOpaque(x, y, z)
     }
 
-    // Block.isNormalCube
     pub(crate) fn normalCube(self, world: &GenWorld, x: i32, y: i32, z: i32) -> bool { world.isOpaque(x, y, z) }
 
-    // Block.canPlaceBlockAt for the fireflies a trunk carries, an empty spot
     pub(crate) fn canPlaceAt(self, world: &GenWorld, x: i32, y: i32, z: i32) -> bool { world.isAir(x, y, z) }
 }
 
@@ -1303,10 +1254,9 @@ thread_local!
     static WORLD_RANDOM: &'static Random = Box::leak(Box::new(Random::withSeed(0)));
 }
 
-// World.rand, the shared world random structures borrow for trees and loot
+// stands in for the shared World.rand
 pub(crate) fn worldRandom() -> &'static Random { WORLD_RANDOM.with(|random| *random) }
 
-// a mob a structure places while it generates, EntityCreature.setHomeArea kept as the boss home
 pub(crate) fn spawnHome(world: &GenWorld, kind: &str, x: i32, y: i32, z: i32, home: bool)
 {
     let center: [f64; 3] = [f64::from(x) + 0.5, f64::from(y), f64::from(z) + 0.5];
@@ -1322,7 +1272,6 @@ pub(crate) fn spawnHome(world: &GenWorld, kind: &str, x: i32, y: i32, z: i32, ho
     }
 }
 
-// EnumDarkTowerDoor
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Door
 {
@@ -1331,5 +1280,4 @@ pub(crate) enum Door
     Locked,
 }
 
-// Facing.offsetsXForSide, offsetsYForSide and offsetsZForSide by side
 pub(crate) const FACING: [[i32; 3]; 6] = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]];

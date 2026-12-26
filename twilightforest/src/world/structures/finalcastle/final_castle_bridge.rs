@@ -8,7 +8,6 @@ pub(crate) fn new(i: i32, x: i32, y: i32, z: i32, length: i32, direction: i32) -
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleBridge constructor
 pub(crate) fn init(this: &Piece, i: i32, x: i32, y: i32, z: i32, length: i32, direction: i32)
 {
     this.m_depth.set(i);
@@ -16,13 +15,11 @@ pub(crate) fn init(this: &Piece, i: i32, x: i32, y: i32, z: i32, length: i32, di
     this.m_box.set(boxFor2(x, y, z, 0, -1, -3, length - 1, 5, 6, direction));
 }
 
-// ComponentTFFinalCastleBridge.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, _list: &mut Pieces, _random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
 }
 
-// ComponentTFFinalCastleBridge.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     let length: i32 = if (this.m_mode.get() != 0) && (this.m_mode.get() != 2)

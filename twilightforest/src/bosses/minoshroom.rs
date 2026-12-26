@@ -6,17 +6,15 @@ use crate::progress::{self, Gate};
 use b173_api::prelude::*;
 use std::rc::Rc;
 
-// EntityTFMinoshroom, the minotaur boss of the labyrinth's lowest room
 pub(crate) const NAME: &str = "minoshroom";
 const LABEL: &str = "Minoshroom";
 
 mod stats
 {
     pub const HEALTH: i32 = 120;
-    // EntityTFMinotaur keeps the zombie's 0.25 walk, beta's monsters walk at twice that
+    // beta monsters walk at twice the 1.7 speed
     pub const SPEED: f32 = 0.5;
     pub const ATTACK: f64 = 7.0;
-    // EntityTFMinoshroom.dropFewItems draws 2 to 5 stroganoffs
     pub const STROGANOFF_MIN: i32 = 2;
     pub const STROGANOFF_SPREAD: i32 = 4;
 }
@@ -28,7 +26,6 @@ impl EntityBehavior for Minoshroom
 {
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
-        // EntityMob.attackEntityAsMob hits with the minotaur's attack damage
         if entity.world.isAuthority()
         {
             crate::entities::arm(entity, stats::ATTACK);

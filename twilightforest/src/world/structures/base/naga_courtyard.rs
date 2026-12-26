@@ -11,7 +11,6 @@ pub(crate) fn new(world: &GenWorld, random: &Random, i: i32, x: i32, y: i32, z: 
     Rc::new(this)
 }
 
-// ComponentTFNagaCourtyard constructor
 pub(crate) fn init(this: &Piece, _world: &GenWorld, _random: &Random, i: i32, x: i32, y: i32, z: i32)
 {
     this.m_depth.set(i);
@@ -19,7 +18,6 @@ pub(crate) fn init(this: &Piece, _world: &GenWorld, _random: &Random, i: i32, x:
     this.m_box.set(boxFor(x, y, z, -RADIUS, -1, -RADIUS, RADIUS * 2, 10, RADIUS * 2, 0));
 }
 
-// ComponentTFNagaCourtyard.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     for fx in 0..=DIAMETER
@@ -280,7 +278,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFNagaCourtyard.makePillar
 pub(crate) fn makePillar(
     this: &Piece,
     world: &GenWorld,
@@ -380,7 +377,6 @@ pub(crate) fn makePillar(
     true
 }
 
-// ComponentTFNagaCourtyard.randomBrick
 pub(crate) fn randomBrick(this: &Piece, world: &GenWorld, random: &Random, x: i32, y: i32, z: i32, sbb: StructureBox)
 {
     this.placeBlock(world, blk("stonebrick"), random.nextIntBounded(3), x, y, z, sbb);

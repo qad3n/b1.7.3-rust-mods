@@ -8,7 +8,6 @@ const TREES: &str = "rubber_trees";
 const CHUNK: i32 = 16;
 const PERCENT: i32 = 100;
 
-// one ore of mod_IC2.GenerateSurface: veins per chunk, vein size and the draws its height sums
 struct Ore
 {
     m_name: &'static str,
@@ -19,14 +18,13 @@ struct Ore
     m_floor: i32,
 }
 
-// copper favours the middle depths, two draws added up from ten blocks above the bottom
+// two draws favour the middle depths for copper
 const ORES: [Ore; 3] = [
     Ore { m_name: "copper_ore", m_block: COPPER_ORE, m_veins: 15, m_size: 10, m_draws: &[40, 20], m_floor: 10 },
     Ore { m_name: "tin_ore", m_block: TIN_ORE, m_veins: 25, m_size: 6, m_draws: &[40], m_floor: 0 },
     Ore { m_name: "uranium_ore", m_block: URANIUM_ORE, m_veins: 20, m_size: 3, m_draws: &[64], m_floor: 0 },
 ];
 
-// rubber trees in a chunk: forests sometimes, rainforests often and swamps most of all, any mod's biomes by tag
 fn treeCount(world: World, random: &Random, x: i32, z: i32) -> i32
 {
     const FOREST: i32 = 3;
@@ -57,7 +55,7 @@ fn treeCount(world: World, random: &Random, x: i32, z: i32) -> i32
     0
 }
 
-// the rubber tree half of mod_IC2.GenerateSurface, the loader seeds the random from the feature's name
+// random is seeded from the feature's name
 fn populate(ctx: &FeatureCtx) -> bool
 {
     let (x, z): (i32, i32) = (ctx.origin.x, ctx.origin.z);

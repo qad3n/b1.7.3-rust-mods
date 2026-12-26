@@ -6,13 +6,13 @@ use b173_api::prelude::*;
 use b173_api::terrain::{ChunkBlocks, NoiseGeneratorOctaves, Random};
 use std::cell::{RefCell, RefMut};
 
-// TFWorld, terrain is shaped 256 tall with sea level 63 and squished into half that
+// from TFWorld sea level 63 squished in half
 pub(crate) const SEA_LEVEL: i32 = 31;
 const TALL: usize = 256;
 const SHAPE_SEA_LEVEL: i32 = 63;
 const HEIGHT: i32 = 128;
 
-// the noise generators ChunkProviderTwilightForest draws from its seed, in its order
+// noise order of ChunkProviderTwilightForest
 struct Noises
 {
     m_canopy: NoiseGeneratorOctaves,
@@ -30,7 +30,7 @@ impl Noises
     {
         let random: Random = Random::withSeed(seed);
         let canopy: NoiseGeneratorOctaves = NoiseGeneratorOctaves::new(&random, 4);
-        // the next generators are kept by the source but never read
+        // the source seeds these but never reads them
         let _: NoiseGeneratorOctaves = NoiseGeneratorOctaves::new(&random, 10);
         let depth: NoiseGeneratorOctaves = NoiseGeneratorOctaves::new(&random, 16);
         let _: NoiseGeneratorOctaves = NoiseGeneratorOctaves::new(&random, 8);
@@ -80,7 +80,6 @@ fn withNoises<T>(seed: i64, run: impl FnOnce(&Noises) -> T) -> T
     })
 }
 
-// the chunk while it is shaped, 256 tall as the source works on it
 struct Tall
 {
     m_blocks: Vec<u32>,
@@ -116,7 +115,6 @@ impl Tall
     }
 }
 
-// the block ids this chunk uses, numeric ids are only known once the world runs
 struct Palette
 {
     m_stone: i32,
@@ -161,7 +159,6 @@ impl Palette
     }
 }
 
-// MathHelper.denormalizeClamp
 fn clampedLerp(low: f64, high: f64, delta: f64) -> f64
 {
     if delta < 0.0
@@ -178,7 +175,6 @@ fn clampedLerp(low: f64, high: f64, delta: f64) -> f64
     }
 }
 
-// ChunkProviderTwilightForest.makeLandPerBiome2, a 5x33x5 density grid from the biome heights
 fn density(noises: &Noises, biomes: &[Biome], x: i32, z: i32) -> Vec<f64>
 {
     let depth: Vec<f64> = noises.m_depth.getRegion(None, x, z, 5, 5, 200.0, 200.0, 0.5);
@@ -280,7 +276,6 @@ fn density(noises: &Noises, biomes: &[Biome], x: i32, z: i32) -> Vec<f64>
     values
 }
 
-// ChunkProviderTwilightForest.generateTerrain2, trilinear fill of stone and sea from the density grid
 fn shape(tall: &mut Tall, palette: &Palette, grid: &[f64])
 {
     for k in 0..4_usize
@@ -353,7 +348,6 @@ fn shape(tall: &mut Tall, palette: &Palette, grid: &[f64])
     }
 }
 
-// ChunkProviderTwilightForest.squishTerrain keeps every second block, halving the height
 fn squish(tall: &mut Tall)
 {
     let half: i32 = TALL as i32 / 2;
@@ -380,7 +374,6 @@ fn squish(tall: &mut Tall)
 
 fn darkBiome(biome: Biome) -> bool { matches!(biome, Biome::DarkForest | Biome::DarkForestCenter) }
 
-// ChunkProviderTwilightForest.addDarkForestCanopy2, a roof of dark leaves wherever dark forest biomes crowd
 fn canopy(
     tall: &mut Tall,
     palette: &Palette,
@@ -484,7 +477,6 @@ fn canopy(
     }
 }
 
-// ChunkProviderTwilightForest.addGlaciers, gravel under a wall of ice 32 high
 fn glaciers(tall: &mut Tall, palette: &Palette, columns: &biomes::Columns)
 {
     let thickness: i32 = 32;
@@ -512,7 +504,6 @@ fn glaciers(tall: &mut Tall, palette: &Palette, columns: &biomes::Columns)
     }
 }
 
-// ChunkProviderTwilightForest.raiseHills, a mound of stone hollowed out underneath
 fn raiseHills(
     tall: &mut Tall,
     palette: &Palette,
@@ -576,7 +567,6 @@ fn raiseHills(
     }
 }
 
-// how far outside a feature's square edge this column lies, in eighths of a block, ChunkProviderTwilightForest
 fn squishFactor(dx: i32, dz: i32, boundary: i32) -> f32
 {
     let edge = |value: i32|
@@ -598,7 +588,6 @@ fn firstAir(tall: &Tall, palette: &Palette, x: i32, z: i32) -> Option<i32>
     (0..HEIGHT).find(|y| tall.get(x, *y, z) != palette.m_stone)
 }
 
-// ChunkProviderTwilightForest.flattenTerrainForFeature, the maze and courtyard sit on a level floor
 fn flatten(tall: &mut Tall, palette: &Palette, size: i32, x: i32, z: i32, dx: i32, dz: i32)
 {
     let boundary: i32 = (size * 2 + 1) * 8 - 8;
@@ -626,7 +615,6 @@ fn flatten(tall: &mut Tall, palette: &Palette, size: i32, x: i32, z: i32, dx: i3
     }
 }
 
-// ChunkProviderTwilightForest.deformTerrainForYetiLair, a hill with a cave under a packed ice floor
 fn yetiLair(tall: &mut Tall, palette: &Palette, size: i32, x: i32, z: i32, dx: i32, dz: i32)
 {
     let outer: i32 = (size * 2 + 1) * 8 - 8;
@@ -675,8 +663,7 @@ fn yetiLair(tall: &mut Tall, palette: &Palette, size: i32, x: i32, z: i32, dx: i
     }
 }
 
-// ChunkProviderTwilightForest.deformTerrainForTrollCloud2, a cloud layer floats over the troll caves
-// the source puts it at 166, far above beta's 128 world top, so it floats just under the ceiling instead
+// clouds lowered from 166 under the beta ceiling
 fn trollClouds(tall: &mut Tall, palette: &Palette, chunkX: i32, center: [i32; 2], random: &Random)
 {
     let cloudTop: i32 = HEIGHT - 8;
@@ -687,7 +674,7 @@ fn trollClouds(tall: &mut Tall, palette: &Palette, chunkX: i32, center: [i32; 2]
         {
             let dx: i32 = bx * 4 - center[0] - 2;
             let dz: i32 = bz * 4 - center[1] - 2;
-            // the source takes the region from chunkX twice, kept so the clouds match
+            // the source uses chunkX for both axes
             let region: i32 = (chunkX + 8) >> 4;
             let mut hash: i64 = i64::from(region).wrapping_mul(3129871) ^ i64::from(region).wrapping_mul(116129781);
             hash = hash.wrapping_mul(hash).wrapping_mul(42317861).wrapping_add(hash.wrapping_mul(7));
@@ -776,7 +763,6 @@ fn deform(tall: &mut Tall, palette: &Palette, chunkX: i32, near: (Feature, [i32;
     }
 }
 
-// TFBiomeBase.genTwilightBiomeTerrain, the surface and filler layers over stone and the bedrock floor
 fn surface(tall: &mut Tall, palette: &Palette, biome: Biome, random: &Random, x: i32, z: i32, noise: f64)
 {
     let sea: i32 = SEA_LEVEL + 1;
@@ -785,7 +771,7 @@ fn surface(tall: &mut Tall, palette: &Palette, biome: Biome, random: &Random, x:
     let (topBlock, fillerBlock): ((i32, i32), (i32, i32)) = match biome
     {
         _ if deadrock => ((palette.m_weathered, 0), (palette.m_cracked, 0)),
-        // TFBiomeHighlands picks coarse dirt or podzol by noise, beta has neither so dirt and grass stand in
+        // dirt and grass replace coarse dirt and podzol
         Biome::Highlands if noise > 1.75 => ((palette.m_dirt, 0), (palette.m_dirt, 0)),
         _ => ((palette.m_grass, 0), (palette.m_dirt, 0)),
     };
@@ -893,7 +879,6 @@ fn surfaces(
     }
 }
 
-// ChunkProviderTwilightForest.provideChunk
 pub(crate) fn generate(chunk: &ChunkInfo, blocks: &mut ChunkBlocks)
 {
     let palette: Palette = Palette::load();
@@ -913,7 +898,7 @@ pub(crate) fn generate(chunk: &ChunkInfo, blocks: &mut ChunkBlocks)
         squish(&mut tall);
         canopy(&mut tall, &palette, noises, &coarse, chunk.x, chunk.z, near);
         glaciers(&mut tall, &palette, &columns);
-        // the source rolls the cloud shapes from the world random, a chunk seeded one keeps them repeatable
+        // seeded per chunk unlike the source
         let clouds: Random = Random::withSeed(chunk.seed ^ i64::from(chunk.x).wrapping_mul(31) ^ i64::from(chunk.z));
         deform(&mut tall, &palette, chunk.x, near, &clouds);
         surfaces(&mut tall, &palette, noises, &columns, chunk.x, chunk.z, &random);

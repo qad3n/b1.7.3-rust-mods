@@ -2,12 +2,8 @@ use crate::core::AIR;
 use b173_api::prelude::*;
 use b173_api::terrain::Random;
 
-// BuildCraftEnergy's oil: a slow water-like fluid with no infinite sources, its bucket and the deposits OilPopulate
-// scatters through the overworld
 pub(crate) const OIL: &str = "buildcraft:oil";
-// both oil blocks, so pumps and generators take any mod's oil
 pub(crate) const OIL_TAG: &str = "c:oil";
-// any mod's oil bucket, the combustion engine burns them all
 pub(crate) const OIL_BUCKETS: &str = "c:buckets/oil";
 const STILL: &str = "buildcraft:oil_still";
 const BUCKET: &str = "buildcraft:oil_bucket";
@@ -17,7 +13,6 @@ const FEATURE: &str = "oil_deposits";
 
 mod deposit
 {
-    // OilPopulate's chances and sizes
     pub const DESERT_CHANCE: f32 = 0.97;
     pub const DESERT_SPREAD: i32 = 10;
     pub const DESERT_EDGE: i32 = 2;
@@ -42,7 +37,6 @@ mod deposit
 const DESERT: &str = "minecraft:desert";
 const SAND: &str = "minecraft:sand";
 const WATER: &str = "minecraft:water";
-// a deposit's well looks down through trees and grass for the ground, dirt already counts as ground
 const LEAVES: &str = "minecraft:leaves";
 const LOGS: &str = "minecraft:logs";
 const GRASS: &str = "minecraft:grass";
@@ -71,7 +65,6 @@ impl Placer<'_>
 
     fn isWater(&self, x: i32, y: i32, z: i32) -> bool { blockTagged(self.block(x, y, z), WATER) }
 
-    // OilPopulate.setOilWithProba: a pool cell sinks one block into oil next to oil already there
     fn cell(&self, chance: f32, x: i32, y: i32, z: i32, force: bool)
     {
         let rolled: bool = self.m_random.nextFloat() <= chance && !self.air(x, y - 2, z);
@@ -104,7 +97,6 @@ impl Placer<'_>
         self.set(x, y - 1, z, STILL);
     }
 
-    // OilPopulate.generateSurfaceDeposit, a pool whose edges thin out with distance
     fn pool(&self, x: i32, y: i32, z: i32, radius: i32)
     {
         self.cell(1.0, x, y, z, true);
@@ -167,7 +159,6 @@ impl Placer<'_>
         }
     }
 
-    // the underground sphere, then a well up to a pool or geyser at the surface
     fn deposit(&self, x: i32, z: i32)
     {
         let medium: bool = self.m_random.nextDouble() <= deposit::MEDIUM_CHANCE;
@@ -235,7 +226,7 @@ impl Placer<'_>
             };
             self.pool(x, y, z, pool);
 
-            // BuildCraft cast the top to a byte so a geyser reaching 128 vanished, here it stops at the last layer
+            // the source's byte cast lost geysers reaching 128
             for height in y + 1..=(y + geyser).min(deposit::TOP - 1)
             {
                 self.set(x, height, z, STILL);
@@ -244,7 +235,7 @@ impl Placer<'_>
     }
 }
 
-// OilPopulate, the loader seeds the random from the feature's name so other mods never shift the deposits
+// random is seeded from the feature's name
 fn populate(ctx: &FeatureCtx) -> bool
 {
     let placer: Placer = Placer { m_world: ctx.world, m_random: ctx.random };
@@ -274,7 +265,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         )?;
     }
 
-    // the fluid tag lets other mods' engines, tanks and machines take BuildCraft oil
     ctx.tags().add(RegistryKind::Fluid, OIL_TAG, &[OIL])?;
 
     ctx.items().register(
@@ -282,6 +272,5 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         ItemSpecBuilder::template("minecraft:water_bucket").texture("buildcraft:item/oil_bucket").tag(OIL_BUCKETS),
     )?;
 
-    // a named feature, so the loader lists it and players can turn it off in config/loader.toml
     ctx.worldgen().custom(FEATURE, FeatureBuilder::custom(FeatureStep::Lakes), populate)
 }

@@ -1,4 +1,4 @@
-// native unit tests link without the game, so a test that reaches it fails loudly instead of the linker
+// native unit tests link without the game
 
 #[unsafe(no_mangle)]
 extern "C" fn host_call(_pointer: u32, _length: u32) -> u64 { panic!("a unit test called into the game host") }

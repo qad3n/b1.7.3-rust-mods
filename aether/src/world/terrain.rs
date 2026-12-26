@@ -17,7 +17,6 @@ mod noise
     pub const AMPLITUDE: f64 = 512.0;
     pub const BIAS: f64 = 8.0;
     pub const BLEND_SCALE: f64 = 10.0;
-    // density the top and bottom layers fade to, which keeps islands off the world edges
     pub const EDGE: f64 = -30.0;
     pub const TOP_FADE_LAYERS: f32 = 31.0;
     pub const BOTTOM_FADE_START: usize = 8;
@@ -51,7 +50,6 @@ mod quicksoil
 
 mod cloud
 {
-    // MapGenBase.range, chunks searched around the generated one for structure starts
     pub const RANGE: i32 = 8;
     pub const CHANCE: i32 = 50;
     pub const PUFFS: usize = 64;
@@ -66,14 +64,13 @@ mod cloud
     pub const SHAPES: i32 = 2;
 }
 
-// ChunkProviderAether.provideChunk seeds its random with these
 mod seed
 {
     pub const X: i64 = 341873128712;
     pub const Z: i64 = 132897987541;
 }
 
-// ChunkProviderAether noise fields, built once per world seed in the order the Java constructor draws them
+// fields in the constructor's draw order
 struct Noise
 {
     m_seed: i64,
@@ -122,7 +119,6 @@ fn sample(octaves: &NoiseGeneratorOctaves, x: i32, z: i32, horizontal: f64, vert
 
 fn fadeTo(value: f64, fade: f64) -> f64 { value * (1.0 - fade) + noise::EDGE * fade }
 
-// ChunkProviderAether.setupNoiseGenerators
 fn density(noise: &Noise, x: i32, z: i32) -> Vec<f64>
 {
     let pnr: Vec<f64> = sample(
@@ -159,7 +155,6 @@ fn density(noise: &Noise, x: i32, z: i32) -> Vec<f64>
         .collect()
 }
 
-// ChunkProviderAether.setBlocksInChunk, trilinear interpolation of the 3x33x3 density into holystone
 fn shape(blocks: &mut ChunkBlocks, buffer: &[f64], holystone: u32)
 {
     let at = |cellX: usize, cellZ: usize, layer: usize| buffer[(cellX * noise::CELLS + cellZ) * noise::LAYERS + layer];
@@ -223,7 +218,6 @@ fn shape(blocks: &mut ChunkBlocks, buffer: &[f64], holystone: u32)
     }
 }
 
-// the ids a chunk buffer stores for the island layers, resolved once per chunk
 struct Layers
 {
     m_stone: u32,
@@ -233,7 +227,7 @@ struct Layers
 
 fn stored(name: &'static str) -> u32 { numeric(name) as u32 }
 
-// ChunkProviderAether.buildSurfaces, z outside and x inside as the Java draws its randoms
+// x runs inside z like the source's draws
 fn surface(blocks: &mut ChunkBlocks, random: &Random, layers: &Layers)
 {
     for z in 0..chunk::WIDTH
@@ -253,7 +247,7 @@ fn surface(blocks: &mut ChunkBlocks, random: &Random, layers: &Layers)
                 {
                     depth = -1;
                 }
-                // shape fills only stone and air so every solid block here is stone
+                // only stone and air exist here
                 else
                 {
                     if depth == -1
@@ -278,8 +272,7 @@ fn surface(blocks: &mut ChunkBlocks, random: &Random, layers: &Layers)
     }
 }
 
-// MapGenQuicksoil, a quicksoil disc under grass overhangs; its loops name the array x axis z as the Java does,
-// and the Java draws from an unseeded random where the port uses the chunk random so every side agrees
+// the source draws from an unseeded random
 fn quicksoil(blocks: &mut ChunkBlocks, random: &Random)
 {
     if random.nextIntBounded(quicksoil::CHANCE) != 0
@@ -327,7 +320,6 @@ struct Puff
     m_shape: i32,
 }
 
-// one of -1, 0 or 1
 fn drift(random: &Random) -> i32 { random.nextIntBounded(3) - 1 }
 
 fn puff(random: &Random) -> Puff
@@ -337,7 +329,7 @@ fn puff(random: &Random) -> Puff
     let zOffset: i32 = drift(random);
     let rises: bool = random.nextIntBounded(cloud::RISE_CHANCE) == 0;
     let xMax: i32 = random.nextIntBounded(cloud::WIDTH_SPREAD) + cloud::MIN_WIDTH;
-    // nextInt(1) is always zero but still advances the random
+    // always zero but advances the random
     let yMax: i32 = random.nextIntBounded(1) + cloud::HEIGHT;
     let zMax: i32 = random.nextIntBounded(cloud::WIDTH_SPREAD) + cloud::MIN_WIDTH;
 
@@ -349,7 +341,6 @@ fn puff(random: &Random) -> Puff
     }
 }
 
-// ComponentLargeColdAercloud, a 64 puff cold cloud sheet near the bottom of the world clipped to its start box
 fn largeCloud(blocks: &mut ChunkBlocks, chunkX: i32, chunkZ: i32, start: [i32; 2], random: &Random, cloudBlock: i32)
 {
     let xTendency: i32 = drift(random);
@@ -397,7 +388,6 @@ fn largeCloud(blocks: &mut ChunkBlocks, chunkX: i32, chunkZ: i32, start: [i32; 2
     }
 }
 
-// MapGenLargeColdAercloud.canSpawnStructureAtCoords: one chunk in fifty starts a cloud sheet
 fn largeClouds(blocks: &mut ChunkBlocks, chunkInfo: &ChunkInfo, cloudBlock: i32)
 {
     structure::candidates(chunkInfo.seed, chunkInfo.x, chunkInfo.z, cloud::RANGE, |startX, startZ, random|
@@ -409,7 +399,6 @@ fn largeClouds(blocks: &mut ChunkBlocks, chunkInfo: &ChunkInfo, cloudBlock: i32)
     });
 }
 
-// ChunkProviderAether.provideChunk
 pub(crate) fn generate(chunkInfo: &ChunkInfo, blocks: &mut ChunkBlocks)
 {
     let layers: Layers = Layers

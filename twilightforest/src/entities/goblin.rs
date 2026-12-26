@@ -3,27 +3,22 @@ use crate::models::{Program, combine, tf_block_goblin, tf_goblin_chain, tf_spike
 use b173_api::math::add;
 use b173_api::prelude::*;
 
-// EntityTFBlockGoblin swings its spiked block on a chain around itself, wide while it hunts, and the block hurts
-// whatever it sweeps through
 mod tuning
 {
     pub const SPIN: f64 = 16.0;
     pub const FULL_TURN: f64 = 360.0;
     pub const SWINGING: f64 = 0.9;
     pub const RESTING: f64 = 0.3;
-    // getChainYOffset, the block hangs lower the longer the chain
     pub const HANG: f64 = 1.5;
     pub const HANG_DROP: f64 = 4.0;
     pub const HIT_REACH: f64 = 0.6;
     pub const DAMAGE: i32 = 8;
     pub const TOSS: f64 = 0.4;
     pub const RECOIL: i32 = 40;
-    // the three links sit at these fractions from the goblin's head toward the block
     pub const LINKS: [f64; 3] = [0.4, 0.5, 0.6];
     pub const HEAD_DROP: f64 = 0.1;
-    // a third of the spike block's height, where the links aim
     pub const BLOCK_THIRD: f64 = 0.75 / 3.0;
-    // RenderLiving's lift from the model origin to the feet, 24 pixels and a sliver
+    // model lift from RenderLiving
     pub const MODEL_LIFT: f64 = 1.5078125;
     pub const YAW_FLIP: f64 = 180.0;
 }
@@ -60,7 +55,6 @@ fn length(swinging: bool) -> f64
     }
 }
 
-// getChainPosition, the block's offset from the goblin's feet
 fn blockOffset(angle: f64, length: f64) -> [f64; 3]
 {
     let radians: f64 = angle.to_radians();
@@ -107,7 +101,6 @@ pub(crate) fn tick(entity: Entity, info: &EntityInfo)
     super::store(&RECOIL, entity, &left);
 }
 
-// a world offset from the goblin's feet in the space its model draws in, undoing RenderLiving's turn and flip
 fn modelSpace(offset: [f64; 3], yaw: f64) -> [f32; 3]
 {
     let turn: f64 = (tuning::YAW_FLIP - yaw).to_radians();
@@ -130,7 +123,6 @@ fn drawAt(body: &mut Program, offset: [f64; 3], yaw: f64, turn: f64, parts: std:
     body.pop();
 }
 
-// RenderTFBlockGoblin draws the spike block and the three links with their own renderers
 pub(crate) fn draw(body: &mut Program, input: &PoseInput)
 {
     let world: World = World { dimension: input.entity.world };

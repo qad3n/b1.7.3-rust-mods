@@ -8,7 +8,6 @@ use b173_api::terrain::structure::StructureBox;
 
 mod size
 {
-    // BronzeDungeon
     pub const BOSS_ROOM: [i32; 3] = [16, 12, 16];
     pub const BOSS_CHECK: [i32; 3] = [16, 18, 16];
     pub const BOSS_CHECK_DROP: i32 = 3;
@@ -53,8 +52,6 @@ const PALETTE: Palette = Palette
     m_trap: Pick::of("carved_trap"),
 };
 
-// BronzeDungeon: a locked boss room with the slider and its treasure, an entry room, a chain of trapped rooms and a
-// tunnel back out to the open air
 struct Bronze<'a>
 {
     m_writer: Writer<'a>,
@@ -63,7 +60,6 @@ struct Bronze<'a>
     m_roomCount: i32,
 }
 
-// the rooms and tubes it built, none when the spot failed its checks
 pub(crate) fn generate(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32) -> Vec<StructureBox>
 {
     let mut writer: Writer = Writer::dungeon(world, random);
@@ -261,7 +257,7 @@ impl Bronze<'_>
         };
         self.m_writer.squareTube(tube, size::TUBE, angle);
         self.m_roomCount += 1;
-        // the Java returns the second call when the first succeeds, so a placed room tries again
+        // the source also runs it twice on success
         self.determineRoomPosition(x, y, z) && self.determineRoomPosition(x, y, z)
     }
 
@@ -272,7 +268,6 @@ impl Bronze<'_>
         sides.iter().any(|side| self.endCorridorSide(x, y, z, *side))
     }
 
-    // generateEndCorridor: tunnels from the entry room until it breaks into open air or back into carved stone
     fn endCorridorSide(&mut self, x: i32, y: i32, z: i32, side: i32) -> bool
     {
         if !self.m_needsCorridor
@@ -282,7 +277,6 @@ impl Bronze<'_>
 
         self.m_writer.m_replaceAir = false;
 
-        // start, step, the box ahead checked for solid stone and the slice the tunnel occupies
         let (start, step, ahead, aheadSize, slice): ([i32; 3], [i32; 3], [i32; 3], [i32; 3], [i32; 3]) = match side
         {
             1 => ([x + 11, y, z + 3], [1, 0, 0], [1, 0, 0], [2, 8, 6], [1, 8, 6]),
@@ -357,10 +351,10 @@ impl Bronze<'_>
     }
 }
 
-// a few loot rolls into random slots of a chest, the same slot may be rolled twice
+// the same slot may be rolled twice
 pub(crate) fn fillChest(world: &GenWorld, random: &Random, pos: BlockPos, table: &str)
 {
-    // the Java loop draws a fresh bound every pass
+    // every pass draws a fresh bound
     let mut roll: i32 = 0;
     while roll < size::MIN_LOOT + random.nextIntBounded(size::LOOT_SPREAD)
     {

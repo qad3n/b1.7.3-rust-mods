@@ -8,7 +8,6 @@ pub(crate) fn new(world: &GenWorld, random: &Random, index: i32, x: i32, y: i32,
     Rc::new(this)
 }
 
-// ComponentTFHollowTreeTrunk constructor
 pub(crate) fn init(this: &Piece, _world: &GenWorld, random: &Random, index: i32, x: i32, y: i32, z: i32)
 {
     this.m_depth.set(index);
@@ -22,7 +21,6 @@ pub(crate) fn init(this: &Piece, _world: &GenWorld, random: &Random, index: i32,
     ));
 }
 
-// ComponentTFHollowTreeTrunk.func_74861_a
 pub(crate) fn build(this: &Piece, _structurecomponent: &Piece, list: &mut Pieces, random: &Random)
 {
     let index: i32 = this.depth();
@@ -50,7 +48,6 @@ pub(crate) fn build(this: &Piece, _structurecomponent: &Piece, list: &mut Pieces
     hollow_tree_trunk::buildBranchRing(this, list, random, index, 1, 2, 8, 0, 0.9, 0.0, 3, 5, 3, false);
 }
 
-// ComponentTFHollowTreeTrunk.buildFullCrown
 pub(crate) fn buildFullCrown(this: &Piece, list: &mut Pieces, random: &Random, mut index: i32)
 {
     let crownRadius: i32 = (this.m_radius.get() * 4) + 4;
@@ -121,7 +118,6 @@ pub(crate) fn buildFullCrown(this: &Piece, list: &mut Pieces, random: &Random, m
     );
 }
 
-// ComponentTFHollowTreeTrunk.buildBranchRing
 pub(crate) fn buildBranchRing(
     this: &Piece,
     list: &mut Pieces,
@@ -214,7 +210,6 @@ pub(crate) fn buildBranchRing(
     numBranches
 }
 
-// ComponentTFHollowTreeTrunk.makeSmallBranch
 pub(crate) fn makeSmallBranch(
     this: &Piece,
     list: &mut Pieces,
@@ -242,7 +237,6 @@ pub(crate) fn makeSmallBranch(
     branch.build(this, list, random);
 }
 
-// ComponentTFHollowTreeTrunk.makeMedBranch
 pub(crate) fn makeMedBranch(
     this: &Piece,
     list: &mut Pieces,
@@ -270,7 +264,6 @@ pub(crate) fn makeMedBranch(
     branch.build(this, list, random);
 }
 
-// ComponentTFHollowTreeTrunk.makeLargeBranch
 pub(crate) fn makeLargeBranch(
     this: &Piece,
     list: &mut Pieces,
@@ -298,7 +291,6 @@ pub(crate) fn makeLargeBranch(
     branch.build(this, list, random);
 }
 
-// ComponentTFHollowTreeTrunk.makeRoot
 pub(crate) fn makeRoot(
     this: &Piece,
     list: &mut Pieces,
@@ -325,7 +317,6 @@ pub(crate) fn makeRoot(
     branch.build(this, list, random);
 }
 
-// ComponentTFHollowTreeTrunk.getBranchSrc
 pub(crate) fn getBranchSrc(this: &Piece, branchHeight: i32, branchRotation: f64) -> [i32; 3]
 {
     translateCoords(
@@ -338,7 +329,6 @@ pub(crate) fn getBranchSrc(this: &Piece, branchHeight: i32, branchRotation: f64)
     )
 }
 
-// ComponentTFHollowTreeTrunk.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     if this.m_groundLevel.get() < 0
@@ -398,7 +388,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFHollowTreeTrunk.addInsect
 pub(crate) fn addInsect(
     this: &Piece,
     world: &GenWorld,
@@ -448,7 +437,6 @@ pub(crate) fn addInsect(
     hollow_tree_trunk::addInsect7(this, world, blockID, insectMeta, bugSpot[0], bugSpot[1], bugSpot[2], sbb);
 }
 
-// ComponentTFHollowTreeTrunk.addInsect
 pub(crate) fn addInsect7(
     this: &Piece,
     world: &GenWorld,

@@ -86,7 +86,7 @@ pub(crate) struct State
 {
     pub(crate) m_energy: i32,
     pub(crate) m_progress: i32,
-    // the induction furnace's heat, the mass fabricator's scrap amplifier
+    // induction heat or mass fabricator amplifier
     pub(crate) m_heat: i32,
     m_ticker: i32,
 }
@@ -96,7 +96,7 @@ mod electrolyzer
     pub const HUM_EVERY: i32 = 32;
     pub const RATE: i32 = 10;
     pub const SLOTS: i32 = 2;
-    // a cell takes 15000 EU to split and gives 13500 back
+    // splitting costs 15000 EU and joining returns 13500
     pub const NAME: &str = "electrolyzer";
     pub const SPLIT: i32 = 15000;
     pub const JOIN: i32 = 13500;
@@ -113,7 +113,6 @@ fn bank(world: World, pos: BlockPos) -> Option<Bank>
         .find_map(|face| bankAt(world, dir::step(pos, *face)))
 }
 
-// the electrolyzer job a cell matches with its output and the energy the picked side carries
 fn cellJob(cell: ItemStack, energy: impl Fn(&JobMatch) -> Option<&JobEnergySpec>) -> Option<(ItemStack, i64)>
 {
     let job: std::rc::Rc<JobMatch> = findJob(electrolyzer::NAME, &[Some(cell)], &[])?;
@@ -124,7 +123,6 @@ fn cellJob(cell: ItemStack, energy: impl Fn(&JobMatch) -> Option<&JobEnergySpec>
     Some((made, amount))
 }
 
-// TileEntityElectrolyzer.updateEntity: water cells soak up an MFE's surplus and give it back when it runs low
 fn electrolyze(world: World, pos: BlockPos, state: &mut State)
 {
     state.m_ticker += 1;
@@ -146,7 +144,7 @@ fn electrolyze(world: World, pos: BlockPos, state: &mut State)
     let fill: f64 = f64::from(bankEnergy(world, &bank)) / f64::from(bank.m_capacity);
     let mut working: bool = false;
 
-    // splitting takes the job the water cell in the input slot matches, its energy in a total cost
+    // split energy is a total cost
     let split: Option<(ItemStack, i64)> = input.clone().and_then(|cell| cellJob(cell, |job| job.energy_in.as_ref()));
     if fill >= electrolyzer::DRAIN_ABOVE
         && let Some((made, cost)) = split.filter(|(made, _)| stacks::fits(&output, made))
@@ -163,7 +161,7 @@ fn electrolyze(world: World, pos: BlockPos, state: &mut State)
         working = true;
     }
 
-    // joining takes the job the electrolyzed cell in the output slot matches, its energy given back in total
+    // joined energy is a total gain
     let input: Option<ItemStack> = world.tileSlot(pos, electrolyzer::IN);
     let output: Option<ItemStack> = world.tileSlot(pos, electrolyzer::OUT);
     let join: Option<(ItemStack, i64)> = output.clone().and_then(|cell| cellJob(cell, |job| job.energy_out.as_ref()));
@@ -201,7 +199,6 @@ mod induction
     pub const HUM_EVERY: i32 = 64;
     pub const FUEL: i32 = 1;
     pub const SLOTS: i32 = 5;
-    // two lines: input 0 to output 2 and input 3 to output 4
     pub const LINES: [(i32, i32); 2] = [(0, 2), (3, 4)];
 }
 
@@ -231,7 +228,7 @@ fn smeltLine(world: World, pos: BlockPos, line: (i32, i32))
     }
 }
 
-// the GretoxTweaks change in this build: finished items move into a chest next to the furnace
+// from the GretoxTweaks change in this build
 fn deposit(world: World, pos: BlockPos)
 {
     for dx in -1..=1
@@ -263,7 +260,6 @@ fn deposit(world: World, pos: BlockPos)
     }
 }
 
-// TileEntityInduction.updateEntity
 fn induce(world: World, pos: BlockPos, state: &mut State)
 {
     let ready: bool = induction::LINES.iter().any(|line| lineReady(world, pos, *line));
@@ -340,7 +336,6 @@ mod matter
     pub const OUTPUT: i32 = 1;
 }
 
-// TileEntityMatter.updateEntity: scrap feeds the amplifier, a million EU makes one UU-Matter
 fn fabricate(world: World, pos: BlockPos, state: &mut State)
 {
     state.m_ticker += 1;
@@ -349,7 +344,7 @@ fn fabricate(world: World, pos: BlockPos, state: &mut State)
         world.playSound(dir::center(pos), &sound("machineMatterLoop"), 1.0, 1.0);
     }
 
-    // the amplifier value of a stack is the fabricator's fuel entry, so other mods can feed it
+    // amplifier value is the fabricator's fuel entry
     if state.m_heat < matter::SCRAP_BELOW
         && let Some(scrap) = world.tileSlot(pos, matter::AMPLIFIER)
     {
@@ -385,7 +380,6 @@ mod magnet
     pub const TOP: i32 = 128;
 }
 
-// TileEntityMagnetizer.updateEntity: charges the iron fence poles above and below it
 fn magnetize(world: World, pos: BlockPos, state: &mut State)
 {
     let ticker: i32 = state.m_ticker;
@@ -440,7 +434,6 @@ mod tesla
     pub const SPARK_HEIGHT: f64 = 2.0;
 }
 
-// TileEntityTesla.updateEntity: while powered by redstone it shocks everything living within four blocks
 fn zap(world: World, pos: BlockPos, state: &mut State)
 {
     if state.m_energy < tesla::COST || !world.isPowered(pos)
@@ -489,7 +482,6 @@ enum Kind
     Tesla,
 }
 
-// each machine's energy rules, IEnergySink with its capacity and rating; the electrolyzer takes none from cables
 struct Special
 {
     m_name: &'static str,
@@ -514,7 +506,6 @@ static SPECIALS: [Special; 5] = [
 
 impl Special
 {
-    // TileEntityElecMachine.demandsEnergy leaves room for a packet, the magnetizer and tesla fill to the brim
     fn room(&self) -> i32
     {
         match self.m_kind
@@ -563,7 +554,6 @@ impl EnergyTile for Special
 
     fn sink(&self) -> bool { self.m_kind != Kind::Electrolyzer }
 
-    // TileEntityElectrolyzer is no energy tile at all, cables pass it by
     fn joins(&self, _world: World, _pos: BlockPos, _from: BlockPos) -> bool { self.m_kind != Kind::Electrolyzer }
 
     fn demands(&self, world: World, pos: BlockPos) -> bool { world.tileData::<State>(pos).m_energy < self.room() }
@@ -645,10 +635,8 @@ impl TileBehavior for SpecialTile
     }
 }
 
-// a container slot: its index, where it sits and whether it only gives items out
 type SlotAt = (i32, [i32; 2], bool);
 
-// GuiElectrolyzer, GuiInduction and GuiMatter
 struct SpecialScreen
 {
     m_special: &'static Special,
@@ -744,7 +732,6 @@ impl Screen for SpecialScreen
 
 fn registerScreen(ctx: &mut RegisterCtx, special: &'static Special) -> Result<()>
 {
-    // ContainerElectrolyzer, ContainerInduction and ContainerMatter slot positions, outputs marked
     const ELECTROLYZER: [SlotAt; 2] = [(electrolyzer::IN, [56, 35], false), (electrolyzer::OUT, [116, 35], false)];
     const INDUCTION: [SlotAt; 5] = [
         (0, [47, 17], false),
@@ -778,7 +765,6 @@ fn registerScreen(ctx: &mut RegisterCtx, special: &'static Special) -> Result<()
     ctx.screens().register(special.m_name, builder, SpecialScreen { m_special: special, m_pos: None })
 }
 
-// what each special machine does as recipe viewers show it
 fn registerPages(ctx: &mut RegisterCtx, special: &Special) -> Result<()>
 {
     const AMPLIFY: i32 = matter::BONUS + 1;
@@ -795,7 +781,6 @@ fn registerPages(ctx: &mut RegisterCtx, special: &Special) -> Result<()>
     {
         Kind::Electrolyzer =>
         {
-            // the electrolyzer works one cell at a time as its bank allows, so its jobs carry no fixed duration
             ctx.machines()
                 .job(name, 0)
                 .input("ic2:water_cell", 1)

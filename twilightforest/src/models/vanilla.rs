@@ -2,14 +2,11 @@ use super::{DEGREES_PER_RADIAN, HALF_PI, Program, WALK_RATE, cuboid, part, spide
 use b173_api::{EntityModelSpec, ModelBox, Pose, PoseInput, math};
 use std::f32::consts::{FRAC_PI_4, FRAC_PI_8, PI};
 
-// setRotationAngles of the vanilla spider and wolf models and of ModelTFGhast, for the mobs drawn with them
-
 fn head(input: &PoseInput) -> [f32; 3]
 {
     [input.head_pitch / DEGREES_PER_RADIAN, input.head_yaw / DEGREES_PER_RADIAN, 0.0]
 }
 
-// ModelSpider, legs splayed by pairs and scuttling in four phases
 pub(crate) fn spiderPose(input: &PoseInput) -> Pose
 {
     const LEG_SPLAY: f32 = 0.74;
@@ -67,7 +64,6 @@ pub(crate) fn spiderPose(input: &PoseInput) -> Pose
     Pose { pre: Vec::new(), model: body.take() }
 }
 
-// ModelWolf standing, an angry wolf holds its tail up
 pub(crate) fn wolfPose(input: &PoseInput) -> Pose
 {
     const ANGRY_TAIL: f32 = 1.5393804;
@@ -96,8 +92,7 @@ pub(crate) fn wolfPose(input: &PoseInput) -> Pose
     Pose { pre: Vec::new(), model: body.take() }
 }
 
-// ModelTFGhast.makeTentacle builds nine tentacles in a loop the converter does not follow, offsets and lengths as
-// the Random(1660) it seeds draws them
+// offsets and lengths drawn from new Random 1660
 const TENTACLES: [([f32; 2], i32); 9] = [
     ([-3.75, -5.0], 8),
     ([1.25, -5.0], 13),
@@ -109,7 +104,7 @@ const TENTACLES: [([f32; 2], i32); 9] = [
     ([1.25, 5.0], 9),
     ([6.25, 5.0], 12),
 ];
-// 23 plus the model's yOffset of -16, below the body's pivot
+// 23 plus the model's yOffset of -16
 const TENTACLE_DROP: f32 = 7.0;
 
 pub(crate) fn ghastModel() -> EntityModelSpec
@@ -134,7 +129,6 @@ pub(crate) fn ghastModel() -> EntityModelSpec
     model
 }
 
-// ModelTFGhast.setRotationAngles, the tentacles wave out of step
 pub(crate) fn ghastPose(input: &PoseInput) -> Pose
 {
     const WAVE: f32 = 0.2;

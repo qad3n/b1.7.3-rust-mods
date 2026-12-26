@@ -8,7 +8,6 @@ pub(crate) fn new(world: &GenWorld, random: &Random, i: i32, x: i32, y: i32, z: 
     Rc::new(this)
 }
 
-// ComponentTFMazeRuins constructor
 pub(crate) fn init(this: &Piece, _world: &GenWorld, _random: &Random, i: i32, x: i32, y: i32, z: i32)
 {
     this.m_depth.set(i);
@@ -16,7 +15,6 @@ pub(crate) fn init(this: &Piece, _world: &GenWorld, _random: &Random, i: i32, x:
     this.m_box.set(boxFor(x, y, z, 0, 0, 0, 0, 0, 0, 0));
 }
 
-// ComponentTFMazeRuins.func_74861_a
 pub(crate) fn build(this: &Piece, _structurecomponent: &Piece, list: &mut Pieces, random: &Random)
 {
     let maze: Rc<Piece> =
@@ -45,5 +43,4 @@ pub(crate) fn build(this: &Piece, _structurecomponent: &Piece, list: &mut Pieces
     mazeAbove.build(this, list, random);
 }
 
-// ComponentTFMazeRuins.func_74875_a
 pub(crate) fn add(_this: &Piece, _world: &GenWorld, _random: &Random, _sbb: StructureBox) -> bool { true }

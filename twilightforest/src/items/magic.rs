@@ -6,16 +6,12 @@ use b173_api::math::{cos, floor, sin};
 use b173_api::prelude::*;
 use std::rc::Rc;
 
-// the twilight tools that act on the world, ItemTFOreMagnet through ItemTFTowerKey
 mod reach
 {
-    // ItemTFCrumbleHorn and ItemTFPeacockFan act on a four block box three blocks ahead of the eyes
     pub const AHEAD: f64 = 3.0;
     pub const RADIUS: f64 = 2.0;
-    // ItemTFOreMagnet pulls along a line this long
     pub const MAGNET: f64 = 32.0;
     pub const VEIN: usize = 24;
-    // ItemTFLampOfCinders burns thorns this far around the player
     pub const LAMP: i32 = 4;
 }
 
@@ -29,17 +25,15 @@ mod wear
 
 mod odds
 {
-    // ItemTFCrumbleHorn crumbles one block in five, and harvests soft blocks one in twenty
     pub const CRUMBLE: i32 = 5;
     pub const HARVEST: i32 = 20;
-    // ItemTFPeacockFan picks a flower one time in three
     pub const PICK: i32 = 3;
 }
 
 fn eyeBox(info: &EntityInfo) -> ([i32; 3], [i32; 3])
 {
     let aim: [f64; 3] = look(info.yaw, info.pitch);
-    // a beta player's position is already at its eyes
+    // a beta player's position is at its eyes
     let center: [f64; 3] = [0, 1, 2].map(|axis| info.pos[axis] + aim[axis] * reach::AHEAD);
     (center.map(|axis| floor(axis - reach::RADIUS)), center.map(|axis| floor(axis + reach::RADIUS)))
 }
@@ -81,7 +75,6 @@ fn swap(world: World, pos: BlockPos, state: StateData)
     }
 }
 
-// ItemTFCrumbleHorn.crumbleBlock, a sound blast that wears stone down to rubble, beta repeats the use while held
 fn crumble(world: World, pos: BlockPos) -> i32
 {
     let here: i32 = world.block(pos);
@@ -129,20 +122,16 @@ fn crumble(world: World, pos: BlockPos) -> i32
     cost
 }
 
-// the held items used by holding the use key, ItemTFCrumbleHorn, ItemTFLampOfCinders, ItemTFOreMagnet and the rest
 pub(crate) mod held
 {
     pub(crate) const LONGEST: i32 = 72000;
-    // ItemTFPeacockFan stays raised for a second after each fan
     pub(crate) const FAN: i32 = 20;
-    // the horn crumbles every fifth tick once ten have passed, the lamp and magnet act on release past a short hold
     pub(crate) const HORN_EVERY: i32 = 5;
     pub(crate) const HORN_WARMUP: i32 = 10;
     pub(crate) const LAMP_HOLD: i32 = 12;
     pub(crate) const MAGNET_HOLD: i32 = 10;
 }
 
-// starts holding the item in use for ticks and keeps the stack in hand
 pub(crate) fn holdInUse(player: Player, ticks: i32) -> Use
 {
     if let Err(error) = player.setItemInUse(ticks)
@@ -153,7 +142,6 @@ pub(crate) fn holdInUse(player: Player, ticks: i32) -> Use
     Use::Done(player.held())
 }
 
-// EntityPlayer.stopUsingItem, as when a charged out item lets go by itself
 pub(crate) fn letGo(player: Player)
 {
     if let Err(error) = player.stopUsingItem()
@@ -187,7 +175,6 @@ impl ItemBehavior for CrumbleHorn
 
     fn useAction(&self, _stack: ItemStack) -> UseAction { UseAction::Bow }
 
-    // ItemTFCrumbleHorn.onUsingTick, a blast of crumbling every fifth tick of the hold
     fn onUsingTick(&self, world: World, player: Player, _stack: ItemStack, left: i32)
     {
         if left <= held::HORN_WARMUP || left % held::HORN_EVERY != 0 || !world.isAuthority()
@@ -212,12 +199,10 @@ impl ItemBehavior for CrumbleHorn
     }
 }
 
-// the time the jump boost a fan gust in the air gives runs out, the source's Potion.jump
 static GUSTED: EntityState<i64> = EntityState::new("gusted");
 
 const GUST_TICKS: i64 = 45;
 
-// ItemTFPeacockFan, a gust that blows flowers and loose things away or lifts the player in the air
 struct PeacockFan;
 
 impl PeacockFan
@@ -329,7 +314,6 @@ fn thorny(world: World, pos: BlockPos) -> bool
     world.is(pos, block::BROWN_THORNS) || world.is(pos, block::GREEN_THORNS)
 }
 
-// ItemTFLampOfCinders.burnBlock, thorns of either kind burn to ash and keep their axis
 fn burn(world: World, pos: BlockPos) -> bool
 {
     if !thorny(world, pos)
@@ -349,7 +333,6 @@ fn burn(world: World, pos: BlockPos) -> bool
 
 const LAMP_SOUND: &str = "mob.ghast.fireball";
 
-// ItemTFLampOfCinders, held to charge and let go to burn every thorn around
 struct LampOfCinders;
 
 #[item_behavior]
@@ -369,7 +352,6 @@ impl ItemBehavior for LampOfCinders
 
     fn useAction(&self, _stack: ItemStack) -> UseAction { UseAction::Bow }
 
-    // ItemTFLampOfCinders.onPlayerStoppedUsing, a hold past twelve ticks burns
     fn onStoppedUsing(&self, world: World, player: Player, stack: ItemStack, left: i32) -> Use
     {
         let charged: bool =
@@ -437,13 +419,12 @@ impl ItemBehavior for LampOfCinders
     }
 }
 
-// ItemTFMagicBeans, a winding beanstalk from uberous soil up to the cloud islands
 struct MagicBeans;
 
 mod stalk
 {
     pub const CLIMB: i32 = 100;
-    // the troll cave clouds this port moves under the beta ceiling, the stalk reaches past them to the top
+    // cloud height lowered under the beta ceiling
     pub const CLOUDS: i32 = 120;
     pub const ABOVE_CLOUDS: i32 = 25;
     pub const THICKNESS: f32 = 2.5;
@@ -501,7 +482,6 @@ impl MagicBeans
         }
     }
 
-    // ItemTFMagicBeans.makeHugeStalk
     fn grow(world: World, x: i32, z: i32, low: i32, high: i32)
     {
         let offset: i32 = world.random(100);
@@ -576,7 +556,6 @@ impl ItemBehavior for MagicBeans
     }
 }
 
-// ItemTFTowerKey, turns a locked vanishing block and is used up
 struct TowerKey;
 
 #[item_behavior]
@@ -594,10 +573,8 @@ impl ItemBehavior for TowerKey
     }
 }
 
-// ItemTFOreMagnet.isOre, the ore dictionary's ores plus the liveroot
 fn ore(block: i32) -> bool { blockTagged(block, "c:ores") || blockIs(block, block::LIVEROOT) }
 
-// ItemTFOreMagnet.isReplaceable, the ground an ore vein may be pulled into
 fn ground(block: i32) -> bool
 {
     ["minecraft:dirt", "c:gravels", "minecraft:base_stone_overworld"].iter().any(|tag| blockTagged(block, tag))
@@ -624,7 +601,6 @@ fn magnet(world: World, from: [f64; 3], aim: [f64; 3]) -> i32
     pull(world, from.map(floor), to.map(floor))
 }
 
-// ItemTFOreMagnet.doMagnet, the first ore on the line comes to the first ground the line passed
 pub(crate) fn pull(world: World, from: [i32; 3], to: [i32; 3]) -> i32
 {
     let mut base: Option<BlockPos> = None;
@@ -694,7 +670,6 @@ mod magnet
     pub const BRIGHT: &str = "twilightforest:item/oremagnet2";
 }
 
-// ItemTFOreMagnet, pulls the nearest ore vein out of the rock toward the player, trying eight aims around the look
 struct OreMagnet;
 
 const AIMS: [[f32; 2]; 9] = [
@@ -718,7 +693,6 @@ impl ItemBehavior for OreMagnet
 
     fn useAction(&self, _stack: ItemStack) -> UseAction { UseAction::Bow }
 
-    // ItemTFOreMagnet.getIcon, it glows after ten ticks and flickers once a second has passed
     fn useIcon(&self, _stack: ItemStack, used: i32) -> Option<i32>
     {
         let glow: &str = match used
@@ -730,7 +704,6 @@ impl ItemBehavior for OreMagnet
         b173_api::world::itemSlot(glow)
     }
 
-    // ItemTFOreMagnet.onPlayerStoppedUsing, a hold past ten ticks pulls on release
     fn onStoppedUsing(&self, world: World, player: Player, _stack: ItemStack, left: i32) -> Use
     {
         let held: bool = held::LONGEST - left > held::MAGNET_HOLD;
@@ -763,14 +736,14 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         ItemSpecBuilder::new().name(label).texture(&texture(look)).maxStack(1).maxDamage(durability)
     };
 
-    // the 2.4.3 meter counts ores around the player and never shows the counts
+    // the 2.4.3 meter never shows its counts
     put(
         ctx,
         item::ORE_METER,
         ItemSpecBuilder::new().name("Ore Meter [WIP]").texture(&texture("oremeter")).maxStack(1),
     )?;
 
-    // no item spec names the glowing magnet icons, asking for their slots now gives them room on the item sheet
+    // reserves item sheet slots no spec names
     for glow in [magnet::GLOW, magnet::BRIGHT]
     {
         let _ = b173_api::world::itemSlot(glow);

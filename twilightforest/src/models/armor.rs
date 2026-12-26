@@ -1,7 +1,6 @@
 use super::{Program, biped, limbRotations};
 use b173_api::{EntityModelSpec, ModelBox, ModelPart, PoseInput};
 
-// RenderBiped's armor passes: two ModelBiped layers drawn over a mob with its own limb swing, whatever its model
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Piece
 {
@@ -11,7 +10,6 @@ pub(crate) enum Piece
     Boots,
 }
 
-// one worn piece and the sheet it draws from, as ItemArmor names armor/<sheet>_1 and _2
 pub(crate) struct Worn
 {
     pub m_piece: Piece,
@@ -24,11 +22,10 @@ struct Layer
     m_headwear: f32,
 }
 
-// RenderBiped's field_82423_g and field_82425_h, ModelBiped(1.0) and ModelBiped(0.5)
+// from RenderBiped.field_82423_g and field_82425_h
 const LAYERS: [Layer; 2] = [Layer { m_inflate: 1.0, m_headwear: 1.5 }, Layer { m_inflate: 0.5, m_headwear: 1.0 }];
 const SHEET: [i32; 2] = [64, 32];
 
-// ModelBiped's boxes in part order: origin, size, uv, rest pivot and mirror
 struct Bone
 {
     m_origin: [f32; 3],
@@ -62,7 +59,6 @@ const BONES: [Bone; 7] = [
     Bone { m_origin: [-2.0, 0.0, -2.0], m_size: [4, 12, 4], m_uv: [0, 16], m_pivot: [1.9, 12.0, 0.0], m_mirror: true },
 ];
 
-// both armor layers as parts to append after a mob's own, seven per layer
 pub(crate) fn model() -> EntityModelSpec
 {
     let mut parts: Vec<ModelPart> = Vec::new();
@@ -96,7 +92,6 @@ pub(crate) fn model() -> EntityModelSpec
     EntityModelSpec { texture_size: SHEET, parts, ..EntityModelSpec::default() }
 }
 
-// RenderBiped.shouldRenderPass, which layer a piece draws from and which parts it shows
 fn shown(piece: Piece) -> (usize, &'static [u16])
 {
     match piece
@@ -108,7 +103,6 @@ fn shown(piece: Piece) -> (usize, &'static [u16])
     }
 }
 
-// the worn pieces over a mob whose armor parts start at base, swinging with its own walk
 pub(crate) fn draw(program: &mut Program, base: u16, worn: &[Worn], input: &PoseInput)
 {
     let turns: [(u16, [f32; 3]); 7] = limbRotations(input, false);

@@ -52,7 +52,7 @@ fn localFlight()
         return;
     };
 
-    // flight left on from single player stays off on a remote server
+    // single player flight must not leak to servers
     if !entity.world.isAuthority()
     {
         return;

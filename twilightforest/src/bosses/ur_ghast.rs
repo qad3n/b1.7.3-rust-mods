@@ -11,8 +11,6 @@ use b173_api::math::{blockOf, distance, flatLength, floor, length, sub};
 use b173_api::prelude::*;
 use std::rc::Rc;
 
-// EntityTFUrGhast, the dark tower's boss: it circles the tower's ghast traps, spits triple fireballs, and every 48
-// damage throws a crying tantrum that calls mini ghasts from the traps and hurts whoever stands under the open sky
 pub(crate) const NAME: &str = "ur_ghast";
 const LABEL: &str = "Ur-Ghast";
 
@@ -57,7 +55,6 @@ mod boss
     pub const CRY_MIN: i32 = 20;
     pub const CRY_SPREAD: i32 = 30;
     pub const PATH_REACH: i32 = 20;
-    // the renderer draws the tower boss model 24 times over, swelling over the 20 ticks before a shot
     pub const SCALE: f32 = 24.0;
     pub const SWELL_TICKS: f32 = 20.0;
     pub const SWELL_POWER: i32 = 5;
@@ -67,7 +64,6 @@ mod boss
     pub const FLOCK_REACH: f64 = 16.0;
 }
 
-// ModelTFTowerBoss.makeTentacle: where each tentacle hangs from the body and how far it leans out
 const TENTACLE_ROOTS: [([f32; 3], f32); TENTACLES] = [
     ([4.5, 7.0, 4.5], 0.0),
     ([-4.5, 7.0, 4.5], 0.0),
@@ -80,7 +76,6 @@ const TENTACLE_ROOTS: [([f32; 3], f32); TENTACLES] = [
     ([7.5, -1.5, 3.5], -std::f32::consts::FRAC_PI_3),
 ];
 
-// ModelTFTowerBoss, a ghast body with nine three jointed tentacles
 pub(crate) fn model() -> EntityModelSpec
 {
     let mut parts: Vec<ModelPart> = vec![part(
@@ -134,7 +129,6 @@ pub(crate) fn model() -> EntityModelSpec
 
 fn tentaclePart(number: usize) -> u16 { (1 + number * (JOINTS + 1)) as u16 }
 
-// ModelTFTowerBoss.setRotationAngles and render for a model whose parts start at first, the tentacles wave with age
 pub(crate) fn drawBody(body: &mut Program, first: u16, age: f32, look: [f32; 2])
 {
     body.part(first, [look[0], look[1], 0.0], [0.0, 8.0, 0.0]);
@@ -177,7 +171,6 @@ struct Brain
     m_started: bool,
 }
 
-// what the clients draw: the eyes, the swelling before a shot and the tantrum's tears
 #[derive(Serialize, Deserialize, Default, Clone, Copy, PartialEq)]
 struct Shown
 {
@@ -194,7 +187,6 @@ fn trapAt(world: World, pos: BlockPos) -> bool
     blockIs(block, names::block::GHAST_TRAP) || blockIs(block, "ghast_trap_active")
 }
 
-// EntityTFUrGhast.scanForTraps
 fn scan(world: World, center: [i32; 3], traps: &mut Vec<[i32; 3]>)
 {
     for dx in -boss::SCAN_XZ..=boss::SCAN_XZ
@@ -221,7 +213,6 @@ fn average(points: &[[i32; 3]]) -> [i32; 3]
     sum.map(|axis| axis / count)
 }
 
-// EntityTFUrGhast.scanForTrapsTwice, around itself and then around the traps it found
 fn scanTwice(world: World, info: &EntityInfo, brain: &mut Brain)
 {
     let at: [i32; 3] = info.pos.map(floor);
@@ -234,7 +225,6 @@ fn scanTwice(world: World, info: &EntityInfo, brain: &mut Brain)
     }
 }
 
-// EntityTFUrGhast.makeTravelPath, the traps in a random order
 fn makePath(world: World, info: &EntityInfo, brain: &mut Brain)
 {
     let at: [i32; 3] = info.pos.map(floor);
@@ -275,7 +265,6 @@ fn miniGhastsNear(world: World, at: [f64; 3], reach: f64) -> Vec<EntityInfo>
         .collect()
 }
 
-// EntityTFUrGhast.spawnMinionGhastsAt, lightning over a trap and a flock of mini ghasts around it
 fn minionsAt(world: World, trap: [i32; 3])
 {
     let [x, y, z] = trap.map(f64::from);
@@ -308,7 +297,6 @@ fn minionsAt(world: World, trap: [i32; 3])
     }
 }
 
-// EntityTFUrGhast.spawnGhastsAtTraps, two random traps
 fn minions(world: World, brain: &Brain)
 {
     let mut traps: Vec<[i32; 3]> = brain.m_traps.clone();
@@ -319,7 +307,6 @@ fn minions(world: World, brain: &Brain)
     }
 }
 
-// EntityTFUrGhast.changeCourse, the next trap on the path, hovering 20 over it
 fn changeCourse(world: World, info: &EntityInfo, brain: &mut Brain)
 {
     if brain.m_path.is_empty()
@@ -352,7 +339,6 @@ fn changeCourse(world: World, info: &EntityInfo, brain: &mut Brain)
     brain.m_pathIndex += 1;
 }
 
-// EntityTFUrGhast.makeNewWaypoint, the wander spot closest to its course
 fn makeWaypoint(world: World, info: &EntityInfo, brain: &mut Brain)
 {
     let course: [f64; 3] = brain.m_course.unwrap_or(info.pos);
@@ -375,7 +361,6 @@ fn makeWaypoint(world: World, info: &EntityInfo, brain: &mut Brain)
     }
 }
 
-// EntityTowerGhast.shouldAttackPlayer, a player out under the sky that can see it
 fn exposed(world: World, entity: Entity, player: &EntityInfo) -> bool
 {
     let [x, y, z] = player.pos.map(floor);
@@ -390,7 +375,6 @@ fn exposed(world: World, entity: Entity, player: &EntityInfo) -> bool
     underSky && seen
 }
 
-// EntityTFUrGhast.spitFireball, three fireballs, two scattered
 fn spit(entity: Entity, info: &EntityInfo, target: &EntityInfo)
 {
     let world: World = entity.world;
@@ -424,7 +408,6 @@ fn spit(entity: Entity, info: &EntityInfo, target: &EntityInfo)
     }
 }
 
-// EntityTFUrGhast.doTantrumDamageEffects, rain of tears on everyone under it
 fn tantrumRain(world: World, info: &EntityInfo, entity: Entity)
 {
     let width: f64 = entity.field(EntityField::Width);
@@ -455,7 +438,6 @@ fn tantrumRain(world: World, info: &EntityInfo, entity: Entity)
     }
 }
 
-// EntityTFUrGhast.updateEntityActionState
 fn think(entity: Entity, info: &EntityInfo, brain: &mut Brain)
 {
     let world: World = entity.world;
@@ -545,7 +527,6 @@ fn think(entity: Entity, info: &EntityInfo, brain: &mut Brain)
 
     brain.m_target = target.as_ref().map(|target| target.id);
 
-    // EntityTFUrGhast.checkAndChangeCourse and the waypoint flight
     if brain.m_course.is_none_or(|course| distance(course, info.pos).powi(2) < boss::COURSE_NEAR)
     {
         changeCourse(world, info, brain);
@@ -624,7 +605,6 @@ fn think(entity: Entity, info: &EntityInfo, brain: &mut Brain)
     }
 }
 
-// EntityTFUrGhast.switchPhase, a tantrum calls ghasts down from the traps and storms over the overworld
 fn switchPhase(world: World, brain: &mut Brain)
 {
     brain.m_tantrum = !brain.m_tantrum;
@@ -637,7 +617,6 @@ fn switchPhase(world: World, brain: &mut Brain)
     brain.m_untilPhase = boss::PHASE_DAMAGE;
 }
 
-// EntityTFUrGhast.startTantrum
 fn storm()
 {
     let ticks: i32 = 6000;
@@ -689,11 +668,9 @@ impl EntityBehavior for UrGhast
         sync(entity, Synced { m_bar: bar(entity, LABEL, info), m_shown: shown });
     }
 
-    // the tears a tantrum sheds
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
-        // the tantrum drips are each client's own
         if !isClient() || !shown::<Shown>(entity).m_tantrum
         {
             return;
@@ -709,7 +686,6 @@ impl EntityBehavior for UrGhast
         crate::particles::spawn(world, "drip_water", at, [0.0; 3]);
     }
 
-    // EntityTFUrGhast.attackEntityFrom, tantrums soften blows and every 48 damage flips the phase
     fn onHurt(&self, entity: Entity, _source: Option<i32>, amount: i32) -> Option<i32>
     {
         if crate::combat::hurtBy(crate::combat::kind::IN_WALL)
@@ -743,7 +719,6 @@ impl EntityBehavior for UrGhast
         Some(dealt)
     }
 
-    // EntityTFUrGhast.onDeathUpdate and onDeath, the boss treasure over the middle of the traps
     fn onDeath(&self, entity: Entity, source: Option<i32>)
     {
         let world: World = entity.world;
@@ -789,7 +764,6 @@ impl EntityBehavior for UrGhast
         super::conquer(world, info.pos);
     }
 
-    // RenderTFUrGhast and ModelTFTowerBoss.setRotationAngles: eyes by attack status, swelling before a shot
     fn pose(&self, input: &PoseInput) -> Pose
     {
         let shown: Shown = parseShown(&input.synced);

@@ -24,7 +24,6 @@ mod gui
 {
     pub const WIDTH: i32 = 176;
     pub const HEIGHT: i32 = 166;
-    // the source placed buttons from the screen center, this is the center inside the gui
     pub const CENTER: [i32; 2] = [WIDTH / 2, HEIGHT / 2];
     pub const TEXT: u32 = 0x404040;
     pub const BORDER: u32 = 0xFF000000;
@@ -34,7 +33,6 @@ mod gui
     pub const BUTTON_HEIGHT: i32 = 20;
 }
 
-// drawStringBorder margins around a label, the box reaches further below the text than above
 mod frame
 {
     pub const EDGE: i32 = 3;
@@ -52,14 +50,12 @@ mod sniffer
     pub const GRID_AT: [i32; 2] = [3, 20];
     pub const COLUMNS: usize = 125;
     pub const ROWS: usize = 80;
-    // a 1 pixel cell and a 1 pixel gap
     pub const PITCH: usize = 2;
     pub const SHEET: usize = 256;
     pub const ON: u32 = 0xFF00FF00;
     pub const OFF: u32 = 0xFFFF0000;
 }
 
-// GuiButton sheet rows and label colors the source's GuiButtonBoolean drew from guiOn and guiOff
 mod skin
 {
     pub const FIRST_ROW: i32 = 46;
@@ -106,7 +102,6 @@ pub(crate) const CLOCK_STEPS: [StepButton; 6] = [
     step(13, -81, 45, 24, "-m", -60000),
 ];
 
-// GuiRedstoneWirelessPowerDirector, one column per side with its label and source side index
 struct RouteButton
 {
     m_x: i32,
@@ -164,7 +159,6 @@ fn sendServer<T: Serialize>(channel: &str, message: &T)
     }
 }
 
-// drawStringBorder then the label, a white box with a black edge around dark text centered on the gui
 fn boxed(draw: &mut Draw, text: &str, y: i32)
 {
     let half: i32 = textWidth(text) / 2;
@@ -201,7 +195,6 @@ fn inside(mouse: [i32; 2], rect: [i32; 4]) -> bool
     mouse[0] >= x && mouse[1] >= y && mouse[0] < x + w && mouse[1] < y + h
 }
 
-// GuiButtonBoolean and GuiButtonPowerDirection, a vanilla button drawn from the on or off sheet
 fn skinned(draw: &mut Draw, mouse: [i32; 2], rect: [i32; 4], label: &str, on: bool)
 {
     let [x, y, w, h] = rect;
@@ -229,7 +222,6 @@ fn skinned(draw: &mut Draw, mouse: [i32; 2], rect: [i32; 4], label: &str, on: bo
     draw.centered(x + w / 2, y + (h - skin::LABEL_Y) / 2, label, color);
 }
 
-// vanilla GuiScreen plays this when a button takes a click
 fn click()
 {
     if let Some((player, world)) = local()
@@ -239,7 +231,6 @@ fn click()
     }
 }
 
-// GuiRedstoneWirelessR, T and Clocker
 struct FrequencyScreen
 {
     m_kind: Kind,
@@ -311,7 +302,6 @@ impl Screen for FrequencyScreen
     }
 }
 
-// the stack can leave the hand while the screen is open so an empty hand reads as frequency 0
 fn heldFreq() -> i32
 {
     let Some(player) = localPlayer().filter(|player| player.held().is_some())
@@ -323,7 +313,6 @@ fn heldFreq() -> i32
     stackComponent::<i32>(StackRef::Held { player: player.id }, items::FREQ)
 }
 
-// GuiRedstoneWirelessRemote and GuiRedstoneWirelessTriangulator, the frequency of the held stack
 struct ItemScreen
 {
     m_remote: bool,
@@ -388,7 +377,6 @@ impl Screen for ItemScreen
         click();
         sendServer(net::PULSE, &net::Pulse { m_pos: pos });
 
-        // the source closed the gui as the pulse started
         if let Some(player) = localPlayer()
         {
             player.closeScreen();
@@ -396,7 +384,6 @@ impl Screen for ItemScreen
     }
 }
 
-// GuiRedstoneWirelessPowerDirector
 struct ConfiguratorScreen
 {
     m_pos: Option<BlockPos>,
@@ -456,7 +443,6 @@ impl Screen for ConfiguratorScreen
     }
 }
 
-// GuiRedstoneWirelessSniffer, every frequency as a green or red cell, drawn from one texture painted on change
 struct SnifferScreen;
 
 pub(crate) fn sniffed(freqs: Vec<u16>)
@@ -508,7 +494,6 @@ impl Screen for SnifferScreen
         draw.text(sniffer::WIDTH / 2 - textWidth(&title) / 2, gui::TITLE_Y, &title, gui::TEXT);
     }
 
-    // the source redrew from the live ether every frame, the server answers once per tick
     fn tick(&mut self) { sendServer(net::SNIFF, &()); }
 }
 

@@ -12,7 +12,6 @@ pub(crate) const SLIDER: &str = "slider";
 pub(crate) const VALKYRIE_QUEEN: &str = "valkyrie_queen";
 pub(crate) const SUN_SPIRIT: &str = "sun_spirit";
 
-// where a boss was placed by its dungeon: the corner its arena counts from, the way it faces and the door it shut
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 pub(crate) struct Home
 {
@@ -21,7 +20,6 @@ pub(crate) struct Home
     pub m_door: Option<[[i32; 3]; 2]>,
 }
 
-// what the boss bar shows: AetherNameGen name and health
 #[derive(Serialize, Deserialize, Default, Clone, PartialEq)]
 pub(crate) struct BossBar
 {
@@ -30,12 +28,10 @@ pub(crate) struct BossBar
     pub m_maxHealth: i32,
 }
 
-// the player a boss fights, mirrored for the bar, the Java target is not saved so a reload drops it
 static FOCUS: Attachment<i32> = Attachment::new("boss_focus").synced();
 
 mod bar
 {
-    // AetherOverlay.renderBossHP
     pub const SHEET: &str = "aether:gui/boss_bar";
     pub const WIDTH: i32 = 256;
     pub const HEIGHT: i32 = 16;
@@ -46,7 +42,6 @@ mod bar
     pub const MIDDLES: i32 = 2;
 }
 
-// the dungeons place their boss once the chunk holding it populates, setDungeon in each Java boss
 pub(crate) fn spawn(world: World, kind: &str, pos: [f64; 3], dungeon: [i32; 3], direction: i32)
 {
     match world.spawnEntity(&format!("aether:{kind}"), pos)
@@ -62,7 +57,6 @@ pub(crate) fn spawn(world: World, kind: &str, pos: [f64; 3], dungeon: [i32; 3], 
 
 fn pick<'a>(world: World, words: &[&'a str]) -> &'a str { words[world.random(words.len() as i32) as usize] }
 
-// AetherNameGen.gen
 pub(crate) fn bossName(world: World, title: &str) -> String
 {
     let mut name: String = pick(world, &names::FIRST).to_owned();
@@ -76,7 +70,6 @@ pub(crate) fn bossName(world: World, title: &str) -> String
     format!("{name}, {}", translate(&format!("aether.title.{title}")))
 }
 
-// AetherNameGen.valkGen
 pub(crate) fn valkyrieName(world: World) -> String
 {
     [&names::VALKYRIE_PREFIX[..], &names::VALKYRIE_MIDDLE[..], &names::VALKYRIE_SUFFIX[..]]
@@ -85,10 +78,8 @@ pub(crate) fn valkyrieName(world: World) -> String
         .collect()
 }
 
-// a boss's chat line to one player, at most one every three seconds
 pub(crate) fn say(player: Player, key: &str) { player.chat(&translate(&format!("aether.{key}"))); }
 
-// BlockDungeonBase.getUnlockedBlock spread through every touching locked block of the dungeon's own kind
 pub(crate) fn unlock(world: World, from: [i32; 3], locked: &[&str])
 {
     let mut pending: Vec<[i32; 3]> = vec![from];
@@ -107,10 +98,10 @@ pub(crate) fn unlock(world: World, from: [i32; 3], locked: &[&str])
     }
 }
 
-// a locked dungeon stone and the plain stone a beaten boss leaves in its place
+// locked stone and its unlocked stone
 pub(crate) type Swap = (&'static str, &'static str);
 
-// every locked stone in the box from low up to high turns plain
+// box corners are inclusive
 pub(crate) fn freeBox(world: World, low: [i32; 3], high: [i32; 3], swaps: &[Swap])
 {
     for x in low[0]..high[0]
@@ -129,11 +120,10 @@ pub(crate) fn freeBox(world: World, low: [i32; 3], high: [i32; 3], swaps: &[Swap
     }
 }
 
-// beta trapdoors have no named states so their hinge side is the metadata the loader reports as meta
+// beta trapdoor hinge side as raw metadata
 pub(crate) const TRAPDOOR_LOW_X: Pick = Pick::with("minecraft:trapdoor", &[("meta", "3")]);
 pub(crate) const TRAPDOOR_HIGH_X: Pick = Pick::with("minecraft:trapdoor", &[("meta", "2")]);
 
-// the trapdoors a beaten boss lays over its treasure, one above the floor at each offset
 pub(crate) fn trapdoors(world: World, floor: [i32; 3], rows: &[([i32; 2], Pick)])
 {
     let [x, y, z] = floor;
@@ -143,7 +133,6 @@ pub(crate) fn trapdoors(world: World, floor: [i32; 3], rows: &[([i32; 2], Pick)]
     }
 }
 
-// a fresh 0.9 to 1.1 pitch the bosses play their sounds at, 1 / (nextFloat * 0.2 + 0.9)
 pub(crate) fn pitch(world: World) -> f32 { 1.0 / (fraction(world) as f32 * 0.2 + 0.9) }
 
 fn barOf(kind: &str, boss: Entity) -> Option<BossBar>
@@ -157,7 +146,6 @@ fn barOf(kind: &str, boss: Entity) -> Option<BossBar>
     }
 }
 
-// AetherOverlay.renderBossHP: the name over a bar of the boss the local player is fighting
 fn drawBar(draw: &mut Draw, width: i32)
 {
     let Some(local) = localPlayer().and_then(Player::info)

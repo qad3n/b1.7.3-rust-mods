@@ -4,7 +4,7 @@ use b173_api::prelude::*;
 use std::cell::{RefCell, RefMut};
 use std::collections::HashMap;
 
-// TFBiomeBase biomes in a fixed order, the order is the biome index the loader keeps per column
+// order is the biome index stored per column
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub(crate) enum Biome
 {
@@ -37,7 +37,6 @@ pub(crate) struct BiomeRow
     pub m_map: u32,
     pub m_temperature: f32,
     pub m_rainfall: f32,
-    // BiomeGenBase.Height root height and variation
     pub m_height: (f32, f32),
 }
 
@@ -71,7 +70,6 @@ const fn row(
     }
 }
 
-// TFBiomeBase registrations with each biome constructor's temperature and rainfall
 pub(crate) const BIOMES: [BiomeRow; 19] = [
     row(Biome::Lake, "twilight_lake", "Twilight Lake", 0x0000FF, (0.66, 1.0), height::DEEP_OCEANS),
     row(Biome::TwilightForest, "twilight_forest", "Twilight Forest", 0x005500, (0.5, 0.5), height::DEFAULT),
@@ -101,7 +99,7 @@ pub(crate) fn fromIndex(index: i32) -> Biome
     BIOMES.get(index.max(0) as usize).map_or(Biome::TwilightForest, |row| row.m_biome)
 }
 
-// per chunk biome columns, x fastest, as the loader and the terrain ask for them
+// x runs fastest
 pub(crate) type Columns = [u8; 256];
 
 const CACHE_LIMIT: usize = 1024;
@@ -137,7 +135,6 @@ fn withMaps<T>(seed: i64, run: impl FnOnce(&mut BiomeMaps, &mut HashMap<(i32, i3
     })
 }
 
-// TFWorldChunkManager.loadBlockGeneratorData through its biome cache, one biome per block
 pub(crate) fn chunk(seed: i64, chunkX: i32, chunkZ: i32) -> Columns
 {
     withMaps(seed, |maps, chunks|
@@ -170,7 +167,6 @@ pub(crate) fn at(seed: i64, x: i32, z: i32) -> Biome
     fromIndex(i32::from(columns[((z & 15) * 16 + (x & 15)) as usize]))
 }
 
-// TFWorldChunkManager.getBiomesForGeneration, one biome per four blocks for the terrain shape
 pub(crate) fn coarse(seed: i64, x: i32, z: i32, width: i32, depth: i32) -> Vec<Biome>
 {
     withMaps(seed, |maps, _| maps.m_coarse.ints(x, z, width, depth).into_iter().map(fromIndex).collect())
@@ -178,7 +174,6 @@ pub(crate) fn coarse(seed: i64, x: i32, z: i32, width: i32, depth: i32) -> Vec<B
 
 thread_local!
 {
-    // the colorizer colors of every biome, asked of the host once since a biome's climate never changes
     static CLIMATES: RefCell<HashMap<Biome, (u32, u32)>> = RefCell::new(HashMap::new());
 }
 
@@ -192,7 +187,7 @@ fn climateColors(row: &BiomeRow) -> (u32, u32)
     let temperature: f64 = f64::from(row.m_temperature.clamp(0.0, 1.0));
     let rainfall: f64 = f64::from(row.m_rainfall.clamp(0.0, 1.0));
     let colors: (u32, u32) = (grassColor(temperature, rainfall), foliageColor(temperature, rainfall));
-    // the server has no colormaps and answers white, ask again once a client has them
+    // the server answers white without colormaps
     if colors.0 != 0xFFFFFF
     {
         CLIMATES.with(|climates| climates.borrow_mut().insert(row.m_biome, colors));
@@ -201,7 +196,6 @@ fn climateColors(row: &BiomeRow) -> (u32, u32)
     colors
 }
 
-// a column's colorizer colour from its biome's climate, as beta colours vanilla grass and leaves
 fn columnColor(world: World, pos: BlockPos, grass: bool) -> u32
 {
     let (baseGrass, baseFoliage): (u32, u32) = climateColors(rowOf(at(world.seed(), pos.x, pos.z)));
@@ -233,10 +227,8 @@ pub(crate) fn grassAround(world: World, pos: BlockPos) -> u32
 
 pub(crate) fn biomeAt(world: World, pos: BlockPos) -> Biome { at(world.seed(), pos.x, pos.z) }
 
-// StructureTFMajorFeatureStart.moveToAvgGroundLevel, how far a tower rises with the terrain of its biome
 pub(crate) fn surfaceRise(seed: i64, x: i32, z: i32) -> i32
 {
-    // the dark forest canopy hides towers built at the plain height
     const DARK_FOREST_RISE: i32 = 4;
     const BLOCKS_PER_HEIGHT: f32 = 8.0;
 

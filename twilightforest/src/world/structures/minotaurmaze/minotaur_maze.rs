@@ -15,7 +15,6 @@ pub(crate) fn new(index: i32, x: i32, y: i32, z: i32, level: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFMinotaurMaze constructor
 pub(crate) fn init7(this: &Piece, index: i32, x: i32, y: i32, z: i32, entranceX: i32, entranceZ: i32, level: i32)
 {
     this.m_depth.set(index);
@@ -42,13 +41,11 @@ pub(crate) fn init7(this: &Piece, index: i32, x: i32, y: i32, z: i32, entranceX:
     this.m_maze.borrow().clone().generateRecursiveBacktracker(0, 0);
 }
 
-// ComponentTFMinotaurMaze constructor
 pub(crate) fn init(this: &Piece, index: i32, x: i32, y: i32, z: i32, level: i32)
 {
     init7(this, index, x, y, z, 11, 11, level);
 }
 
-// ComponentTFMinotaurMaze.addRoomsToMaze
 pub(crate) fn addRoomsToMaze(this: &Piece, entranceX: i32, entranceZ: i32, nrooms: i32)
 {
     this.m_rcoords.borrow_mut()[0] = entranceX;
@@ -76,7 +73,6 @@ pub(crate) fn addRoomsToMaze(this: &Piece, entranceX: i32, entranceZ: i32, nroom
     }
 }
 
-// ComponentTFMinotaurMaze.setFixedMazeSeed
 pub(crate) fn setFixedMazeSeed(this: &Piece)
 {
     this.m_maze.borrow().clone().setSeed(
@@ -85,7 +81,6 @@ pub(crate) fn setFixedMazeSeed(this: &Piece)
     );
 }
 
-// ComponentTFMinotaurMaze.makeRoom
 pub(crate) fn makeRoom(this: &Piece, random: &Random, i: i32, dx: i32, dz: i32) -> Rc<Piece>
 {
     let room: Option<Rc<Piece>>;
@@ -137,7 +132,6 @@ pub(crate) fn makeRoom(this: &Piece, random: &Random, i: i32, dx: i32, dz: i32) 
     Rc::clone(room.piece())
 }
 
-// ComponentTFMinotaurMaze.decorateDeadEndsCorridors
 pub(crate) fn decorateDeadEndsCorridors(this: &Piece, random: &Random, list: &mut Pieces)
 {
     for x in 0..this.m_maze.borrow().clone().m_width.get()
@@ -211,7 +205,6 @@ pub(crate) fn decorateDeadEndsCorridors(this: &Piece, random: &Random, list: &mu
     }
 }
 
-// ComponentTFMinotaurMaze.makeDeadEnd
 pub(crate) fn makeDeadEnd(this: &Piece, random: &Random, dx: i32, dz: i32, rotation: i32) -> Rc<Piece>
 {
     let worldX: i32 = (this.m_box.get().m_min[0] + (dx * 5)) + 1;
@@ -245,7 +238,6 @@ pub(crate) fn makeDeadEnd(this: &Piece, random: &Random, dx: i32, dz: i32, rotat
     Rc::clone(&var10000)
 }
 
-// ComponentTFMinotaurMaze.makeCorridor
 pub(crate) fn makeCorridor(this: &Piece, random: &Random, dx: i32, dz: i32, rotation: i32) -> Option<Rc<Piece>>
 {
     let worldX: i32 = (this.m_box.get().m_min[0] + (dx * 5)) + 1;
@@ -273,7 +265,6 @@ pub(crate) fn makeCorridor(this: &Piece, random: &Random, dx: i32, dz: i32, rota
     var10000
 }
 
-// ComponentTFMinotaurMaze.func_74861_a
 pub(crate) fn build(this: &Piece, _structurecomponent: &Piece, list: &mut Pieces, random: &Random)
 {
     if this.m_level.get() == 1
@@ -305,7 +296,6 @@ pub(crate) fn build(this: &Piece, _structurecomponent: &Piece, list: &mut Pieces
     minotaur_maze::decorateDeadEndsCorridors(this, random, list);
 }
 
-// ComponentTFMinotaurMaze.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     if this.m_level.get() == 2
@@ -376,16 +366,12 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: Structu
     true
 }
 
-// ComponentTFMinotaurMaze.getMazeSize
 pub(crate) fn getMazeSize(_this: &Piece) -> i32 { 22 }
 
-// ComponentTFMinotaurMaze.getRadius
 pub(crate) fn getRadius(this: &Piece) -> i32 { ((this.getMazeSize()) as f64 * 2.5) as i32 }
 
-// ComponentTFMinotaurMaze.getDiameter
 pub(crate) fn getDiameter(this: &Piece) -> i32 { this.getMazeSize() * 5 }
 
-// ComponentTFMinotaurMaze.isNearRoom
 pub(crate) fn nearRoom4(_this: &Piece, dx: i32, dz: i32, rcoords: &[i32], range: i32) -> bool
 {
     if (dx == 1) && (dz == 1)

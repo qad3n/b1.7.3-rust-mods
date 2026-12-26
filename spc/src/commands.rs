@@ -10,11 +10,9 @@ mod limits
     pub const GIVE: i32 = 64 * 36;
     pub const SUMMON: i32 = 32;
     pub const MAIN_INVENTORY: i32 = 36;
-    // chunks searched around the player, the loader answers up to 128
     pub const LOCATE: i32 = 64;
     pub const EFFECT_SECONDS: i32 = 30;
     pub const TICKS_PER_SECOND: i32 = 20;
-    // blocks searched around each player, past the farthest view distance so every loaded mob is found
     pub const BUTCHER: f64 = 256.0;
 }
 
@@ -80,7 +78,7 @@ fn help(_: &[String], _: Player) -> Result<String>
 fn give(args: &[String], player: Player) -> Result<String>
 {
     let name: &str = arg(args, 0).ok_or("usage: /give <item> [count] [damage]")?;
-    // a typed number is beta's item id, read back as the name it has in this session
+    // numbers are beta item ids
     let item: ItemRef = match name.parse::<i32>()
     {
         Ok(numeric) =>
@@ -248,7 +246,7 @@ fn locate(args: &[String], player: Player) -> Result<String>
     Ok(format!("{kind} at {} {}, {state}", found.x, found.z))
 }
 
-// mobs only live in chunks loaded around players so a box around each one covers the dimension
+// boxes around players cover all loaded mobs
 fn butcher(_: &[String], player: Player) -> Result<String>
 {
     const FLOOR: f64 = -64.0;
@@ -281,7 +279,7 @@ fn butcher(_: &[String], player: Player) -> Result<String>
     Ok(format!("killed {} hostile mobs", killed.len()))
 }
 
-// mod status effects, beta has none of its own; level 1 is the first level
+// level 1 is the first level
 fn effect(args: &[String], player: Player) -> Result<String>
 {
     let usage: &str = "usage: /effect <mod:effect> [level] [seconds] or /effect remove <mod:effect>";

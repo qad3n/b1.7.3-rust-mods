@@ -1,7 +1,6 @@
 use crate::names::{block, item};
 use b173_api::prelude::*;
 
-// EnumToolMaterial rows the Aether tools are built on
 #[derive(Clone, Copy)]
 struct Tier
 {
@@ -16,7 +15,6 @@ const STONE: Tier = Tier { m_level: 1, m_uses: 131, m_speed: 4.0, m_damage: 1 };
 const IRON: Tier = Tier { m_level: 2, m_uses: 250, m_speed: 6.0, m_damage: 2 };
 const EMERALD: Tier = Tier { m_level: 3, m_uses: 1561, m_speed: 8.0, m_damage: 3 };
 
-// ItemPickaxe, ItemAxe, ItemSpade and ItemSword base damage before the tier bonus
 fn baseDamage(class: ToolClass, tier: Tier) -> i32
 {
     match class
@@ -28,7 +26,6 @@ fn baseDamage(class: ToolClass, tier: Tier) -> i32
     }
 }
 
-// ItemArmor.damageReduceAmountArray and maxDamageArray, iron sheets shift the durability by 2, diamond by 3
 const PROTECTION: [i32; 4] = [3, 8, 6, 3];
 const DURABILITY: [i32; 4] = [11, 16, 15, 13];
 const IRON_ARMOR: i32 = 2;
@@ -43,7 +40,6 @@ const FOOT_ARMOR: &str = "minecraft:foot_armor";
 const SWORD_TAG: &str = "minecraft:swords";
 const DISC_TAG: &str = "c:music_discs";
 
-// one Aether armor set, tinted sets reuse the vanilla iron sheet
 struct ArmorSet
 {
     m_name: &'static str,
@@ -70,20 +66,18 @@ const TOOL_KINDS: [(ToolClass, &str, &str); 3] = [
 ];
 const SWORDS: [(&str, Tier); 4] = [("skyroot", WOOD), ("holystone", STONE), ("zanite", IRON), ("gravitite", EMERALD)];
 
-// name, texture under item/ and heal amount; heals are b1.7.3 half hearts from the Aether food constructors
 const FOODS: [(&str, &str, i32); 8] = [
     (item::BLUEBERRY, "food/blueberry", 2),
     ("enchanted_blueberry", "food/enchanted_blueberry", 8),
     (item::WHITE_APPLE, "food/white_apple", 0),
     ("blue_gummy_swet", "food/blue_gummy_swet", 20),
     ("golden_gummy_swet", "food/golden_gummy_swet", 20),
-    // ItemHealingStone heals nothing itself, its regeneration does
+    // heals through its regeneration
     (HEALING_STONE, "food/healing_stone", 0),
     ("candy_cane", "food/candycane", 2),
     ("gingerbread_man", "food/gingerbread_man", 2),
 ];
 
-// ItemsAether swords on vanilla tool materials, elemental blades and the pig slayer wear out at their own rate
 const GOLD: Tier = Tier { m_level: 0, m_uses: 32, m_speed: 12.0, m_damage: 0 };
 const WEAPONS: [(&str, &str, Tier, Option<i32>); 8] = [
     ("flaming_sword", "flaming_sword", EMERALD, Some(502)),
@@ -96,9 +90,6 @@ const WEAPONS: [(&str, &str, Tier, Option<i32>); 8] = [
     ("valkyrie_lance", "valkyrie_lance", EMERALD, None),
 ];
 
-// plain items whose behavior lives in their own systems: name, icon under item/, stack size and the item one
-// leaves behind in a crafting grid or machine, as ItemSkyrootBucket.setContainerItem
-// ItemAetherDisc rows: name, artist and the song title from item.tooltip
 const DISCS: [(&str, &str, &str); 4] = [
     ("aether_tune", "Noisestorm", "Aether Tune"),
     ("ascending_dawn", "Emile van Krieken", "Ascending Dawn"),
@@ -129,7 +120,6 @@ const SINGLES: [(&str, &str, i32, Option<&str>); 21] = [
     ("lightning_knife", "weapons/lightning_knife", 16, None),
     ("aether_portal_frame", "aether_portal_frame", 1, None),
 ];
-// ItemPhoenixBow and the staffs wear out
 const PHOENIX_BOW_USES: i32 = 384;
 const CLOUD_STAFF_USES: i32 = 60;
 const NATURE_STAFF_USES: i32 = 100;
@@ -144,18 +134,14 @@ const MATERIALS: [(&str, &str); 6] = [
 ];
 
 const VICTORY_MEDAL_STACK: i32 = 10;
-// ItemAmbrosiumShard.onItemRightClick heals this much
 const SHARD_HEAL: i32 = 1;
-// ItemSwettyBall.onItemUse: the dirt it is used on and the grass it leaves
 const SWET_GROWS: [(&str, &str); 2] =
     [(block::AETHER_DIRT, block::AETHER_GRASS), ("minecraft:dirt", "minecraft:grass")];
 
 fn texture(path: &str) -> String { format!("aether:item/{path}") }
 
-// ItemWhiteApple.onFoodEaten, its setCured
 const APPLE_CURE: i32 = 300;
 
-// ItemWhiteApple: eating it cures inebriation, the food itself is eaten as usual
 struct WhiteApple;
 
 #[item_behavior]
@@ -169,10 +155,8 @@ impl ItemBehavior for WhiteApple
 }
 
 const HEALING_STONE: &str = "healing_stone";
-// ItemHealingStone.onFoodEaten
 const HEALING_TICKS: i32 = 610;
 
-// ItemHealingStone: eating it gives half a minute of regeneration, the food itself is eaten as usual
 struct HealingStone;
 
 #[item_behavior]
@@ -195,13 +179,11 @@ fn oneLess(stack: ItemStack) -> Option<ItemStack>
     (remaining > 0).then_some(ItemStack { count: remaining, ..stack })
 }
 
-// ItemAmbrosiumShard: a shard enchants the aether grass it is used on, and eaten out of hand it heals half a heart
 struct AmbrosiumShard;
 
 #[item_behavior]
 impl ItemBehavior for AmbrosiumShard
 {
-    // any block takes the click, so a shard is only eaten when used on nothing
     fn onUseOnBlock(&self, world: World, _player: Player, stack: ItemStack, pos: BlockPos, _face: i32) -> Use
     {
         if !world.is(pos, block::AETHER_GRASS)
@@ -235,7 +217,6 @@ impl ItemBehavior for AmbrosiumShard
     }
 }
 
-// ItemSwettyBall: a swet ball grows grass over the dirt it is used on
 struct SwetBall;
 
 #[item_behavior]
@@ -276,7 +257,6 @@ fn registerArmor(ctx: &mut RegisterCtx) -> Result<()>
             };
             let mut spec: ItemSpecBuilder =
                 ItemSpecBuilder::new().texture(&texture(&format!("armor/{name}"))).armor(armor).tag(tag);
-            // ItemAetherArmor tints the grey icon with the same color as the worn sheet
             if let Some(color) = set.m_color
             {
                 spec = spec.color(color);
@@ -301,7 +281,7 @@ fn registerArmor(ctx: &mut RegisterCtx) -> Result<()>
     Ok(())
 }
 
-// the durability of one piece of an Aether armor set, index 0 boots up to 3 helmet
+// index 0 is boots and 3 is helmet
 pub(crate) fn armorUses(set: &str, index: usize) -> Option<i32>
 {
     let row: &ArmorSet = ARMOR.iter().find(|row| row.m_name == set)?;
@@ -309,7 +289,6 @@ pub(crate) fn armorUses(set: &str, index: usize) -> Option<i32>
     Some((DURABILITY[piece] * 3) << row.m_level)
 }
 
-// the uses of an Aether tool or sword by name
 pub(crate) fn toolUses(name: &str) -> Option<i32>
 {
     let (material, _) = name.split_once('_')?;

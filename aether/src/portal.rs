@@ -10,7 +10,6 @@ const BUCKET: &str = "minecraft:bucket";
 const LAVA_BUCKET: &str = "minecraft:lava_bucket";
 const AEROGEL: &str = "aerogel";
 const BED: &str = "minecraft:bed";
-// AetherEventHandler.checkBlockBannedEvent: what only smokes when used in the Aether
 const BANNED: [&str; 2] = ["minecraft:flint_and_steel", "minecraft:torch"];
 const BAN_PUFFS: i32 = 10;
 const COBBLESTONE: &str = "minecraft:cobblestone";
@@ -26,37 +25,31 @@ mod frame
 
 mod travel
 {
-    // PlayerAether portal counter limit before the player is sent
     pub const TICKS: i32 = 80;
     pub const SEARCH_RADIUS: i32 = 128;
-    // a fresh arrival waits above the world for one tick while the portal is built under it
     pub const HOLD_Y: f64 = 120.0;
     pub const FALLBACK_Y: i32 = 64;
     pub const OVERWORLD: i32 = 0;
 }
 
-// interior of a built portal, two wide and three tall, framed by glowstone
 mod build
 {
     pub const WIDTH: i32 = 2;
     pub const HEIGHT: i32 = 3;
 }
 
-// ItemAetherPortalFrame.createPortalFrame: glowstone four wide and five tall around a two by three portal
 mod kit
 {
     pub const WIDTH: i32 = 4;
     pub const ROWS: std::ops::Range<i32> = -1..4;
     pub const INNER_COLUMNS: std::ops::Range<i32> = 1..3;
     pub const INNER_ROWS: std::ops::Range<i32> = 0..3;
-    // the base row sits on the clicked block, or in its place when that block gives way
     pub const ON_TOP: i32 = 2;
     pub const IN_PLACE: i32 = 1;
     pub const QUARTERS: f64 = 4.0;
     pub const TURN: f64 = 360.0;
 }
 
-// Direction.offsetX and offsetZ for the BlockPortal axis tables, left then right
 const AXES: [[[i32; 2]; 2]; 2] = [[[1, 0], [-1, 0]], [[0, -1], [0, 1]]];
 
 fn isEmpty(world: World, pos: BlockPos) -> bool
@@ -71,7 +64,6 @@ fn step(pos: BlockPos, direction: [i32; 2], amount: i32) -> BlockPos
     pos.offset(direction[0] * amount, 0, direction[1] * amount)
 }
 
-// AetherPortalSize, a glowstone frame measured along one axis
 struct PortalSize
 {
     m_right: [i32; 2],
@@ -200,7 +192,6 @@ impl PortalSize
         remember(world.dimension, self.center());
     }
 
-    // where a player stands in the middle of the portal's bottom row
     fn center(&self) -> [f64; 3]
     {
         let half: f64 = (self.m_width - 1) as f64 / 2.0;
@@ -212,8 +203,7 @@ impl PortalSize
     }
 }
 
-// placed without neighbor updates so a half built portal never breaks itself, yet marked so clients and the
-// renderer see it, as the original's setBlock flag 2
+// no neighbor updates like setBlock flag 2
 fn placeQuiet(world: World, pos: BlockPos, pick: Pick)
 {
     if let Err(error) = handle(pick).place(world, pos, false)
@@ -225,7 +215,6 @@ fn placeQuiet(world: World, pos: BlockPos, pick: Pick)
     world.markBlockForRender(pos);
 }
 
-// BlockAetherPortal.trySpawnPortal
 pub(crate) fn trySpawn(world: World, pos: BlockPos) -> bool
 {
     for axis in 0..AXES.len()
@@ -261,7 +250,6 @@ fn remember(dimension: i32, center: [f64; 3])
     }
 }
 
-// the nearest portal this mod built or lit in the target dimension, TeleporterAether.placeInExistingPortal
 fn knownPortal(dimension: i32, x: i32, z: i32) -> Option<[f64; 3]>
 {
     let log: PortalLog = worldData(PORTALS_KEY);
@@ -291,19 +279,17 @@ struct Visitor
 {
     m_ticks: i32,
     m_lastTick: i64,
-    // a portal in another dimension starts a fresh visit
     m_dimension: i32,
-    // a player must step out of a portal before it can send them again
     m_armed: bool,
 }
 
 thread_local!
 {
-    // ticks of this side's game loop; world clocks are shared between dimensions and step more than once a tick
+    // world clocks can step more than once
     static TICKS: std::cell::Cell<i64> = const { std::cell::Cell::new(0) };
 }
 
-// a player's portal visit, and the known portal a sent player arrives at; both outlive the trip between worlds
+// both outlive the trip between worlds
 static VISITORS: EntityState<Visitor> = EntityState::new("portal_visit");
 static ARRIVALS: EntityState<Option<Option<[f64; 3]>>> = EntityState::new("portal_arrival");
 
@@ -314,7 +300,6 @@ pub(crate) fn aetherDimension() -> Option<i32>
 
 impl Visitor
 {
-    // one portal tick for this visitor, true once they stood in the portal long enough to be sent
     fn tick(&mut self, dimension: i32, now: i64) -> bool
     {
         if self.m_dimension != dimension
@@ -322,7 +307,7 @@ impl Visitor
             *self = Self { m_ticks: 0, m_lastTick: now, m_dimension: dimension, m_armed: true };
         }
 
-        // collisions arrive several times a tick, the counter moves once per tick
+        // collisions arrive several times a tick
         if now == self.m_lastTick || !self.m_armed
         {
             return false;
@@ -348,7 +333,6 @@ pub(crate) fn inPortal(info: &EntityInfo) -> bool
     world.is(feet, block::AETHER_PORTAL) || world.is(feet.offset(0, 1, 0), block::AETHER_PORTAL)
 }
 
-// a sent player arms again only once seen standing outside every portal, as vanilla waits for the player to leave
 fn rearm()
 {
     for (entity, info) in allPlayers().into_iter().filter_map(crate::abilities::entityOf)
@@ -367,7 +351,6 @@ fn rearm()
     }
 }
 
-// PlayerAether.onUpdate portal counter, the player is sent once it stood in the portal long enough
 fn enter(world: World, player: Player)
 {
     let now: i64 = TICKS.with(std::cell::Cell::get);
@@ -412,7 +395,6 @@ fn setFrame(world: World, pos: BlockPos, frameBlock: Pick, portal: Pick, inside:
     placeQuiet(world, pos, if inside { portal } else { frameBlock });
 }
 
-// TeleporterAether.makePortal, a two by three glowstone portal on the ground with a platform when it floats
 fn buildPortal(world: World, x: i32, z: i32) -> [f64; 3]
 {
     let ground: i32 = world.height(x, z);
@@ -466,7 +448,7 @@ fn buildPortal(world: World, x: i32, z: i32) -> [f64; 3]
     center
 }
 
-// runs once the player stands in the target dimension, finds or builds the portal they arrive through
+// needs the player in the target dimension
 fn arrive(player: Player, to: i32)
 {
     let arriving: Entity = Entity { world: World { dimension: to }, id: player.id };
@@ -504,7 +486,6 @@ fn replaceable(world: World, pos: BlockPos) -> bool
     world.isAir(pos) || World::blockInfo(world.block(pos)).replaceable
 }
 
-// ItemAetherPortalFrame.createPortalFrame: nothing is built unless the whole frame has room
 fn buildFrame(world: World, clicked: BlockPos, yaw: f32) -> bool
 {
     let facing: i32 = floor(f64::from(yaw) * kit::QUARTERS / kit::TURN + 0.5) & 3;
@@ -553,7 +534,6 @@ fn buildFrame(world: World, clicked: BlockPos, yaw: f32) -> bool
     trySpawn(world, cell(kit::INNER_COLUMNS.start, kit::INNER_ROWS.start))
 }
 
-// ItemAetherPortalFrame: one use builds a whole lit portal on the block it is used on
 pub(crate) struct FrameKit;
 
 #[item_behavior]
@@ -571,7 +551,6 @@ impl ItemBehavior for FrameKit
     }
 }
 
-// BlockAetherPortal: glowstone framed portal blocks that send players between the Aether and the overworld
 struct Portal;
 
 #[block_behavior]
@@ -593,7 +572,6 @@ impl BlockBehavior for Portal
 
     fn onRandomDisplayTick(&self, ctx: &mut BlockCtx) { crate::sparkle::portalTick(ctx, block::AETHER_PORTAL) }
 
-    // BlockAetherPortal.onNeighborBlockChange, a broken frame drops the portal
     fn onNeighborChanged(&self, ctx: &mut BlockCtx, _neighbor: i32)
     {
         let world: World = ctx.world();
@@ -628,7 +606,6 @@ pub(crate) fn registerBlock(ctx: &mut RegisterCtx) -> Result<()>
 
 fn inAether(world: World) -> bool { aetherDimension() == Some(world.dimension) }
 
-// AetherEventHandler.checkBlockBannedEvent: flint and steel and torches only smoke in the Aether
 fn smother(event: &mut Event, world: World, pos: BlockPos)
 {
     for _ in 0..BAN_PUFFS
@@ -639,8 +616,6 @@ fn smother(event: &mut Event, world: World, pos: BlockPos)
     event.cancel();
 }
 
-// AetherEventHandler.onFillBucket: water in a glowstone frame lights the portal, lava poured in the Aether sets
-// into aerogel
 fn bucketUsed(event: &mut Event)
 {
     let (Some(stack), Some(player), Some(world)) = (event.stack(), event.player(), event.world())
@@ -666,7 +641,6 @@ fn bucketUsed(event: &mut Event)
         return;
     };
 
-    // the block next to the clicked face as ItemBucket offsets its target
     let target: BlockPos = offset(pos, face);
     let travels: bool = inAether(world) || world.dimension == travel::OVERWORLD;
     let waterLights: bool = !crate::config::enabled(crate::config::SKYROOT_BUCKET_ONLY);
@@ -696,7 +670,6 @@ fn bucketUsed(event: &mut Event)
     }
 }
 
-// AetherEventHandler.checkBlockBannedEvent: an empty hand never makes a vanilla bed in the Aether
 fn bedUsed(event: &mut Event)
 {
     let EventData::Block { world, block, player: Some(player), .. } = event.data().clone()

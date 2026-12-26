@@ -6,7 +6,6 @@ use crate::core::{SEARCH_BUDGET, items, stacks};
 use crate::factory::{Hardness, soft};
 use b173_api::prelude::*;
 
-// TileFiller: a pattern laid in its 3 by 3 grid, worked over the landmark box a block at a time from its resources
 pub(crate) const NAME: &str = "filler";
 const SLOTS: i32 = 36;
 const GRID: i32 = 9;
@@ -38,7 +37,6 @@ pub(crate) enum Pattern
     Stairs,
 }
 
-// FillerRegistry rows as BuildCraftBuilders adds them: the grid, the ingredient per letter and the icon
 struct PatternRow
 {
     m_pattern: Pattern,
@@ -101,7 +99,6 @@ const PATTERNS: [PatternRow; 6] = [
 
 mod gui
 {
-    // GuiFiller on filler.png
     pub const WIDTH: i32 = 175;
     pub const HEIGHT: i32 = 240;
     pub const BACKGROUND: &str = "buildcraft:gui/filler";
@@ -130,12 +127,10 @@ pub(crate) struct FillerState
     pub(crate) m_done: bool,
     m_forceDone: bool,
     m_provider: Option<Provider>,
-    // a filler saved before the walk was resumed reads without one
     #[serde(default)]
     m_cursor: Cursor,
 }
 
-// how many of a pattern's cells in their fixed order are known done, FillerPattern looked from the first every time
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 struct Cursor
 {
@@ -149,7 +144,6 @@ impl Cursor
     fn fresh() -> Self { Cursor { m_settled: 0, m_fresh: true, m_pending: false } }
 }
 
-// what a pattern does with its next cell in order
 enum Visit
 {
     Skip,
@@ -157,7 +151,6 @@ enum Visit
     Pause,
 }
 
-// what one work call came to
 #[derive(PartialEq)]
 enum Progress
 {
@@ -166,7 +159,6 @@ enum Progress
     Done,
 }
 
-// one work cycle's walk through a pattern's cells past the settled ones
 pub(crate) struct Walk<'a>
 {
     m_cursor: &'a mut Cursor,
@@ -183,7 +175,6 @@ impl<'a> Walk<'a>
         Walk { m_cursor: cursor, m_seen: 0, m_looked: looked, m_layer: None, m_hardness: Hardness::default() }
     }
 
-    // a cell an earlier cycle already found done is skipped and a spent budget pauses the walk at the next one
     fn visit(&mut self) -> Visit
     {
         self.m_seen += 1;
@@ -202,14 +193,12 @@ impl<'a> Walk<'a>
         Visit::Look
     }
 
-    // the next cycle goes on from the cell this one stopped at
     fn hold(&mut self)
     {
         self.m_cursor.m_settled = (self.m_seen - 1).max(0);
         self.m_cursor.m_pending = true;
     }
 
-    // a looked cell's block from its layer of the box read once per cycle, a failed read holds the walk there
     fn block(&mut self, world: World, min: [i32; 3], max: [i32; 3], pos: BlockPos) -> Option<i32>
     {
         let (low, high): ([i32; 3], [i32; 3]) = ([min[0], pos.y, min[2]], [max[0], pos.y, max[2]]);
@@ -230,7 +219,6 @@ impl<'a> Walk<'a>
         block
     }
 
-    // the cell just looked at changed so the next cycle starts at it
     fn act(&mut self)
     {
         self.m_cursor.m_settled = (self.m_seen - 1).max(0);
@@ -245,7 +233,6 @@ fn iconOf(pattern: Pattern) -> &'static str
     PATTERNS.iter().find(|row| row.m_pattern == pattern).map_or(SIDE, |row| row.m_icon)
 }
 
-// ShapedPatternRecipe.matches: the grid fits the pattern at some offset, straight or mirrored
 fn ingredient(row: &PatternRow, letter: u8) -> Option<&'static str>
 {
     match letter
@@ -280,7 +267,6 @@ fn findPattern(world: World, pos: BlockPos) -> Option<Pattern>
     PATTERNS.iter().find(|row| fits(row, &grid, false) || fits(row, &grid, true)).map(|row| row.m_pattern)
 }
 
-// FillerPattern.fill: the first open block from the bottom gets the stack's block, true once nothing is open
 pub(crate) fn fillLayer(
     world: World,
     min: [i32; 3],
@@ -330,12 +316,11 @@ pub(crate) fn fillLayer(
     true
 }
 
-// FillerPattern.empty: the lowest layer with something solid loses its last block, true once the box is clear
 fn empty(world: World, min: [i32; 3], max: [i32; 3], walk: &mut Walk) -> bool
 {
     for y in min[1]..=max[1]
     {
-        // the last block of a layer is the first one walking it backwards
+        // last block of a layer comes first
         for x in (min[0]..=max[0]).rev()
         {
             for z in (min[2]..=max[2]).rev()
@@ -369,14 +354,13 @@ fn empty(world: World, min: [i32; 3], max: [i32; 3], walk: &mut Walk) -> bool
     true
 }
 
-// FillerFlattener: fill every hole under the box down to the first solid layer, then clear everything above
 fn flatten(world: World, area: &Area, stack: Option<&mut ItemStack>, walk: &mut Walk) -> bool
 {
     let [x0, y0, z0] = area.m_min;
     let [x1, _, z1] = area.m_max;
     const TOP: i32 = 128;
 
-    // the holes below are only looked for until the clearing above has begun
+    // holes only count until clearing has begun
     if !walk.start()
     {
         return empty(world, area.m_min, [x1, TOP, z1], walk);
@@ -441,7 +425,6 @@ fn flatten(world: World, area: &Area, stack: Option<&mut ItemStack>, walk: &mut 
     empty(world, area.m_min, [x1, TOP, z1], walk)
 }
 
-// FillerFillPyramid: shrinking layers from the side of the box nearest the filler
 fn pyramid(world: World, pos: BlockPos, area: &Area, mut stack: Option<&mut ItemStack>, walk: &mut Walk) -> bool
 {
     let up: bool = pos.y <= area.m_min[1];
@@ -464,7 +447,6 @@ fn pyramid(world: World, pos: BlockPos, area: &Area, mut stack: Option<&mut Item
     true
 }
 
-// FillerFillWalls: the floor, the four walls and the roof, each finished before the next
 fn walls(world: World, area: &Area, mut stack: Option<&mut ItemStack>, walk: &mut Walk) -> bool
 {
     let [x0, y0, z0] = area.m_min;
@@ -501,7 +483,6 @@ fn iterate(
     }
 }
 
-// a pass that resumed past settled cells is walked once more from the first before the pattern counts as done
 fn run(
     pattern: Pattern,
     world: World,
@@ -539,7 +520,7 @@ fn run(
     }
 }
 
-// TileFiller.computeRecipe on every tick, since a slot change has no hook of its own
+// slot changes have no hook
 fn recompute(world: World, pos: BlockPos, state: &mut FillerState)
 {
     let pattern: Option<Pattern> = findPattern(world, pos);
@@ -555,7 +536,6 @@ fn recompute(world: World, pos: BlockPos, state: &mut FillerState)
     world.markBlockForRender(pos);
 }
 
-// TileFiller.doWork paid before it worked, a call that only searched is not paid for
 fn work(world: World, pos: BlockPos, state: &mut FillerState)
 {
     if state.m_provider.get_or_insert_with(|| POWER.provider()).useEnergy(WORK_COST, WORK_COST, false) < WORK_COST
@@ -574,7 +554,6 @@ fn work(world: World, pos: BlockPos, state: &mut FillerState)
     }
 }
 
-// the first block in its resources is what it places
 fn fill(world: World, pos: BlockPos, state: &mut FillerState) -> Progress
 {
     let (Some(area), Some(pattern)) = (state.m_area, state.m_pattern)
@@ -628,7 +607,6 @@ impl TileBehavior for FillerTile
         let before: FillerState = ctx.tileData();
         let mut state: FillerState = before.clone();
 
-        // TileFiller.initialize takes the box of a landmark next to it
         if !state.m_started
         {
             state.m_started = true;
@@ -639,7 +617,7 @@ impl TileBehavior for FillerTile
         recompute(world, pos, &mut state);
 
         let mut provider: Provider = state.m_provider.take().unwrap_or_else(|| POWER.provider());
-        // a walk paused by its budget goes on next tick without waiting for latency or a redstone pulse
+        // a budget pause skips latency and redstone
         let ready: bool = if state.m_cursor.m_pending
         {
             provider.m_stored >= provider.m_minActivation
@@ -692,7 +670,6 @@ impl TileBehavior for FillerTile
         draw.finish()
     }
 
-    // ISpecialInventory.addItem, resources only, joining stacks before filling empty slots
     fn insertItem(&self, ctx: &mut BlockCtx, _face: i32, stack: ItemStack, simulate: bool) -> i32
     {
         let world: World = ctx.world();
@@ -738,7 +715,6 @@ impl TileBehavior for FillerTile
         left
     }
 
-    // ISpecialInventory.extractItem, one resource at a time
     fn extractItem(&self, ctx: &mut BlockCtx, _face: i32, _max: i32, simulate: bool) -> Option<ItemStack>
     {
         let world: World = ctx.world();
@@ -780,7 +756,6 @@ impl TileBehavior for FillerTile
     }
 }
 
-// BlockFiller.getBlockTexture: the pattern's icon on the sides, the top lit while it works
 struct FillerBlock;
 
 #[block_behavior]

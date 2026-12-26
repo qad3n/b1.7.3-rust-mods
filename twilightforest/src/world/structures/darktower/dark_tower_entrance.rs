@@ -8,13 +8,11 @@ pub(crate) fn new(i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, dire
     Rc::new(this)
 }
 
-// ComponentTFDarkTowerEntrance constructor
 pub(crate) fn init(this: &Piece, i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, direction: i32)
 {
     dark_tower_wing::init(this, i, x, y, z, pSize, pHeight, direction);
 }
 
-// ComponentTFDarkTowerEntrance.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     dark_tower_wing::build(this, parent, list, random);
@@ -22,13 +20,10 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     dark_tower_wing::addOpening5(this, this.m_size.get() / 2, 1, this.m_size.get() - 1, 3, Door::Reappearing);
 }
 
-// ComponentTFDarkTowerEntrance.makeABeard
 pub(crate) fn makeABeard(_this: &Piece, _parent: &Piece, _list: &mut Pieces, _random: &Random) {}
 
-// ComponentTFDarkTowerEntrance.makeARoof
 pub(crate) fn makeARoof(_this: &Piece, _parent: &Piece, _list: &mut Pieces, _random: &Random) {}
 
-// ComponentTFDarkTowerEntrance.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     dark_tower_wing::makeEncasedWalls(

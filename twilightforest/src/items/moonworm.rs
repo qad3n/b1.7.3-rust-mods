@@ -6,21 +6,16 @@ use crate::names::{self, block, item};
 use b173_api::math::add;
 use b173_api::prelude::*;
 
-// ItemTFMoonwormQueen: sets moonworms on the face clicked, or drawn and let go fires one that sticks where it lands
 mod queen
 {
     pub const CHARGES: i32 = 256;
-    // a fired moonworm costs two charges and needs two left after it
     pub const SHOT_COST: i32 = 2;
     pub const SHOT_SPEED: f64 = 1.5;
-    // ItemTFMoonwormQueen.onPlayerStoppedUsing fires only after more than twelve ticks of drawing
     pub const DRAW: i32 = 12;
 }
 
-// the facing a moonworm takes on each face of the block it is set against, the bottom face holds none
 const FACE_FACINGS: [Option<&str>; 6] = [None, Some("up"), Some("north"), Some("south"), Some("west"), Some("east")];
 
-// BlockTFMoonworm placement on a face of the block at pos
 pub(crate) fn attach(world: World, pos: BlockPos, face: i32) -> bool
 {
     let Some(facing) = FACE_FACINGS.get(face as usize).copied().flatten()
@@ -79,7 +74,6 @@ impl ItemBehavior for MoonwormQueen
 
     fn useAction(&self, _stack: ItemStack) -> UseAction { UseAction::Bow }
 
-    // ItemTFMoonwormQueen.onPlayerStoppedUsing, a long enough draw fires a moonworm
     fn onStoppedUsing(&self, world: World, player: Player, stack: ItemStack, left: i32) -> Use
     {
         let drawn: bool = held::LONGEST - left > queen::DRAW;

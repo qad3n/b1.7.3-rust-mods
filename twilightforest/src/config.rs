@@ -1,6 +1,5 @@
 use b173_api::prelude::*;
 
-// TwilightForestMod.loadConfiguration, the options this port has features for
 const ENFORCED: &str = "general.enforced_progression";
 const PORTAL_CREATION: &str = "general.disable_portal_creation";
 const ADMIN_PORTALS: &str = "general.admin_only_portals";
@@ -51,7 +50,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 
 pub(crate) fn enforced() -> bool { Config.getBool(ENFORCED) }
 
-// WorldProviderTwilightForest.getSeed, the text's Java hash code when one is set
 pub(crate) fn seed() -> Option<i64>
 {
     let text: String = Config.get(SEED);
@@ -68,7 +66,7 @@ pub(crate) fn canopy() -> f32 { Config.getFloat(CANOPY) as f32 }
 
 pub(crate) fn uncraftingDisabled() -> bool { Config.getBool(UNCRAFTING) }
 
-// the item a tossed stack must be to light a portal, PortalCreationItem with a bare name meaning minecraft's
+// bare names belong to minecraft
 pub(crate) fn portalItem() -> String
 {
     let name: String = Config.get(PORTAL_ITEM);

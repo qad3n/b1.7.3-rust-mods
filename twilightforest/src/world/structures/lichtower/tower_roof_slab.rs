@@ -8,7 +8,6 @@ pub(crate) fn new(i: i32, wing: &Piece) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFTowerRoofSlab constructor
 pub(crate) fn init(this: &Piece, i: i32, wing: &Piece)
 {
     tower_roof::init(this, i, wing);
@@ -18,14 +17,12 @@ pub(crate) fn init(this: &Piece, i: i32, wing: &Piece)
     tower_roof::makeCapBB(this, wing);
 }
 
-// ComponentTFTowerRoofSlab.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     let slabMeta: i32 = 2;
     tower_roof_slab::makePyramidCap(this, world, slabMeta, sbb)
 }
 
-// ComponentTFTowerRoofSlab.makePyramidCap
 pub(crate) fn makePyramidCap(this: &Piece, world: &GenWorld, slabMeta: i32, sbb: StructureBox) -> bool
 {
     for y in 0..=this.m_height.get()
@@ -51,7 +48,6 @@ pub(crate) fn makePyramidCap(this: &Piece, world: &GenWorld, slabMeta: i32, sbb:
     true
 }
 
-// ComponentTFTowerRoofSlab.makeConnectedCap
 pub(crate) fn makeConnectedCap(this: &Piece, world: &GenWorld, slabMeta: i32, sbb: StructureBox) -> bool
 {
     for y in 0..this.m_height.get()

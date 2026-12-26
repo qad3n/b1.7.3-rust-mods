@@ -8,7 +8,6 @@ pub(crate) fn new(i: i32, random: &Random, x: i32, y: i32, z: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFMazeRoom constructor
 pub(crate) fn init(this: &Piece, i: i32, random: &Random, x: i32, y: i32, z: i32)
 {
     this.m_depth.set(i);
@@ -16,10 +15,8 @@ pub(crate) fn init(this: &Piece, i: i32, random: &Random, x: i32, y: i32, z: i32
     this.m_box.set(StructureBox::new([x, y, z], [x + 15, y + 4, z + 15]));
 }
 
-// ComponentTFMazeRoom.func_74861_a
 pub(crate) fn build(_this: &Piece, _structurecomponent: &Piece, _list: &mut Pieces, _random: &Random) {}
 
-// ComponentTFMazeRoom.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     this.fillMeta(world, sbb, 1, 0, 1, 14, 0, 14, blk("tf:mazestone"), 7, blk("air"), 0, true);

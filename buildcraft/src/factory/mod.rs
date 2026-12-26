@@ -11,7 +11,6 @@ pub(crate) const FRAME: &str = "buildcraft:frame";
 pub(crate) const MINING_PIPE: &str = "buildcraft:mining_pipe";
 pub(crate) const MINING: &str = "mining.enabled";
 
-// the sprites a facing machine shows, BlockQuarry, BlockMiningWell and BlockBuilder pick them by face and metadata
 pub(crate) struct Faces
 {
     pub(crate) m_front: &'static str,
@@ -23,7 +22,7 @@ pub(crate) struct Faces
 
 impl Faces
 {
-    // the texture hooks name sprites no block spec does, the atlas makes room for them while registering
+    // must run while registering
     pub(crate) fn reserve(&self)
     {
         for sprite in
@@ -33,7 +32,6 @@ impl Faces
         }
     }
 
-    // the item faces down and shows its front to the south, a placed machine shows it toward its facing
     pub(crate) fn sprite(&self, face: i32, block: &StateData) -> Option<String>
     {
         let facing: i32 = block.get(state::FACING).and_then(dir::named).unwrap_or(dir::UNKNOWN);
@@ -53,7 +51,6 @@ impl Faces
     }
 }
 
-// BlockQuarry, BlockMiningWell and BlockBuilder face away from the player who placed them
 pub(crate) fn facePlacer(ctx: &mut BlockCtx, entity: Entity)
 {
     if !ctx.isAuthority()
@@ -71,21 +68,17 @@ pub(crate) fn facePlacer(ctx: &mut BlockCtx, entity: Entity)
     state::set(ctx.world(), ctx.pos(), state::FACING, dir::name(dir::reverse(toward)));
 }
 
-// a facing machine's named states, in the face order BuildCraft stored as metadata
+// face order of BuildCraft's metadata
 pub(crate) fn facing() -> Property { Property::values(state::FACING, &dir::NAMES) }
 
-// MangoPackUtils.isBlockUnbreakable, missing from the BuildCraft zips, read as Utils.unbreakableBlock's bedrock and
-// lava plus any block that cannot be mined
 pub(crate) fn unbreakable(block: i32) -> bool
 {
     let listed: bool = blockIs(block, "minecraft:bedrock") || blockTagged(block, "minecraft:lava");
     !blockIs(block, AIR) && (listed || World::blockInfo(block).hardness < 0.0)
 }
 
-// Utils.softBlock: air, water and unknown blocks are open space
 pub(crate) fn soft(block: i32) -> bool { blockIs(block, AIR) || blockTagged(block, "minecraft:water") }
 
-// one scan's unbreakable answers by block id so the registry is asked once per id and not once per cell
 #[derive(Default)]
 pub(crate) struct Hardness
 {
@@ -112,7 +105,6 @@ fn cuboid(from: [f32; 3], to: [f32; 3], texture: &str, connect: Option<i32>) -> 
     Cuboid { from, to, texture: Some(texture.to_owned()), metas: Vec::new(), connect }
 }
 
-// BlockFrame joins only other frames, drawn with the pipe model
 struct FrameBlock;
 
 #[block_behavior]
@@ -156,7 +148,6 @@ fn registerFrames(ctx: &mut RegisterCtx) -> Result<()>
             .behavior(FrameBlock),
     )?;
 
-    // BlockPlainPipe, the mining well's shaft, dropping nothing
     let shaft: &str = "buildcraft:block/mining_pipe";
     ctx.blocks().register(
         "mining_pipe",

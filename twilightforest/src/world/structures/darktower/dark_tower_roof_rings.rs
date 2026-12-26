@@ -8,10 +8,8 @@ pub(crate) fn new(i: i32, wing: &Piece) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFDarkTowerRoofRings constructor
 pub(crate) fn init(this: &Piece, i: i32, wing: &Piece) { dark_tower_roof::init(this, i, wing); }
 
-// ComponentTFDarkTowerRoofRings.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     dark_tower_roof::add(this, world, random, sbb);
@@ -21,7 +19,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFDarkTowerRoofRings.makeARing
 pub(crate) fn makeARing(this: &Piece, world: &GenWorld, y: i32, sbb: StructureBox)
 {
     this.placeBlock(

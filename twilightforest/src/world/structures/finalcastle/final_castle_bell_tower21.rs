@@ -8,7 +8,6 @@ pub(crate) fn new(random: &Random, i: i32, x: i32, y: i32, z: i32, direction: i3
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleBellTower21 constructor
 pub(crate) fn init(this: &Piece, random: &Random, i: i32, x: i32, y: i32, z: i32, direction: i32)
 {
     final_castle_maze_tower13::init9(this, random, i, x, y, z, 8, 1, 1, direction);
@@ -32,7 +31,6 @@ pub(crate) fn init(this: &Piece, random: &Random, i: i32, x: i32, y: i32, z: i32
     this.addOpening(0, 9, this.m_size.get() / 2, 2);
 }
 
-// ComponentTFFinalCastleBellTower21.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
@@ -46,7 +44,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     roof.build(this, list, random);
 }
 
-// ComponentTFFinalCastleBellTower21.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     final_castle_maze_tower13::add(this, world, random, sbb);

@@ -8,7 +8,6 @@ pub(crate) fn new(random: &Random, i: i32, keep: &Piece) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleRoof48Crenellated constructor
 pub(crate) fn init(this: &Piece, _random: &Random, i: i32, keep: &Piece)
 {
     this.m_depth.set(i);
@@ -22,13 +21,11 @@ pub(crate) fn init(this: &Piece, _random: &Random, i: i32, keep: &Piece)
     ));
 }
 
-// ComponentTFFinalCastleRoof48Crenellated.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, _list: &mut Pieces, _random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
 }
 
-// ComponentTFFinalCastleRoof48Crenellated.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     this.fillMeta(world, sbb, 2, 2, 2, 50, 2, 50, blk("tf:castleMagic"), 3, blk("tf:castleMagic"), 3, false);

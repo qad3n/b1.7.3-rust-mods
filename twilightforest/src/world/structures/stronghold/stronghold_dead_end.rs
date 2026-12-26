@@ -8,19 +8,16 @@ pub(crate) fn new(i: i32, facing: i32, x: i32, y: i32, z: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFStrongholdDeadEnd constructor
 pub(crate) fn init(this: &Piece, i: i32, facing: i32, x: i32, y: i32, z: i32)
 {
     stronghold_component::init(this, i, facing, x, y, z);
 }
 
-// ComponentTFStrongholdDeadEnd.generateBoundingBox
 pub(crate) fn generateBoundingBox(_this: &Piece, facing: i32, x: i32, y: i32, z: i32) -> Option<StructureBox>
 {
     Some(boxFor(x, y, z, -4, -1, 0, 9, 6, 9, facing))
 }
 
-// ComponentTFStrongholdDeadEnd.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     stronghold_component::build(this, parent, list, random);
@@ -28,7 +25,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     this.m_chestTrapped.set(random.nextIntBounded(3) == 0);
 }
 
-// ComponentTFStrongholdDeadEnd.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     stronghold_component::placeStrongholdWalls(

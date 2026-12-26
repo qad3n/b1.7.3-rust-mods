@@ -45,7 +45,6 @@ fn bump(ctx: &mut BlockCtx) -> i32
     counter.m_ticks
 }
 
-// TileEntityTFSmoker puffs a column of huge smoke every fourth tick
 struct Smoker;
 
 mod smoke
@@ -74,7 +73,7 @@ impl TileBehavior for Smoker
             return;
         }
 
-        // the world clock paces the swirl so drawing never writes the tile
+        // paced by the world clock without tile writes
         let ticks: i64 = ctx.world().time();
         if ticks % i64::from(smoke::EVERY) == 0
         {
@@ -83,7 +82,6 @@ impl TileBehavior for Smoker
     }
 }
 
-// TileEntityTFPoppingJet bubbles lava for four seconds, TileEntityTFFlameJet burns for three
 struct JetTile
 {
     m_flame: bool,
@@ -97,7 +95,6 @@ mod jet
     pub const HURT_EVERY: i32 = 5;
     pub const DAMAGE: i32 = 2;
     pub const BURN_SECONDS: i32 = 15;
-    // a flame jet scorches anything two blocks around and four up
     pub const REACH: f64 = 2.0;
     pub const HEIGHT: f64 = 4.0;
     pub const FLAME_RISE: f64 = 0.5;
@@ -191,7 +188,6 @@ impl TileBehavior for JetTile
             return;
         }
 
-        // the jet's sights and sounds are drawn by each client from its own count
         let seen: bool = isClient();
         if !self.m_flame
         {
@@ -244,7 +240,6 @@ impl TileBehavior for JetTile
     }
 }
 
-// TileEntityTFTowerBuilder lays built blocks toward wherever the nearest player looks
 mod builder
 {
     pub const RANGE: f64 = 16.0;
@@ -264,7 +259,6 @@ struct Builder
     m_last: Option<[i32; 3]>,
 }
 
-// the player a builder follows, TileEntityTFTowerBuilder saves none so a reload picks the nearest again
 static FOLLOWED: Attachment<i32> = Attachment::new("tower_builder_player");
 
 struct BuilderTile;
@@ -286,7 +280,6 @@ fn nearestPlayer(world: World, at: [f64; 3], range: f64) -> Option<EntityInfo>
         .map(|(_, info)| info)
 }
 
-// TileEntityTFTowerBuilder.findNextFacing, pitch picks up or down first and yaw picks the side
 fn facing(info: &EntityInfo) -> usize
 {
     let quarter: f32 = 4.0 / 360.0;
@@ -308,7 +301,6 @@ fn facing(info: &EntityInfo) -> usize
     }
 }
 
-// beta Facing offsets for faces down up north south west east
 const FACING: [[i32; 3]; 6] = NEIGHBORS;
 
 pub(crate) fn startBuilding(world: World, pos: BlockPos)
@@ -420,7 +412,6 @@ impl TileBehavior for BuilderTile
     }
 }
 
-// TileEntityTFReverter snapshots the blocks around it and slowly undoes any change a player makes
 mod reverter
 {
     pub const RADIUS: i32 = 4;
@@ -441,8 +432,7 @@ struct Reverter
     m_quiet: i32,
 }
 
-// the blocks a reverter remembers, kept in memory as the source keeps them out of its saved data, the ids are only
-// good for the content generation they were read in
+// ids are only valid for one content generation
 struct Snapshot
 {
     m_generation: i32,
@@ -496,7 +486,6 @@ pub(crate) fn deviceBlock(world: World, block: i32) -> bool
     .any(|device| blockIs(block, deviceName(*device)))
 }
 
-// TileEntityTFReverter.isUnrevertable
 fn unrevertable(world: World, there: i32, wanted: i32) -> bool
 {
     let pair = |left: &str, right: &str| blockIs(there, left) && blockIs(wanted, right);
@@ -509,7 +498,7 @@ fn unrevertable(world: World, there: i32, wanted: i32) -> bool
         || blockIs(wanted, "minecraft:tnt")
 }
 
-// TileEntityTFReverter.revertBlock, true when the change is still pending
+// true while the change is still pending
 fn revert(world: World, pos: BlockPos, there: i32, wanted: (i32, i32)) -> bool
 {
     if there == 0 && !World::blockInfo(wanted.0).solid
@@ -597,7 +586,7 @@ impl ReverterTile
                 if bits & 4 != 0 { high[2] } else { low[2] },
             ]
         };
-        // twelve cube edges as pairs of corner bit masks
+        // cube edges as corner bit masks
         let edges: [(i32, i32); 12] =
             [(0, 1), (2, 3), (4, 5), (6, 7), (0, 2), (1, 3), (4, 6), (5, 7), (0, 4), (1, 5), (2, 6), (3, 7)];
         let (from, to): (i32, i32) = edges[edge as usize];
@@ -687,7 +676,6 @@ impl TileBehavior for ReverterTile
     }
 }
 
-// TileEntityTFGhastTrapInactive charges from mini ghasts dying near it, three make it ready
 mod trap
 {
     pub const CHARGES: i32 = 3;
@@ -711,7 +699,6 @@ struct Charge
     m_charges: i32,
 }
 
-// the mini ghasts already counted so one death charges once however long it lasts, the Java trap saves none
 static DYING: Attachment<Vec<i32>> = Attachment::new("ghast_trap_dying");
 
 pub(crate) fn trapCharged(world: World, pos: BlockPos) -> bool
@@ -744,7 +731,7 @@ impl TileBehavior for TrapTile
         let pos: BlockPos = ctx.pos();
         let charge: Charge = ctx.tileData();
         let level: i32 = charge.m_charges.min(trap::CHARGES);
-        // the world clock paces the effects so the client never writes the tile
+        // paced by the world clock without tile writes
         let ticks: i64 = world.time();
         let top: [f64; 3] = [f64::from(pos.x) + 0.5, f64::from(pos.y) + 1.5, f64::from(pos.z) + 0.5];
 
@@ -783,8 +770,6 @@ impl TileBehavior for TrapTile
     }
 }
 
-// TileEntityTFGhastTrapInactive.updateEntity counts every mini ghast that starts dying in its box and the client
-// shows the count it is sent
 fn gather(ctx: &mut BlockCtx)
 {
     let mut charge: Charge = ctx.tileData();
@@ -844,7 +829,6 @@ fn gather(ctx: &mut BlockCtx)
     }
 }
 
-// TileEntityTFGhastTrapActive pulls every ghast above it down and hurts it for six seconds
 struct TrapActiveTile;
 
 fn pullGhasts(world: World, pos: BlockPos)
@@ -943,7 +927,7 @@ impl TileBehavior for TrapActiveTile
     {
         let world: World = ctx.world();
         let pos: BlockPos = ctx.pos();
-        // only the authority counts so a mirroring client never writes the tile
+        // a mirroring client never writes the tile
         let ticks: i32 = if ctx.isAuthority()
         {
             bump(ctx)
@@ -971,7 +955,6 @@ impl TileBehavior for TrapActiveTile
     }
 }
 
-// TileEntityTFCReactorActive cages itself in false ores, eats a growing sphere and blows open three nether bubbles
 mod reactor
 {
     pub const OFFSET: i32 = 10;
@@ -1000,7 +983,6 @@ struct Reactor
     m_tertiary: [i32; 3],
 }
 
-// a mirroring client never writes the tile so it counts the ramp on the tile itself
 static CLIENT_TICKS: Attachment<i32> = Attachment::new("reactor_ticks");
 
 struct ReactorTile;
@@ -1024,7 +1006,6 @@ fn cage(world: World, pos: BlockPos)
                 }
 
                 let edges: i32 = [dx, dy, dz].iter().filter(|value| **value != 0).count() as i32;
-                // corners and face centres are false diamond, edges false gold
                 let block: &StateHandle = if edges == 2 { &gold } else { &diamond };
                 let _ = block.place(world, pos.offset(dx, dy, dz), false);
             }
@@ -1032,7 +1013,6 @@ fn cage(world: World, pos: BlockPos)
     }
 }
 
-// TileEntityTFCReactorActive.drawBlob, one shell of a rough sphere per call
 fn blob(world: World, center: BlockPos, radius: i32, block: &'static str, fuzz: i32, nether: bool)
 {
     for dx in 0..=radius
@@ -1115,7 +1095,6 @@ fn spawnGhast(world: World, around: BlockPos)
 
 impl ReactorTile
 {
-    // TileEntityTFCReactorActive.updateEntity on the client, a portal hum swelling every few ticks
     fn chime(world: World, pos: BlockPos, ticks: i32)
     {
         if ticks % reactor::EVERY == 0 && ticks <= reactor::SOUND_END
@@ -1233,7 +1212,7 @@ impl TileBehavior for ReactorTile
 
         Self::run(world, ctx.pos(), &state);
 
-        // single player owns its world and still hears the ramp as the 1.7 client does
+        // true in single player too
         if isClient()
         {
             Self::chime(world, ctx.pos(), state.m_ticks);

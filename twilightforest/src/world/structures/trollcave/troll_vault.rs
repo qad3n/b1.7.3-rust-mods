@@ -8,7 +8,6 @@ pub(crate) fn new(index: i32, x: i32, y: i32, z: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFTrollVault constructor
 pub(crate) fn init(this: &Piece, index: i32, mut x: i32, mut y: i32, mut z: i32)
 {
     this.m_depth.set(index);
@@ -20,10 +19,8 @@ pub(crate) fn init(this: &Piece, index: i32, mut x: i32, mut y: i32, mut z: i32)
     this.m_box.set(boxFor(x, y, z, -8, 0, -8, 12, 12, 12, 0));
 }
 
-// ComponentTFTrollVault.func_74861_a
 pub(crate) fn build(_this: &Piece, _parent: &Piece, _list: &mut Pieces, _random: &Random) {}
 
-// ComponentTFTrollVault.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     this.fillMeta(world, sbb, 0, 0, 0, 11, 11, 11, blk("tf:giantObsidian"), 0, blk("tf:giantObsidian"), 0, false);

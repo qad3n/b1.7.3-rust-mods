@@ -2,7 +2,6 @@ use super::trees::{Builder, Placed, Woods};
 use b173_api::prelude::*;
 use b173_api::terrain::Random;
 
-// TFGenLargeWinter, a two wide spruce of the snowy forest with layered leaves and rows of branches
 mod winter
 {
     pub const HEIGHT: i32 = 35;
@@ -11,10 +10,9 @@ mod winter
     pub const SPRUCE: i32 = 1;
 }
 
-// TFGenLargeWinter.leafRadius with the source's leaf function one
 fn leafRadius(height: i32, dy: i32) -> i32 { (4.0 * dy as f32 / height as f32 + 0.75 * dy as f32 % 3.0) as i32 }
 
-// beta logs have no orientation, so the branch rows lie as upright spruce logs
+// beta logs have no orientation
 fn branches(builder: &Builder, x: i32, y: i32, z: i32, radius: i32, wood: Placed)
 {
     let length: i32 = if radius > 4 { radius - 1 } else { radius - 2 };

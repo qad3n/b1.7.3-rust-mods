@@ -3,24 +3,18 @@ use crate::entities::arrows::{self, ICE, PLAIN, SEEKER, SIDE};
 use crate::names::item;
 use b173_api::prelude::*;
 
-// ItemTFBowBase and its triple, seeker, ice and ender bows, drawn while the use key is held and loosed on release
 mod bow
 {
     pub const DURABILITY: i32 = 384;
-    // ticks to a full draw and the least draw that looses an arrow
     pub const FULL_DRAW: f64 = 20.0;
     pub const LEAST_DRAW: f64 = 0.1;
-    // a full draw, EntityArrow's 1.5 times the bow's velocity of 2
     pub const SPEED: f64 = 3.0;
-    // ItemTFSeekerBow halves the velocity
     pub const SEEKER_SPEED: f64 = 1.5;
-    // the triple bow's side arrows climb and dip 0.15 a tick and start 0.025 above and below
     pub const SIDE_LIFT: f64 = 0.15;
     pub const SIDE_RISE: f64 = 0.025;
     pub const SLOTS: i32 = 36;
 }
 
-// the three pulling icons of a bow sheet by its name
 macro_rules! pulls
 {
     ($bow:literal) =>
@@ -39,14 +33,11 @@ struct Bow
     m_arrow: &'static str,
     m_speed: f64,
     m_triple: bool,
-    // ItemTFBowBase's pulling icons, a little, half and fully drawn
     m_pulls: [&'static str; 3],
 }
 
-// ItemTFBowBase.getIcon, the pull shown after these many ticks of drawing
 const PULL_AFTER: [i32; 3] = [0, 13, 17];
 
-// InventoryPlayer.consumeInventoryItem for one arrow
 fn takeArrow(player: Player) -> bool
 {
     let Some((slot, stack)) = (0..bow::SLOTS)
@@ -71,7 +62,6 @@ fn hasArrow(player: Player) -> bool
     (0..bow::SLOTS).any(|slot| player.slot(slot).is_some_and(|stack| stack.item.is("minecraft:arrow")))
 }
 
-// ItemBow's draw, a second held is a full draw and short draws hardly fly
 fn draw(held: i32) -> f64
 {
     let seconds: f64 = f64::from(held) / bow::FULL_DRAW;
@@ -81,7 +71,6 @@ fn draw(held: i32) -> f64
 #[item_behavior]
 impl ItemBehavior for Bow
 {
-    // ItemBow.onItemRightClick, drawing starts only with an arrow to loose
     fn onRightClick(&self, _world: World, player: Player, _stack: ItemStack) -> Use
     {
         if !hasArrow(player)
@@ -102,7 +91,6 @@ impl ItemBehavior for Bow
         b173_api::world::itemSlot(self.m_pulls[pull])
     }
 
-    // ItemTFBowBase.onPlayerStoppedUsing and ItemTFTripleBow's, the arrows fly as fast as the bow was drawn
     fn onStoppedUsing(&self, world: World, player: Player, _stack: ItemStack, left: i32) -> Use
     {
         let power: f64 = draw(super::magic::held::LONGEST - left);
@@ -166,7 +154,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             "icebow_standby",
             Bow { m_arrow: ICE, m_speed: bow::SPEED, m_triple: false, m_pulls: pulls!("icebow") },
         ),
-        // ItemTFEnderBow fires a plain arrow, the swap happens in the hurt listener
+        // the hurt listener does the swap
         (
             item::ENDER_BOW,
             "Ender Bow",
@@ -177,7 +165,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 
     for (name, label, look, behavior) in rows
     {
-        // no item spec names the pulling icons, asking for their slots now gives them room on the item sheet
+        // reserves item sheet slots no spec names
         for pull in behavior.m_pulls
         {
             let _ = b173_api::world::itemSlot(pull);

@@ -9,7 +9,6 @@ pub(crate) fn new(random: &Random, i: i32, x: i32, y: i32, z: i32, width: i32, h
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleMural constructor
 pub(crate) fn init(
     this: &Piece,
     _random: &Random,
@@ -27,7 +26,6 @@ pub(crate) fn init(
     this.m_box.set(boxFor2(x, y, z, 0, (-height) / 2, (-width) / 2, 1, height - 1, width - 1, direction));
 }
 
-// ComponentTFFinalCastleMural.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     this.m_height.set(this.m_box.get().ySize());
@@ -106,7 +104,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: Structu
     true
 }
 
-// ComponentTFFinalCastleMural.makeHorizontalTree
 pub(crate) fn makeHorizontalTree(
     this: &Piece,
     decoRNG: &Random,
@@ -122,7 +119,6 @@ pub(crate) fn makeHorizontalTree(
     final_castle_mural::makeHorizontalBranch(this, mural, decoRNG, centerX, centerY, branchLength, positive, false);
 }
 
-// ComponentTFFinalCastleMural.makeVerticalTree
 pub(crate) fn makeVerticalTree(
     this: &Piece,
     decoRNG: &Random,
@@ -138,7 +134,6 @@ pub(crate) fn makeVerticalTree(
     final_castle_mural::makeVerticalBranch(this, mural, decoRNG, centerX, centerY, branchLength, positive, false);
 }
 
-// ComponentTFFinalCastleMural.makeHorizontalBranch
 pub(crate) fn makeHorizontalBranch(
     this: &Piece,
     mural: &mut [Vec<i32>],
@@ -207,7 +202,6 @@ pub(crate) fn makeHorizontalBranch(
     }
 }
 
-// ComponentTFFinalCastleMural.makeVerticalBranch
 pub(crate) fn makeVerticalBranch(
     this: &Piece,
     mural: &mut [Vec<i32>],
@@ -277,7 +271,6 @@ pub(crate) fn makeVerticalBranch(
     }
 }
 
-// ComponentTFFinalCastleMural.fillHorizontalLine
 pub(crate) fn fillHorizontalLine(this: &Piece, mural: &mut [Vec<i32>], sx: i32, sy: i32, length: i32, positive: bool)
 {
     let mut x: i32 = sx;
@@ -293,7 +286,6 @@ pub(crate) fn fillHorizontalLine(this: &Piece, mural: &mut [Vec<i32>], sx: i32, 
     }
 }
 
-// ComponentTFFinalCastleMural.fillVerticalLine
 pub(crate) fn fillVerticalLine(this: &Piece, mural: &mut [Vec<i32>], sx: i32, sy: i32, length: i32, positive: bool)
 {
     let x: i32 = sx;
@@ -309,7 +301,6 @@ pub(crate) fn fillVerticalLine(this: &Piece, mural: &mut [Vec<i32>], sx: i32, sy
     }
 }
 
-// ComponentTFFinalCastleMural.makeStripes
 pub(crate) fn makeStripes(this: &Piece, decoRNG: &Random, mural2: &mut [Vec<i32>])
 {
     let mut y: i32 = this.m_height.get() - 2;
@@ -320,7 +311,6 @@ pub(crate) fn makeStripes(this: &Piece, decoRNG: &Random, mural2: &mut [Vec<i32>
     }
 }
 
-// ComponentTFFinalCastleMural.makeSingleStripe
 pub(crate) fn makeSingleStripe(this: &Piece, mural2: &mut [Vec<i32>], y: i32)
 {
     {

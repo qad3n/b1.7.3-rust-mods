@@ -2,8 +2,6 @@ use super::filler::Walk;
 use crate::core::area::Area;
 use b173_api::prelude::*;
 
-// FillerFillStairs: a staircase of layers climbing away from the filler, straight when it stands beside the box
-// and corner to corner when it stands off a corner
 fn layer(
     world: World,
     x: [i32; 2],

@@ -61,8 +61,7 @@ fn blobs(random: &Random) -> Vec<bool>
     shape
 }
 
-// WorldGenLakes.generate with water, which the Aether decorator uses unchanged; its grass and lava passes
-// only touch vanilla dirt and lava lakes, so they never fire here
+// grass and lava passes of WorldGenLakes never fire
 pub(crate) fn waterLake(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32) -> bool
 {
     let x: i32 = x - lake::WIDTH / 2;

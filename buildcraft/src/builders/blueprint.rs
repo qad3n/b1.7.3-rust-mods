@@ -7,7 +7,6 @@ use crate::factory::{Faces, facePlacer, soft, unbreakable};
 use b173_api::prelude::*;
 use std::collections::BTreeMap;
 
-// BluePrint: a mask of filled and empty blocks with an anchor, saved with the world and named by the template's damage
 const STORE: &str = "blueprints";
 const TABLE: &str = "template_table";
 const BUILDER: &str = "builder";
@@ -60,7 +59,6 @@ impl Blueprint
 
     fn filled(&self, x: i32, y: i32, z: i32) -> bool { self.m_mask[self.index(x, y, z)] }
 
-    // BluePrint.rotateLeft, a quarter turn that swaps the x and z sizes
     fn rotateLeft(&self) -> Blueprint
     {
         let [sizeX, sizeY, sizeZ] = self.m_size;
@@ -89,7 +87,6 @@ impl Blueprint
     }
 }
 
-// BuildCraftBuilders.bluePrints, kept outside the worlds so templates carry between saves as in buildcraft/blueprints
 fn store() -> BTreeMap<i32, Blueprint> { sharedData(STORE) }
 
 fn save(blueprint: Blueprint) -> i32
@@ -106,10 +103,8 @@ fn save(blueprint: Blueprint) -> i32
     id
 }
 
-// the face a builder or template table points at, down for one never placed by a player
 fn facing(world: World, pos: BlockPos) -> i32 { state::faceAt(world, pos, state::FACING).unwrap_or(dir::DOWN) }
 
-// the quarter turns that face a blueprint along a machine's facing, counted as BuildCraft's rotateLeft calls
 fn quarters(front: i32, saving: bool) -> usize
 {
     let toward: i32 = dir::reverse(front);
@@ -124,7 +119,6 @@ fn quarters(front: i32, saving: bool) -> usize
     if saving { (4 - turns) % 4 } else { turns }
 }
 
-// BlockBuilder and BlockTemplate turn a quarter with a wrench
 fn wrenchTurn(world: World, pos: BlockPos)
 {
     let next: i32 = match facing(world, pos)
@@ -154,7 +148,6 @@ fn templateIn(world: World, pos: BlockPos, slot: i32) -> Option<ItemStack>
     world.tileSlot(pos, slot).filter(|stack| stack.item.is(TEMPLATE))
 }
 
-// TileTemplate.createBluePrint: filled blocks in the box, inverted while the table is powered
 fn draw(world: World, pos: BlockPos, area: &Area, last: i32) -> (i32, Blueprint)
 {
     let inverted: bool = world.isPowered(pos);
@@ -189,7 +182,7 @@ fn draw(world: World, pos: BlockPos, area: &Area, last: i32) -> (i32, Blueprint)
     (save(blueprint.clone()), blueprint)
 }
 
-// TileTemplate.updateEntity and initializeComputing, checked each tick since slot changes have no hook
+// slot changes have no hook
 fn tableTick(world: World, pos: BlockPos, state: &mut TableState)
 {
     if !state.m_started
@@ -289,7 +282,6 @@ struct BuilderState
     m_provider: Option<Provider>,
 }
 
-// BluePrintBuilder.findNextBlock in template mode: an empty spot the mask fills, or a block the mask clears
 fn nextBlock(world: World, origin: BlockPos, blueprint: &Blueprint) -> Option<(BlockPos, bool)>
 {
     let [sizeX, sizeY, sizeZ] = blueprint.m_size;
@@ -331,7 +323,6 @@ fn placed(pos: BlockPos, blueprint: &Blueprint) -> Area
     Area::new(min, std::array::from_fn(|axis| min[axis] + blueprint.m_size[axis] - 1))
 }
 
-// TileBuilder.initalizeBluePrint: the template in slot 0 picks the blueprint, turned to the builder's facing
 fn current(world: World, pos: BlockPos, state: &mut BuilderState) -> Option<Blueprint>
 {
     let Some(template) = templateIn(world, pos, 0).filter(|stack| stack.damage > 0)
@@ -352,7 +343,6 @@ fn current(world: World, pos: BlockPos, state: &mut BuilderState) -> Option<Blue
     Some(blueprint)
 }
 
-// TileBuilder.doWork: clear what is in the way, then fill from the first block in its resources
 fn build(world: World, pos: BlockPos, state: &mut BuilderState)
 {
     let Some(blueprint) = current(world, pos, state)
@@ -456,7 +446,6 @@ impl TileBehavior for BuilderTile
     }
 }
 
-// BlockTemplate and BlockBuilder: a wrench turns them, otherwise they open their screens
 struct TurnableBlock
 {
     m_faces: &'static Faces,
@@ -502,7 +491,6 @@ mod gui
     pub const SLOT: i32 = 18;
     pub const COLUMNS: i32 = 9;
     pub const TEXT: u32 = 4210752;
-    // GuiTemplate on template.png
     pub const TABLE_BACKGROUND: &str = "buildcraft:gui/template";
     pub const TABLE_SLOTS: [[i32; 2]; 2] = [[55, 35], [114, 35]];
     pub const TABLE_INVENTORY: [i32; 2] = [8, 84];
@@ -511,7 +499,6 @@ mod gui
     pub const ARROW: [i32; 4] = [79, 34, 176, 14];
     pub const ARROW_LENGTH: i32 = 24;
     pub const ARROW_HEIGHT: i32 = 16;
-    // GuiBuilder on builder.png
     pub const BUILDER_BACKGROUND: &str = "buildcraft:gui/builder";
     pub const BUILDER_TEMPLATE: [i32; 2] = [80, 27];
     pub const BUILDER_RESOURCES: [i32; 2] = [8, 72];

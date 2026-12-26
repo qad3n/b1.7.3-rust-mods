@@ -1,7 +1,6 @@
 use crate::world::biomes;
 use b173_api::prelude::*;
 
-// leaves pick their tint from one of these, BlockTFLeaves and BlockTFMagicLeaves colorMultiplier
 #[derive(Clone, Copy)]
 pub(crate) enum Tint
 {
@@ -19,25 +18,23 @@ mod channel
 {
     pub const MAX: i32 = 255;
     pub const MASK: u32 = 0xFF;
-    // a stripe value crossing this bit runs back down
+    // past this bit the stripe runs back down
     pub const FOLD_BIT: i32 = 256;
     pub const RED_SHIFT: u32 = 16;
     pub const GREEN_SHIFT: u32 = 8;
     pub const WHITE: u32 = 0xFFFFFF;
 }
 
-// the 3x3 columns averaged for a leaf tint
 const AROUND: u32 = 9;
 
 mod blend
 {
     pub const CANOPY: u32 = 0x469A66;
     pub const MANGROVE: u32 = 0xC0E694;
-    // the low bit of every channel is cleared before two colors are averaged
+    // low bit of every channel cleared
     pub const HALF_MASK: u32 = 0xFEFEFE;
 }
 
-// magic leaves fade between a spring and a fall color along a diagonal stripe pattern
 struct Fade
 {
     m_tint: Tint,
@@ -59,7 +56,6 @@ const FADES: [Fade; 4] = [
     Fade { m_tint: Tint::Sorting, m_step: [63, 63, 63], m_spring: [54.0, 76.0, 3.0], m_fall: [168.0, 199.0, 43.0] },
 ];
 
-// a value climbing in steps of 256 folds back down so the pattern ping pongs
 pub(crate) fn fold(value: i32) -> i32
 {
     let folded: i32 = if value & channel::FOLD_BIT != 0
@@ -90,7 +86,6 @@ pub(crate) fn channels(color: u32) -> [u32; 3]
 
 pub(crate) fn average(color: u32, with: u32) -> u32 { ((color & blend::HALF_MASK) + with) / 2 }
 
-// the biome foliage color averaged over the 3x3 columns around the block
 pub(crate) fn foliageAround(world: World, pos: BlockPos) -> u32
 {
     let mut sums: [u32; 3] = [0; 3];
@@ -140,16 +135,13 @@ pub(crate) fn tint(kind: Tint, world: World, pos: BlockPos) -> u32
     }
 }
 
-// TFBlocks towerwood shades every plank a little by position
 pub(crate) fn towerwood(pos: BlockPos) -> u32
 {
-    // planks keep at least half brightness
     let dimmest: i32 = 128;
     let value: i32 = (fold(pos.x * 31 + pos.y * 15 + pos.z * 33) >> 1) | dimmest;
     rgb(value, value, value)
 }
 
-// BlockTFAuroraBrick.colorMultiplier
 pub(crate) fn aurora(x: i32, z: i32) -> u32
 {
     let floor: i32 = 128;
@@ -164,11 +156,10 @@ pub(crate) fn aurora(x: i32, z: i32) -> u32
     rgb(red, blue, green)
 }
 
-// BlockTFAuroraPillar.colorMultiplier, the aurora color washed out through hue saturation brightness
 pub(crate) fn pale(color: u32) -> u32
 {
     let [red, green, blue] = channels(color);
-    // the source hands the channels over as red blue green
+    // the source passes red blue green here
     let (hue, saturation, brightness): (f32, f32, f32) = crate::math::toHsb(red, blue, green);
     let lift: f32 = 0.4;
     let ceiling: f32 = 0.9;

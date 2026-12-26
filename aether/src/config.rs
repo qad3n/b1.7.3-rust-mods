@@ -24,7 +24,6 @@ struct SpawnRate
     m_default: i64,
 }
 
-// AetherConfig spawnrates in their Java defaults
 const SPAWN_RATES: [SpawnRate; 11] = [
     SpawnRate { m_mob: "phyg", m_default: 1 },
     SpawnRate { m_mob: "flying_cow", m_default: 1 },
@@ -41,7 +40,6 @@ const SPAWN_RATES: [SpawnRate; 11] = [
 
 fn spawnKey(mob: &str) -> String { format!("{SPAWN_RATE_CATEGORY}.{mob}") }
 
-// AetherConfig.init, the options this port has features for
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
     let mut settings: Vec<Setting> = vec![
@@ -94,7 +92,6 @@ pub(crate) fn enabled(key: &str) -> bool { Config.getBool(key) }
 
 pub(crate) fn maxLifeShards() -> i32 { Config.getInt(MAX_LIFE_SHARDS).clamp(0, LIFE_SHARD_LIMIT) as i32 }
 
-// EntityPhyg.getCanSpawnHere and the other mobs: one try in the configured rate goes on to the usual checks
 pub(crate) fn spawnRoll(entity: Entity, mob: &str) -> bool
 {
     let rate: i32 = Config.getInt(&spawnKey(mob)).clamp(1, MAX_SPAWN_RATE) as i32;

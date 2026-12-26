@@ -10,15 +10,13 @@ const SLIME: &str = "mob.slime";
 
 mod mimic
 {
-    // EntityMimic: AttackOnCollide for three, axes cut half again as deep
     pub const ATTACK: f64 = 3.0;
     pub const AXE_BONUS: f32 = 1.5;
     pub const MOUTH_PERIOD: f32 = 10.0;
     pub const MOUTH_OPEN: f32 = 0.6;
-    // legs swing back and forth over ten ticks while it walks
     pub const STRIDE_TICKS: f32 = 10.0;
     pub const WALKING: f32 = 0.01;
-    // MimicRenderer draws without RenderLiving's 1.5 block model offset
+    // undoes the 1.5 block model offset
     pub const MODEL_DROP: f32 = 1.5078125;
 }
 
@@ -37,7 +35,6 @@ impl EntityBehavior for Mimic
         }
     }
 
-    // EntityMimic.attackEntityFrom: other mimics cannot hurt it, axes hurt it more
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
         let Some(attacker) = source
@@ -70,7 +67,6 @@ impl EntityBehavior for Mimic
         )
     }
 
-    // MimicRenderer: the chest body on the head sheet, lid and legs on the legs sheet
     fn pose(&self, input: &PoseInput) -> Pose
     {
         let mouth: f32 = ((input.age / mimic::MOUTH_PERIOD * PI).cos() + 1.0) * mimic::MOUTH_OPEN;

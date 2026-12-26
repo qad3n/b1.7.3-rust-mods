@@ -12,15 +12,12 @@ use b173_api::math::{distanceSquared, floor};
 use b173_api::prelude::*;
 use b173_api::screen::Draw;
 
-// BlockTFBossSpawner and the TileEntityTF*Spawner family: an invisible spawner that calls up its boss once a player
-// comes near enough
 pub(crate) const SPAWNER: &str = "boss_spawner";
 
 struct Boss
 {
     m_entity: &'static str,
     m_range: f64,
-    // the player must stand above the spawner minus this many blocks, None for any height
     m_below: Option<f64>,
 }
 
@@ -36,7 +33,7 @@ const BOSSES: [Boss; 6] = [
 
 pub(crate) const KINDS: [&str; 6] = ["naga", "lich", "hydra", "ur_ghast", "knights", "snow_queen"];
 
-// the bosses whose synced slot starts with a bar
+// bosses whose synced slot starts with a bar
 const BARRED: [&str; 5] = [naga::NAME, lich::NAME, hydra::NAME, snow_queen::NAME, ur_ghast::NAME];
 
 pub(crate) mod kind
@@ -61,7 +58,6 @@ struct SpawnerTile;
 #[tile_behavior]
 impl TileBehavior for SpawnerTile
 {
-    // TileEntityTFBossSpawner.updateEntity
     fn onTick(&self, ctx: &mut BlockCtx)
     {
         let kind: Option<usize> = crate::names::pick(ctx.stateAt(), "boss", &KINDS);
@@ -107,14 +103,12 @@ impl TileBehavior for SpawnerTile
     }
 }
 
-// EntityCreature.setHomeArea, the spawner a boss came from and stays near
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 pub(crate) struct Home
 {
     pub m_home: Option<[i32; 3]>,
 }
 
-// BossStatus, what the boss bar shows, synced from the server
 #[derive(Serialize, Deserialize, Default, Clone, PartialEq)]
 pub(crate) struct BossBar
 {
@@ -125,7 +119,7 @@ pub(crate) struct BossBar
 
 mod hud
 {
-    // GuiIngame.renderBossHealth, beta has no boss bar sheet so the bar is drawn in plain colors
+    // plain colors replace beta's missing boss bar sheet
     pub const WIDTH: i32 = 182;
     pub const HEIGHT: i32 = 5;
     pub const TOP: i32 = 12;
@@ -136,7 +130,7 @@ mod hud
     pub const SEARCH: f64 = 64.0;
 }
 
-// what a boss mirrors to its clients, the bar and its own shown state share the mod's one synced slot
+// the mod has only one synced slot
 #[derive(Serialize, Deserialize, Default, Clone, PartialEq)]
 pub(crate) struct Synced<T>
 {
@@ -144,7 +138,7 @@ pub(crate) struct Synced<T>
     pub m_shown: T,
 }
 
-// the bar alone out of any boss's synced slot, the named form skips the boss's own shown state
+// skips the boss's own shown state
 #[derive(Deserialize, Default)]
 struct Barred
 {
@@ -207,12 +201,11 @@ fn drawBar(draw: &mut Draw, width: i32)
 
     draw.centered(width / 2, hud::TITLE_Y, &shown.m_name, hud::TITLE);
     draw.rect(left, hud::TOP, hud::WIDTH, hud::HEIGHT, hud::BACK);
-    // a boss healed or synced past its max would draw the fill beyond the bar
+    // health may exceed the maximum
     let health: i32 = shown.m_health.clamp(0, shown.m_maxHealth.max(0));
     draw.rect(left, hud::TOP, health * hud::WIDTH / shown.m_maxHealth.max(1), hud::HEIGHT, hud::FILL);
 }
 
-// ChunkProviderTwilightForest.setStructureConquered, kept as the feature centers whose boss is beaten
 #[derive(Serialize, Deserialize, Default)]
 struct Conquered
 {
@@ -251,7 +244,6 @@ pub(crate) fn conquered(world: World, at: [f64; 3]) -> bool
 
 pub(crate) fn home(entity: Entity) -> Option<[i32; 3]> { entity.data::<Home>().m_home }
 
-// the killer when it is a player, for the achievements a boss grants
 pub(crate) fn killer(world: World, source: Option<i32>) -> Option<Player>
 {
     let id: i32 = source?;

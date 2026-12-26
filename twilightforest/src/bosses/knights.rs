@@ -11,13 +11,10 @@ use b173_api::math::{distance, flatLength, floor, length, sub};
 use b173_api::prelude::*;
 use std::rc::Rc;
 
-// EntityTFKnightPhantom, six ghostly knights of the stronghold that fly in formations around their spawner and take
-// turns charging the player
 pub(crate) const NAME: &str = "knight_phantom";
 const LABEL: &str = "Knight Phantom";
 const KNIGHTS: i32 = 6;
 
-// EntityTFKnightPhantom.getMaxTicksForFormation
 mod length
 {
     pub const LONG: i32 = 180;
@@ -28,7 +25,6 @@ mod length
 
 mod knight
 {
-    // weapons leave from 82 percent of the knight's height
     pub const HAND: f64 = 0.82;
     pub const CHEST: f64 = 0.9;
     pub const HEALTH: i32 = 35;
@@ -48,11 +44,9 @@ mod knight
     pub const AXE_SPEED: f64 = 0.75;
     pub const PICK_SPEED: f64 = 0.5;
     pub const PICKS: i32 = 8;
-    // TileEntityTFKnightPhantomsSpawner rings the knights four blocks out
     pub const RING: f64 = 4.0;
     pub const RING_STEP: f64 = 60.0;
     pub const BOB: f32 = 7.0;
-    // the charge across the hall waits 60 ticks, then sweeps 14 blocks over 120
     pub const SWEEP_WAIT: i32 = 60;
     pub const SWEEP_TICKS: f32 = 120.0;
     pub const SWEEP_SPAN: f32 = 14.0;
@@ -79,7 +73,6 @@ enum Formation
     AttackStrike,
 }
 
-// EntityTFKnightPhantom.pickRandomFormation, small anticlockwise twice and small clockwise twice
 const RANDOM_FORMATIONS: [Formation; 8] = [
     Formation::SmallClockwise,
     Formation::SmallAnticlockwise,
@@ -102,7 +95,6 @@ enum Weapon
 
 const WEAPONS: [Weapon; 3] = [Weapon::Sword, Weapon::Axe, Weapon::Pick];
 
-// what each knight keeps between ticks, saved with it
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Knight
 {
@@ -114,7 +106,6 @@ struct Knight
     m_cooldown: i32,
 }
 
-// what the clients see: whether it charges, for the trail of helmets and smoke
 #[derive(Serialize, Deserialize, Default, Clone, Copy, PartialEq)]
 struct Shown
 {
@@ -122,16 +113,13 @@ struct Shown
     m_weapon: Weapon,
 }
 
-// each knight's state, apart from the home the spawner gives it in the entity data
 static STATES: EntityState<Knight> = EntityState::new("knight").saved();
-// the formation a leader hands out reaches every knight this tick
 static ORDERS: EntityState<Option<Formation>> = EntityState::new("order");
 
 impl Formation
 {
     fn charging(self) -> bool { matches!(self, Self::AttackStart | Self::AttackStrike) }
 
-    // EntityTFKnightPhantom.getMaxTicksForFormation
     fn length(self) -> i32
     {
         match self
@@ -149,7 +137,6 @@ fn homeOf(entity: Entity, info: &EntityInfo) -> [f64; 3] { home(entity).map_or(i
 
 fn bob(state: &Knight) -> f64 { f64::from((state.m_ticks as f32 / knight::BOB + state.m_number as f32).cos()) }
 
-// EntityTFKnightPhantom.getDestination and its getCirclePosition, getMoveAcrossPosition and getHoverPosition
 fn destination(state: &Knight, info: &EntityInfo, home: [f64; 3]) -> [f64; 3]
 {
     let circle = |radius: f64, clockwise: bool|
@@ -239,7 +226,6 @@ fn switch(state: &mut Knight, formation: Formation)
     state.m_ticks = 0;
 }
 
-// EntityTFKnightPhantom.switchToNextFormation
 fn nextFormation(entity: Entity, info: &EntityInfo, state: &mut Knight)
 {
     let world: World = entity.world;
@@ -299,7 +285,6 @@ fn nextFormation(entity: Entity, info: &EntityInfo, state: &mut Knight)
     }
 }
 
-// EntityTFKnightPhantom.launchAxeAt and launchPicks
 fn throwWeapon(entity: Entity, info: &EntityInfo, state: &Knight, target: &EntityInfo)
 {
     let world: World = entity.world;
@@ -333,7 +318,6 @@ fn throwWeapon(entity: Entity, info: &EntityInfo, state: &Knight, target: &Entit
     }
 }
 
-// EntityTFKnightPhantom.updateEntityActionState
 fn think(entity: Entity, info: &EntityInfo, state: &mut Knight)
 {
     let world: World = entity.world;
@@ -419,10 +403,9 @@ fn think(entity: Entity, info: &EntityInfo, state: &mut Knight)
     }
 }
 
-// the helmets and smoke trailing a charging knight
 fn trail(entity: Entity, info: &EntityInfo)
 {
-    // drawn by each client itself, the loader would echo server particles to them
+    // the loader echoes server particles to clients
     if !isClient()
     {
         return;
@@ -479,13 +462,11 @@ impl EntityBehavior for KnightPhantom
 
     fn onTick(&self, entity: Entity, info: &EntityInfo) { trail(entity, info); }
 
-    // EntityTFKnightPhantom.attackEntityFrom, a phantom inside a wall does not suffocate
     fn onHurt(&self, _entity: Entity, _source: Option<i32>, amount: i32) -> Option<i32>
     {
         (!crate::combat::hurtBy(crate::combat::kind::IN_WALL)).then_some(amount)
     }
 
-    // EntityTFKnightPhantom.onDeath, the last one to fall leaves the stronghold's treasure at the spawner
     fn onDeath(&self, entity: Entity, source: Option<i32>)
     {
         let world: World = entity.world;
@@ -550,7 +531,6 @@ impl EntityBehavior for KnightPhantom
     }
 }
 
-// TileEntityTFKnightPhantomsSpawner.spawnMyBoss, six knights in a ring, each with its number and weapon
 pub(crate) fn spawnGroup(world: World, pos: BlockPos)
 {
     for number in 0..KNIGHTS

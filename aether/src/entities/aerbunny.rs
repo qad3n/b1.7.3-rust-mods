@@ -8,21 +8,17 @@ const TEXTURE: &str = "aether:entity/aerbunny/aerbunny";
 
 mod hop
 {
-    // EntityLiving.jump in b1.7.3
     pub const JUMP: f64 = 0.42;
     pub const MAX_FALL: f64 = -0.1;
-    // a carried bunny slows its carrier's fall and lets it hop once more in the air
     pub const LIFT: f64 = 0.05;
     pub const DOUBLE_JUMP_BELOW: f64 = -0.225;
     pub const DOUBLE_JUMP: f64 = 0.125;
     pub const PUFF_TICKS: f32 = 11.0;
     pub const PUFF_SCALE: f32 = 0.5;
-    // EntityAerbunny.jump puffs five times over its 0.4 block body
     pub const SMOKE: i32 = 5;
     pub const SIZE: [f32; 2] = [0.4, 0.4];
 }
 
-// the client works the puff out from the hops it sees, EntityAerbunny.puffiness counts down from 11 after a jump
 static HOPS: EntityState<(bool, f32)> = EntityState::new("hops");
 
 fn puffiness(input: &PoseInput) -> f32
@@ -49,7 +45,6 @@ struct Aerbunny;
 #[entity_behavior]
 impl EntityBehavior for Aerbunny
 {
-    // EntityAerbunny.onLivingUpdate
     fn onLivingUpdate(&self, entity: Entity, info: &EntityInfo)
     {
         let [motionX, motionY, motionZ] = info.motion;
@@ -59,7 +54,6 @@ impl EntityBehavior for Aerbunny
             let _ = entity.setMotion([motionX, hop::JUMP, motionZ]);
             for _ in 0..hop::SMOKE
             {
-                // EntityLiving.spawnExplosionParticle spreads the puffs over the bunny
                 let world: World = entity.world;
                 let [width, height]: [f64; 2] = hop::SIZE.map(f64::from);
                 let at: [f64; 3] = [
@@ -101,7 +95,6 @@ impl EntityBehavior for Aerbunny
         }
     }
 
-    // EntityAerbunny.interact, an empty hand picks the bunny up or sets it down
     fn onInteract(&self, entity: Entity, player: Player) -> bool
     {
         if player.held().is_some()
@@ -140,7 +133,6 @@ impl EntityBehavior for Aerbunny
         crate::config::spawnRoll(entity, "aerbunny") && onAetherGrass(info)
     }
 
-    // AerbunnyModel.render and setRotationAngles, with AerbunnyRenderer.rotateAerbunny before it
     fn pose(&self, input: &PoseInput) -> Pose
     {
         let mut pre: Program = Program::new();
@@ -199,7 +191,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             drops: Some(vec![drop("minecraft:string", [1, 1])]),
             sounds: sounds("", "aether.aemob.aerbunny.hurt", "aether.aemob.aerbunny.death"),
             model: Some(EntityModelSpec { shadow: 0.3, ..model::model() }),
-            // the pose puffs and leans the bunny by its rise and fall
+            // the pose reads the vertical speed
             send_velocity: Some(true),
             ..EntitySpec::default()
         },

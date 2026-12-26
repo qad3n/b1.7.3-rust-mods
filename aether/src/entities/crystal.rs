@@ -7,7 +7,6 @@ use std::f32::consts::TAU;
 
 const NAME: &str = "crystal";
 
-// EnumCrystalType: what a crystal sounds and looks like when it bursts or fades
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Default)]
 pub(crate) enum Kind
 {
@@ -55,7 +54,6 @@ fn row(kind: Kind) -> &'static KindRow { KINDS.iter().find(|row| row.m_kind == k
 
 mod crystal
 {
-    // EntityCrystal, ice and cloud crystals leave ten ticks of weakness on what they hit
     pub const WEAK_TICKS: i32 = 10;
     pub const BASE_SPEED: f64 = 0.2;
     pub const SPEED_SPREAD: f64 = 0.15;
@@ -84,7 +82,6 @@ mod crystal
     pub const LIFT: f32 = 0.3;
     pub const RAISE: f32 = 0.75;
     pub const HEALTH: i32 = 20;
-    // World.playSoundAtEntity pitch, nextFloat - nextFloat * 0.2 + 1.2
     pub const PITCH_WOBBLE: f64 = 0.2;
     pub const PITCH: f32 = 1.2;
 }
@@ -95,7 +92,6 @@ mod angle
     pub const FULL: f32 = 360.0;
 }
 
-// what clients draw: the kind and where each of the three shells starts spinning
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 pub(crate) struct Look
 {
@@ -103,7 +99,6 @@ pub(crate) struct Look
     m_spin: [f32; 3],
 }
 
-// the server's flight, the Java smotion, deflection and homing fields
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Flight
 {
@@ -125,13 +120,11 @@ fn drift(world: World) -> f64
     if world.random(2) == 0 { speed } else { -speed }
 }
 
-// EntityCrystal constructors: a random drift on each axis, ice keeps level and slower, thunder hunts its target
 pub(crate) fn spawn(world: World, kind: Kind, pos: [f64; 3], target: Option<i32>, shooter: Option<i32>)
 {
     spawnMoving(world, kind, pos, None, target, shooter);
 }
 
-// a crystal sent off along a set motion, as mini clouds fire them, instead of a random drift
 pub(crate) fn spawnMoving(
     world: World,
     kind: Kind,
@@ -174,7 +167,6 @@ fn alive(world: World, id: Option<i32>) -> Option<EntityInfo>
     id.and_then(|id| Entity { world, id }.info()).filter(|info| info.alive)
 }
 
-// EntityCrystal.moveTowardsTarget along the crystal's own heading, rising or sinking toward the target's chest
 fn moveTowards(entity: Entity, info: &EntityInfo, target: &EntityInfo, speed: f64)
 {
     let heading: f64 = (entity.field(EntityField::Yaw)).to_radians();
@@ -206,7 +198,6 @@ fn moveTowards(entity: Entity, info: &EntityInfo, target: &EntityInfo, speed: f6
     let _ = entity.setMotion(motion);
 }
 
-// EntityLiving.faceEntity limited to ten degrees a tick
 fn face(entity: Entity, info: &EntityInfo, target: &EntityInfo)
 {
     let wanted: f32 = yawTowards(info.pos, target.pos);
@@ -250,7 +241,6 @@ fn soundPitch(world: World) -> f32
     (fraction(world) - fraction(world) * crystal::PITCH_WOBBLE) as f32 + crystal::PITCH
 }
 
-// EntityCrystal.explode and expire, then gone
 fn burst(entity: Entity, info: &EntityInfo, kind: Kind)
 {
     let world: World = entity.world;
@@ -299,7 +289,6 @@ fn isMinion(info: &EntityInfo) -> bool
     info.kind.as_ref().is_some_and(|kind| kind.namespace() == "aether" && kind.path() == "fire_minion")
 }
 
-// EntityCrystal.applyEntityCollision against everything living it touches
 fn touch(entity: Entity, info: &EntityInfo, look: Look, state: &mut Flight) -> bool
 {
     let world: World = entity.world;
@@ -317,7 +306,6 @@ fn touch(entity: Entity, info: &EntityInfo, look: Look, state: &mut Flight) -> b
                 continue;
             }
 
-            // two crystals of different kinds crash and both burst on hard
             burst(entity, info, look.m_kind);
             burst(victim, &other, theirs.m_kind);
             return true;
@@ -363,7 +351,6 @@ fn touch(entity: Entity, info: &EntityInfo, look: Look, state: &mut Flight) -> b
     false
 }
 
-// bouncing off the block in the way on each axis it moves along
 fn bounce(world: World, info: &EntityInfo, bottom: f64, motion: &mut [f64; 3])
 {
     let [x, y, z] = [floor(info.pos[0]), floor(bottom), floor(info.pos[2])];
@@ -396,10 +383,9 @@ struct Crystal;
 #[entity_behavior]
 impl EntityBehavior for Crystal
 {
-    // no ghast AI, a crystal only drifts or hunts
+    // replaces the ghast template's own AI
     fn onAi(&self, _entity: Entity, _info: &EntityInfo) {}
 
-    // EntityCrystal.onUpdate
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
@@ -466,7 +452,6 @@ impl EntityBehavior for Crystal
         setFlight(entity, state);
     }
 
-    // EntityCrystal.attackEntityFrom: a hit knocks a thunder ball back and turns any other crystal the way the hitter faces
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
         let world: World = entity.world;
@@ -506,7 +491,6 @@ impl EntityBehavior for Crystal
         None
     }
 
-    // CrystalRenderer and CrystalModel: three translucent shells each spinning on its own axis
     fn pose(&self, input: &PoseInput) -> Pose
     {
         let look: Look = b173_api::fromBytes(&input.synced).unwrap_or_default();

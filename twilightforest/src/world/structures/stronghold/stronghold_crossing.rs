@@ -8,19 +8,16 @@ pub(crate) fn new(i: i32, facing: i32, x: i32, y: i32, z: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFStrongholdCrossing constructor
 pub(crate) fn init(this: &Piece, i: i32, facing: i32, x: i32, y: i32, z: i32)
 {
     stronghold_component::init(this, i, facing, x, y, z);
 }
 
-// ComponentTFStrongholdCrossing.generateBoundingBox
 pub(crate) fn generateBoundingBox(_this: &Piece, facing: i32, x: i32, y: i32, z: i32) -> Option<StructureBox>
 {
     Some(boxFor(x, y, z, -13, -1, 0, 18, 7, 18, facing))
 }
 
-// ComponentTFStrongholdCrossing.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     stronghold_component::build(this, parent, list, random);
@@ -30,7 +27,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     stronghold_component::addNewComponent(this, parent, list, random, 3, 18, 1, 4);
 }
 
-// ComponentTFStrongholdCrossing.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     stronghold_component::placeStrongholdWalls(
@@ -61,7 +57,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFStrongholdCrossing.placeTableAndChairs
 pub(crate) fn placeTableAndChairs(this: &Piece, world: &GenWorld, sbb: StructureBox, rotation: i32)
 {
     this.placeTurned(world, blk("oak_stairs"), this.stairMeta(0 + rotation) + 4, 5, 1, 3, rotation, sbb);

@@ -1,7 +1,6 @@
 use super::travel::Traveler;
 use b173_api::prelude::*;
 
-// TileDiamondPipe: nine filter slots per face, an item goes out of faces whose filters name it, or the unfiltered ones
 pub(crate) const SLOTS: i32 = 54;
 pub(crate) const SCREEN: &str = "diamond_pipe";
 const PER_FACE: i32 = 9;
@@ -9,7 +8,6 @@ const FILTER_LIMIT: i32 = 1;
 
 mod gui
 {
-    // GuiDiamondPipe on filter.png
     pub const WIDTH: i32 = 175;
     pub const HEIGHT: i32 = 225;
     pub const ROWS: i32 = 6;
@@ -30,12 +28,10 @@ fn matches(filter: &ItemStack, item: &ItemStack) -> bool
         return false;
     }
 
-    // CoreProxy.isDamageable: tools match whatever their wear
     let damageable: bool = item.info().is_some_and(|info| info.max_damage > 0);
     damageable || filter.damage == item.damage
 }
 
-// getPossibleMovements, faces once per filter naming the item, faces with no filter at all otherwise
 pub(crate) fn filter(world: World, pos: BlockPos, item: &Traveler, open: Vec<i32>) -> Vec<i32>
 {
     let stack: ItemStack = item.m_stack.stack();
@@ -52,7 +48,7 @@ pub(crate) fn filter(world: World, pos: BlockPos, item: &Traveler, open: Vec<i32
             unfiltered.push(face);
         }
 
-        // each matching filter lists the face again, so more filters weigh the random pick toward it
+        // repeated filters weigh the random pick
         filtered.extend(filters.iter().filter(|filter| matches(filter, &stack)).map(|_| face));
     }
 

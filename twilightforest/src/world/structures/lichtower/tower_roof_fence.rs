@@ -8,7 +8,6 @@ pub(crate) fn new(i: i32, wing: &Piece) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFTowerRoofFence constructor
 pub(crate) fn init(this: &Piece, i: i32, wing: &Piece)
 {
     tower_roof::init(this, i, wing);
@@ -18,7 +17,6 @@ pub(crate) fn init(this: &Piece, i: i32, wing: &Piece)
     tower_roof::makeCapBB(this, wing);
 }
 
-// ComponentTFTowerRoofFence.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     let y: i32 = this.m_height.get() + 1;

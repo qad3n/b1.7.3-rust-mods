@@ -13,7 +13,6 @@ pub(crate) const COPPER_ORE: &str = "ic2:copper_ore";
 pub(crate) const TIN_ORE: &str = "ic2:tin_ore";
 pub(crate) const URANIUM_ORE: &str = "ic2:uranium_ore";
 
-// a plain cube of the IC2 sheet: BlockTex, BlockMetal and the reinforced blocks
 struct Cube
 {
     m_name: &'static str,
@@ -84,7 +83,6 @@ fn registerCubes(ctx: &mut RegisterCtx) -> Result<()>
             spec = spec.tag(tag);
         }
 
-        // BlockTex.idDropped gives the uranium ore item instead of the block
         if row.m_name == "uranium_ore"
         {
             spec = spec.drops(vec![drop(&own("uranium_chunk"), 1.0)?]);
@@ -100,15 +98,12 @@ mod wood
 {
     pub const REFILL_CHANCE: i32 = 200;
     pub const REFILL_TICKS: i32 = 100;
-    // dropBlockAsItemWithChance adds a resin one time in six from a log the world grew
     pub const RESIN_CHANCE: i32 = 6;
     pub const RESIN: &str = "resin";
     pub const FACING: &str = "facing";
-    // a resin hole only ever faces sideways
     pub const HOLE_FACES: [&str; 4] = ["north", "south", "west", "east"];
 }
 
-// BlockRubWood metadata as a named state: a player's log, a grown log without a hole, or a hole full or tapped dry
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Sap
 {
@@ -118,7 +113,7 @@ pub(crate) enum Sap
     Dry,
 }
 
-// the resin values in state order, the first is the default a placed log takes
+// state order with the placed log default first
 const RESINS: [(Sap, &str); 4] = [(Sap::Placed, "placed"), (Sap::Plain, "plain"), (Sap::Wet, "wet"), (Sap::Dry, "dry")];
 
 fn resinName(resin: Sap) -> &'static str
@@ -134,7 +129,6 @@ fn resinOf(state: &StateData) -> Sap
 
 pub(crate) fn rubberWoodTickRate() -> i32 { wood::REFILL_TICKS }
 
-// a rubber log's resin and the face its hole looks at, None for any other block
 pub(crate) fn resinAt(world: World, pos: BlockPos) -> Option<(Sap, i32)>
 {
     if !world.is(pos, RUBBER_WOOD)
@@ -147,7 +141,6 @@ pub(crate) fn resinAt(world: World, pos: BlockPos) -> Option<(Sap, i32)>
     Some((resinOf(&state), face))
 }
 
-// a rubber log with this resin, the hole facing face
 pub(crate) fn rubberWood(resin: Sap, face: i32) -> Result<StateData>
 {
     Ok(StateData::of(Identifier::parse(RUBBER_WOOD)?)
@@ -155,7 +148,6 @@ pub(crate) fn rubberWood(resin: Sap, face: i32) -> Result<StateData>
         .with(wood::FACING, dir::name(face)))
 }
 
-// the resin of the log at pos changes, its hole keeps its face
 pub(crate) fn setResin(world: World, pos: BlockPos, resin: Sap)
 {
     let Some(state) = world.stateAt(pos)
@@ -175,7 +167,6 @@ struct RubberWood;
 #[block_behavior]
 impl BlockBehavior for RubberWood
 {
-    // BlockRubWood.updateTick: a tapped hole fills again one tick in two hundred
     fn onUpdateTick(&self, ctx: &mut BlockCtx)
     {
         let dry: bool = ctx.stateAt().is_some_and(|state| resinOf(&state) == Sap::Dry);
@@ -217,10 +208,8 @@ mod sapling
     pub const BONE_MEAL: i32 = 15;
 }
 
-// BlockFlower.canThisPlantGrowOnThisBlockID
 fn rooted(ctx: &BlockCtx) -> bool { ctx.world().tagged(ctx.pos().offset(0, -1, 0), "minecraft:flower_soil") }
 
-// BlockRubSapling: grows a rubber tree with light above, or at once from bone meal
 struct RubberSapling;
 
 #[block_behavior]
@@ -274,9 +263,7 @@ mod sheet
 {
     pub const NAME: &str = "rubber_sheet";
     pub const THICKNESS: f32 = 2.0;
-    // BlockRubberSheet keeps in its metadata whether the last check found it spanned
     pub const SUPPORTED: &str = "supported";
-    // BlockRubberSheet.onEntityCollidedWithBlock bounces what falls faster than this
     pub const FALLING: f64 = -0.4;
     pub const SIDEWAYS: f64 = 1.1;
     pub const JUMP_BOUNCE: f64 = -1.3;
@@ -284,10 +271,8 @@ mod sheet
     pub const BOUNCE: f64 = -0.8;
 }
 
-// air reports no block info, so it is never opaque
 fn opaque(world: World, pos: BlockPos) -> bool { World::blockInfo(world.block(pos)).opaque }
 
-// BlockRubberSheet.isBlockSupporter: an opaque cube or another sheet
 fn supporter(world: World, pos: BlockPos) -> bool { opaque(world, pos) || world.is(pos, sheet::NAME) }
 
 fn sheetHeld(world: World, pos: BlockPos) -> bool
@@ -309,7 +294,6 @@ fn setSupported(ctx: &BlockCtx, supported: bool)
     }
 }
 
-// one direction of canSupportWeight: along the row of sheets until an opaque wall or a sheet resting on one
 fn anchored(world: World, pos: BlockPos, step: [i32; 3]) -> bool
 {
     let mut at: BlockPos = pos;
@@ -335,7 +319,6 @@ fn anchored(world: World, pos: BlockPos, step: [i32; 3]) -> bool
     }
 }
 
-// BlockRubberSheet.canSupportWeight, a sheet spanned between two anchors on either axis holds a living thing
 fn supportsWeight(ctx: &mut BlockCtx) -> bool
 {
     if ctx.stateAt().is_some_and(|state| state.flag(sheet::SUPPORTED))
@@ -436,14 +419,12 @@ mod resin
     pub const SLOW_DOWN: f64 = 0.85;
 }
 
-// BlockResin.canPlaceBlockAt: an opaque solid block below
 pub(crate) fn resinHolds(world: World, pos: BlockPos) -> bool
 {
     let below: BlockInfo = World::blockInfo(world.block(pos.offset(0, -1, 0)));
     below.opaque && below.solid
 }
 
-// BlockResin: a sticky puddle on an opaque solid block that slows whatever walks through
 struct Resin;
 
 #[block_behavior]
@@ -455,7 +436,6 @@ impl BlockBehavior for Resin
 
     fn onEntityCollided(&self, _ctx: &mut BlockCtx, entity: Entity)
     {
-        // a mirroring client is told about entities it never holds so the absent one is simply skipped
         let Some(info) = entity.info()
         else
         {
@@ -471,7 +451,6 @@ impl BlockBehavior for Resin
 mod pole
 {
     pub const NAME: &str = "iron_fence";
-    // BlockPoleFence metadata is the magnetizer's charge, one lift per point
     pub const CHARGE: &str = "charge";
     pub const LEVELS: [&str; 16] =
         ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15"];
@@ -485,10 +464,8 @@ mod pole
     pub const FAR: f32 = 10.0;
 }
 
-// boots of metal, which a charged iron fence pulls up
 const METAL_SHOES: &str = "ic2:metal_boots";
 
-// the boots armor slot of the player's inventory
 const BOOTS_SLOT: i32 = 36;
 
 fn isPole(world: World, pos: BlockPos) -> bool
@@ -498,7 +475,6 @@ fn isPole(world: World, pos: BlockPos) -> bool
 
 fn charge(state: &StateData) -> i32 { state.get(pole::CHARGE).and_then(|charge| charge.parse().ok()).unwrap_or(0) }
 
-// an iron fence's magnetic charge, None for any other block
 pub(crate) fn fenceCharge(world: World, pos: BlockPos) -> Option<i32>
 {
     if !world.is(pos, IRON_FENCE)
@@ -523,7 +499,6 @@ pub(crate) fn setFenceCharge(world: World, pos: BlockPos, charge: i32)
     }
 }
 
-// BlockPoleFence: a lone iron fence charged by a magnetizer lifts a player in metal boots, sneaking slides down
 struct IronFence;
 
 #[block_behavior]
@@ -579,7 +554,6 @@ impl BlockBehavior for IronFence
     }
 }
 
-// BlockMiningPipe and BlockMiningTip only appear under a miner
 struct Unplaceable;
 
 #[block_behavior]
@@ -595,7 +569,6 @@ fn poleBox() -> Vec<Cuboid>
 
 fn slab(height: f32) -> Vec<Cuboid> { vec![Cuboid { from: [0.0; 3], to: [16.0, height, 16.0], ..Cuboid::default() }] }
 
-// the log's front face is the resin hole, the facing state turns it to the hole's side
 fn woodFaces(hole: Option<&str>) -> FaceTextures
 {
     FaceTextures
@@ -607,7 +580,6 @@ fn woodFaces(hole: Option<&str>) -> FaceTextures
     }
 }
 
-// the resin hole's fill and side, drawn on the face it opens
 fn woodStates(spec: BlockSpecBuilder) -> BlockSpecBuilder
 {
     let resins: Vec<&str> = RESINS.iter().map(|(_, name)| *name).collect();
@@ -624,7 +596,6 @@ fn registerRubberTree(ctx: &mut RegisterCtx) -> Result<()>
 {
     const WOOD_HARDNESS: f32 = 1.0;
     const LEAVES_HARDNESS: f32 = 0.2;
-    // ColorizerFoliage.getFoliageColorBirch
     const BIRCH: u32 = 0x80A755;
     const SAPLING_CHANCE: f32 = 1.0 / 35.0;
 
@@ -654,7 +625,6 @@ fn registerRubberTree(ctx: &mut RegisterCtx) -> Result<()>
             .drops(vec![drop(RUBBER_SAPLING, SAPLING_CHANCE)?]),
     )?;
 
-    // BlockRubSapling keeps the vanilla sapling picture
     ctx.blocks().register(
         "rubber_sapling",
         BlockSpecBuilder::template("minecraft:red_flower")
@@ -711,7 +681,6 @@ fn registerSpecial(ctx: &mut RegisterCtx) -> Result<()>
             .behavior(RubberSheet),
     )?;
 
-    // BlockPoleFence takes the iron furnace top sprite and lets entities into its pole
     ctx.blocks().register(
         "iron_fence",
         BlockSpecBuilder::template("minecraft:fence")
@@ -763,7 +732,6 @@ fn registerSpecial(ctx: &mut RegisterCtx) -> Result<()>
     Ok(())
 }
 
-// the treetap's sound and resin when it opens a hole, shared with nothing else but kept beside the wood rules
 pub(crate) fn tapSound(world: World, pos: BlockPos) { world.playSound(dir::center(pos), &sound("treetap"), 1.0, 1.0); }
 
 pub(crate) fn tapChance(world: World) -> bool
@@ -791,7 +759,7 @@ mod door
     pub const FULL_TURN: f64 = 360.0;
     pub const ROUND: f64 = 0.5;
     pub const BUILD_LIMIT: i32 = 127;
-    // BlockDoor metadata as states, listed so each state's index is the metadata the door template reads
+    // state index equals the door template metadata
     pub const HALF: &str = "half";
     pub const HALVES: [&str; 2] = ["lower", "upper"];
     pub const OPEN: &str = "open";
@@ -818,7 +786,6 @@ fn doorState(half: &str, open: bool, facing: usize) -> Result<StateHandle>
     Ok(StateHandle::new(state))
 }
 
-// ItemIC2Door.onItemUse: ItemDoor's placement, hinged toward the wall or the neighbouring door
 struct DoorItem;
 
 #[item_behavior]
@@ -853,7 +820,7 @@ impl ItemBehavior for DoorItem
             world.is(at.offset(-dx, 0, -dz), door::NAME) || world.is(at.offset(-dx, 1, -dz), door::NAME);
         let doorRight: bool = world.is(at.offset(dx, 0, dz), door::NAME) || world.is(at.offset(dx, 1, dz), door::NAME);
 
-        // ItemDoor hinges a mirrored door by turning it back a quarter and setting its open bit
+        // mirrored doors turn back a quarter and open
         let mirrored: bool = doorLeft && !doorRight || right > left;
         let facing: usize = if mirrored
         {

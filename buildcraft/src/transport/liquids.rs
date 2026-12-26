@@ -2,11 +2,9 @@ use super::{Kind, joins, kindAt, output};
 use crate::core::dir;
 use b173_api::prelude::*;
 
-// TilePipe's liquid flow: each face holds liquid going to and from the center, the center holds liquid in and out
 pub(crate) const FLOW_RATE: i32 = 20;
 pub(crate) const SIDE_CAPACITY: i32 = 250;
 pub(crate) const CENTER_CAPACITY: i32 = 500;
-// BuildCraft 2.1.1 pipes carry one liquid at a time, oil unless another mod's fluid comes in first
 pub(crate) const OIL: &str = "buildcraft:oil";
 
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
@@ -32,7 +30,6 @@ impl Liquid
             && self.m_sideToCenter.iter().chain(&self.m_centerToSide).all(|amount| *amount == 0)
     }
 
-    // TilePipe.fill and the iron pipe that takes nothing from its output face
     pub(crate) fn fill(
         &mut self,
         kind: Kind,
@@ -72,7 +69,6 @@ impl Liquid
         taken
     }
 
-    // TilePipe.canReceiveLiquid, the iron pipe only lets liquid out of its output face
     fn receives(&self, kind: Kind, world: World, pos: BlockPos, face: i32) -> bool
     {
         if kind == Kind::Iron && output(world, pos) != Some(face)
@@ -89,7 +85,6 @@ impl Liquid
         kindAt(world, target).is_some() || world.capabilities(target, dir::reverse(face)) & capability::FLUIDS != 0
     }
 
-    // TilePipe.moveLiquids, one tick of flow from inputs through the center to the outputs
     pub(crate) fn tick(&mut self, kind: Kind, world: World, pos: BlockPos)
     {
         let mut moved: bool = self.intoCenter();
@@ -182,7 +177,6 @@ impl Liquid
         moved
     }
 
-    // TilePipe.neighborChange, a face that can no longer pass liquid loses what it held
     pub(crate) fn neighborChanged(&mut self, kind: Kind, world: World, pos: BlockPos)
     {
         for face in dir::all()

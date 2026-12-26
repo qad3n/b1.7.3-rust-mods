@@ -1,7 +1,6 @@
 use crate::world::structures::prelude::*;
 use std::cell::RefMut;
 
-// TFStrongholdPieceWeight, how often a lower stronghold piece is picked and how many it may make
 #[derive(Clone, Copy)]
 struct Weight
 {
@@ -33,7 +32,6 @@ const WEIGHTS: [Weight; 13] = [
     weight(Kind::StrongholdBossRoom, 10, 1, 4),
 ];
 
-// TFStrongholdPieces.getNextComponent tries this many weighted picks before a dead end
 const TRIES: i32 = 5;
 
 impl Weight
@@ -45,11 +43,10 @@ impl Weight
 
 thread_local!
 {
-    // TFStrongholdPieces.lastPieceMade is static in the source, shared by every stronghold
+    // static in TFStrongholdPieces and shared by all strongholds
     static LAST: Cell<Option<Kind>> = const { Cell::new(None) };
 }
 
-// TFStrongholdPieces, the lower pieces the stronghold entrance still has to hand out
 #[derive(Default)]
 pub(crate) struct StrongholdPieces
 {

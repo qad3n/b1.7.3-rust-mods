@@ -12,13 +12,11 @@ const SLIME: &str = "mob.slime";
 
 mod hunt
 {
-    // EntitySwet.updateEntityActionState
     pub const SIGHT: f64 = 25.0;
     pub const DELAY_MIN: i32 = 10;
     pub const DELAY_SPREAD: i32 = 20;
     pub const HUNTING_DIVISOR: i32 = 3;
     pub const CATCH_REACH: f64 = 1.0;
-    // the bounces a caught player rides before the swet bursts
     pub const BOUNCES: [f64; 3] = [0.6499999940395356, 0.7499999880790711, 1.55];
     pub const SPLASHES: i32 = 50;
     pub const SPLASH_REACH: f64 = 0.25;
@@ -33,7 +31,6 @@ mod hunt
 
 mod squash
 {
-    // EntitySwet.onUpdate client shape while jumping
     pub const STEP: f32 = 0.25;
     pub const JUMP_HEIGHT: f32 = 1.425;
     pub const JUMP_WIDTH: f32 = 0.875;
@@ -83,7 +80,6 @@ fn state(entity: Entity) -> SwetState
     state
 }
 
-// EntitySwet.dissolveSwet: a burst of splashes and the swet is gone
 fn dissolve(entity: Entity, info: &EntityInfo)
 {
     for _ in 0..hunt::SPLASHES
@@ -131,7 +127,6 @@ impl EntityBehavior for Swet
         }
     }
 
-    // EntitySwet.updateEntityActionState: hop toward a player, swallow it, bounce three times and burst
     fn onAi(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
@@ -207,7 +202,6 @@ impl EntityBehavior for Swet
         store(&HUNTS, entity, &hunt);
     }
 
-    // SwetRenderer: the inner slime, then the translucent gel stretched by the jump and the swallowed player
     fn pose(&self, input: &PoseInput) -> Pose
     {
         let current: SwetState = b173_api::fromBytes(&input.synced).unwrap_or_default();
@@ -269,7 +263,7 @@ impl EntityBehavior for Swet
     }
 }
 
-// one coin per death, the same for every pool asking in that tick, as the source rolls once for all its drops
+// same roll for every pool in one death
 fn deathRoll(query: &LootQuery) -> i32
 {
     const SPREAD: i64 = 341873128712;
@@ -282,7 +276,6 @@ fn deathRoll(query: &LootQuery) -> i32
     Random::withSeed(i64::from(entity.id).wrapping_mul(SPREAD) ^ query.world.time()).nextIntBounded(2)
 }
 
-// EntitySwet.onDeath: half the time a golden swet drops glowstone, a blue one a blue aercloud and a swet ball
 pub(crate) fn loot(ctx: &mut RegisterCtx) -> Result<()>
 {
     const GOLDEN_SWET: &str = "golden_swet";

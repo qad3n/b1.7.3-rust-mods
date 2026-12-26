@@ -2,7 +2,6 @@ use crate::names::{self, block};
 use b173_api::math::floor;
 use b173_api::prelude::*;
 
-// a building stone or wood the Aether makes stairs and slabs from
 struct Stone
 {
     m_name: &'static str,
@@ -12,7 +11,6 @@ struct Stone
     m_tool: ToolClass,
     m_hardness: f32,
     m_resistance: f32,
-    // BlockAetherSlab sets its own strength, stairs copy their stone
     m_slabHardness: f32,
     m_slabResistance: f32,
 }
@@ -33,7 +31,6 @@ const fn stone(name: &'static str, texture: &'static str, hardness: f32, resista
     }
 }
 
-// BlocksAether stairs and slabs, in registration order
 const STONES: [Stone; 8] = [
     stone("carved", "carved_stone", 0.5, 2.5, (2.0, 10.0)),
     stone("angelic", "angelic_stone", 0.5, 2.5, (2.0, 10.0)),
@@ -60,7 +57,6 @@ mod shape
 {
     pub const FULL: f32 = 16.0;
     pub const HALF: f32 = 8.0;
-    // BlockStairs bounds by facing: the raised half sits east, west, south or north
     pub const STEPS: [[f32; 6]; 4] = [
         [8.0, 8.0, 0.0, 16.0, 16.0, 16.0],
         [0.0, 8.0, 0.0, 8.0, 16.0, 16.0],
@@ -71,15 +67,14 @@ mod shape
     pub const FULL_TURN: f32 = 360.0;
 }
 
-// named states in metadata order, the last property changing fastest
+// metadata order with the last property changing fastest
 mod state
 {
     pub const FACING: &str = "facing";
     pub const HEAD: &str = "head";
     pub const OCCUPIED: &str = "occupied";
-    // BlockStairs, the side the raised half sits on
     pub const STAIRS: [&str; 4] = ["east", "west", "south", "north"];
-    // the quarter a player faces, which BlockStairs.onBlockPlacedBy and BlockBed store
+    // order stored by BlockStairs.onBlockPlacedBy and BlockBed
     pub const QUARTERS: [&str; 4] = ["south", "west", "north", "east"];
 }
 
@@ -97,7 +92,6 @@ fn cuboid(bounds: [f32; 6], metas: Vec<i32>) -> Cuboid
     }
 }
 
-// the quarter a player faces, MathHelper.floor(yaw * 4 / 360 + 0.5) & 3
 fn quarter(entity: Entity) -> usize
 {
     let yaw: f32 = entity.info().map_or(0.0, |info| info.yaw);
@@ -120,7 +114,6 @@ impl BlockBehavior for Stairs
     }
 }
 
-// BlockStep.onBlockAdded: a slab set on the same slab joins it into a double slab
 struct Slab
 {
     m_slab: String,
@@ -162,7 +155,6 @@ fn stairs(row: &Stone) -> BlockSpecBuilder
         .behavior(Stairs)
 }
 
-// ItemSkyrootBed and BlockSkyrootBed: a two block bed of the bed template, dropping the item from its foot
 struct Bed;
 
 #[block_behavior]
@@ -184,7 +176,6 @@ impl BlockBehavior for Bed
 }
 
 const BED: &str = "skyroot_bed";
-// BlockBed.headBlockToFootBlockMap, where the head lies from the foot for each facing
 const BED_AHEAD: [[i32; 2]; 4] = [[0, 1], [-1, 0], [0, -1], [1, 0]];
 
 fn bedState(facing: &str) -> Result<StateData>
@@ -197,7 +188,6 @@ struct BedItem;
 #[item_behavior]
 impl ItemBehavior for BedItem
 {
-    // ItemBed.onItemUse: the foot goes on the clicked top face, the head one block ahead in the player's facing
     fn onUseOnBlock(&self, world: World, player: Player, stack: ItemStack, pos: BlockPos, face: i32) -> Use
     {
         const TOP: i32 = 1;
@@ -232,7 +222,6 @@ impl ItemBehavior for BedItem
     }
 }
 
-// BlockPresent.harvestBlock: one of four surprises, two of them a primed present
 struct Present;
 
 mod present
@@ -260,7 +249,7 @@ impl BlockBehavior for Present
 
         match world.random(present::CRATES)
         {
-            // b1.7.3 has no experience orbs, the orb crate gives gingerbread men instead
+            // gingerbread men replace the experience orbs
             0 =>
             {
                 let _ = world.spawnItem(at, ItemStack::of("gingerbread_man", amount));
@@ -285,7 +274,6 @@ impl BlockBehavior for Present
     }
 }
 
-// BlockBerryBushStem: regrows into a berry bush in light
 struct Stem;
 
 mod stem

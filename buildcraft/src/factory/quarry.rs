@@ -9,7 +9,6 @@ use b173_api::prelude::*;
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-// TileQuarry: builds a frame around its area, then a mechanical arm digs it out layer by layer
 const NAME: &str = "quarry";
 const MAX_ENERGY: i32 = 7000;
 const FRAME_POWER: Setup = Setup
@@ -30,7 +29,6 @@ const SNOW: &str = "minecraft:snow_layer";
 
 mod bounds
 {
-    // the default area in front of a lone quarry, eleven wide and five tall
     pub const WIDTH: i32 = 10;
     pub const DEPTH: i32 = 4;
     pub const HALF: i32 = 5;
@@ -40,7 +38,6 @@ mod bounds
 
 mod arm
 {
-    // EntityMechanicalArm: its corner sits three quarters into the frame, its head hangs two blocks below the top
     pub const INSET: f64 = 0.75;
     pub const TOP: f64 = 0.25;
     pub const DROP: f64 = 2.0;
@@ -70,7 +67,6 @@ const FACES: Faces = Faces
 const DRILL: &str = "buildcraft:block/drill";
 const DRILL_HEAD: &str = "buildcraft:block/drill_head";
 
-// EntityMechanicalArm's movement, kept in the quarry's data rather than as entities
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 pub(crate) struct Arm
 {
@@ -113,7 +109,6 @@ impl Arm
         self.m_movingY = true;
     }
 
-    // EntityMechanicalArm.doMove, true when the head reached its target this step
     fn step(&mut self, speed: f64) -> bool
     {
         let mut reached: bool = false;
@@ -157,7 +152,6 @@ impl Arm
         reached
     }
 
-    // the beams and the drill head as RenderEntityBlock draws the arm's four entities
     fn draw(&self, draw: &mut Scene, pos: BlockPos, light: f32)
     {
         let [x, y, z] = self.m_origin;
@@ -194,12 +188,10 @@ pub(crate) struct QuarryState
     m_arm: Option<Arm>,
     m_target: [i32; 3],
     m_provider: Provider,
-    // a quarry saved before the search was resumed reads without one
     #[serde(default)]
     m_search: Search,
 }
 
-// what one search call came to
 enum Sweep
 {
     Target([i32; 3]),
@@ -207,7 +199,7 @@ enum Sweep
     Done,
 }
 
-// where the search for the next block stands between digs, TileQuarry started over from the top every time
+// the source restarts this search from the top
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 struct Search
 {
@@ -248,7 +240,6 @@ impl Search
     }
 }
 
-// what a client draws of a quarry, sent when it changes
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 struct View
 {
@@ -260,7 +251,6 @@ struct View
     m_digging: bool,
 }
 
-// kept by the loader on the quarry's tile: clients near it get each change and whoever arrives later the last one
 static VIEW: Attachment<View> = Attachment::new("quarry_view").synced();
 
 thread_local!
@@ -276,14 +266,11 @@ fn frameAt(area: &Area, x: i32, y: i32, z: i32) -> bool
     (edgeX && edgeZ) || (edgeY && (edgeX || edgeZ))
 }
 
-// TileQuarry.initializeBluePrintBuilder anchors the frame at the quarry's own height, whatever the area's
 fn frameArea(pos: BlockPos, area: &Area) -> Area
 {
     Area::new([area.m_min[0], pos.y, area.m_min[2]], [area.m_max[0], pos.y + area.size(1) - 1, area.m_max[2]])
 }
 
-// BluePrintBuilder.findNextBlock for the frame blueprint: a block in the way, or a missing frame piece, and nothing
-// at all when the blocks could not be read
 fn nextFrameBlock(world: World, area: &Area) -> Option<Option<(BlockPos, bool)>>
 {
     let cells: BlockBox = crate::core::cells(world, area.m_min, area.m_max)?;
@@ -322,13 +309,11 @@ fn nextFrameBlock(world: World, area: &Area) -> Option<Option<(BlockPos, bool)>>
     Some(None)
 }
 
-// a block the head takes once it is known not to be unbreakable
+// assumes the unbreakable check already passed
 fn diggable(block: i32) -> bool { !soft(block) && !blockIs(block, SNOW) }
 
 fn canDig(block: i32) -> bool { !unbreakable(block) && diggable(block) }
 
-// TileQuarry.findTarget, sweeping each layer back and forth from three above the quarry down to bedrock, resumed at
-// the last target and run once more from the top without a dig before the area counts as done
 fn findTarget(world: World, origin: BlockPos, area: &Area, search: &mut Search) -> Sweep
 {
     let sizeX: i32 = area.size(0) - 2;
@@ -414,7 +399,6 @@ fn findTarget(world: World, origin: BlockPos, area: &Area, search: &mut Search) 
     }
 }
 
-// the column and row of a layer's step in the order TileQuarry.findTarget walks them
 fn cell(y: i32, step: i32, sizeX: i32, sizeZ: i32) -> (i32, i32)
 {
     let forward: i32 = step / sizeZ;
@@ -439,7 +423,6 @@ fn cell(y: i32, step: i32, sizeX: i32, sizeZ: i32) -> (i32, i32)
     (column, row)
 }
 
-// TileQuarry.setBoundaries: a landmark area next to it, or the default area in front of it
 fn boundaries(world: World, pos: BlockPos, defaults: bool) -> Area
 {
     let marked: Option<Area> = if defaults
@@ -506,7 +489,6 @@ fn publish(world: World, pos: BlockPos, view: View)
     }
 }
 
-// the frame's area first, then the arm once the frame stands
 fn prepare(world: World, pos: BlockPos, state: &mut QuarryState)
 {
     let area: Area = match state.m_area
@@ -540,7 +522,7 @@ fn prepare(world: World, pos: BlockPos, state: &mut QuarryState)
 
     if state.m_arm.is_none()
     {
-        // createUtilsIfNeeded only ever sets isDigging, doWork clears it once no target is left
+        // only doWork clears isDigging again
         state.m_arm = Some(makeArm(pos, &area));
     }
 }
@@ -577,7 +559,6 @@ fn buildFrame(world: World, pos: BlockPos, state: &mut QuarryState, area: &Area)
     }
 }
 
-// TileQuarry.doWork
 fn work(world: World, pos: BlockPos, state: &mut QuarryState)
 {
     if state.m_working || !state.m_digging
@@ -633,7 +614,6 @@ fn work(world: World, pos: BlockPos, state: &mut QuarryState)
     state.m_working = true;
 }
 
-// TileQuarry.positionReached: the block under the head goes to the output and turns to air
 fn reached(world: World, pos: BlockPos, state: &mut QuarryState)
 {
     state.m_working = false;
@@ -669,7 +649,7 @@ fn tick(world: World, pos: BlockPos, state: &mut QuarryState)
 
     let before: View = view(state, 0.0);
 
-    // a search paused by its budget goes on next tick without waiting for latency or a redstone pulse
+    // a budget pause skips latency and redstone
     let ready: bool = if state.m_search.m_pending
     {
         state.m_provider.m_stored >= state.m_provider.m_minActivation
@@ -695,7 +675,7 @@ fn tick(world: World, pos: BlockPos, state: &mut QuarryState)
         let used: i32 = state.m_provider.useEnergy(wanted, wanted, true);
         let done: bool = used > 0 &&
         {
-            // the energy share is a float division as TileQuarry wrote it
+            // float division like TileQuarry
             speed = arm::BASE_SPEED + f64::from(used as f32 / arm::SPEED_DIVISOR);
             current.step(speed)
         };
@@ -725,7 +705,6 @@ fn tick(world: World, pos: BlockPos, state: &mut QuarryState)
     }
 }
 
-// a client moves the arm at the server's last speed between updates
 fn animate(world: World, pos: BlockPos)
 {
     VIEWS.with(|views|
@@ -739,7 +718,6 @@ fn animate(world: World, pos: BlockPos)
     });
 }
 
-// IMachine.isActive, a quarry is active while it digs
 pub(crate) fn active(world: World, pos: BlockPos) -> bool { shown(world, pos).is_some_and(|view| view.m_digging) }
 
 fn shown(world: World, pos: BlockPos) -> Option<View>

@@ -4,7 +4,6 @@ use b173_api::prelude::*;
 use b173_api::terrain::Random;
 use b173_api::world::rollLoot;
 
-// one pick of a dungeon table: its weight out of the table's total and its count range
 struct Prize
 {
     m_item: &'static str,
@@ -19,10 +18,8 @@ const fn some(item: &'static str, weight: i32, most: i32) -> Prize
     Prize { m_item: item, m_weight: weight, m_count: [1, most] }
 }
 
-// each table gives every Java switch case the same weight and splits it the way the case's own draws do, so a pick
-// has exactly the odds of the source's nested rolls
+// weights match the source's nested rolls exactly
 
-// BronzeDungeon.getNormalLoot, 15 cases of 20
 const BRONZE_ROOM: &[Prize] = &[
     one("zanite_pickaxe", 20),
     one("zanite_axe", 20),
@@ -41,7 +38,6 @@ const BRONZE_ROOM: &[Prize] = &[
     one("ambrosium_torch", 90),
 ];
 
-// BronzeDungeon.getBronzeLoot, 10 cases of 2
 const BRONZE_TREASURE: &[Prize] = &[
     some("blue_gummy_swet", 1, 7),
     some("golden_gummy_swet", 1, 7),
@@ -56,7 +52,6 @@ const BRONZE_TREASURE: &[Prize] = &[
     one("cloud_staff", 2),
 ];
 
-// ComponentSilverDungeon.getNormalLoot, 16 cases of 1200, its last three cases falling through the pendant odds
 const SILVER_ROOM: &[Prize] = &[
     one("zanite_pickaxe", 1200),
     one("skyroot_bucket", 1200),
@@ -80,7 +75,6 @@ const SILVER_ROOM: &[Prize] = &[
     some("ambrosium_torch", 5179, 4),
 ];
 
-// ComponentSilverDungeon.getSilverLoot, 14 cases of 8; cases 12 and 13 hold the configurable cape and feather
 const SILVER_TREASURE: &[Prize] = &[
     some("blue_gummy_swet", 4, 15),
     some("golden_gummy_swet", 4, 15),
@@ -104,7 +98,6 @@ const SILVER_TREASURE: &[Prize] = &[
 ];
 const SILVER_CASE: i32 = 8;
 
-// ComponentGoldenDungeon.getGoldLoot, 10 cases of 8
 const GOLD_TREASURE: &[Prize] = &[
     one("iron_bubble", 8),
     one("vampire_blade", 8),
@@ -146,8 +139,7 @@ fn pool(prizes: &[Prize]) -> Result<PoolBuilder>
     })
 }
 
-// the cape and feather follow the config as it stands when the mod loads; a case whose prize is off falls back to
-// the invisibility cape as the Java switch does
+// disabled prizes fall back to the invisibility cape
 fn silverExtras(pool: PoolBuilder) -> Result<PoolBuilder>
 {
     let cape: bool = config::enabled(config::VALKYRIE_CAPE);
@@ -169,7 +161,6 @@ fn silverExtras(pool: PoolBuilder) -> Result<PoolBuilder>
     pool.entry(twelve, SILVER_CASE, 1, 1)?.entry(thirteen, SILVER_CASE, 1, 1)
 }
 
-// every dungeon chest table as a chest loot pool, which recipe viewers list and other mods may add to
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
     for (name, prizes) in TABLES
@@ -186,7 +177,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     Ok(())
 }
 
-// one pick of a table, seeded from the generator's random so a seed still builds the same chest
 pub(crate) fn pick(random: &Random, table: &str) -> Option<ItemStack>
 {
     let id: Identifier = Identifier::parseIn(table, "aether").ok()?;

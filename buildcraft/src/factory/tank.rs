@@ -1,7 +1,6 @@
 use crate::core::render::{self, Scene};
 use b173_api::prelude::*;
 
-// TileTank: sixteen buckets each, a column of tanks fills from the bottom and empties from the top
 const NAME: &str = "tank";
 pub(crate) const CAPACITY: i32 = 16000;
 const HARDNESS: f32 = 5.0;
@@ -12,7 +11,6 @@ const OIL_SPRITE: &str = "buildcraft:block/oil_still";
 
 mod shape
 {
-    // BlockTank's bounds and RenderTank's liquid inside them
     pub const FROM: [f32; 3] = [2.0, 0.0, 2.0];
     pub const TO: [f32; 3] = [14.0, 16.0, 14.0];
     pub const LIQUID_MIN: f32 = 0.135;
@@ -39,7 +37,6 @@ fn save(world: World, pos: BlockPos, tank: &TankState)
     }
 }
 
-// TileTank.actualFill: this tank first, the rest overflowing into the tank above
 fn fillUp(world: World, pos: BlockPos, stack: &FluidStack, simulate: bool) -> i32
 {
     let mut tank: TankState = state(world, pos);
@@ -70,8 +67,6 @@ fn fillUp(world: World, pos: BlockPos, stack: &FluidStack, simulate: bool) -> i3
     used
 }
 
-// TileTank.actualEmtpy: this tank first, the rest from the tank below
-// an empty tank on top passes the drain down, as BuildCraft's empty tanks hold zero
 fn drainDown(world: World, pos: BlockPos, max: i32, simulate: bool) -> Option<FluidStack>
 {
     let mut tank: TankState = state(world, pos);
@@ -91,7 +86,6 @@ fn drainDown(world: World, pos: BlockPos, max: i32, simulate: bool) -> Option<Fl
     }
 
     let below: BlockPos = pos.offset(0, -1, 0);
-    // a tank of another fluid below stops the drain instead of being emptied into this one's stack
     let joined: bool = isTank(world, below)
         && match (&tank.m_fluid, state(world, below).m_fluid)
         {
@@ -147,7 +141,6 @@ impl TileBehavior for TankTile
         drainDown(world, top, max, simulate).filter(|stack| stack.amount > 0)
     }
 
-    // RenderTank, the liquid rising inside the glass
     fn pose(&self, ctx: &mut BlockCtx, _partial: f32, _ticks: i32) -> Pose
     {
         let world: World = ctx.world();
@@ -169,7 +162,6 @@ impl TileBehavior for TankTile
     }
 }
 
-// BlockTank.getBlockTexture, a side that sits on another tank shows the joined glass
 struct TankBlock;
 
 #[block_behavior]

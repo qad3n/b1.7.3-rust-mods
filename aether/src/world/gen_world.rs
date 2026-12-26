@@ -3,7 +3,6 @@ use b173_api::{BlockPos, World, blockIs, blockTagged};
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-// the world a generator writes into, with block properties cached for the length of one populate call
 pub(crate) struct GenWorld
 {
     pub m_world: World,
@@ -22,13 +21,11 @@ impl GenWorld
 
     pub(crate) fn tagged(&self, x: i32, y: i32, z: i32, tag: &str) -> bool { blockTagged(self.block(x, y, z), tag) }
 
-    // the spot holds exactly this state
     pub(crate) fn holds(&self, x: i32, y: i32, z: i32, pick: Pick) -> bool
     {
         crate::names::holds(self.m_world, BlockPos::new(x, y, z), pick)
     }
 
-    // world generation places blocks without neighbour updates, as WorldGenerator.setBlockAndNotifyAdequately
     pub(crate) fn put(&self, x: i32, y: i32, z: i32, pick: Pick)
     {
         let _ = handle(pick).place(self.m_world, BlockPos::new(x, y, z), false);

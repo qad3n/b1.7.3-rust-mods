@@ -5,7 +5,6 @@ use b173_api::prelude::*;
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 
-// TilePump: lowers a tube to the oil below it and pumps the top layer of the pool first, a bucket at a time
 const NAME: &str = "pump";
 const POWER: Setup =
     Setup { m_latency: 20, m_minReceived: 10, m_maxReceived: 10, m_minActivation: 10, m_maxStored: 100, m_loss: None };
@@ -33,15 +32,12 @@ struct PumpState
     m_provider: Option<Provider>,
 }
 
-// the height the tube reaches down to, kept by the loader on the pump's tile for the clients near it
 static TUBE_Y: Attachment<f64> = Attachment::new("pump_tube").synced();
 
-// the pumpable oil under one pump by layer height, the top layer pumped first
 type Pool = BTreeMap<i32, VecDeque<BlockPos>>;
 
 thread_local!
 {
-    // TilePump.blocksToPump, rebuilt from the world every few seconds so never saved
     static LAYERS: RefCell<HashMap<(i32, BlockPos), Pool>> = RefCell::new(HashMap::new());
     static TUBES: RefCell<HashMap<(i32, BlockPos), f64>> = RefCell::new(HashMap::new());
 }
@@ -53,7 +49,6 @@ fn pumpable(world: World, pos: BlockPos) -> bool
     isOil(world, pos) && world.fluidAt(pos).is_some_and(|fluid| fluid.source)
 }
 
-// getNextIndexToPump: the highest layer that still has oil, its last entry to look at, its first to take
 fn next(world: World, pump: BlockPos, take: bool) -> Option<BlockPos>
 {
     LAYERS.with(|layers|
@@ -77,9 +72,7 @@ fn next(world: World, pump: BlockPos, take: bool) -> Option<BlockPos>
     })
 }
 
-// initializePumpFromPosition: every connected oil block, each pumpable one listed under its layer
-// TilePump.initializePumpFromPosition: the frontier is a TreeSet walked in x, y, z order; BuildCraft filed sideways
-// neighbours under the previous block's upper layer, here each block goes to its own layer so the top drains first
+// from TilePump.initializePumpFromPosition with corrected layer filing
 fn survey(world: World, pump: BlockPos, start: BlockPos)
 {
     type Index = (i32, i32, i32);
@@ -131,11 +124,10 @@ fn publish(world: World, pos: BlockPos, tubeY: f64)
     }
 }
 
-// TilePump.updateEntity on the server
 fn tick(world: World, pos: BlockPos, state: &mut PumpState)
 {
     let mut provider: Provider = state.m_provider.take().unwrap_or_else(|| POWER.provider());
-    // doWork does nothing for a pump, so the update ends with its power loss
+    // only its power loss applies
     provider.update(world, pos);
     provider.decay(world);
 
@@ -186,7 +178,6 @@ fn pumpOrSearch(world: World, pos: BlockPos, state: &mut PumpState, provider: &m
         return;
     }
 
-    // the tube looks further down through air for more oil
     for y in (1..pos.y).rev()
     {
         let below: BlockPos = BlockPos::new(pos.x, y, pos.z);
@@ -203,8 +194,6 @@ fn pumpOrSearch(world: World, pos: BlockPos, state: &mut PumpState, provider: &m
     }
 }
 
-// TilePump fills its TilePipe neighbours; other mods' fluid blocks take oil too, BuildCraft's own tanks and engines
-// only through a pipe as in BuildCraft
 fn push(world: World, pos: BlockPos, state: &mut PumpState)
 {
     let Ok(oil) = Identifier::parse(OIL)
@@ -271,7 +260,6 @@ impl TileBehavior for PumpTile
         TUBES.with(|tubes| tubes.borrow_mut().remove(&key));
     }
 
-    // the tube from the pump down to its head, as the EntityBlock TilePump keeps
     fn pose(&self, ctx: &mut BlockCtx, _partial: f32, _ticks: i32) -> Pose
     {
         let world: World = ctx.world();
@@ -387,7 +375,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     ctx.attachments().declare(&TUBE_Y)?;
     ctx.attachments().watch(&TUBE_Y, onView)?;
 
-    // a tank over a mining well
     ctx.recipes()
         .shaped(NAME, ItemStack::of("buildcraft:pump", 1))
         .pattern(["T ", "W "])

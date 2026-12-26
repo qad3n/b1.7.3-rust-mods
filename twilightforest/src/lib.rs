@@ -40,7 +40,7 @@ fn register(ctx: &mut RegisterCtx) -> Result<()>
     treasure::register(ctx)?;
     machines::register(ctx)?;
     bosses::register(ctx)?;
-    // the dimension and its biomes come before anything that spawns in them
+    // must run before any spawn registration
     world::register(ctx)?;
     portal::register(ctx)?;
     progress::register(ctx)?;

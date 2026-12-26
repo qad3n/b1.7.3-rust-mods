@@ -8,13 +8,11 @@ pub(crate) fn new(random: &Random, i: i32, x: i32, y: i32, z: i32, direction: i3
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleWreckedTower constructor
 pub(crate) fn init(this: &Piece, random: &Random, i: i32, x: i32, y: i32, z: i32, direction: i32)
 {
     final_castle_damaged_tower::init(this, random, i, x, y, z, direction);
 }
 
-// ComponentTFFinalCastleWreckedTower.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
@@ -24,10 +22,8 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     thorns.build(this, list, random);
 }
 
-// ComponentTFFinalCastleWreckedTower.getGlyphMeta
 pub(crate) fn getGlyphMeta(_this: &Piece) -> i32 { 1 }
 
-// ComponentTFFinalCastleWreckedTower.determineBlockDestroyed
 pub(crate) fn determineBlockDestroyed(
     _this: &Piece,
     world: &GenWorld,
@@ -53,7 +49,6 @@ pub(crate) fn determineBlockDestroyed(
     }
 }
 
-// ComponentTFFinalCastleWreckedTower.makeInitialDestroyList
 pub(crate) fn makeInitialDestroyList(this: &Piece, random: &Random) -> Vec<Option<DestroyArea>>
 {
     let mut areas: Vec<Option<DestroyArea>> = Vec::new();

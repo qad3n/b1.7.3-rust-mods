@@ -8,7 +8,6 @@ pub(crate) fn new(random: &Random, i: i32, sideTower: &Piece) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleFoundation13Thorns constructor
 pub(crate) fn init(this: &Piece, random: &Random, i: i32, sideTower: &Piece)
 {
     final_castle_foundation13::init(this, random, i, sideTower);
@@ -18,7 +17,6 @@ pub(crate) fn init(this: &Piece, random: &Random, i: i32, sideTower: &Piece)
     ));
 }
 
-// ComponentTFFinalCastleFoundation13Thorns.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     let decoRNG: Random = Random::withSeed(
@@ -34,7 +32,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: Structu
     true
 }
 
-// ComponentTFFinalCastleFoundation13Thorns.makeThornVine
 pub(crate) fn makeThornVine(this: &Piece, world: &GenWorld, decoRNG: &Random, rotation: i32, sbb: StructureBox)
 {
     let x: i32 = 3 + decoRNG.nextIntBounded(13);
@@ -99,7 +96,6 @@ pub(crate) fn makeThornVine(this: &Piece, world: &GenWorld, decoRNG: &Random, ro
     }
 }
 
-// ComponentTFFinalCastleFoundation13Thorns.makeThornBranch
 pub(crate) fn makeThornBranch(this: &Piece, world: &GenWorld, x: i32, y: i32, z: i32, rotation: i32, sbb: StructureBox)
 {
     let rand: Random = Random::withSeed((world.seed() + ((x * 321534781) as i64)) ^ (((y * 756839) + z) as i64));

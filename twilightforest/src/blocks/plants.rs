@@ -5,19 +5,13 @@ use crate::world::biomes;
 use b173_api::math::{add, scale};
 use b173_api::prelude::*;
 
-// how a small plant decides it may stay where it is, BlockTFPlant.canBlockStay
 #[derive(Clone, Copy, PartialEq)]
 enum Footing
 {
-    // dirt or grass below, the forest grass and dried bush
     Soil,
-    // soil below and light 3 or a view of the sky
     Lit,
-    // any solid top below, moss and mushgloom
     Solid,
-    // hangs under roots dirt or grass
     Hanging,
-    // hangs under stone or other troll roots
     Stone,
 }
 
@@ -25,7 +19,6 @@ enum Footing
 enum Shape
 {
     Cross,
-    // a flat patch this many sixteenths tall
     Patch(f32),
     Mayapple,
 }
@@ -51,9 +44,7 @@ mod light
 }
 
 const UNTINTED: u32 = 0xFFFFFF;
-// a lit plant needs light 3 when it cannot see the sky
 const LIT_PLANT_LIGHT: i32 = 3;
-// the ripe troll berry spills four to eight torchberries
 const TROLLBER_DROP: [i32; 2] = [4, 8];
 const ONE: [i32; 2] = [1, 1];
 const TALLGRASS_TEXTURE: &str = "minecraft:short_grass";
@@ -217,7 +208,6 @@ fn shapeModel(shape: Shape) -> Option<BlockModelSpec>
             ..BlockModelSpec::default()
         }),
 
-        // BlockTFPlant.setBlockBoundsBasedOnState mayapple bounds
         Shape::Mayapple => Some(BlockModelSpec
         {
             cuboids: vec![cuboid([4.0, 0.0, 4.0], [13.0, 6.0, 13.0])],
@@ -249,20 +239,17 @@ fn footed(footing: Footing, world: World, pos: BlockPos) -> bool
     }
 }
 
-// BlockTFPlant.canBlockStay for a plant placed by world generation
 pub(crate) fn plantStays(world: World, pos: BlockPos, name: &str) -> bool
 {
     PLANTS.iter().find(|row| row.m_name == name).is_some_and(|row| footed(row.m_footing, world, pos))
 }
 
-// BlockTFPlant.canPlaceRootBelow, roots grow down from dirt grass root strands and root blocks
 pub(crate) fn rootHold(world: World, pos: BlockPos) -> bool
 {
     let block: i32 = world.block(pos);
     blockTagged(block, tags::SOIL) || blockIs(block, block::ROOT_STRAND) || blockIs(block, block::ROOT)
 }
 
-// BlockTFTrollRoot.canPlaceRootBelow
 pub(crate) fn trollHold(world: World, pos: BlockPos) -> bool
 {
     let block: i32 = world.block(pos);
@@ -277,17 +264,14 @@ struct SmallPlant
     m_footing: Footing,
     m_tinted: bool,
     m_ripens: bool,
-    // BlockTFPlant's moss patch, a spore now and then
     m_spores: bool,
 }
 
-// BlockTFUnripeTorchCluster ripens once its spot is lit to six
 const RIPEN_LIGHT: i32 = 6;
 
 #[block_behavior]
 impl BlockBehavior for SmallPlant
 {
-    // BlockTFPlant.randomDisplayTick, a moss patch puffs a spore one tick in ten
     fn onRandomDisplayTick(&self, ctx: &mut BlockCtx)
     {
         let odds: i32 = 10;
@@ -332,7 +316,6 @@ impl BlockBehavior for SmallPlant
         }
     }
 
-    // shears cut any of these plants loose whole
     fn onHarvest(&self, ctx: &mut BlockCtx, player: Player)
     {
         let world: World = ctx.world();
@@ -406,7 +389,6 @@ fn plantSpec(row: &Plant) -> Result<BlockSpecBuilder>
     Ok(spec)
 }
 
-// BlockTFThorns: rotated like a log, the axis kept as a state
 pub(crate) const AXES: [&str; 3] = ["y", "x", "z"];
 
 mod thorns
@@ -415,17 +397,13 @@ mod thorns
     pub const RESISTANCE: f32 = 2000.0;
     pub const DAMAGE: i32 = 4;
     pub const BURNT_HARDNESS: f32 = 0.01;
-    // a thorn column fills the middle ten sixteenths
     pub const INSET: f32 = 3.0;
-    // each burst arm grows up to two blocks
     pub const ARM: i32 = 3;
-    // a burst grows its own axis both ways and three random arms
     pub const RANDOM_ARMS: i32 = 3;
 }
 
 const DIRECTIONS: [[i32; 3]; 6] = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]];
 
-// the place in AXES of the axis a direction runs along
 pub(crate) fn axisOf(direction: [i32; 3]) -> usize
 {
     match direction
@@ -436,7 +414,6 @@ pub(crate) fn axisOf(direction: [i32; 3]) -> usize
     }
 }
 
-// one column along each axis, shown for the state naming that axis
 fn thornModel() -> StateModelSpec
 {
     let inner: f32 = thorns::INSET;
@@ -478,7 +455,6 @@ fn growArm(world: World, pos: BlockPos, direction: [i32; 3])
     }
 }
 
-// BlockTFThorns.removedByPlayer, breaking a thorn only turns it green and bursts new thorns
 fn burst(world: World, pos: BlockPos, axis: usize)
 {
     let _ = world.setBlockState(pos, names::state(block::GREEN_THORNS).with("axis", AXES[axis]));
@@ -563,7 +539,6 @@ fn thornSpec(label: &str, look: &str, burnt: bool) -> BlockSpecBuilder
     spec
 }
 
-// BlockTFThornRose stays only beside a block that holds leaves
 struct ThornRose;
 
 fn holdsLeaves(world: World, pos: BlockPos) -> bool
@@ -608,21 +583,18 @@ fn registerThorns(ctx: &mut RegisterCtx) -> Result<()>
     )
 }
 
-// BlockTFHugeLilyPad: a 2x2 pad, each quarter keeps its piece and the pad's turn as a state
 mod lily
 {
     pub const COLOR: u32 = 0x208030;
     pub const PIECES: i32 = 4;
-    // a pad lies one sixty fourth of a block above the water
     pub const THICKNESS: f32 = 0.25;
 }
 
 struct HugeLilyPad;
 
-// a pad's quarters in TFGenHugeLilyPad order from its corner
+// order of TFGenHugeLilyPad from the corner
 pub(crate) const PAD_PIECES: [[i32; 2]; 4] = [[0, 0], [1, 0], [1, 1], [0, 1]];
 
-// TFGenHugeLilyPad and ItemBlockTFHugeLilyPad turn a pad by a hash of its corner
 pub(crate) fn padTurn(bx: i32, bz: i32) -> i32
 {
     let salt: i64 = 8890919293;
@@ -632,7 +604,6 @@ pub(crate) fn padTurn(bx: i32, bz: i32) -> i32
     hash.nextIntBounded(lily::PIECES)
 }
 
-// a quarter's piece and the pad's turn as the state values the pad registers
 pub(crate) const QUARTERS: [&str; 4] = ["0", "1", "2", "3"];
 
 pub(crate) fn padState(piece: usize, turn: i32) -> StateData
@@ -642,7 +613,6 @@ pub(crate) fn padState(piece: usize, turn: i32) -> StateData
 
 fn stillWater(world: World, pos: BlockPos) -> bool { names::source(world, pos, "minecraft:water") }
 
-// Item.getMovingObjectPositionFromPlayer with liquids, the water surface the player looks at within reach
 fn waterAimed(world: World, player: Player) -> Option<BlockPos>
 {
     let reach: f64 = 5.0;
@@ -659,7 +629,6 @@ fn spend(stack: ItemStack) -> Use
     Use::Done((left > 0).then_some(ItemStack { count: left, ..stack }))
 }
 
-// ItemBlockTFHugeLilyPad, a two by two pad laid on the still water the player looks at
 struct PadItem;
 
 #[item_behavior]
@@ -699,7 +668,6 @@ impl ItemBehavior for PadItem
     }
 }
 
-// ItemBlockTFHugeWaterLily, a lily set on the still water the player looks at
 struct WaterLilyItem;
 
 #[item_behavior]
@@ -756,7 +724,7 @@ fn clearPad(world: World, pos: BlockPos)
 #[block_behavior]
 impl BlockBehavior for HugeLilyPad
 {
-    // only the item lays a whole pad, a single quarter never goes down on its own
+    // only the item lays a whole pad
     fn canPlaceAt(&self, _ctx: &mut BlockCtx) -> bool { false }
 
     fn onNeighborChanged(&self, ctx: &mut BlockCtx, _neighbor: i32)
@@ -780,7 +748,6 @@ impl BlockBehavior for HugeLilyPad
     fn colorMultiplier(&self, _ctx: &mut BlockCtx) -> u32 { lily::COLOR }
 }
 
-// BlockTFHugeLilyPad.getIcon, the quarter shown is the piece turned by the pad orientation
 fn padVariants(mut spec: BlockSpecBuilder) -> BlockSpecBuilder
 {
     for orient in 0..lily::PIECES
@@ -857,10 +824,8 @@ fn registerWater(ctx: &mut RegisterCtx) -> Result<()>
     )
 }
 
-// BlockTFUberousSoil: smothered soil turns to dirt, a plant set on it grows on the spot
 struct UberousSoil;
 
-// Material.isSolid of the block above, uberous soil under it turns to dirt
 fn covered(world: World, pos: BlockPos) -> bool { World::blockInfo(world.block(pos.offset(0, 1, 0))).solid }
 
 #[block_behavior]
@@ -881,7 +846,7 @@ impl BlockBehavior for UberousSoil
             return;
         }
 
-        // a covered patch turning to dirt soil by soil within one neighbor chain overflows the wasm stack
+        // deep neighbor chains overflow the wasm stack
         if covered(ctx.world(), ctx.pos())
         {
             let _ = ctx.world().scheduleTick(ctx.pos(), ctx.block(), 1);
@@ -895,7 +860,6 @@ impl BlockBehavior for UberousSoil
 
 mod foliage
 {
-    // ColorizerFoliage pine and birch colors
     pub const PINE: u32 = 0x619961;
     pub const BIRCH: u32 = 0x80A755;
     pub const LEAVES_TEXTURE: &str = "oak_leaves";
@@ -919,7 +883,6 @@ fn registerGiantPlants(ctx: &mut RegisterCtx) -> Result<()>
             .tickRandomly()
             .model(BlockModelSpec { cuboids: vec![top], ..BlockModelSpec::default() })
             .drops(vec![drop("minecraft:dirt", vec![1], 1.0)?])
-            // BlockTFUberousSoil.canSustainPlant takes crops and plains plants
             .tag("minecraft:crop_soil")
             .tag("minecraft:flower_soil")
             .behavior(UberousSoil),
@@ -945,7 +908,6 @@ fn registerGiantPlants(ctx: &mut RegisterCtx) -> Result<()>
         front: None,
     };
     let gloomHardness: f32 = 0.2;
-    // BlockTFHugeGloomBlock drops nothing seven times in ten and up to two mushglooms otherwise
     let gloomDrop: DropSpec = drop(block::MUSHGLOOM, vec![1, 2], 0.3)?;
     putMushroom(
         ctx,
@@ -997,7 +959,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     registerGiantPlants(ctx)
 }
 
-// beta has no huge mushrooms, the canopy mushrooms reuse the gloom textures tinted brown and red
+// gloom textures replace beta's missing huge mushrooms
 struct HugeMushroom
 {
     m_cap: u32,
@@ -1015,7 +977,6 @@ impl BlockBehavior for HugeMushroom
     }
 }
 
-// a huge mushroom block that draws its stem sprites in the stem part
 fn putMushroom(ctx: &mut RegisterCtx, name: &str, spec: BlockSpecBuilder, stem: &FaceTextures) -> Result<()>
 {
     let spec: BlockSpecBuilder = spec

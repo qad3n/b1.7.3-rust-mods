@@ -7,7 +7,7 @@ pub(crate) const DISC_TAG: &str = "c:music_discs";
 const SKELETON_KILL: &str = "killed_by_skeleton";
 const GUNPOWDER: &str = "minecraft:gunpowder";
 
-// each name is also the streaming sound beta already loads from resources/streaming
+// also the sound names in resources/streaming
 const DISCS: [&str; 9] = ["blocks", "chirp", "far", "mall", "mellohi", "stal", "strad", "ward", "11"];
 const BETA_DISCS: [&str; 2] = ["minecraft:record_13", "minecraft:record_cat"];
 
@@ -33,7 +33,6 @@ fn skeleton(query: &LootQuery) -> bool
     kind.is_some_and(|kind| Identifier::parse(entity::SKELETON).is_ok_and(|skeleton| skeleton == kind))
 }
 
-// beta creeper drops replaced by its gunpowder and one disc of all eleven when a skeleton made the kill
 fn creeper(ctx: &mut RegisterCtx) -> Result<()>
 {
     ctx.loot().condition(SKELETON_KILL, "When a skeleton's arrow kills it", skeleton)?;

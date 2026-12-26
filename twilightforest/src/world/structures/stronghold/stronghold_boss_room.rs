@@ -8,27 +8,23 @@ pub(crate) fn new(i: i32, facing: i32, x: i32, y: i32, z: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFStrongholdBossRoom constructor
 pub(crate) fn init(this: &Piece, i: i32, facing: i32, x: i32, y: i32, z: i32)
 {
     stronghold_component::init(this, i, facing, x, y, z);
     this.m_spawnListIndex.set(i32::MAX);
 }
 
-// ComponentTFStrongholdBossRoom.generateBoundingBox
 pub(crate) fn generateBoundingBox(_this: &Piece, facing: i32, x: i32, y: i32, z: i32) -> Option<StructureBox>
 {
     Some(boxFor(x, y, z, -13, -1, 0, 27, 7, 27, facing))
 }
 
-// ComponentTFStrongholdBossRoom.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     stronghold_component::build(this, parent, list, random);
     stronghold_component::addDoor(this, 13, 1, 0);
 }
 
-// ComponentTFStrongholdBossRoom.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     stronghold_component::placeStrongholdWalls(
@@ -86,7 +82,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFStrongholdBossRoom.placeSarcophagus
 pub(crate) fn placeSarcophagus(this: &Piece, world: &GenWorld, sbb: StructureBox, x: i32, y: i32, z: i32, rotation: i32)
 {
     this.placeTurned(
@@ -211,7 +206,6 @@ pub(crate) fn placeSarcophagus(this: &Piece, world: &GenWorld, sbb: StructureBox
     this.placeTurned(world, blk("stone_slab"), 0, x + 0, y + 1, z + 2, rotation, sbb);
 }
 
-// ComponentTFStrongholdBossRoom.placePillarDecorations
 pub(crate) fn placePillarDecorations(this: &Piece, world: &GenWorld, sbb: StructureBox, rotation: i32)
 {
     this.placeTurned(world, this.m_deco.get().m_stairID, this.stairMeta(3 + rotation), 4, 1, 8, rotation, sbb);
@@ -226,7 +220,6 @@ pub(crate) fn placePillarDecorations(this: &Piece, world: &GenWorld, sbb: Struct
     this.placeTurned(world, this.m_deco.get().m_stairID, this.stairMeta(2 + rotation) + 4, 6, 5, 5, rotation, sbb);
 }
 
-// ComponentTFStrongholdBossRoom.placeDoorwayAt
 pub(crate) fn placeDoorwayAt(
     this: &Piece,
     world: &GenWorld,
@@ -247,5 +240,4 @@ pub(crate) fn placeDoorwayAt(
     }
 }
 
-// ComponentTFStrongholdBossRoom.isValidBreakInPoint
 pub(crate) fn isValidBreakInPoint(_this: &Piece, _wx: i32, _wy: i32, _wz: i32) -> bool { false }

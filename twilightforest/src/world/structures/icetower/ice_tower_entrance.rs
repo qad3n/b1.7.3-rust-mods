@@ -8,16 +8,13 @@ pub(crate) fn new(i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, dire
     Rc::new(this)
 }
 
-// ComponentTFIceTowerEntrance constructor
 pub(crate) fn init(this: &Piece, i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, direction: i32)
 {
     ice_tower_wing::init(this, i, x, y, z, pSize, pHeight, direction);
 }
 
-// ComponentTFIceTowerEntrance.shouldHaveBase
 pub(crate) fn shouldHaveBase(_this: &Piece, _random: &Random) -> bool { true }
 
-// ComponentTFIceTowerEntrance.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
@@ -29,7 +26,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     this.makeARoof(parent, list, random);
 }
 
-// ComponentTFIceTowerEntrance.addStairs
 pub(crate) fn addStairs(
     this: &Piece,
     list: &mut Pieces,
@@ -52,7 +48,6 @@ pub(crate) fn addStairs(
     true
 }
 
-// ComponentTFIceTowerEntrance.makeTowerWing
 pub(crate) fn makeTowerWing(
     _this: &Piece,
     _list: &mut Pieces,
@@ -69,13 +64,11 @@ pub(crate) fn makeTowerWing(
     false
 }
 
-// ComponentTFIceTowerEntrance.makeFloorsForTower
 pub(crate) fn makeFloorsForTower(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox)
 {
     ice_tower_entrance::decoratePillarsCornersHigh(this, world, random, 0, 11, 0, sbb);
 }
 
-// ComponentTFIceTowerEntrance.decoratePillarsCornersHigh
 pub(crate) fn decoratePillarsCornersHigh(
     this: &Piece,
     world: &GenWorld,

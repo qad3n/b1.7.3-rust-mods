@@ -4,7 +4,6 @@ use b173_api::terrain::math::floor;
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
-// an ExplosionIC2's share of blocks dropped and its entity damage multiplier
 #[derive(Clone, Copy)]
 pub(crate) struct Blast
 {
@@ -12,30 +11,24 @@ pub(crate) struct Blast
     pub(crate) m_damage: f32,
 }
 
-// mod_IC2.explodeMachineAt
 pub(crate) const MACHINE: Blast = Blast { m_drop: 0.75, m_damage: 0.75 };
 
-// TileEntityLuminator.poof
 pub(crate) const LUMINATOR: Blast = Blast { m_drop: 0.85, m_damage: 2.0 };
 
-// TileEntityMatter.injectEnergy on an overload, and a melting reactor
 pub(crate) const MATTER: Blast = Blast { m_drop: 0.01, m_damage: 1.5 };
 
-// placed dynamite, apart from the dynamite item of the same IC2 name
+// differs from the dynamite item of that name
 const DYNAMITE_BLOCK: &str = "ic2:dynamite_block";
 const REMOTE_BLOCK: &str = "ic2:remote_dynamite_block";
 
-// EntityMiningLaser.explode
 const LASER: Blast = Blast { m_drop: 0.85, m_damage: 0.55 };
 
 mod ray
 {
     // the padding Explosion adds to every block's resistance
     pub const RESIST_PAD: f32 = 0.3;
-    // entities within twice the size take damage and a push
     pub const REACH: f32 = 2.0;
     pub const DAMAGE: f64 = 8.0;
-    // doExplosionB's bang and its particles
     pub const VOLUME: f32 = 4.0;
     pub const PITCH: f32 = 0.7;
     pub const PITCH_SPREAD: f32 = 0.2;
@@ -44,7 +37,6 @@ mod ray
     pub const PUFF_FLOOR: f64 = 0.3;
 }
 
-// doExplosionA's second half: everything within twice the size takes damage by distance and cover, and a push
 fn hurt(world: World, at: [f64; 3], size: f32, damage: f32)
 {
     let reach: f64 = f64::from(size * ray::REACH);
@@ -75,7 +67,6 @@ fn hurt(world: World, at: [f64; 3], size: f32, damage: f32)
     }
 }
 
-// doExplosionB: the bang, the puffs and every collected block taken out, last collected first
 fn destroy(world: World, at: [f64; 3], size: f32, blocks: &BTreeSet<(i32, i32, i32)>, drop: f32)
 {
     let pitch: f32 = (1.0 + (random::float(world) - random::float(world)) as f32 * ray::PITCH_SPREAD) * ray::PITCH;
@@ -105,7 +96,6 @@ fn destroy(world: World, at: [f64; 3], size: f32, blocks: &BTreeSet<(i32, i32, i
     }
 }
 
-// ExplosionIC2: Explosion with its own drop rate and entity damage, run by the host so a nuke fits one call
 pub(crate) fn blast(world: World, at: [f64; 3], power: f32, blast: Blast)
 {
     if !world.isAuthority()
@@ -119,7 +109,6 @@ pub(crate) fn blast(world: World, at: [f64; 3], power: f32, blast: Blast)
     }
 }
 
-// PointExplosion: dynamite's box of blocks, anything an explosion of this size can break
 fn pointBlast(world: World, at: [f64; 3])
 {
     const POWER: f32 = 1.0;
@@ -173,7 +162,6 @@ enum Charge
     Nuke,
 }
 
-// BlockITNT.getExplosionEntity: fuse, power, drop rate and entity damage
 struct Primed
 {
     m_charge: Charge,
@@ -197,7 +185,7 @@ const PRIMED: [Primed; 2] = [
     Primed { m_charge: Charge::Nuke, m_block: "nuke", m_fuse: 300, m_power: 40.0, m_drop: 0.05, m_damage: 1.5 },
 ];
 
-// the charge a primed explosive carries, the primed_block template runs its fuse and fall
+// the primed_block template runs fuse and fall
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Debug, Default)]
 struct Lit
 {
@@ -206,16 +194,13 @@ struct Lit
 
 mod fall
 {
-    // tracked as primed TNT is
     pub const TRACKING: i32 = 160;
     pub const UPDATES: i32 = 10;
-    // EntityIC2Explosive's constructor hop
     pub const POP: f64 = 0.2;
     pub const NUDGE: f64 = 0.02;
     pub const SMOKE_HEIGHT: f64 = 0.5;
 }
 
-// EntityIC2Explosive: falls and flashes as primed TNT, then goes off with its charge's blast
 struct PrimedCharge;
 
 #[entity_behavior]
@@ -236,7 +221,6 @@ impl EntityBehavior for PrimedCharge
     }
 }
 
-// the constructor's small random hop
 fn start(world: World) -> [f64; 3]
 {
     let angle: f64 = random::float(world) * std::f64::consts::TAU;
@@ -274,10 +258,8 @@ fn prime(world: World, pos: BlockPos, charge: Charge, fuse: Option<i32>)
     world.playSound(dir::center(pos), "random.fuse", 1.0, 1.0);
 }
 
-// a neighbour change caused by a real block, as onNeighborBlockChange's id above zero, air has no name
 fn real(neighbor: i32) -> bool { nameOf(RegistryKind::Block, neighbor).is_some() }
 
-// BlockIC2Explosive: lit by redstone, a flint and steel click or another blast; ITNT also goes off by hand
 struct ExplosiveBlock
 {
     m_charge: Charge,
@@ -285,7 +267,6 @@ struct ExplosiveBlock
 
 mod lit
 {
-    // BlockIC2Explosive metadata 1, a flint and steel click that waits for the block to break
     pub const LIT: &str = "lit";
     pub const CHAIN_SHARE: i32 = 4;
     pub const CHAIN_FLOOR: i32 = 8;
@@ -336,7 +317,6 @@ impl BlockBehavior for ExplosiveBlock
         }
     }
 
-    // a short random fuse when another blast reaches it
     fn onDestroyedByExplosion(&self, ctx: &mut BlockCtx)
     {
         let world: World = ctx.world();
@@ -345,7 +325,6 @@ impl BlockBehavior for ExplosiveBlock
         prime(world, ctx.pos(), self.m_charge, Some(fuse));
     }
 
-    // onBlockDestroyedByPlayer: a lit block or ITNT starts its fuse, an unlit nuke drops back as an item
     fn onDestroyedByPlayer(&self, ctx: &mut BlockCtx)
     {
         let world: World = ctx.world();
@@ -397,7 +376,6 @@ struct Throw
     m_grounded: i32,
 }
 
-// EntityDynamite.onUpdate: flies with drag and gravity, bounces off blocks or sticks to them, smokes before it goes
 struct Dynamite;
 
 #[entity_behavior]
@@ -497,7 +475,6 @@ fn spawnDynamite(world: World, at: [f64; 3], sticky: bool, motion: [f64; 3], fus
     let _ = entity.setData(&throw);
 }
 
-// ItemDynamite: thrown on right click, the plain stick placed on a block face
 struct DynamiteItem
 {
     m_sticky: bool,
@@ -560,10 +537,8 @@ impl ItemBehavior for DynamiteItem
     }
 }
 
-// air reports no block info, so it is never solid
 fn solid(world: World, pos: BlockPos) -> bool { World::blockInfo(world.block(pos)).opaque }
 
-// BlockDynamite.canPlaceBlockAt: a solid block beside it or below
 fn mounted(world: World, pos: BlockPos) -> bool
 {
     [dir::WEST, dir::EAST, dir::NORTH, dir::SOUTH, dir::DOWN].iter().any(|face| solid(world, dir::step(pos, *face)))
@@ -571,13 +546,12 @@ fn mounted(world: World, pos: BlockPos) -> bool
 
 mod lean
 {
-    // BlockDynamite metadata as a state in metadata order, so the torch template draws the stick leaning right
+    // metadata order of the torch template
     pub const LEAN: &str = "lean";
     pub const SIDES: [&str; 6] = ["none", "west", "east", "north", "south", "floor"];
     pub const FLOOR: &str = "floor";
 }
 
-// the side a placed stick leans on, the floor first and then the walls in BlockDynamite's order
 fn lean(world: World, pos: BlockPos) -> Option<&'static str>
 {
     if solid(world, pos.offset(0, -1, 0))
@@ -593,7 +567,6 @@ fn lean(world: World, pos: BlockPos) -> Option<&'static str>
 
 thread_local!
 {
-    // ItemRemote.remotes: the dynamite each remote frequency sets off
     static REMOTES: std::cell::RefCell<Vec<(i32, BlockPos, i32)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
@@ -602,7 +575,6 @@ fn linked(world: World, pos: BlockPos) -> bool
     REMOTES.with(|remotes| remotes.borrow().iter().any(|(dim, at, _)| *dim == world.dimension && *at == pos))
 }
 
-// BlockDynamite: a torch shaped stick that goes off with redstone, a breaking player or a blast
 struct DynamiteBlock
 {
     m_remote: bool,
@@ -647,7 +619,6 @@ impl BlockBehavior for DynamiteBlock
         }
     }
 
-    // BlockDynamite.updateTick: a remote charge whose remote is gone turns back into plain dynamite
     fn onUpdateTick(&self, ctx: &mut BlockCtx)
     {
         let world: World = ctx.world();
@@ -695,7 +666,6 @@ impl BlockBehavior for DynamiteBlock
     }
 }
 
-// plain and remote dynamite swap into each other keeping their lean
 fn swapDynamite(world: World, pos: BlockPos, name: &str)
 {
     let (Some(state), Ok(block)) = (world.stateAt(pos), Identifier::parse(name))
@@ -707,7 +677,6 @@ fn swapDynamite(world: World, pos: BlockPos, name: &str)
     let _ = world.setBlockState(pos, StateData { block, ..(*state).clone() });
 }
 
-// ItemRemote: tags dynamite with its frequency, a right click sets off everything on it
 struct Remote;
 
 mod remote
@@ -812,9 +781,7 @@ mod beam
     pub const BLAST: f32 = 2.0;
 }
 
-// EntityMiningLaser.unmineableBlocks
 const UNMINEABLE: &str = "ic2:laser_proof";
-// what the laser sets alight: Material.wood, leaves and cloth
 const LASER_BURNABLE: &str = "ic2:burnable";
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Debug, Default)]
@@ -827,10 +794,8 @@ struct Beam
     m_age: i32,
 }
 
-// the shooter, EntityMiningLaser.owner is not saved so a reloaded beam has none
 static OWNERS: EntityState<i32> = EntityState::new("laser_owner");
 
-// EntityMiningLaser: burns through blocks until its range runs out, sets what it hits alight
 struct LaserBeam;
 
 #[entity_behavior]
@@ -919,7 +884,6 @@ impl EntityBehavior for LaserBeam
     }
 }
 
-// a laser shot from a player's eye toward a yaw and pitch
 pub(crate) fn fireLaser(world: World, shooter: &EntityInfo, aim: [f32; 2], range: f32, explosive: bool)
 {
     let yaw: f64 = f64::from(shooter.yaw).to_radians();

@@ -1,4 +1,3 @@
-// converter output keeps the Java float literals, 3.141593F and friends
 pub(crate) mod animated;
 pub(crate) mod armor;
 #[allow(dead_code, clippy::approx_constant, clippy::excessive_precision)]
@@ -10,7 +9,6 @@ pub(crate) use generated::*;
 use std::vec::IntoIter;
 pub(crate) use vanilla::{ghastModel, ghastPose, spiderPose, wolfPose};
 
-// builders the generated models call, kept short so each generated part stays on one line
 pub(crate) fn part(
     name: &str,
     parent: Option<&str>,
@@ -40,7 +38,6 @@ pub(crate) fn cuboid(origin: [f32; 3], size: [i32; 3], inflate: f32, uv: Option<
     ModelBox { origin, size, inflate, uv }
 }
 
-// a pose program under construction, one call per ModelRenderer.render in the Java model
 pub(crate) struct Program
 {
     pub m_ops: Vec<ModelOp>,
@@ -122,7 +119,7 @@ impl Program
         self
     }
 
-    // one quad of four x, y, z, u, v vertices
+    // four vertices of x y z u v
     pub(crate) fn quad(&mut self, vertices: [[f32; 5]; 4]) -> &mut Self
     {
         self.m_ops.push(ModelOp::Quads(vertices.to_vec()));
@@ -137,7 +134,6 @@ impl Program
 
     pub(crate) fn take(&mut self) -> Vec<ModelOp> { std::mem::take(&mut self.m_ops) }
 
-    // RenderBiped's held item, drawn in the hand at the end of the part
     pub(crate) fn held(&mut self, part: u16, item: &str) -> &mut Self
     {
         match b173_api::ItemStack::of(item, 1).toRaw()
@@ -156,11 +152,9 @@ impl Program
     }
 }
 
-// ModelBase angle conversions the Java models write inline
 pub(crate) const DEGREES_PER_RADIAN: f32 = 180.0 / std::f32::consts::PI;
 pub(crate) const HALF_PI: f32 = std::f32::consts::FRAC_PI_2;
 
-// several Java models drawn as one spec, a later model's part index is shifted by the parts before it
 pub(crate) fn combine(models: Vec<EntityModelSpec>) -> EntityModelSpec
 {
     let mut models: IntoIter<EntityModelSpec> = models.into_iter();
@@ -177,7 +171,6 @@ pub(crate) fn combine(models: Vec<EntityModelSpec>) -> EntityModelSpec
     combined
 }
 
-// ModelQuadruped part order: head, body, then four legs
 pub(crate) mod quadruped
 {
     pub(crate) const HEAD: u16 = 0;
@@ -189,7 +182,6 @@ pub(crate) mod quadruped
 
 pub(crate) const WALK_RATE: f32 = 0.6662;
 
-// ModelQuadruped.setRotationAngles and render for the six parts starting at base
 pub(crate) fn quadrupedPose(program: &mut Program, base: u16, pivots: &[[f32; 3]], input: &PoseInput, bodyPitch: f32)
 {
     let pivot = |part: u16| pivots[part as usize];
@@ -205,7 +197,6 @@ pub(crate) fn quadrupedPose(program: &mut Program, base: u16, pivots: &[[f32; 3]
     }
 }
 
-// ModelBiped part order: head, headwear, body, arms then legs, right before left
 pub(crate) mod biped
 {
     pub(crate) const HEAD: u16 = 0;
@@ -223,19 +214,16 @@ pub(crate) mod biped
     pub(crate) const SWAY_PITCH: f32 = 0.067;
 }
 
-// ModelBiped.setRotationAngles for the seven biped parts, the rest of the model's parts drawn as they stand
 pub(crate) fn bipedPose(program: &mut Program, pivots: &[[f32; 3]], rotations: &[[f32; 3]], input: &PoseInput)
 {
     limbPose(program, pivots, rotations, input, false);
 }
 
-// ModelZombie.setRotationAngles, arms held straight out in front
 pub(crate) fn zombiePose(program: &mut Program, pivots: &[[f32; 3]], rotations: &[[f32; 3]], input: &PoseInput)
 {
     limbPose(program, pivots, rotations, input, true);
 }
 
-// ModelTFLichMinion and ModelTFLoyalZombie, a zombie washed in a tint
 pub(crate) fn minionPose(input: &PoseInput, tint: [f32; 3]) -> b173_api::Pose
 {
     let mut body: Program = Program::new();
@@ -245,7 +233,6 @@ pub(crate) fn minionPose(input: &PoseInput, tint: [f32; 3]) -> b173_api::Pose
     b173_api::Pose { pre: Vec::new(), model: body.take() }
 }
 
-// ModelZombie lifts the arms level, a tenth of a radian apart
 const ZOMBIE_SPREAD: f32 = 0.1;
 
 fn limbPose(program: &mut Program, pivots: &[[f32; 3]], rotations: &[[f32; 3]], input: &PoseInput, zombie: bool)
@@ -261,7 +248,6 @@ fn limbPose(program: &mut Program, pivots: &[[f32; 3]], rotations: &[[f32; 3]], 
     }
 }
 
-// ModelBiped.setRotationAngles for its seven parts
 pub(crate) fn limbRotations(input: &PoseInput, zombie: bool) -> [(u16, [f32; 3]); 7]
 {
     use std::f32::consts::PI;

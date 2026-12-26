@@ -8,7 +8,6 @@ pub(crate) fn new(random: &Random, i: i32, x: i32, y: i32, z: i32, r#type: i32, 
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleMazeTower13 constructor
 pub(crate) fn init(this: &Piece, random: &Random, i: i32, x: i32, y: i32, z: i32, r#type: i32, direction: i32)
 {
     tower_wing::init(this, i);
@@ -45,7 +44,6 @@ pub(crate) fn init(this: &Piece, random: &Random, i: i32, x: i32, y: i32, z: i32
     this.addOpening(0, (entranceFloor * 8) + 1, this.m_size.get() / 2, 2);
 }
 
-// ComponentTFFinalCastleMazeTower13 constructor
 pub(crate) fn init9(
     this: &Piece,
     _random: &Random,
@@ -79,7 +77,6 @@ pub(crate) fn init9(
     this.addOpening(0, (entranceFloor * 8) + 1, this.m_size.get() / 2, 2);
 }
 
-// ComponentTFFinalCastleMazeTower13.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
@@ -100,7 +97,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     roof.build(this, list, random);
 }
 
-// ComponentTFFinalCastleMazeTower13.buildTowards
 pub(crate) fn buildTowards(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random, dest: [i32; 3])
 {
     this.build(parent, list, random);
@@ -170,7 +166,6 @@ pub(crate) fn buildTowards(this: &Piece, parent: &Piece, list: &mut Pieces, rand
     final_castle_maze_tower13::buildNonCriticalTowers(this, parent, list, random);
 }
 
-// ComponentTFFinalCastleMazeTower13.buildNonCriticalTowers
 pub(crate) fn buildNonCriticalTowers(this: &Piece, _parent: &Piece, list: &mut Pieces, random: &Random)
 {
     let mut dir: i32 = random.nextIntBounded(4);
@@ -183,7 +178,6 @@ pub(crate) fn buildNonCriticalTowers(this: &Piece, _parent: &Piece, list: &mut P
     }
 }
 
-// ComponentTFFinalCastleMazeTower13.findBestDirectionTowards
 pub(crate) fn findBestDirectionTowards(this: &Piece, dest: [i32; 3]) -> i32
 {
     let cx: i32 = this.m_box.get().m_min[0] + 6;
@@ -201,7 +195,6 @@ pub(crate) fn findBestDirectionTowards(this: &Piece, dest: [i32; 3]) -> i32
     ((absoluteDir + 4) - this.m_mode.get()) % 4
 }
 
-// ComponentTFFinalCastleMazeTower13.findSecondDirectionTowards
 pub(crate) fn findSecondDirectionTowards(this: &Piece, dest: [i32; 3]) -> i32
 {
     let cx: i32 = this.m_box.get().m_min[0] + 6;
@@ -219,7 +212,6 @@ pub(crate) fn findSecondDirectionTowards(this: &Piece, dest: [i32; 3]) -> i32
     ((absoluteDir + 4) - this.m_mode.get()) % 4
 }
 
-// ComponentTFFinalCastleMazeTower13.findThirdDirectionTowards
 pub(crate) fn findThirdDirectionTowards(this: &Piece, dest: [i32; 3]) -> i32
 {
     let first: i32 = final_castle_maze_tower13::findBestDirectionTowards(this, dest);
@@ -234,7 +226,6 @@ pub(crate) fn findThirdDirectionTowards(this: &Piece, dest: [i32; 3]) -> i32
     }
 }
 
-// ComponentTFFinalCastleMazeTower13.buildContinueTowerTowards
 pub(crate) fn buildContinueTowerTowards(
     this: &Piece,
     list: &mut Pieces,
@@ -300,7 +291,6 @@ pub(crate) fn buildContinueTowerTowards(
     }
 }
 
-// ComponentTFFinalCastleMazeTower13.buildDamagedTower
 pub(crate) fn buildDamagedTower(this: &Piece, list: &mut Pieces, random: &Random, mut direction: i32) -> bool
 {
     let opening: [i32; 3] = this.getValidOpeningCC(random, direction);
@@ -336,13 +326,11 @@ pub(crate) fn buildDamagedTower(this: &Piece, list: &mut Pieces, random: &Random
     }
 }
 
-// ComponentTFFinalCastleMazeTower13.makeNewDamagedTower
 pub(crate) fn makeNewDamagedTower(this: &Piece, random: &Random, direction: i32, tc: [i32; 3]) -> Rc<Piece>
 {
     final_castle_damaged_tower::new(random, this.depth() + 1, tc[0], tc[1], tc[2], direction)
 }
 
-// ComponentTFFinalCastleMazeTower13.adjustOpening
 pub(crate) fn adjustOpening(this: &Piece, posY: i32, dest: [i32; 3]) -> i32
 {
     let mut openY: i32 = posY;
@@ -358,7 +346,6 @@ pub(crate) fn adjustOpening(this: &Piece, posY: i32, dest: [i32; 3]) -> i32
     openY
 }
 
-// ComponentTFFinalCastleMazeTower13.buildEndTowerTowards
 pub(crate) fn buildEndTowerTowards(
     this: &Piece,
     list: &mut Pieces,
@@ -407,7 +394,6 @@ pub(crate) fn buildEndTowerTowards(
     }
 }
 
-// ComponentTFFinalCastleMazeTower13.isWithinRange
 pub(crate) fn withinRange(_this: &Piece, centerX: i32, centerZ: i32, posX: i32, posZ: i32, range: i32) -> bool
 {
     let inRange: bool = ((centerX - posX).abs() < range) && ((centerZ - posZ).abs() < range);
@@ -415,7 +401,6 @@ pub(crate) fn withinRange(_this: &Piece, centerX: i32, centerZ: i32, posX: i32, 
     inRange
 }
 
-// ComponentTFFinalCastleMazeTower13.getValidOpeningCC
 pub(crate) fn getValidOpeningCC(this: &Piece, random: &Random, direction: i32) -> [i32; 3]
 {
     let floors: i32 = this.m_height.get() / 8;
@@ -439,7 +424,6 @@ pub(crate) fn getValidOpeningCC(this: &Piece, random: &Random, direction: i32) -
     [rx, ry, rz]
 }
 
-// ComponentTFFinalCastleMazeTower13.offsetTowerCCoords
 pub(crate) fn offsetTowerCCoords(this: &Piece, x: i32, y: i32, z: i32, howFar: i32, direction: i32) -> [i32; 3]
 {
     let mut dx: i32 = this.xAt(x, z);
@@ -475,7 +459,6 @@ pub(crate) fn offsetTowerCCoords(this: &Piece, x: i32, y: i32, z: i32, howFar: i
     [dx, dy, dz]
 }
 
-// ComponentTFFinalCastleMazeTower13.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     let decoRNG: Random = Random::withSeed(
@@ -515,10 +498,8 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFFinalCastleMazeTower13.getGlyphMeta
 pub(crate) fn getGlyphMeta(this: &Piece) -> i32 { this.m_type.get() }
 
-// ComponentTFFinalCastleMazeTower13.addFloors
 pub(crate) fn addFloors(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox)
 {
     let floors: i32 = (this.m_highestOpening.get() / 8) + 1;
@@ -548,10 +529,8 @@ pub(crate) fn addFloors(this: &Piece, world: &GenWorld, _random: &Random, sbb: S
     }
 }
 
-// ComponentTFFinalCastleMazeTower13.hasAccessibleRoof
 pub(crate) fn hasAccessibleRoof(this: &Piece) -> bool { (this.m_height.get() - this.m_highestOpening.get()) < 9 }
 
-// ComponentTFFinalCastleMazeTower13.addStairsDown
 pub(crate) fn addStairsDown(this: &Piece, world: &GenWorld, sbb: StructureBox, rotation: i32, y: i32)
 {
     for i in 0..4
@@ -647,7 +626,6 @@ pub(crate) fn addStairsDown(this: &Piece, world: &GenWorld, sbb: StructureBox, r
     }
 }
 
-// ComponentTFFinalCastleMazeTower13.makeDoorOpening
 pub(crate) fn makeDoorOpening(this: &Piece, world: &GenWorld, dx: i32, dy: i32, dz: i32, sbb: StructureBox)
 {
     if (dx == 0) || (dx == (this.m_size.get() - 1))

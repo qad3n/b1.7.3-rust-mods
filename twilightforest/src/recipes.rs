@@ -2,10 +2,8 @@ use crate::items::armorName;
 use crate::names::{block, item};
 use b173_api::prelude::*;
 
-// one recipe key, a symbol and the item it stands for
 type Key = (char, &'static str);
 
-// TFRecipes rows: name, result, count, pattern, keys
 struct Shaped
 {
     m_name: &'static str,
@@ -46,12 +44,11 @@ const fn shapeless(
 
 const STICK: &str = "minecraft:stick";
 const PAPER: &str = "minecraft:paper";
-// a recipe ingredient of this damage takes any damage, ShapelessRecipes' wildcard
 const ANY_DAMAGE: i32 = -1;
 const ORE_BLOCKS: [&str; 3] = ["c:storage_blocks/iron", "c:storage_blocks/diamond", "c:storage_blocks/gold"];
 const IRON: &str = "minecraft:iron_ingot";
 const REDSTONE: &str = "minecraft:redstone";
-// beta has no glass bottle, gold nugget, blaze rod or ghast tear, the closest beta item stands in for each
+// beta items closest to the missing ingredients
 const BOTTLE: &str = "minecraft:glass";
 const NUGGET: &str = "minecraft:gold_ingot";
 const BLAZE_ROD: &str = STICK;
@@ -208,7 +205,6 @@ const SHAPELESS: [Shapeless; 14] = [
     shapeless("leaves_from_giant", "minecraft:leaves", 64, &[block::GIANT_LEAVES]),
 ];
 
-// TFRecipes smelting: logs to charcoal and the raw ores and meats
 const SMELTING: [(&str, &str, i32); 4] = [
     (item::RAW_IRONWOOD, item::IRONWOOD_INGOT, 2),
     (item::RAW_VENISON, item::VENISON, 1),
@@ -230,7 +226,6 @@ const LOGS: [(&str, &str); 8] = [
 const PLANKS_PER_LOG: i32 = 4;
 const CHARCOAL: i32 = 1;
 
-// vanilla armor and tool patterns, helmet chestplate leggings boots
 const ARMOR_PATTERNS: [&[&str]; 4] = [&["###", "# #"], &["# #", "###", "###"], &["###", "# #", "# #"], &["# #", "# #"]];
 
 struct GearSet
@@ -238,7 +233,6 @@ struct GearSet
     m_set: &'static str,
     m_material: &'static str,
     m_handle: &'static str,
-    // armor slots this set has, helmet first
     m_armor: [bool; 4],
     m_tools: &'static [(&'static str, &'static [&'static str])],
 }
@@ -356,7 +350,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         ctx.recipes().shapeless(row.m_name, ItemStack::of(row.m_result, row.m_count), &ingredients)?;
     }
 
-    // TFRecipes makes a blank ore map from a filled or blank maze map, a filled one of any number
     for (name, base, damage) in
         [("ore_map_from_maze_map", item::MAZE_MAP, ANY_DAMAGE), ("ore_map", item::EMPTY_MAZE_MAP, 0)]
     {
@@ -373,7 +366,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         ctx.recipes().shapelessTagged(name, ItemStack::of(item::EMPTY_ORE_MAP, 1), ingredients)?;
     }
 
-    // TFRecipes: three torchberries bring a moonworm queen of any wear back to new
     let queen: IngredientSpec = IngredientSpec
     {
         item: Some(Identifier::parseIn(item::MOONWORM_QUEEN, &modId())?),
@@ -427,7 +419,6 @@ fn fits(want: Option<&StackData>, have: Option<&ItemStack>) -> bool
 
 const GRID: i32 = 3;
 
-// ShapedRecipes.matches, the pattern anywhere in the grid and mirrored left to right
 fn shapedMatch(width: i32, inputs: &[Option<StackData>], grid: &[Option<ItemStack>]) -> bool
 {
     let height: i32 = inputs.len() as i32 / width.max(1);
@@ -465,7 +456,6 @@ fn shapedMatch(width: i32, inputs: &[Option<StackData>], grid: &[Option<ItemStac
     false
 }
 
-// ShapelessRecipes.matches, every ingredient used once
 fn shapelessMatch(inputs: &[StackData], grid: &[Option<ItemStack>]) -> bool
 {
     let mut left: Vec<&StackData> = inputs.iter().collect();
@@ -484,7 +474,6 @@ fn shapelessMatch(inputs: &[StackData], grid: &[Option<ItemStack>]) -> bool
     left.is_empty()
 }
 
-// CraftingManager.findMatchingRecipe over a three by three grid
 pub(crate) fn craft(grid: &[Option<ItemStack>]) -> Option<ItemStack>
 {
     recipeList()
@@ -498,7 +487,6 @@ pub(crate) fn craft(grid: &[Option<ItemStack>]) -> Option<ItemStack>
         .map(|recipe| ItemStack::fromRaw(recipe.output))
 }
 
-// the smelting result of the input, FurnaceRecipes.getSmeltingResult
 pub(crate) fn smelt(input: &ItemStack) -> Option<ItemStack>
 {
     let id: i32 = input.item.id().ok()?;

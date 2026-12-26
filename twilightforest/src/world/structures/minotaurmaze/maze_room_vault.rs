@@ -8,14 +8,12 @@ pub(crate) fn new(i: i32, random: &Random, x: i32, y: i32, z: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFMazeRoomVault constructor
 pub(crate) fn init(this: &Piece, i: i32, random: &Random, x: i32, y: i32, z: i32)
 {
     maze_room::init(this, i, random, x, y, z);
     this.m_spawnListIndex.set(i32::MAX);
 }
 
-// ComponentTFMazeRoomVault.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     this.fillMeta(world, sbb, 0, 1, 0, 15, 4, 15, blk("tf:mazestone"), 3, blk("air"), 0, false);

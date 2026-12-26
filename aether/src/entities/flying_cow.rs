@@ -9,11 +9,10 @@ const WINGS: &str = "aether:entity/flying_cow/wings";
 const SADDLE_TEXTURE: &str = "aether:entity/flying_cow/saddle";
 const MILK_BUCKET: &str = "minecraft:milk_bucket";
 const BUCKET: &str = "minecraft:bucket";
-// FlyingCowModel: quadruped parts, then horn1, horn2, udders
+// quadruped parts then horn1 and horn2 and udders
 const PARTS: u16 = quadruped::PARTS + 3;
 const WING_BASE: u16 = PARTS;
 const SADDLE_BASE: u16 = WING_BASE + 4;
-// FlyingCowWingModel lifts the wings ten model units over the cow's back
 const WING_LIFT: f32 = -10.0 * 0.0625;
 
 fn cowPose(program: &mut Program, base: u16, pivots: &[[f32; 3]], input: &PoseInput)
@@ -37,7 +36,6 @@ impl EntityBehavior for FlyingCow
         super::mount::seat(entity, super::mount::ride::COW_SEAT);
     }
 
-    // EntityFlyingCow.interact: a bucket milks it, a saddle or an empty hand rides it
     fn onInteract(&self, entity: Entity, player: Player) -> bool
     {
         if let Some(held) = player.held().filter(|held| held.item.is(BUCKET))
@@ -80,7 +78,6 @@ impl EntityBehavior for FlyingCow
         crate::config::spawnRoll(entity, "flying_cow") && onAetherGrass(info)
     }
 
-    // FlyingCowRenderer: the cow, its wings, then the saddle when it has one
     fn pose(&self, input: &PoseInput) -> Pose
     {
         let saddle: Saddle = b173_api::fromBytes(&input.synced).unwrap_or_default();

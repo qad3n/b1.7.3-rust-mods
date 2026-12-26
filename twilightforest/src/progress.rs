@@ -5,7 +5,6 @@ use crate::world::features::{self, Feature};
 use b173_api::math::{blockOf, floor};
 use b173_api::prelude::*;
 
-// TFAchievementPage, the forest's achievements on the loader's mod achievements
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Gate
 {
@@ -49,12 +48,11 @@ struct Step
     m_name: &'static str,
     m_title: &'static str,
     m_description: &'static str,
-    // TFAchievementPage's icon, beta has no stone bricks so the castle shows castle brick
     m_icon: &'static str,
     m_parent: Option<Gate>,
 }
 
-// rows in Gate order, every parent before its children
+// rows in Gate order with parents first
 const STEPS: [Step; 32] = [
     Step
     {
@@ -346,19 +344,16 @@ const STEPS: [Step; 32] = [
     },
 ];
 
-// the player data bits progress lived in before the loader kept mod achievements
+// save key from before loader achievements
 const LEGACY_KEY: &str = "progress";
-// InventoryPlayer.getSizeInventory counts the armor slots after the main ones
 const INVENTORY: i32 = ARMOR_FIRST_SLOT + crate::charms::ARMOR_SLOTS;
 const FIERY_ARMOR: &str = "fiery";
 const NAGA_ARMOR: &str = "naga";
-// the naga set has only the chest and leg pieces of the head to feet armor slots
 const NAGA_CHEST: usize = 1;
 const NAGA_LEGS: usize = 2;
-// beta has no food bar so a hydra chop eaten at one heart stands in for one eaten with the bar empty
+// one heart replaces the missing food bar
 const STARVING: i32 = 2;
 
-// a mob killed by a player near the feature it guards as its onDeath checks with getNearestFeature
 struct Lair
 {
     m_kind: &'static str,
@@ -366,7 +361,6 @@ struct Lair
     m_gate: Gate,
 }
 
-// a redcap sapper is a redcap too so it counts in a small hill as well
 const LAIRS: [Lair; 7] = [
     Lair { m_kind: "redcap", m_feature: Feature::SmallHill, m_gate: Gate::Hill1 },
     Lair { m_kind: "redcap_sapper", m_feature: Feature::SmallHill, m_gate: Gate::Hill1 },
@@ -379,7 +373,6 @@ const LAIRS: [Lair; 7] = [
 
 fn id(gate: Gate) -> String { format!("twilightforest:{}", STEPS[gate as usize].m_name) }
 
-// achievements earned before the loader kept them move over once, parents first
 fn adopt(player: Player)
 {
     let bits: u64 = player.data(LEGACY_KEY);
@@ -426,14 +419,13 @@ pub(crate) fn has(player: Player, gate: Gate) -> bool
     player.hasAchievement(id(gate))
 }
 
-// EntityPlayer.triggerAchievement, the loader holds back a child until its parent is earned and shows beta's toast
+// the loader waits for the parent achievement
 pub(crate) fn grant(player: Player, gate: Gate)
 {
     adopt(player);
     unlock(player, gate);
 }
 
-// TFEventListener.pickupItem, picking up a boss's prize in the forest moves the player along
 fn pickedUp(player: Player, stack: &ItemStack)
 {
     let prizes: [(&[&str], Gate); 9] = [
@@ -473,7 +465,7 @@ fn pickedUp(player: Player, stack: &ItemStack)
     }
 }
 
-// the source scanned the inventory before the stack landed so the stack counts toward the set here
+// counts the stack that is still landing
 fn completes(player: Player, stack: &ItemStack, set: &[&str]) -> bool
 {
     if !set.iter().any(|name| stack.item.is(name))
@@ -489,7 +481,6 @@ fn carries(player: Player, name: &str) -> bool
     (0..INVENTORY).any(|slot| player.slot(slot).is_some_and(|stack| stack.item.is(name)))
 }
 
-// each forest mob's onDeath grants twilight hunter to its killer and the achievement of a lair it died in
 fn hunted(event: &mut Event)
 {
     let EventData::Death { entity: target, source, .. } = event.data().clone()
@@ -524,7 +515,6 @@ fn hunted(event: &mut Event)
     }
 }
 
-// TFEventListener.onCrafting grants for a focus or an empty map and for the second naga armor piece
 fn crafted(event: &mut Event)
 {
     let (Some(player), Some(stack), Some(world)) = (event.player(), event.stack(), event.world())
@@ -548,7 +538,7 @@ fn crafted(event: &mut Event)
         grant(player, *gate);
     }
 
-    // checkPlayerForNagaArmorer looked for a scale where it meant the chest piece
+    // the source looked for a scale by mistake
     let chest: String = armorName(NAGA_ARMOR, NAGA_CHEST);
     let legs: String = armorName(NAGA_ARMOR, NAGA_LEGS);
     if completes(player, &stack, &[chest.as_str(), legs.as_str()])
@@ -557,7 +547,6 @@ fn crafted(event: &mut Event)
     }
 }
 
-// TFEventListener.rightClickBlock grants for a fiery sword or pick in hand with any fiery armor worn
 fn wielded(event: &mut Event)
 {
     let (Some(player), Some(world)) = (event.player(), event.world())
@@ -578,7 +567,6 @@ fn wielded(event: &mut Event)
     }
 }
 
-// ItemTFHydraChops.onEaten runs here since beta food is eaten the moment it is used
 fn eaten(event: &mut Event)
 {
     let (Some(player), Some(stack), Some(world)) = (event.player(), event.stack(), event.world())
@@ -598,7 +586,6 @@ fn eaten(event: &mut Event)
     }
 }
 
-// TFBiomeBase.getRequiredAchievement of each biome
 pub(crate) fn required(biome: Biome) -> Option<Gate>
 {
     match biome
@@ -614,20 +601,15 @@ pub(crate) fn required(biome: Biome) -> Option<Gate>
 
 mod enforce
 {
-    // TFBiome*.enforceProgession acts every three seconds, the highlands' acid every quarter second
     pub const CHECK: i64 = 60;
     pub const ACID: i64 = 5;
-    // TFBiomeSnow and TFBiomeGlacier, five seconds of slowness three and four
     pub const SNOW_SLOW: i32 = 2;
     pub const GLACIER_SLOW: i32 = 3;
     pub const SLOW_TICKS: i32 = 100;
     pub const BURN_TICKS: f64 = 8.0 * 20.0;
-    // one check in four may bring a hint kobold for the feature that unlocks the biome
     pub const HINT_ODDS: i32 = 4;
 }
 
-// TFBiome*.enforceProgession, the forest pushes back on players who arrive too early; beta has no blindness or
-// hunger, so the swamp and the dark forest only send hint kobolds
 fn punish(world: World, player: Player, info: &EntityInfo, biome: Biome, now: i64)
 {
     let entity: Entity = Entity { world, id: player.id };
@@ -746,7 +728,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     ctx.events().on::<TickPost>(Priority::Normal, |_| checkPlayers())?;
     ctx.events().on::<LivingDeath>(Priority::Normal, hunted)?;
     ctx.events().on::<ItemCrafted>(Priority::Normal, crafted)?;
-    // left clicks reach the source's interact event too and a broken block is the nearest beta has
+    // a broken block stands in for left clicks
     ctx.events().on::<PlayerInteract>(Priority::Normal, wielded)?;
     ctx.events().on::<BlockBreak>(Priority::Normal, wielded)?;
     ctx.events().on::<ItemUse>(Priority::Normal, eaten)?;
@@ -761,7 +743,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     Ok(())
 }
 
-// CommandTFProgress, each boss step with the achievements it grants, a step grants every one before it too
 struct BossStep
 {
     m_name: &'static str,
@@ -804,7 +785,6 @@ fn setProgress(name: Option<&str>, boss: Option<&str>) -> String
         return format!("player {name} is not online");
     };
 
-    // getBossIndex falls back to none for an unknown boss
     let index: usize = BOSS_STEPS.iter().position(|step| step.m_name.eq_ignore_ascii_case(boss)).unwrap_or(0);
     for step in &BOSS_STEPS[..=index]
     {

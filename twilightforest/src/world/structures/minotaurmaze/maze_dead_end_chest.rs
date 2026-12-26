@@ -8,14 +8,12 @@ pub(crate) fn new(i: i32, x: i32, y: i32, z: i32, rotation: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFMazeDeadEndChest constructor
 pub(crate) fn init(this: &Piece, i: i32, x: i32, y: i32, z: i32, rotation: i32)
 {
     maze_dead_end::init(this, i, x, y, z, rotation);
     this.m_spawnListIndex.set(i32::MAX);
 }
 
-// ComponentTFMazeDeadEndChest.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     this.placeBlock(world, blk("planks"), 0, 2, 1, 4, sbb);

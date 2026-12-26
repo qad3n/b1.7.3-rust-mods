@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# builds the release .bmod with cargo-b173 from PATH or from the modding SDK vendored in the rewrite, then puts it in out
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -12,7 +11,6 @@ if ! command -v cargo-b173 > /dev/null; then
     fi
     tool=(cargo run --quiet --release --manifest-path "$sdk/Cargo.toml" --bin cargo-b173 --)
 fi
-# cargo-b173 prints the built file as its last stdout line
 built="$("${tool[@]}" build --path "$PWD" | tail -n 1)"
 
 out="$PWD/out"

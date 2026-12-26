@@ -3,7 +3,6 @@ use super::features;
 use b173_api::prelude::*;
 use b173_api::terrain::{Random, math};
 
-// the blocks caves cut through or stop at, numeric ids resolved by the terrain generator
 pub(crate) struct Carvable
 {
     pub m_stone: i32,
@@ -15,7 +14,6 @@ pub(crate) struct Carvable
     pub m_height: usize,
 }
 
-// MapGenBase reaches eight chunks out for caves that wander into this one
 const RANGE: i32 = 8;
 const PI: f32 = std::f32::consts::PI;
 
@@ -46,7 +44,6 @@ impl Carver<'_>
         }
     }
 
-    // MapGenCaves water check over the box a step would carve, any water stops the step
     fn wet(&self, minX: i32, maxX: i32, minY: i32, maxY: i32, minZ: i32, maxZ: i32) -> bool
     {
         for x in minX..maxX
@@ -78,7 +75,6 @@ impl Carver<'_>
     }
 }
 
-// one tunnel of TFGenCaves.generateCaveNode, walked step by step
 struct Tunnel
 {
     m_seed: i64,
@@ -194,7 +190,6 @@ fn carveTunnel(carver: &mut Carver, tunnel: Tunnel, highlands: bool)
     }
 }
 
-// carves one step of a tunnel, false when water nearby stops it
 fn carveStep(carver: &mut Carver, moss: &Random, pos: [f64; 3], width: f64, height: f64, highlands: bool) -> bool
 {
     let originX: i32 = carver.m_chunkX * 16;
@@ -235,7 +230,7 @@ fn carveStep(carver: &mut Carver, moss: &Random, pos: [f64; 3], width: f64, heig
                     continue;
                 }
 
-                // MapGenCaves reads one block above the one it measures, kept so tunnels keep their shape
+                // kept from MapGenCaves reading one block higher
                 let index: usize = carver.index(x, y + 1, z);
                 let block: i32 = carver.at(index);
                 let ids: &Carvable = carver.m_ids;
@@ -254,7 +249,6 @@ fn carveStep(carver: &mut Carver, moss: &Random, pos: [f64; 3], width: f64, heig
 
                 let replacement: i32 = if distance < 0.85
                 {
-                    // TF caves flood with water near the bottom instead of lava
                     let floor: i32 = 10;
                     if y < floor { ids.m_water } else { 0 }
                 }
@@ -294,7 +288,7 @@ fn carveStep(carver: &mut Carver, moss: &Random, pos: [f64; 3], width: f64, heig
     true
 }
 
-// TFGenCaves.func_151538_a, the caves one source chunk sends out
+// from TFGenCaves.func_151538_a
 fn caves(carver: &mut Carver, random: &Random, sourceX: i32, sourceZ: i32)
 {
     let mut count: i32 = random.nextIntBounded(random.nextIntBounded(random.nextIntBounded(40) + 1) + 1);
@@ -365,7 +359,6 @@ fn caves(carver: &mut Carver, random: &Random, sourceX: i32, sourceZ: i32)
     }
 }
 
-// TFGenRavine.generateRavine, a tall narrow gash with layered walls
 fn carveRavine(carver: &mut Carver, seed: i64, mut pos: [f64; 3], size: f32, mut yaw: f32, mut pitch: f32, yScale: f64)
 {
     let random: Random = Random::withSeed(seed);
@@ -489,7 +482,7 @@ fn carveRavine(carver: &mut Carver, seed: i64, mut pos: [f64; 3], size: f32, mut
     }
 }
 
-// TFGenRavine.func_151538_a, one ravine in 127 source chunks where decorations are allowed
+// from TFGenRavine.func_151538_a
 fn ravines(carver: &mut Carver, random: &Random, sourceX: i32, sourceZ: i32)
 {
     let odds: i32 = 127;
@@ -516,7 +509,6 @@ fn ravines(carver: &mut Carver, random: &Random, sourceX: i32, sourceZ: i32)
     carveRavine(carver, random.nextLong(), start, size, yaw, pitch, yScale);
 }
 
-// MapGenBase.generate, every chunk in range seeds its own share of tunnels
 fn sweep(carver: &mut Carver, run: fn(&mut Carver, &Random, i32, i32))
 {
     let random: Random = Random::withSeed(carver.m_seed);

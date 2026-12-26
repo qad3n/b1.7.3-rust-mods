@@ -8,13 +8,11 @@ pub(crate) fn new(world: &GenWorld, random: &Random, index: i32, x: i32, y: i32,
     Rc::new(this)
 }
 
-// ComponentTFTowerMain constructor
 pub(crate) fn init(this: &Piece, _world: &GenWorld, random: &Random, index: i32, x: i32, y: i32, z: i32)
 {
     tower_wing::init7(this, index, x, y, z, 15, 55 + random.nextIntBounded(32), 0);
 }
 
-// ComponentTFTowerMain.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.makeARoof(parent, list, random);
@@ -79,7 +77,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     }
 }
 
-// ComponentTFTowerMain.getOutbuildingOpening
 pub(crate) fn outbuildingOpening(this: &Piece, random: &Random, rotation: i32) -> Vec<i32>
 {
     let mut rx: i32 = 0;
@@ -119,7 +116,6 @@ pub(crate) fn outbuildingOpening(this: &Piece, random: &Random, rotation: i32) -
     vec![rx, ry, rz]
 }
 
-// ComponentTFTowerMain.makeTowerOutbuilding
 pub(crate) fn makeTowerOutbuilding(
     this: &Piece,
     list: &mut Pieces,
@@ -148,7 +144,6 @@ pub(crate) fn makeTowerOutbuilding(
     true
 }
 
-// ComponentTFTowerMain.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     this.fillSelected(
@@ -190,7 +185,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFTowerMain.makeStairwayCrossings
 pub(crate) fn makeStairwayCrossings(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox)
 {
     let flights: i32 = (this.m_highestOpening.get() / 5) - 2;
@@ -204,7 +198,6 @@ pub(crate) fn makeStairwayCrossings(this: &Piece, world: &GenWorld, random: &Ran
     }
 }
 
-// ComponentTFTowerMain.makeStairCrossing
 pub(crate) fn makeStairCrossing(this: &Piece, world: &GenWorld, random: &Random, flight: i32, sbb: StructureBox)
 {
     let temp: i32 = this.mode();
@@ -269,7 +262,6 @@ pub(crate) fn makeStairCrossing(this: &Piece, world: &GenWorld, random: &Random,
     this.setMode(temp);
 }
 
-// ComponentTFTowerMain.makeLichRoom
 pub(crate) fn makeLichRoom(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox)
 {
     let floorLevel: i32 = 2 + ((this.m_highestOpening.get() / 5) * 5);
@@ -280,7 +272,6 @@ pub(crate) fn makeLichRoom(this: &Piece, world: &GenWorld, random: &Random, sbb:
     this.placeBlock(world, blk("tf:bossSpawner"), 1, this.m_size.get() / 2, floorLevel + 2, this.m_size.get() / 2, sbb);
 }
 
-// ComponentTFTowerMain.makeTowerPaintings
 pub(crate) fn makeTowerPaintings(this: &Piece, _world: &GenWorld, random: &Random, sbb: StructureBox)
 {
     let howMany: i32 = 10;
@@ -298,7 +289,6 @@ pub(crate) fn makeTowerPaintings(this: &Piece, _world: &GenWorld, random: &Rando
     tower_wing::generatePaintingsOnWall(this, random, howMany, 0, 3, 0, sbb);
 }
 
-// ComponentTFTowerMain.makeLichFloor
 pub(crate) fn makeLichFloor(this: &Piece, world: &GenWorld, floorLevel: i32, rotation: i32, sbb: StructureBox)
 {
     let temp: i32 = this.mode();
@@ -361,7 +351,6 @@ pub(crate) fn makeLichFloor(this: &Piece, world: &GenWorld, floorLevel: i32, rot
     this.setMode(temp);
 }
 
-// ComponentTFTowerMain.decorateLichChandelier
 pub(crate) fn decorateLichChandelier(this: &Piece, world: &GenWorld, floorLevel: i32, sbb: StructureBox)
 {
     let cx: i32 = this.m_size.get() / 2;
@@ -424,7 +413,6 @@ pub(crate) fn decorateLichChandelier(this: &Piece, world: &GenWorld, floorLevel:
     }
 }
 
-// ComponentTFTowerMain.decoratePaintings
 pub(crate) fn decoratePaintings(this: &Piece, _world: &GenWorld, random: &Random, floorLevel: i32, sbb: StructureBox)
 {
     let howMany: i32 = 100;
@@ -442,7 +430,6 @@ pub(crate) fn decoratePaintings(this: &Piece, _world: &GenWorld, random: &Random
     tower_wing::generatePaintingsOnWall(this, random, howMany, floorLevel, 3, 0, sbb);
 }
 
-// ComponentTFTowerMain.decorateTorches
 pub(crate) fn decorateTorches(this: &Piece, world: &GenWorld, random: &Random, floorLevel: i32, sbb: StructureBox)
 {
     tower_main::generateTorchesOnWall(this, world, random, floorLevel, 0, sbb);
@@ -451,7 +438,6 @@ pub(crate) fn decorateTorches(this: &Piece, world: &GenWorld, random: &Random, f
     tower_main::generateTorchesOnWall(this, world, random, floorLevel, 3, sbb);
 }
 
-// ComponentTFTowerMain.generateTorchesOnWall
 pub(crate) fn generateTorchesOnWall(
     this: &Piece,
     world: &GenWorld,

@@ -2,7 +2,6 @@ use b173_api::prelude::*;
 
 const CHANNEL: &str = "keys";
 
-// mod_IC2's keybindings and their default LWJGL codes, the server learns their state through the channel
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Key
 {
@@ -38,13 +37,11 @@ pub(crate) fn entityOf(player: Player) -> Option<Entity>
     player.info().map(|info| Entity { world: World { dimension: info.world }, id: player.id })
 }
 
-// Keyboard.isKeyDown for one of IC2's keys, as the player last reported it
 pub(crate) fn held(player: Player, key: Key) -> bool
 {
     entityOf(player).is_some_and(|entity| HELD.get(entity).contains(&key))
 }
 
-// the jump key as movement input, which the loader brings a server from the player's client
 pub(crate) fn jumping(player: Player) -> bool
 {
     entityOf(player).is_some_and(|entity| entity.flag(EntityField::Jumping))

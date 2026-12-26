@@ -1,6 +1,5 @@
 use b173_api::prelude::*;
 
-// one ingredient or result: the item, how many and the damage it must have
 #[derive(Clone, Copy)]
 struct Part
 {
@@ -29,7 +28,6 @@ const fn shaped(result: Part, pattern: &'static [&'static str], keys: &'static [
 
 const fn shapeless(result: Part, inputs: &'static [Part]) -> Recipe { Recipe::Shapeless(result, inputs) }
 
-// beta's materials by their shared tag, IC2's own come from their item rows
 const VANILLA_MATERIALS: [(&str, &str); 7] = [
     ("minecraft:iron_ingot", "c:ingots/iron"),
     ("minecraft:gold_ingot", "c:ingots/gold"),
@@ -44,7 +42,6 @@ impl Part
 {
     fn stack(self) -> ItemStack { ItemStack::of(self.m_item, self.m_count).withDamage(self.m_damage) }
 
-    // a plain material ingredient as its tag, so other mods' ingots, circuits and dusts craft IC2 items
     fn tag(self) -> Option<&'static str>
     {
         if self.m_damage != 0 || self.m_count != 1
@@ -67,7 +64,6 @@ impl Part
     }
 }
 
-// mod_IC2's static block in its order, charged and empty variants of the electric parts kept apart by damage
 const RECIPES: [Recipe; 246] = [
     shaped(one("ic2:iron_furnace"), &["III", "I I", "III"], &[('I', one("minecraft:iron_ingot"))]),
     shaped(
@@ -1106,7 +1102,6 @@ const RECIPES: [Recipe; 246] = [
     ),
 ];
 
-// ModLoader.AddSmelting in mod_IC2's constructor
 const SMELTING: [(&str, &str); 11] = [
     ("minecraft:iron_ingot", "ic2:refined_iron"),
     ("ic2:tin_ore", "ic2:tin_ingot"),
@@ -1121,7 +1116,6 @@ const SMELTING: [(&str, &str); 11] = [
     ("ic2:sticky_resin", "ic2:rubber"),
 ];
 
-// mod_IC2.AddFuel
 const FUELS: [(&str, i32); 4] =
     [("ic2:rubber_sapling", 80), ("minecraft:reeds", 50), ("minecraft:cactus", 50), ("ic2:scrap", 350)];
 

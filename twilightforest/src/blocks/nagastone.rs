@@ -3,17 +3,12 @@ use crate::names::{self, block};
 use b173_api::math::Face;
 use b173_api::prelude::*;
 
-// BlockTFNagastone: one block in the source whose sixteen metas are a head turned four ways, eight bends down or up,
-// three straight runs and a flat bend; heads and bodies are their own blocks here because each has its own item,
-// and neighbor changes refit every piece to the stones around it
-
 mod naga
 {
     pub const HARDNESS: f32 = 1.5;
     pub const RESISTANCE: f32 = 10.0;
     pub const HEADS: i32 = 4;
     pub const BODIES: i32 = 12;
-    // the source's first body meta and the meta its body item carries
     pub const FIRST_BODY: i32 = 4;
     pub const BODY_ITEM: i32 = 13;
     pub const HEAD_ITEM: i32 = 1;
@@ -63,7 +58,6 @@ const SPRITES: [&str; 16] = [
     "nagastone_turn_top",
 ];
 
-// BlockTFNagastone.getIcon and RenderBlockTFNagastone.setRenderRotate by source meta, faces in index order
 struct Shape
 {
     m_faces: [Sprite; 6],
@@ -93,10 +87,9 @@ const SHAPES: [Shape; 16] =
     ]
 };
 
-// BlockTFNagastone.isNagaStoneInDirection, north south west east down up
 const DIRECTIONS: [[i32; 3]; 6] = [[0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0], [0, -1, 0], [0, 1, 0]];
 
-// a block's meta counts from its item's source meta, so the item shows and places the source's item shape
+// metas count from the item's source meta
 pub(crate) fn sourceHead(meta: i32) -> i32 { (meta + naga::HEAD_ITEM) % naga::HEADS }
 
 pub(crate) fn sourceBody(meta: i32) -> i32
@@ -104,7 +97,7 @@ pub(crate) fn sourceBody(meta: i32) -> i32
     (meta + naga::BODY_ITEM - naga::FIRST_BODY) % naga::BODIES + naga::FIRST_BODY
 }
 
-// the source's shapes by its meta as named states, heads by the way the face looks, bodies by their run or bend
+// named states in source meta order
 const HEAD_FACINGS: [&str; 4] = ["north", "south", "west", "east"];
 const BODY_SHAPES: [&str; 12] = [
     "down_north",
@@ -121,7 +114,6 @@ const BODY_SHAPES: [&str; 12] = [
     "flat",
 ];
 
-// the block and named state a source meta stands for, as the 1.7 structures name nagastone
 pub(crate) fn sourceState(source: i32) -> (&'static str, &'static str, &'static str)
 {
     match source
@@ -140,7 +132,7 @@ fn setSource(ctx: &BlockCtx, source: i32)
 
     let (_, property, value): (&str, &str, &str) = sourceState(source);
 
-    // beta notifies neighbours even for an unchanged state so two touching heads would refit each other forever
+    // beta notifies neighbours for unchanged states too
     if ctx.stateAt().is_some_and(|state| state.get(property) == Some(value))
     {
         return;
@@ -165,7 +157,6 @@ fn nagastone(world: World, pos: BlockPos) -> bool
     blockIs(found, block::NAGASTONE) || blockIs(found, block::NAGASTONE_HEAD)
 }
 
-// BlockTFNagastone.getPosibleConnection, the first direction past the excluded ones with a stone in it
 fn connection(world: World, pos: BlockPos, skip: [Option<usize>; 2]) -> Option<usize>
 {
     (0..DIRECTIONS.len()).filter(|direction| !skip.contains(&Some(*direction))).find(|direction|
@@ -175,7 +166,6 @@ fn connection(world: World, pos: BlockPos, skip: [Option<usize>; 2]) -> Option<u
     })
 }
 
-// BlockTFNagastone.placePerfectFitHead, a head with one level neighbor faces away from it
 fn fitHead(world: World, pos: BlockPos) -> Option<i32>
 {
     let first: usize = connection(world, pos, [None, None])?;
@@ -184,7 +174,6 @@ fn fitHead(world: World, pos: BlockPos) -> Option<i32>
     level.then(|| [1, 0, 3, 2][first])
 }
 
-// BlockTFNagastone.placePerfectFitBody, a body with exactly two neighbors runs or bends between them
 fn fitBody(world: World, pos: BlockPos) -> Option<i32>
 {
     let first: usize = connection(world, pos, [None, None])?;
@@ -211,7 +200,6 @@ struct Head;
 #[block_behavior]
 impl BlockBehavior for Head
 {
-    // BlockTFNagastone.onBlockPlaced, a head looks out of the face it was set against
     fn onPlaced(&self, ctx: &mut BlockCtx, face: i32)
     {
         let source: i32 = match Face::fromIndex(face)
@@ -250,7 +238,6 @@ struct Body;
 #[block_behavior]
 impl BlockBehavior for Body
 {
-    // BlockTFNagastone.onBlockPlaced, a straight run lies along the axis of the face it was set against
     fn onPlaced(&self, ctx: &mut BlockCtx, face: i32)
     {
         let axis: i32 = match Face::fromIndex(face)
@@ -283,7 +270,6 @@ impl BlockBehavior for Body
     fn faceRotations(&self, ctx: &mut BlockCtx) -> Option<[u8; 6]> { Some(SHAPES[bodySource(ctx)].m_turns) }
 }
 
-// the source meta a named state stands for, its value's place in the source's own order
 fn source(state: &StateData, property: &str, values: &[&str]) -> Option<usize>
 {
     values.iter().position(|value| state.get(property) == Some(*value))
@@ -297,13 +283,13 @@ fn faceTexture(source: usize, face: i32) -> String
 
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
-    // the hooks pick every sprite, asking for their slots now gives them room in the atlas
+    // reserves atlas slots for the hook sprites
     for name in SPRITES
     {
         let _ = b173_api::world::terrainSlot(&texture(name));
     }
 
-    // values in stored metadata order, so saved nagastone keeps its shape
+    // values stay in stored metadata order
     let heads: Vec<&str> = (0..naga::HEADS).map(|meta| HEAD_FACINGS[sourceHead(meta) as usize]).collect();
     let bodies: Vec<&str> =
         (0..naga::BODIES).map(|meta| BODY_SHAPES[(sourceBody(meta) - naga::FIRST_BODY) as usize]).collect();

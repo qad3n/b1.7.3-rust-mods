@@ -7,34 +7,27 @@ use crate::world::biomes::Biome;
 use b173_api::prelude::*;
 use std::rc::Rc;
 
-// how the generated model moves, ModelBiped and ModelQuadruped setRotationAngles or standing still
 #[derive(Clone, Copy)]
 pub(crate) enum Look
 {
     Rest,
     Biped,
     Quadruped,
-    // ModelTFApocalypseCube keeps the quadruped's legs but stands its body upright
     Upright,
     Spider,
     Wolf,
     Ghast,
-    // ModelZombie's level arms on a biped
     Zombie,
-    // a model with its own setRotationAngles in models/animated.rs
     Posed(fn(&PoseInput) -> Pose),
 }
 
-// where a creature spawns on its own in TFBiomeBase's lists, monsters spawn from the lists in spawns.rs
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Spawning
 {
     Never,
-    // every twilight biome but the highlands center, by weight and SpawnListEntry group size
     Forest(i32, [i32; 2]),
     Everywhere(i32, [i32; 2]),
     Only(i32, [i32; 2], &'static [Biome]),
-    // TFBiomeBase's ambient list, natural spawning only
     Ambient(i32, [i32; 2]),
     Monster,
 }
@@ -47,7 +40,7 @@ pub(crate) struct Mob
     pub m_texture: &'static str,
     pub m_size: [f32; 2],
     pub m_health: i32,
-    // the 1.7 movement speed attribute, beta's moveSpeed scale is applied when registering
+    // 1.7 speed attribute before beta's scale
     pub m_speed: f32,
     pub m_attack: i32,
     pub m_drops: &'static [(&'static str, [i32; 2])],
@@ -59,43 +52,31 @@ pub(crate) struct Mob
     pub m_shadow: f32,
     pub m_spawn: Spawning,
     pub m_ai: Ai,
-    // the renderer's preRenderCallback scale
     pub m_scale: f32,
-    // EntityLiving.dropRareDrop, five in two hundred kills by a player
     pub m_rare: Option<&'static str>,
-    // the textures a renderer picks by the mob's random type, the bunny and the tiny bird
     pub m_variants: &'static [&'static str],
-    // setCurrentItemOrArmor slot 0, what the mob holds in its right hand
     pub m_held: Option<&'static str>,
     // biped parts the Java model's render leaves out
     pub m_hidden: &'static [u16],
-    // root parts the Java setRotationAngles turns with the head
     pub m_headed: &'static [u16],
-    // setCurrentItemOrArmor slots 1 to 4, drawn by RenderBiped's armor passes
     pub m_armor: &'static [Worn],
     pub m_aura: Aura,
     pub m_glow: Glow,
 }
 
-// getBrightnessForRender at full light, the mob draws unshaded by the light around it
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Glow
 {
     Never,
-    // EntityTFMobileFirefly
     Always,
-    // EntityTFFireBeetle while it breathes fire
     Breathing,
 }
 
-// the specks a mob gives off every tick on the client in onLivingUpdate
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Aura
 {
     None,
-    // EntityTFSnowGuardian and the ice cores, three snow specks around the eyes at this share of the height
     Snow(f64),
-    // EntityTFTowerGolem, ground kicked up while it walks and red dust over its body
     Golem,
 }
 
@@ -111,15 +92,13 @@ mod aura
     pub const KICK_PUSH: f64 = 4.0;
     pub const KICK_RISE: f64 = 0.5;
     pub const DUST_DROP: f64 = 0.25;
-    // EntityLivingBase.getEyeHeight
     pub const EYES: f64 = 0.85;
-    // EntityTFIceShooter and EntityTFIceExploder.getEyeHeight
     pub const CORE_EYES: f64 = 0.6;
 }
 
 mod speed
 {
-    // beta's zombie walks at 0.5 where the 1.7 attribute says 0.23, its pig at 0.7 for 0.25
+    // beta walk speed over the 1.7 attribute
     pub const MONSTER: f32 = 0.5 / 0.23;
     pub const ANIMAL: f32 = 0.7 / 0.25;
 }
@@ -218,26 +197,21 @@ const fn wearing(mob: Mob, armor: &'static [Worn]) -> Mob { Mob { m_armor: armor
 
 const IRON: &str = "minecraft:armor/iron";
 
-// EntityTFArmoredGiant's iron set
 const GIANT_ARMOR: &[Worn] = &[
     Worn { m_piece: Piece::Helmet, m_sheet: IRON },
     Worn { m_piece: Piece::Chestplate, m_sheet: IRON },
     Worn { m_piece: Piece::Leggings, m_sheet: IRON },
     Worn { m_piece: Piece::Boots, m_sheet: IRON },
 ];
-// EntityTFRedcap's iron boots and EntityTFRedcapSapper's ironwood ones
 const REDCAP_BOOTS: &[Worn] = &[Worn { m_piece: Piece::Boots, m_sheet: IRON }];
 const SAPPER_BOOTS: &[Worn] = &[Worn { m_piece: Piece::Boots, m_sheet: "twilightforest:armor/ironwood" }];
 
-// ModelTFRedcap copies the head's angles onto its ears
 const REDCAP_EARS: &[u16] = &[models::tf_redcap::GOBLIN_RIGHT_EAR, models::tf_redcap::GOBLIN_LEFT_EAR];
 
-// RenderTFBunny by getBunnyType, the first two types are both dutch
+// from RenderTFBunny where two types are dutch
 const BUNNIES: [&str; 4] = ["bunnydutch", "bunnydutch", "bunnywhite", "bunnybrown"];
-// RenderTFTinyBird by getBirdType
 const BIRDS: [&str; 4] = ["tinybirdbrown", "tinybirdblue", "tinybirdred", "tinybirdgold"];
 
-// the random type EntityTFBunny and EntityTFTinyBird roll when they spawn, mirrored for the renderer
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Variant
 {
@@ -266,14 +240,12 @@ const fn iced(mob: Mob) -> Mob { voiced(mob, Some(ICE_SOUNDS[0]), ICE_SOUNDS[1],
 
 const fn redcapped(mob: Mob) -> Mob { voiced(mob, Some(REDCAP_SOUNDS[0]), REDCAP_SOUNDS[1], REDCAP_SOUNDS[2]) }
 
-// beta has no beetle, silverfish or iron golem sounds, the spider's and the closest ones stand in
 const fn chitinous(mob: Mob) -> Mob { voiced(mob, None, "mob.spider", "mob.spiderdeath") }
 
 const GLACIER: &[Biome] = &[Biome::Glacier];
 const SNOWBALL: &str = "minecraft:snowball";
 
 pub(crate) static MOBS: [Mob; 44] = [
-    // passive animals, TFBiomeBase creature list
     voiced(
         drops(
             shadow(
@@ -485,7 +457,6 @@ pub(crate) static MOBS: [Mob; 44] = [
         ),
         Ai::Flyer { speed: 0.1 },
     ),
-    // monsters, their own AI comes on top of the monster template
     wearing(
         headed(
             holding(
@@ -952,13 +923,13 @@ pub(crate) static MOBS: [Mob; 44] = [
                     [0.9, 1.4],
                     20,
                     0.28,
-                    // EntityTFBlockGoblin.attackEntityAsMob only swings, the block does the hurting
+                    // the block does the hurting
                     0,
                     (super::goblin::model, &models::tf_block_goblin::PIVOTS, &models::tf_block_goblin::ROTATIONS),
                     Look::Biped,
                     Spawning::Monster,
                 ),
-                // getDropItemId is a stale name that 1.7 never calls, so it drops nothing
+                // 1.7 never calls getDropItemId
                 &[],
             ),
             Some(REDCAP_SOUNDS[0]),
@@ -1163,7 +1134,6 @@ pub(crate) static MOBS: [Mob; 44] = [
                 [0.8, 2.2],
                 20,
                 0.25,
-                // EntityMob's default attack, the adherent never sets its own
                 2,
                 model!(tf_adherent),
                 Look::Biped,
@@ -1173,7 +1143,6 @@ pub(crate) static MOBS: [Mob; 44] = [
         ),
         Ai::Shooter { shot: shots::NATURE_BOLT, period: 60, sound: FIREBALL },
     ),
-    // RenderTFGiant draws the viewer's own skin on a biped four times the size
     holding(
         scaled(
             drops(
@@ -1239,7 +1208,6 @@ pub(crate) static MOBS: [Mob; 44] = [
     ),
 ];
 
-// ghasts keep the ghast template's flight and fireballs
 pub(crate) const GHASTS: [Mob; 2] = [
     voiced(
         mob(
@@ -1295,7 +1263,6 @@ fn spread(world: World) -> f64 { f64::from(crate::math::fraction(world) - crate:
 
 fn half(world: World) -> f64 { f64::from(crate::math::fraction(world)) - 0.5 }
 
-// onLivingUpdate's specks around a mob
 fn give(mob: &Mob, entity: Entity, info: &EntityInfo)
 {
     let world: World = entity.world;
@@ -1340,7 +1307,6 @@ fn give(mob: &Mob, entity: Entity, info: &EntityInfo)
     }
 }
 
-// EntityTFTowerGolem.onLivingUpdate, bits of the ground under its feet fly up
 fn kick(world: World, info: &EntityInfo, width: f64)
 {
     let below: BlockPos = BlockPos::new(
@@ -1385,7 +1351,6 @@ impl EntityBehavior for Posed
             give(self.m_mob, entity, info);
         }
 
-        // EntityMob.attackEntityAsMob hits as hard as the attack damage attribute
         let unarmed: bool = matches!(self.m_mob.m_ai, Ai::Goblin | Ai::Grabber);
         if entity.world.isAuthority() && (self.m_mob.m_attack > 0 || unarmed)
         {
@@ -1428,7 +1393,6 @@ impl EntityBehavior for Posed
                 ai::termiteHurt(entity, source);
                 Some(amount)
             }
-            // EntityTFDeathTome.attackEntityFrom, fire burns the book twice as hard
             _ if self.m_mob.m_name == DEATH_TOME && crate::combat::burning() => Some(amount * 2),
             _ => Some(amount),
         }
@@ -1453,7 +1417,7 @@ impl EntityBehavior for Posed
             Glow::Breathing => super::breath::breathing(&input.synced),
         };
 
-        // beta lights a model by the glColor its renderer set, full white draws it as a 1.7 full light mob
+        // full white draws like a 1.7 full light
         if bright
         {
             body.color(1.0, 1.0, 1.0, 1.0);
@@ -1535,7 +1499,6 @@ impl EntityBehavior for Posed
     }
 }
 
-// drops the parts the Java render skips and turns head followers with the head
 fn fitParts(body: &mut Program, mob: &Mob, input: &PoseInput)
 {
     let head: [f32; 3] =
@@ -1552,7 +1515,7 @@ fn fitParts(body: &mut Program, mob: &Mob, input: &PoseInput)
     }
 }
 
-// a mob that wears armor carries both armor layers after its own parts
+// armor layers come after the mob's own parts
 fn wornModel(mob: &Mob) -> EntityModelSpec
 {
     if mob.m_armor.is_empty()
@@ -1605,7 +1568,7 @@ fn registerMob(ctx: &mut RegisterCtx, mob: &'static Mob) -> Result<()>
             sounds,
             model: Some(EntityModelSpec { shadow: mob.m_shadow, ..wornModel(mob) }),
             spawn: super::spawns::creatureSpawn(mob),
-            // a client kicks up the golem's dust only while it walks
+            // the client's dust reads the velocity
             send_velocity: matches!(mob.m_aura, Aura::Golem).then_some(true),
             ..EntitySpec::default()
         },

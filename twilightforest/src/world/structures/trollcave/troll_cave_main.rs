@@ -10,10 +10,8 @@ pub(crate) fn new6(world: &GenWorld, random: &Random, i: i32, x: i32, y: i32, z:
     Rc::new(this)
 }
 
-// ComponentTFTrollCaveMain constructor
 pub(crate) fn init(this: &Piece, index: i32) { this.m_depth.set(index); }
 
-// ComponentTFTrollCaveMain constructor
 pub(crate) fn init6(this: &Piece, _world: &GenWorld, _random: &Random, _i: i32, x: i32, mut y: i32, z: i32)
 {
     this.setMode(0);
@@ -36,7 +34,6 @@ pub(crate) fn init6(this: &Piece, _world: &GenWorld, _random: &Random, _i: i32, 
     ));
 }
 
-// ComponentTFTrollCaveMain.func_74861_a
 pub(crate) fn build(this: &Piece, _parent: &Piece, list: &mut Pieces, random: &Random)
 {
     for i in 0..4
@@ -74,7 +71,6 @@ pub(crate) fn build(this: &Piece, _parent: &Piece, list: &mut Pieces, random: &R
     vault.build(this, list, random);
 }
 
-// ComponentTFTrollCaveMain.makeSmallerCave
 pub(crate) fn makeSmallerCave(
     this: &Piece,
     list: &mut Pieces,
@@ -102,7 +98,6 @@ pub(crate) fn makeSmallerCave(
     true
 }
 
-// ComponentTFTrollCaveMain.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     let decoRNG: Random = Random::withSeed(
@@ -165,7 +160,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFTrollCaveMain.getCoordsInCave
 pub(crate) fn coordsInCave(this: &Piece, random: &Random) -> [i32; 3]
 {
     [
@@ -175,7 +169,6 @@ pub(crate) fn coordsInCave(this: &Piece, random: &Random) -> [i32; 3]
     ]
 }
 
-// ComponentTFTrollCaveMain.hollowCaveMiddle
 pub(crate) fn hollowCaveMiddle(
     this: &Piece,
     world: &GenWorld,
@@ -215,7 +208,6 @@ pub(crate) fn hollowCaveMiddle(
     }
 }
 
-// ComponentTFTrollCaveMain.getValidOpening
 pub(crate) fn validOpening3(this: &Piece, random: &Random, _caveHeight: i32, direction: i32) -> Option<[i32; 3]>
 {
     let offset: i32 = this.m_size.get() / 4;
@@ -257,7 +249,6 @@ pub(crate) fn validOpening3(this: &Piece, random: &Random, _caveHeight: i32, dir
     }
 }
 
-// ComponentTFTrollCaveMain.offsetTowerCCoords
 pub(crate) fn offsetTowerCCoords(this: &Piece, x: i32, y: i32, z: i32, towerSize: i32, direction: i32) -> [i32; 3]
 {
     let dx: i32 = this.xAt(x, z);
@@ -275,7 +266,6 @@ pub(crate) fn offsetTowerCCoords(this: &Piece, x: i32, y: i32, z: i32, towerSize
     var10000
 }
 
-// ComponentTFTrollCaveMain.isBoundingBoxOutOfHighlands
 pub(crate) fn boundingBoxOutOfHighlands(this: &Piece, world: &GenWorld, _sbb: StructureBox) -> bool
 {
     let minX: i32 = this.m_box.get().m_min[0] - 1;
@@ -297,7 +287,6 @@ pub(crate) fn boundingBoxOutOfHighlands(this: &Piece, world: &GenWorld, _sbb: St
     false
 }
 
-// ComponentTFTrollCaveMain.generateBlockStalactite
 pub(crate) fn generateBlockStalactite9(
     this: &Piece,
     world: &GenWorld,
@@ -320,7 +309,6 @@ pub(crate) fn generateBlockStalactite9(
     }
 }
 
-// ComponentTFTrollCaveMain.generateAtSurface
 pub(crate) fn generateAtSurface(
     this: &Piece,
     world: &GenWorld,
@@ -347,7 +335,6 @@ pub(crate) fn generateAtSurface(
     }
 }
 
-// ComponentTFTrollCaveMain.makeTreasureCrate
 pub(crate) fn makeTreasureCrate(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox)
 {
     let mid: i32 = this.m_size.get() / 2;

@@ -2,13 +2,11 @@ use b173_api::prelude::*;
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-// RenderEntityBlock and the laser boxes of Utils.createLaser, drawn as tile pose ops from terrain sprites
 const TERRAIN: &str = "/terrain.png";
 const SHEET_TILES: f32 = 16.0;
 
 mod shade
 {
-    // RenderBlocks' face light: bottom, top, north and south, west and east
     pub const BOTTOM: f32 = 0.5;
     pub const TOP: f32 = 1.0;
     pub const SOUTH_NORTH: f32 = 0.8;
@@ -17,13 +15,11 @@ mod shade
 
 mod laser
 {
-    // Utils.createLaser puts a 0.1 thick beam through the middle of the block line it joins
     pub const THICKNESS: f64 = 0.1;
     pub const INSET: f64 = 0.45;
     pub const HALF: f64 = 0.5;
 }
 
-// the sprites lasers and boxes draw with, a slot per Utils laser kind
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Laser
 {
@@ -50,7 +46,7 @@ thread_local!
     static UVS: RefCell<HashMap<&'static str, [f32; 4]>> = RefCell::new(HashMap::new());
 }
 
-// a terrain sprite's corners on the sheet, looked up once since slots never move after loading
+// slots never move after loading
 pub(crate) fn uv(sprite: &'static str) -> [f32; 4]
 {
     if let Some(uv) = UVS.with(|uvs| uvs.borrow().get(sprite).copied())
@@ -72,7 +68,6 @@ thread_local!
     static SLOTS: RefCell<HashMap<&'static str, i32>> = RefCell::new(HashMap::new());
 }
 
-// a terrain sprite's slot for the texture hooks, looked up once
 pub(crate) fn slot(sprite: &'static str) -> i32
 {
     if let Some(slot) = SLOTS.with(|slots| slots.borrow().get(sprite).copied())
@@ -85,7 +80,6 @@ pub(crate) fn slot(sprite: &'static str) -> i32
     slot
 }
 
-// WorldProvider.generateLightBrightnessTable for the overworld, a light level as a draw brightness
 pub(crate) fn brightness(light: i32) -> f32
 {
     const LEVELS: f32 = 15.0;
@@ -123,14 +117,12 @@ impl Scene
         self.m_ops.push(ModelOp::Quads(quads));
     }
 
-    // quads drawn as given, lit evenly
     pub(crate) fn quads(&mut self, quads: Vec<[f32; 5]>, light: f32)
     {
         self.m_ops.push(ModelOp::Color([light, light, light, 1.0]));
         self.m_ops.push(ModelOp::Quads(quads));
     }
 
-    // a box inside one block cell, its sprite cropped to the box as RenderBlocks crops a smaller block
     pub(crate) fn cube(&mut self, min: [f32; 3], max: [f32; 3], sprite: [f32; 4], light: f32)
     {
         let [x0, y0, z0] = min;
@@ -194,7 +186,6 @@ impl Scene
         );
     }
 
-    // RenderEntityBlock: a stretched box drawn one block cell at a time so its sprite tiles
     pub(crate) fn stretched(&mut self, origin: [f64; 3], size: [f64; 3], sprite: [f32; 4], light: f32)
     {
         let cells = |axis: usize| 0..=(size[axis].max(0.0).floor() as i32);
@@ -220,7 +211,6 @@ impl Scene
         }
     }
 
-    // a cell of a stretched box keeps the sprite from its own lower corner, as each cell draws a whole block
     fn cubeIn(&mut self, min: [f32; 3], max: [f32; 3], sprite: [f32; 4], light: f32)
     {
         let ops: usize = self.m_ops.len();
@@ -242,7 +232,6 @@ impl Scene
         }
     }
 
-    // Utils.createLaser between two block positions, relative to the drawing tile
     pub(crate) fn laser(&mut self, from: [f64; 3], to: [f64; 3], kind: Laser, light: f32)
     {
         if from == to
@@ -270,7 +259,6 @@ impl Scene
         self.stretched(origin, size, uv(kind.sprite()), light);
     }
 
-    // Utils.createLaserBox, the twelve edges of a box
     pub(crate) fn laserBox(&mut self, min: [f64; 3], max: [f64; 3], kind: Laser, light: f32)
     {
         let corner = |x: bool, y: bool, z: bool| -> [f64; 3]
@@ -303,7 +291,6 @@ impl Scene
     }
 }
 
-// a world position relative to the tile that draws it
 pub(crate) fn relative(pos: BlockPos, world: [f64; 3]) -> [f64; 3]
 {
     [world[0] - pos.x as f64, world[1] - pos.y as f64, world[2] - pos.z as f64]
@@ -311,7 +298,6 @@ pub(crate) fn relative(pos: BlockPos, world: [f64; 3]) -> [f64; 3]
 
 pub(crate) fn corner(pos: BlockPos) -> [f64; 3] { [pos.x as f64, pos.y as f64, pos.z as f64] }
 
-// mod_BuildCraftCore.RenderInvBlock draws a pipe model item as a quarter to three quarters wide column
 pub(crate) fn column(texture: Option<&str>) -> ItemModelSpec
 {
     const FROM: [f32; 3] = [4.0, 0.0, 4.0];
@@ -322,7 +308,6 @@ pub(crate) fn column(texture: Option<&str>) -> ItemModelSpec
     ItemModelSpec { cuboids: vec![cuboid], ..ItemModelSpec::default() }
 }
 
-// a whole block as a model cuboid, for blocks drawn by their tile that still collide as a cube
 pub(crate) fn fullCuboid() -> Cuboid
 {
     const UNITS: f32 = 16.0;

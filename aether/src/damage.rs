@@ -1,7 +1,7 @@
 use crate::entities::difficulty;
 use b173_api::prelude::*;
 
-// the vanilla damage types closest to the source's DamageSources, other mods read them through damageType
+// vanilla damage types closest to the source's DamageSources
 pub(crate) mod kind
 {
     pub(crate) const MOB: &str = "minecraft:mob";
@@ -27,7 +27,6 @@ pub(crate) fn hit(victim: Entity, amount: i32, source: Option<i32>, kind: &str) 
     })
 }
 
-// EntityPlayer.attackEntityFrom's difficulty rule for a living attacker on the ghast template, which beta only applies to mobs
 pub(crate) fn scaled(victim: &EntityInfo, amount: i32) -> i32
 {
     if victim.player.is_none()
@@ -44,21 +43,17 @@ pub(crate) fn scaled(victim: &EntityInfo, amount: i32) -> i32
     }
 }
 
-// whether the hit an attack event or onHurt call is handling has one of these types
+// only valid inside an attack event or onHurt
 fn hurtBy(kinds: &[&str]) -> bool { damageType().is_some_and(|current| kinds.contains(&current.to_string().as_str())) }
 
-// DamageSource.isProjectile
 pub(crate) fn projectile() -> bool { hurtBy(&[kind::ARROW, kind::THROWN, kind::FIREBALL]) }
 
-// DamageSource.isFireDamage
 pub(crate) fn burning() -> bool { hurtBy(&[kind::IN_FIRE, kind::ON_FIRE, kind::LAVA, kind::FIREBALL]) }
 
-// DamageSource.isMagicDamage and isExplosion
 pub(crate) fn magic() -> bool { hurtBy(&[kind::MAGIC]) }
 
 pub(crate) fn explosion() -> bool { hurtBy(&[kind::EXPLOSION]) }
 
 pub(crate) fn fall() -> bool { hurtBy(&[kind::FALL]) }
 
-// a player's own blow with what it holds
 pub(crate) fn melee() -> bool { hurtBy(&[kind::PLAYER]) }

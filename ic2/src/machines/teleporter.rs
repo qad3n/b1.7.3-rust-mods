@@ -51,14 +51,12 @@ impl Default for Link
     fn default() -> Self { Link { m_target: -1, m_own: -1, m_registered: false } }
 }
 
-// TileEntityTeleporter.teleporters, kept with the world so links outlive a restart
 fn registry() -> BTreeMap<i32, [i32; 4]> { worldData(REGISTRY) }
 
 fn setRegistry(map: &BTreeMap<i32, [i32; 4]>) { setWorldData(REGISTRY, map); }
 
 fn place(world: World, pos: BlockPos) -> [i32; 4] { [world.dimension, pos.x, pos.y, pos.z] }
 
-// TileEntityTeleporter.register: false when another teleporter already holds the frequency
 fn claim(world: World, pos: BlockPos, frequency: i32) -> bool
 {
     let mut map: BTreeMap<i32, [i32; 4]> = registry();
@@ -95,7 +93,6 @@ fn sparks(world: World, count: i32, pos: BlockPos)
     }
 }
 
-// TileEntityTeleporter.getWeightOf: animals 100, players 1000 plus their load, the rest 500
 fn weight(info: &EntityInfo) -> i32
 {
     if info.player.is_some()
@@ -123,7 +120,6 @@ fn weight(info: &EntityInfo) -> i32
 
 const SIDES: [i32; 5] = [dir::DOWN, dir::EAST, dir::WEST, dir::SOUTH, dir::NORTH];
 
-// TileEntityTeleporter.consumeEnergy: drawn evenly from the charged storage blocks around it
 fn drain(world: World, pos: BlockPos, amount: i32)
 {
     let mut amount: i32 = amount;
@@ -164,7 +160,6 @@ fn available(world: World, pos: BlockPos) -> i32
     SIDES.iter().filter_map(|face| anyBankAt(world, dir::step(pos, *face))).map(|bank| bankEnergy(world, &bank)).sum()
 }
 
-// TileEntityTeleporter.teleport: the cost grows with the distance and the weight carried
 fn teleport(world: World, pos: BlockPos, info: &EntityInfo, target: [i32; 4])
 {
     let delta: [i32; 3] = [target[1] - pos.x, target[2] - pos.y, target[3] - pos.z];
@@ -268,7 +263,6 @@ impl TileBehavior for TeleporterTile
     }
 }
 
-// BlockMachine2.blockActivated with a transmitter: the teleporter's target becomes the transmitter's frequency
 pub(crate) fn link(world: World, pos: BlockPos, player: Player, transmitter: &ItemStack) -> bool
 {
     let mut link: Link = world.tileData(pos);
@@ -284,7 +278,6 @@ pub(crate) fn link(world: World, pos: BlockPos, player: Player, transmitter: &It
     true
 }
 
-// BlockMachine2.onBlockClicked with a transmitter: it takes the teleporter's own frequency
 pub(crate) fn tune(world: World, pos: BlockPos, player: Player, transmitter: ItemStack)
 {
     let link: Link = world.tileData(pos);

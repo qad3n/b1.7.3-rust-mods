@@ -20,14 +20,12 @@ mod device
     pub const LOCKED_RESISTANCE: f32 = 6000000.0;
     pub const VANISH_RESISTANCE: f32 = 6000.0;
     pub const UNBREAKABLE: f32 = -1.0;
-    // ticks a chain reaction waits between neighbours, BlockTFTowerDevice.getTickRateFor
     pub const DELAY: i32 = 15;
     pub const BUILT_DELAY: i32 = 10;
     pub const ACTIVE_BASE: i32 = 2;
     pub const ACTIVE_SPREAD: i32 = 5;
     pub const REAPPEAR_DELAY: i32 = 80;
     pub const BUILDER_DELAY: i32 = 4;
-    // a lock block within two blocks keeps vanishing blocks shut
     pub const LOCK_RANGE: i32 = 2;
 }
 
@@ -73,7 +71,6 @@ const TOWERWOOD: [Cube; 4] = [
     ),
 ];
 
-// every device state the tower blocks pass through, each its own block so hardness and light hold per state
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Device
 {
@@ -91,7 +88,6 @@ pub(crate) enum Device
     GhastTrapActive,
     Reactor,
     ReactorActive,
-    // the see-through half, BlockTFTowerTranslucent
     Ghost,
     GhostActive,
     Built,
@@ -111,7 +107,6 @@ struct DeviceRow
     m_hardness: f32,
     m_resistance: f32,
     m_light: f32,
-    // the block a broken device drops, BlockTFTowerDevice.damageDropped
     m_drop: Option<&'static str>,
     m_translucent: bool,
 }
@@ -407,7 +402,6 @@ fn click(world: World, pos: BlockPos, volume: f32, pitch: f32)
     world.playSound(center(pos), "random.click", volume, pitch);
 }
 
-// BlockTFTowerDevice.areNearbyLockBlocks
 pub(crate) fn locked(world: World, pos: BlockPos) -> bool
 {
     let lock: &str = deviceName(Device::Locked);
@@ -432,7 +426,6 @@ fn delayFor(world: World, to: Device) -> i32
     }
 }
 
-// BlockTFTowerDevice.changeToActiveVanishBlock
 pub(crate) fn activate(world: World, pos: BlockPos, to: Device)
 {
     swap(world, pos, to);
@@ -441,7 +434,6 @@ pub(crate) fn activate(world: World, pos: BlockPos, to: Device)
     let _ = world.scheduleTick(pos, world.block(pos), delayFor(world, to));
 }
 
-// BlockTFTowerDevice.checkAndActivateVanishBlock
 fn chain(world: World, pos: BlockPos)
 {
     let Some(found) = deviceAt(world, pos)
@@ -470,7 +462,6 @@ fn chainAround(world: World, pos: BlockPos)
     }
 }
 
-// BlockTFTowerDevice.unlockBlock, a tower key turns a lock
 pub(crate) fn unlock(world: World, pos: BlockPos) -> bool
 {
     if deviceAt(world, pos) != Some(Device::Locked)
@@ -696,7 +687,6 @@ fn deviceSpec(row: &DeviceRow) -> Result<BlockSpecBuilder>
     Ok(spec)
 }
 
-// BlockTFTowerWood infested planks hatch a termite and drop nothing
 struct Infested;
 
 #[block_behavior]
@@ -721,7 +711,6 @@ impl BlockBehavior for Shaded
     fn colorMultiplier(&self, ctx: &mut BlockCtx) -> u32 { colors::towerwood(ctx.pos()) }
 }
 
-// BlockTFFireJet: smokers puff while lit, jets suck lava from below and burst into flame
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Jet
 {
@@ -861,7 +850,6 @@ fn jetAt(world: World, pos: BlockPos) -> Option<Jet>
     JETS.iter().find(|row| blockIs(block, row.m_name)).map(|row| row.m_jet)
 }
 
-// what a popping or flaming jet turns into when its tile runs out, TileEntityTFPoppingJet and TileEntityTFFlameJet
 pub(crate) fn nextJet(world: World, pos: BlockPos) -> Option<Jet>
 {
     match jetAt(world, pos)?
@@ -881,7 +869,6 @@ struct JetBlock
 
 fn stillLava(world: World, pos: BlockPos) -> bool { names::source(world, pos, "minecraft:lava") }
 
-// BlockTFFireJet.findLavaAround tries the spot below then three random spots beside it
 fn findLava(world: World, below: BlockPos) -> Option<BlockPos>
 {
     let tries: i32 = 3;

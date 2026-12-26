@@ -13,7 +13,6 @@ pub(crate) fn new(world: &GenWorld, random: &Random, i: i32, x: i32, y: i32, z: 
     Rc::new(this)
 }
 
-// ComponentTFHedgeMaze constructor
 pub(crate) fn init(this: &Piece, _world: &GenWorld, _random: &Random, i: i32, x: i32, y: i32, z: i32)
 {
     this.m_depth.set(i);
@@ -21,7 +20,6 @@ pub(crate) fn init(this: &Piece, _world: &GenWorld, _random: &Random, i: i32, x:
     this.m_box.set(boxFor(x, y, z, -RADIUS, -3, -RADIUS, RADIUS * 2, 10, RADIUS * 2, 0));
 }
 
-// ComponentTFHedgeMaze.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     let maze: Rc<Maze> = Rc::new(Maze::new(MSIZE, MSIZE));
@@ -81,7 +79,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: Structu
     true
 }
 
-// ComponentTFHedgeMaze.isNearRoom
 pub(crate) fn isNearRoom(_this: &Piece, dx: i32, dz: i32, rcoords: &[i32]) -> bool
 {
     if (dx == 1) && (dz == 1)
@@ -102,7 +99,6 @@ pub(crate) fn isNearRoom(_this: &Piece, dx: i32, dz: i32, rcoords: &[i32]) -> bo
     false
 }
 
-// ComponentTFHedgeMaze.decorate3x3Rooms
 pub(crate) fn decorate3x3Rooms(this: &Piece, world: &GenWorld, rcoords: &[i32], sbb: StructureBox)
 {
     for i in 0..((rcoords.len() as i32) / 2)
@@ -116,7 +112,6 @@ pub(crate) fn decorate3x3Rooms(this: &Piece, world: &GenWorld, rcoords: &[i32], 
     }
 }
 
-// ComponentTFHedgeMaze.decorate3x3Room
 pub(crate) fn decorate3x3Room(this: &Piece, world: &GenWorld, x: i32, z: i32, sbb: StructureBox)
 {
     let roomRNG: Random = Random::withSeed(world.seed() ^ ((x + z) as i64));
@@ -136,7 +131,6 @@ pub(crate) fn decorate3x3Room(this: &Piece, world: &GenWorld, x: i32, z: i32, sb
     }
 }
 
-// ComponentTFHedgeMaze.roomSpawner
 pub(crate) fn roomSpawner(
     this: &Piece,
     world: &GenWorld,
@@ -160,7 +154,6 @@ pub(crate) fn roomSpawner(
     this.placeSpawner(world, random, rx, FLOOR_LEVEL, rz, mobID, sbb);
 }
 
-// ComponentTFHedgeMaze.roomTreasure
 pub(crate) fn roomTreasure(
     this: &Piece,
     world: &GenWorld,
@@ -176,7 +169,6 @@ pub(crate) fn roomTreasure(
     this.placeTreasure(world, random, rx, FLOOR_LEVEL, rz, Table::HedgeMaze, sbb);
 }
 
-// ComponentTFHedgeMaze.roomJackO
 pub(crate) fn roomJackO(
     this: &Piece,
     world: &GenWorld,

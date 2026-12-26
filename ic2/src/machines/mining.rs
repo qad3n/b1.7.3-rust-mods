@@ -47,7 +47,6 @@ pub(crate) static MACHINES: [Machine; 2] = [
     ),
 ];
 
-// ItemScanner.blockValues, what the scanners and the miner look for, by ore tag
 const ORE_VALUES: [(&str, i32); 9] = [
     ("c:ores/coal", 1),
     ("c:ores/tin", 2),
@@ -65,13 +64,11 @@ pub(crate) fn oreValue(block: i32) -> i32
     ORE_VALUES.iter().find(|(tag, _)| blockTagged(block, tag)).map_or(0, |(_, value)| *value)
 }
 
-// ItemElectricToolDrill.canHarvestBlock: its mineable list and rock and iron material, the diamond drill adds obsidian
 pub(crate) fn drillHarvests(block: i32, diamond: bool) -> bool
 {
     blockTagged(block, "ic2:mineable/drill") || diamond && blockTagged(block, "c:obsidians")
 }
 
-// a still source block, as the miner and pump only take metadata 0 liquid
 fn source(world: World, pos: BlockPos) -> bool { world.fluidAt(pos).is_some_and(|fluid| fluid.source) }
 
 const WATER: &str = "minecraft:water";
@@ -87,7 +84,6 @@ fn fluid(block: i32) -> Option<&'static str>
     blockTagged(block, LAVA).then_some(LAVA)
 }
 
-// TileEntityMiner.distributeDrop: into a chest or personal safe next to the machine, else onto the ground
 pub(crate) fn distribute(world: World, pos: BlockPos, stack: ItemStack)
 {
     const PICKUP_DELAY: i32 = 10;
@@ -100,7 +96,6 @@ pub(crate) fn distribute(world: World, pos: BlockPos, stack: ItemStack)
             continue;
         }
 
-        // putIntoChest only stores a find the chest takes whole, through the inventory's item capability
         let side: i32 = dir::reverse(face);
         let fits: bool = world.insertItem(at, side, stack.clone(), true).is_ok_and(|left| left == 0);
         if fits && world.insertItem(at, side, stack.clone(), false).is_ok_and(|left| left == 0)
@@ -170,7 +165,6 @@ impl Miner
 
     fn shaft(&self, block: i32) -> bool { blockIs(block, MINING_PIPE) || blockIs(block, MINING_TIP) }
 
-    // TileEntityMiner.getPipeTip
     fn tip(&self) -> i32
     {
         let mut y: i32 = self.m_pos.y;
@@ -205,7 +199,6 @@ impl Miner
             .find(|at| self.m_world.is(*at, "pump") && pumpHarvests(self.m_world, *at))
     }
 
-    // TileEntityMiner.canMine
     fn canMine(&self, at: [i32; 3]) -> bool
     {
         let [x, y, z] = at;
@@ -219,7 +212,6 @@ impl Miner
         !hard && self.drill().is_some() && drillHarvests(block, self.diamond())
     }
 
-    // TileEntityMiner.canPass, what the miner's reach goes through sideways
     fn canPass(&self, at: [i32; 3]) -> bool
     {
         let [x, y, z] = at;
@@ -227,7 +219,6 @@ impl Miner
         self.air(x, y, z) || fluid(block).is_some() || self.shaft(block) || blockIs(block, "machine")
     }
 
-    // TileEntityMiner.canReachTarget, stepping back toward the shaft along the longer axis
     fn reachable(&self, target: [i32; 3], first: bool) -> bool
     {
         let [mut x, y, mut z] = target;
@@ -250,7 +241,6 @@ impl Miner
         }
     }
 
-    // TileEntityMiner.aquireTarget, a scanner looks for ore or pumpable lava around the tip first
     fn acquire(&self, dig: &mut Dig)
     {
         let tip: i32 = self.tip();
@@ -293,7 +283,6 @@ impl Miner
         }
     }
 
-    // TileEntityMiner.updateMineTip
     fn setTip(&self, tip: i32)
     {
         if tip == self.m_pos.y
@@ -313,7 +302,6 @@ impl Miner
         let _ = self.m_world.place(BlockPos::new(self.m_pos.x, tip, self.m_pos.z), MINING_TIP);
     }
 
-    // TileEntityMiner.mineBlock
     fn mineBlock(&self, dig: &mut Dig)
     {
         let world: World = self.m_world;
@@ -375,7 +363,6 @@ impl Miner
         dig.m_target[1] = -1;
     }
 
-    // TileEntityMiner.mine
     fn mine(&self, dig: &mut Dig)
     {
         if dig.m_target[1] < 0
@@ -421,7 +408,6 @@ impl Miner
         }
     }
 
-    // TileEntityMiner.withdrawPipe: pulls the shaft back a block, leaving the block in the pipe slot in its place
     fn withdraw(&self)
     {
         let world: World = self.m_world;
@@ -540,7 +526,6 @@ fn chestWithBucket(world: World, pos: BlockPos) -> Option<(BlockPos, i32)>
         })
 }
 
-// TileEntityPump.canHarvest: charged, with an empty cell or bucket at hand
 pub(crate) fn pumpHarvests(world: World, pos: BlockPos) -> bool
 {
     let pumping: Pumping = world.tileData(pos);
@@ -548,7 +533,6 @@ pub(crate) fn pumpHarvests(world: World, pos: BlockPos) -> bool
     pumping.m_charge >= pump::READY && (held || chestWithBucket(world, pos).is_some())
 }
 
-// TileEntityPump.deliverLavaToGeo: up to 3000 lava into the geothermal generators around
 fn deliverLava(world: World, pos: BlockPos) -> bool
 {
     let mut lava: i32 = pump::LAVA;
@@ -565,7 +549,6 @@ fn deliverLava(world: World, pos: BlockPos) -> bool
     lava < pump::TOOK
 }
 
-// TileEntityPump.pumpThis: one source block of a fluid into the geothermal generators, a container or a chest bucket
 pub(crate) fn pumpThis(world: World, pos: BlockPos, fluid: &str) -> bool
 {
     let mut pumping: Pumping = world.tileData(pos);
@@ -575,7 +558,6 @@ pub(crate) fn pumpThis(world: World, pos: BlockPos, fluid: &str) -> bool
     done
 }
 
-// any mod's empty container the pump holds fills, buckets and cells alike
 fn pumpInto(world: World, pos: BlockPos, fluid: &str) -> bool
 {
     if fluid == LAVA && deliverLava(world, pos)
@@ -591,7 +573,6 @@ fn pumpInto(world: World, pos: BlockPos, fluid: &str) -> bool
         return true;
     }
 
-    // the source fills only buckets waiting in a chest beside the pump
     let Some((chest, slot)) = chestWithBucket(world, pos)
     else
     {
@@ -608,7 +589,6 @@ fn pumpInto(world: World, pos: BlockPos, fluid: &str) -> bool
     true
 }
 
-// TileEntityPump.fountain: with nothing to fill, water below is pushed up to three blocks above
 fn fountain(world: World, pos: BlockPos, pumping: &mut Pumping)
 {
     if world.time() % pump::FOUNTAIN_EVERY == 0
@@ -623,7 +603,6 @@ fn fountain(world: World, pos: BlockPos, pumping: &mut Pumping)
         world.isAir(at) || world.is(at, flowing)
     });
 
-    // TileEntityPump.fountain places flowing water one step from a source
     if let Some(height) = top
         && let Ok(water) = Identifier::parse(flowing)
     {
@@ -631,7 +610,6 @@ fn fountain(world: World, pos: BlockPos, pumping: &mut Pumping)
     }
 }
 
-// TileEntityPump.updateEntity
 fn pumpTick(world: World, pos: BlockPos, pumping: &mut Pumping)
 {
     if pumping.m_energy > 0 && pumping.m_charge < pump::READY
@@ -822,7 +800,6 @@ impl TileBehavior for DiggerTile
     }
 }
 
-// GuiMiner and GuiPump
 struct DiggerScreen
 {
     m_kind: Kind,
@@ -896,7 +873,6 @@ impl Screen for DiggerScreen
 
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
-    // ContainerMiner and ContainerPump slot positions
     const MINER_SLOTS: [(i32, [i32; 2]); 4] =
         [(miner::FUEL, [81, 59]), (miner::SCANNER, [117, 22]), (miner::PIPES, [81, 22]), (miner::DRILL, [45, 22])];
     const PUMP_SLOTS: [(i32, [i32; 2]); 2] = [(pump::CONTAINER, [69, 17]), (pump::FUEL, [69, 53])];

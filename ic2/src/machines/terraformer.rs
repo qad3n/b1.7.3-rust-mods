@@ -42,7 +42,6 @@ enum Plan
     Flatification,
 }
 
-// ITerraformingBP: energy per change and reach
 struct Blueprint
 {
     m_item: &'static str,
@@ -59,7 +58,6 @@ const BLUEPRINTS: [Blueprint; 5] = [
     Blueprint { m_item: "tfbp_flatification", m_plan: Plan::Flatification, m_consume: 4000, m_range: 40 },
 ];
 
-// ItemTFBPCultivation.loadPlants in its order
 const PLANTS: [&str; 9] = [
     "minecraft:tallgrass",
     "minecraft:red_flower",
@@ -72,11 +70,9 @@ const PLANTS: [&str; 9] = [
     "minecraft:pumpkin",
 ];
 
-// the plants cultivation puts down, desertification clears, ItemTFBPCultivation's list as a tag
 const PLANT_TAG: &str = "ic2:terraformer_plants";
-// ItemTFBPFlatification.loadRemoveables
 const REMOVABLE: &str = "ic2:flattenable";
-// vanilla blocks without named states report their metadata under this property
+// raw metadata of vanilla blocks without named states
 const META: &str = "meta";
 
 fn at(x: i32, y: i32, z: i32) -> BlockPos { BlockPos::new(x, y, z) }
@@ -97,7 +93,6 @@ fn set(world: World, pos: BlockPos, name: &str)
     }
 }
 
-// a vanilla block with the metadata IC2 gave it, tall grass type or crop age
 fn placeVariant(world: World, pos: BlockPos, name: &str, meta: &str)
 {
     match Identifier::parse(name)
@@ -115,7 +110,6 @@ fn remove(world: World, pos: BlockPos)
     }
 }
 
-// TileEntityTerra.getFirstSolidBlockFrom and getFirstBlockFrom
 fn firstFrom(world: World, x: i32, z: i32, mut y: i32, solid: bool) -> i32
 {
     while y > 0
@@ -140,7 +134,6 @@ fn firstFrom(world: World, x: i32, z: i32, mut y: i32, solid: bool) -> i32
     -1
 }
 
-// TileEntityTerra.switchGround
 fn switchGround(world: World, from: &str, to: &str, x: i32, y: i32, z: i32, upwards: bool) -> bool
 {
     let mut y: i32 = y;
@@ -177,7 +170,6 @@ fn switchGround(world: World, from: &str, to: &str, x: i32, y: i32, z: i32, upwa
     true
 }
 
-// ItemTFBPCultivation.pickRandomPlantId
 fn randomPlant(world: World) -> &'static str
 {
     const PICK: i32 = 5;
@@ -234,7 +226,6 @@ fn cultivate(world: World, x: i32, z: i32, top: i32) -> bool
     true
 }
 
-// BlockTallGrass metadata 1, the plain grass tuft
 const TALL_GRASS: &str = "1";
 
 fn spreadGrass(world: World, x: i32, y: i32, z: i32) -> bool
@@ -262,7 +253,7 @@ fn spreadGrass(world: World, x: i32, y: i32, z: i32) -> bool
     false
 }
 
-// leaves of the log's wood type, which both keep in their metadata
+// logs and leaves share the wood metadata
 fn leaves(world: World, pos: BlockPos, wood: &str)
 {
     if world.isAir(pos)
@@ -349,7 +340,6 @@ fn irrigate(world: World, x: i32, z: i32, top: i32) -> bool
 
 fn water(world: World, pos: BlockPos) -> bool { world.tagged(pos, "minecraft:water") }
 
-// BlockSnow.canPlaceBlockAt: an opaque solid block below
 fn snowFits(world: World, pos: BlockPos) -> bool
 {
     let below: BlockInfo = World::blockInfo(world.block(pos.offset(0, -1, 0)));
@@ -540,7 +530,6 @@ fn blueprint(world: World, pos: BlockPos) -> Option<&'static Blueprint>
 
 fn spread(world: World, range: i32) -> i32 { world.random(range + 1) - world.random(range + 1) }
 
-// TileEntityTerra.updateEntity: a change somewhere near the last one, or anywhere in reach after a miss
 fn terraTick(world: World, pos: BlockPos, state: &mut Terra)
 {
     let Some(plan) = blueprint(world, pos)
@@ -588,8 +577,6 @@ fn terraTick(world: World, pos: BlockPos, state: &mut Terra)
     }
 }
 
-// TileEntityTerra.ejectBlueprint, through the wrench
-// a mirroring client only predicts the eject from the slot it sees and the server drops the blueprint
 pub(crate) fn eject(world: World, pos: BlockPos) -> bool
 {
     if !world.isAuthority()
@@ -678,7 +665,6 @@ impl TileBehavior for TerraTile
     }
 }
 
-// ItemTFBP.onItemUse: the blueprint goes into the terraformer, swapping out the one inside
 struct BlueprintItem;
 
 #[item_behavior]

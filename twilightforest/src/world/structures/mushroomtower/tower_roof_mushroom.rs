@@ -8,7 +8,6 @@ pub(crate) fn new(i: i32, wing: &Piece, pHang: f32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFTowerRoofMushroom constructor
 pub(crate) fn init(this: &Piece, i: i32, wing: &Piece, pHang: f32)
 {
     tower_roof::init(this, i, wing);
@@ -27,13 +26,11 @@ pub(crate) fn init(this: &Piece, i: i32, wing: &Piece, pHang: f32)
     ));
 }
 
-// ComponentTFTowerRoofMushroom.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, _list: &mut Pieces, _random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
 }
 
-// ComponentTFTowerRoofMushroom.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     for y in 0..=this.m_height.get()
@@ -55,7 +52,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: Structu
     true
 }
 
-// ComponentTFTowerRoofMushroom.makeCircle
 pub(crate) fn makeCircle(this: &Piece, world: &GenWorld, y: i32, radius: i32, hollow: i32, sbb: StructureBox)
 {
     let cx: i32 = this.m_size.get() / 2;

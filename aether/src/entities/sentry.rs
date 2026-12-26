@@ -11,11 +11,9 @@ const SLIME: &str = "mob.slime";
 
 mod sentry
 {
-    // EntitySentry
     pub const SIGHT: f64 = 8.0;
     pub const SEARCH_TICKS: i32 = 8;
     pub const LOST_SEARCHES: i32 = 4;
-    // a sentry keeps a target it can see within this distance
     pub const KEEP: f64 = 16.0;
     pub const HOP_PITCH: f32 = 0.8;
     pub const HOP_PITCH_SPREAD: f32 = 0.2;
@@ -47,7 +45,6 @@ struct Search
 
 static SEARCHES: EntityState<Search> = EntityState::new("search");
 
-// EntityLivingBase.canEntityBeSeen from the sentry's middle to the target's eyes
 fn visible(world: World, info: &EntityInfo, target: &EntityInfo) -> bool
 {
     let from: [f64; 3] = [info.pos[0], info.pos[1] + 0.5, info.pos[2]];
@@ -65,7 +62,6 @@ fn lose(search: &mut Search)
     }
 }
 
-// one search: a sleeping sentry wakes on a seen player, an awake one keeps its target while it sees it close enough
 fn look(world: World, info: &EntityInfo, search: &mut Search, awake: bool, player: Option<&EntityInfo>)
 {
     let current: Option<EntityInfo> =
@@ -107,7 +103,6 @@ fn setAwake(entity: Entity, awake: bool)
     }
 }
 
-// EntitySentry.applyEntityCollision: a sentry that reaches its target bursts and flings it
 fn burst(entity: Entity, info: &EntityInfo, target: &EntityInfo)
 {
     let victim: Entity = Entity { world: entity.world, id: target.id };
@@ -140,7 +135,6 @@ struct Sentry;
 #[entity_behavior]
 impl EntityBehavior for Sentry
 {
-    // EntitySentry.updateEntityActionState: wakes on a player in sight, hops at it, sleeps again when it loses it
     fn onAi(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
@@ -151,7 +145,6 @@ impl EntityBehavior for Sentry
         let player: Option<EntityInfo> =
             closestPlayer(world, info, sentry::SIGHT).filter(|player| visible(world, info, player));
 
-        // EntitySentry.updateEntityActionState searches every ninth tick, and once awake it never sleeps again
         if search.m_ticks < sentry::SEARCH_TICKS
         {
             search.m_ticks += 1;
@@ -234,7 +227,6 @@ impl EntityBehavior for Sentry
         Some(amount)
     }
 
-    // SentryRenderer: a big slime cube, lit with a glowing eye while awake
     fn pose(&self, input: &PoseInput) -> Pose
     {
         let watch: Watch = b173_api::fromBytes(&input.synced).unwrap_or_default();
@@ -262,7 +254,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             template: Identifier::parse("minecraft:lasting_monster").ok(),
             texture: Some(SLEEPING.to_owned()),
             size: Some([0.85, 0.85]),
-            // 1.7 max health default, the class sets none
             health: Some(20),
             drops: Some(Vec::new()),
             sounds: sounds("", SLIME, SLIME),

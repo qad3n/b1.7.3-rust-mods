@@ -1,6 +1,5 @@
 use b173_api::prelude::*;
 
-// buildcraft.core.Box, an inclusive block box; a missing box is None rather than Integer.MAX_VALUE corners
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub(crate) struct Area
 {

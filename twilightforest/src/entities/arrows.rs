@@ -4,8 +4,7 @@ use b173_api::math::{add, blockOf, distance, dot, length, normalize, sub};
 use b173_api::prelude::*;
 use std::rc::Rc;
 
-// the twilight bows fire EntityArrow and its EntityIceArrow and EntitySeekerArrow subclasses, all drawn by RenderArrow
-// their plain arrow is a mod kind on the vanilla template so it can draw the crit trail
+// a mod kind that can draw the trail
 const VANILLA: &str = "minecraft:arrow";
 pub(crate) const PLAIN: &str = "twilightforest:arrow";
 pub(crate) const ICE: &str = "twilightforest:ice_arrow";
@@ -15,7 +14,6 @@ const KINDS: [&str; 5] = [VANILLA, PLAIN, ICE, SEEKER, SIDE];
 
 mod launch
 {
-    // EntityArrow's player constructor starts it this far left of the eye and this far below it
     pub const SIDE: f64 = 0.16;
     pub const DROP: f64 = 0.1;
     pub const EYE: f64 = 0.12;
@@ -23,56 +21,46 @@ mod launch
 
 mod seek
 {
-    // EntitySeekerArrow.seekDistance, it looks this many ticks of flight ahead within 30 degrees either side
     pub const AHEAD: f64 = 5.0;
     pub const CONE: f64 = std::f64::consts::PI / 6.0;
     pub const HEIGHT: f64 = 3.0;
-    // it homes only while faster than this
     pub const FLYING: f64 = 1.0;
     pub const PULL: [f64; 3] = [2.0, 1.0, 2.0];
-    // beta arrows fall 0.03 a tick, the seeker cancels nine tenths of that as it cancels 0.045 of 0.05 upstream
+    // nine tenths of beta's arrow gravity
     pub const LIFT: f64 = 0.027;
     pub const EYE: f64 = 0.85;
     pub const TRACKING: i32 = 150;
 }
 
-// EntityTracker's range and update period for arrows
 mod tracking
 {
     pub const RANGE: i32 = 64;
     pub const PERIOD: i32 = 20;
 }
 
-// EntityArrow.onUpdate's crit trail, four specks a tick drifting back and up
 mod crit
 {
     pub const SPECKS: i32 = 4;
     pub const RISE: f64 = 0.2;
-    // a stuck arrow sits this far short of the block it hit
     pub const PROBE: f64 = 0.1;
 }
 
-// the ender bow's arrow reached its target within this many blocks of where it stood when the hit landed
 const HIT_REACH: f64 = 6.0;
 
-// EntityArrow's critical flag, set on a full draw and mirrored to every client
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Shot
 {
     m_critical: bool,
 }
 
-// EntitySeekerArrow.homingTarget is not saved so a reloaded arrow looks for a new one
 static TARGETS: EntityState<Option<i32>> = EntityState::new("seeker_target");
 
-// the vector from a creature's eyes to the arrow, normalized
 fn fromEyes(world: World, arrow: [f64; 3], target: &EntityInfo) -> [f64; 3]
 {
     let height: f64 = Entity { world, id: target.id }.field(EntityField::Height);
     normalize([arrow[0] - target.pos[0], arrow[1] - (target.pos[1] + height * seek::EYE), arrow[2] - target.pos[2]])
 }
 
-// EntityArrow(world, player, velocity) with setArrowHeading, the triple bow's side arrows lift and rise a little
 pub(crate) fn shoot(
     world: World,
     kind: &str,
@@ -109,7 +97,7 @@ pub(crate) fn shoot(
         warn(&format!("arrow motion: {}", error.0));
     }
 
-    // a new arrow faces its flight since RenderArrow only eases toward it from the random spawn yaw
+    // only eases from a random spawn yaw
     let (yaw, pitch): (f64, f64) = heading(motion);
     entity.setField(EntityField::Yaw, yaw);
     entity.setField(EntityField::Pitch, pitch);
@@ -123,7 +111,6 @@ pub(crate) fn shoot(
     Some(entity)
 }
 
-// a block ahead along the flight that the arrow is stuck in
 fn stuck(world: World, info: &EntityInfo) -> bool
 {
     let ahead: [f64; 3] = add(info.pos, normalize(info.motion).map(|axis| axis * crit::PROBE));
@@ -131,7 +118,7 @@ fn stuck(world: World, info: &EntityInfo) -> bool
     block != 0 && World::blockInfo(block).solid
 }
 
-// a critical arrow trails crit specks on the client while it flies, 1.7 clears the flag once it sticks
+// 1.7 clears the flag once stuck
 fn trail(entity: Entity, info: &EntityInfo)
 {
     let world: World = entity.world;
@@ -149,7 +136,6 @@ fn trail(entity: Entity, info: &EntityInfo)
     }
 }
 
-// the plain and ice arrows add only the trail
 struct Trail;
 
 #[entity_behavior]
@@ -158,7 +144,6 @@ impl EntityBehavior for Trail
     fn onTick(&self, entity: Entity, info: &EntityInfo) { trail(entity, info); }
 }
 
-// where a side arrow stood last tick, it stays put once stuck
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Resting
 {
@@ -166,7 +151,6 @@ struct Resting
     m_stuck: bool,
 }
 
-// the triple bow's side arrows cannot be picked up, a stuck one forgets its shooter so EntityArrow keeps it
 struct Side;
 
 #[entity_behavior]
@@ -201,7 +185,6 @@ struct Seeker;
 
 impl Seeker
 {
-    // the living creature most nearly ahead in a cone in front of the arrow, players left alone
     fn find(entity: Entity, info: &EntityInfo) -> Option<i32>
     {
         let world: World = entity.world;
@@ -226,7 +209,6 @@ impl Seeker
             .map(|(_, id)| id)
     }
 
-    // the pull toward a target still ahead, None once it falls behind
     fn pull(world: World, info: &EntityInfo, target: i32) -> Option<[f64; 3]>
     {
         let target: EntityInfo = world.entity(target).filter(|target| target.alive)?;
@@ -244,7 +226,7 @@ impl Seeker
 #[entity_behavior]
 impl EntityBehavior for Seeker
 {
-    // EntitySeekerArrow.onUpdate, after EntityArrow moved it here rather than before
+    // from EntitySeekerArrow.onUpdate but after the move
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         trail(entity, info);
@@ -281,7 +263,6 @@ impl EntityBehavior for Seeker
     }
 }
 
-// one of the shooter's arrows close enough to the target to be what hit it
 fn arrowHit(world: World, target: &EntityInfo, shooter: i32) -> bool
 {
     world.entitiesNear(target.pos, HIT_REACH).into_iter().any(|near|
@@ -291,7 +272,6 @@ fn arrowHit(world: World, target: &EntityInfo, shooter: i32) -> bool
     })
 }
 
-// TFEventListener.entityHurts, an arrow from a player holding the ender bow swaps the two places
 fn hurt(event: &mut Event)
 {
     let EventData::Attack { entity: target, source: Some(source), .. } = event.data().clone()
@@ -306,7 +286,6 @@ fn hurt(event: &mut Event)
     }
 
     let player: Player = Player { id: source };
-    // TFEventListener.entityHurts, an arrow from a player holding the ice bow chills for ten seconds at three
     let icy: bool = player.held().is_some_and(|stack| stack.item.is(item::ICE_BOW));
     if icy && world.entity(source).is_some_and(|shooter| shooter.player.is_some()) && arrowHit(world, &target, source)
     {
@@ -345,7 +324,7 @@ fn hurt(event: &mut Event)
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
     let rows: [(&str, Rc<dyn EntityBehavior>, i32, i32, bool); 4] = [
-        // EntityIceArrow has no entity registration upstream, it and the plain arrow track as a vanilla arrow
+        // the source never registers EntityIceArrow
         ("arrow", Rc::new(Trail), tracking::RANGE, tracking::PERIOD, false),
         ("ice_arrow", Rc::new(Trail), tracking::RANGE, tracking::PERIOD, false),
         ("side_arrow", Rc::new(Side), tracking::RANGE, tracking::PERIOD, false),

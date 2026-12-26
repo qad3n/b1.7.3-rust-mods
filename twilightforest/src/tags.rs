@@ -1,28 +1,19 @@
 use crate::names::{block, item};
 use b173_api::prelude::*;
 
-// grass dirt and farmland as beta flowers take root in, uberous soil joins it at registration
 pub(crate) const SOIL: &str = "minecraft:flower_soil";
-// every block that keeps leaves alive, as BlockLog.canSustainLeaves and the blocks that override it
 pub(crate) const LOGS: &str = "minecraft:logs";
 pub(crate) const LEAVES: &str = "twilightforest:leaves";
-// rock material blocks that troll roots hang from
 pub(crate) const STONY: &str = "twilightforest:stony";
 pub(crate) const GIANT: &str = "twilightforest:giant_blocks";
 pub(crate) const MAZESTONE: &str = "twilightforest:mazestone";
-// what uberous soil turns into farmland grass or dirt for, as IPlantable plant types sort them
 pub(crate) const CROPS: &str = "minecraft:crops";
 pub(crate) const PLAINS_PLANTS: &str = "twilightforest:plains_plants";
 pub(crate) const CAVE_PLANTS: &str = "twilightforest:cave_plants";
-// what thorns grow from beside the usual ground, TFBiomeThornlands' sand stone and clay
 pub(crate) const THORN_GROUND: &str = "twilightforest:thorn_ground";
-// mobs that wear armor for the knightly weapons, EntityLivingBase.getTotalArmorValue above zero
 pub(crate) const ARMORED: &str = "twilightforest:armored";
-// the plain monsters a lich tears apart, EntityTFLich.popNearbyMob's instanceof checks
 pub(crate) const LICH_POPPABLE: &str = "twilightforest:lich_poppable";
-// the animals a naga's body bites harder
 pub(crate) const NAGA_PREY: &str = "twilightforest:naga_prey";
-// the forest mobs whose death at a player's hand earns twilight hunter as each one's onDeath does
 pub(crate) const HUNTED: &str = "twilightforest:hunted";
 pub(crate) const HOSTILE: &str = "c:hostile";
 
@@ -33,7 +24,6 @@ struct TagRow
     m_entries: &'static [&'static str],
 }
 
-// groups other mods share with the forest, most of its own blocks join their tags where they register
 const ROWS: [TagRow; 24] = [
     blockTag(LEAVES, &["#minecraft:leaves"]),
     blockTag(
@@ -69,7 +59,6 @@ const ROWS: [TagRow; 24] = [
         LICH_POPPABLE,
         &["minecraft:skeleton", "minecraft:zombie", "minecraft:spider", "minecraft:creeper", "swarm_spider"],
     ),
-    // the roving cube runs ai with no target task so it never fights
     entityTag(
         "c:passive",
         &[
@@ -86,7 +75,6 @@ const ROWS: [TagRow; 24] = [
             "roving_cube",
         ],
     ),
-    // a loyal zombie hunts monsters and turns only on whoever hurts it
     entityTag("c:neutral", &["loyal_zombie"]),
     entityTag(
         HOSTILE,
@@ -180,7 +168,6 @@ const ROWS: [TagRow; 24] = [
             "harbinger_cube",
         ],
     ),
-    // the shared boss tag that commands like butcher leave alone, the parts with them so a boss stays whole
     entityTag(
         "c:bosses",
         &[
@@ -210,7 +197,6 @@ const fn entityTag(tag: &'static str, entries: &'static [&'static str]) -> TagRo
     TagRow { m_registry: RegistryKind::Entity, m_tag: tag, m_entries: entries }
 }
 
-// an entity's kind sits in a tag, other mods' entities count when they join it
 pub(crate) fn entityTagged(info: &EntityInfo, tag: &str) -> bool
 {
     info.kind.as_ref().is_some_and(|kind| tagMembers(RegistryKind::Entity, tag).contains(kind))
@@ -221,7 +207,7 @@ const fn itemTag(tag: &'static str, entries: &'static [&'static str]) -> TagRow
     TagRow { m_registry: RegistryKind::Item, m_tag: tag, m_entries: entries }
 }
 
-// a leading # names another tag and a bare name means one of the forest's own
+// a leading # names another tag
 fn entry(text: &str) -> Result<TagEntry>
 {
     let target: TagRef = match text.strip_prefix('#')
@@ -232,7 +218,6 @@ fn entry(text: &str) -> Result<TagEntry>
     Ok(TagEntry { target, required: true })
 }
 
-// a block and its item join the same tag, as a modern block tag and its item tag share one name
 pub(crate) fn both(ctx: &mut RegisterCtx, tag: &str, name: &str) -> Result<()>
 {
     ctx.tags().add(RegistryKind::Block, tag, &[name])?;

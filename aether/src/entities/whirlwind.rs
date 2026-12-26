@@ -4,7 +4,7 @@ use b173_api::prelude::*;
 
 const NAME: &str = "whirlwind";
 
-// EntityWhirlwind.getRandomDrop: a roll of 1 to 100 at or above the bound picks the item
+// first bound at or below the roll picks
 const DROPS: [(i32, &str); 11] = [
     (100, "minecraft:diamond"),
     (96, "minecraft:iron_ingot"),
@@ -45,16 +45,12 @@ mod wind
     pub const FULL_TURN: f64 = 360.0;
     pub const DROP_ROLL: i32 = 100;
     pub const PULL_OFFSET: f64 = 0.25;
-    // an evil whirlwind closes in on its target four times as fast as it drifts
     pub const CHASE: f64 = 4.0;
     pub const SPAWN_LIFT: f64 = 0.5;
     pub const POP_VOLUME: f32 = 0.5;
-    // the creeper an evil whirlwind spits out drifts a little
     pub const CREEPER_DRIFT: f64 = 0.125;
-    // swallowing another whirlwind turns a calm one evil with half its life left
     pub const FIZZ_BASE: f32 = 1.2;
     pub const FIZZ_SPREAD: f32 = 0.2;
-    // mob griefing whirlwinds tear at leaves around them, three wide and five up
     pub const TEAR_SIDE: i32 = 3;
     pub const TEAR_UP: i32 = 5;
 }
@@ -77,7 +73,6 @@ struct Course
 }
 
 static COURSES: EntityState<Course> = EntityState::new("course");
-// movementAngle and movementCurve, the parts of the course the Java saves
 static TURN: EntityState<(f64, f64)> = EntityState::new("turn").saved();
 
 fn wind(entity: Entity) -> Wind
@@ -126,7 +121,6 @@ fn randomDrop(world: World) -> &'static str
     DROPS.iter().find(|(bound, _)| roll >= *bound).map_or("minecraft:sand", |(_, item)| item)
 }
 
-// a calm whirlwind that swallows another turns evil with half its life
 fn sour(entity: Entity, info: &EntityInfo, current: &mut Course)
 {
     let world: World = entity.world;
@@ -147,7 +141,6 @@ fn sour(entity: Entity, info: &EntityInfo, current: &mut Course)
     world.playSound(info.pos, "random.fizz", volume, 1.0);
 }
 
-// with mob griefing on a whirlwind tears a leaf block out of the column around it
 fn tear(world: World, info: &EntityInfo)
 {
     let griefing: bool = gameRule("minecraft:mob_griefing").is_ok_and(|rule| rule == GameRuleValue::Bool(true));
@@ -165,11 +158,9 @@ fn tear(world: World, info: &EntityInfo)
     }
 }
 
-// the whirlwind pulls everything near into its funnel and spins it around, and each one caught near a solid block
-// costs it life
 fn pull(world: World, info: &EntityInfo, entity: Entity, current: &mut Course)
 {
-    // the source tests the block at its truncated position
+    // the source truncates the position
     let here: BlockPos = BlockPos::new(info.pos[0] as i32, info.pos[1] as i32, info.pos[2] as i32);
 
     for other in world.entitiesNear(info.pos, wind::REACH).into_iter().filter(|other| other.id != entity.id)
@@ -230,7 +221,6 @@ struct Whirlwind;
 #[entity_behavior]
 impl EntityBehavior for Whirlwind
 {
-    // EntityWhirlwind.onLivingUpdate
     fn onAi(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
@@ -301,7 +291,6 @@ impl EntityBehavior for Whirlwind
         store(&TURN, entity, &(current.m_angle, current.m_curve));
     }
 
-    // EntityWhirlwind.updateParticles: a funnel of spinning puffs, dark for an evil one
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         if entity.world.isAuthority() && !isClient()

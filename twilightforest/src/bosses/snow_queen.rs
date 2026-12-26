@@ -9,8 +9,6 @@ use b173_api::math::{blockOf, distance, floor, length, sub};
 use b173_api::prelude::*;
 use std::rc::Rc;
 
-// EntityTFSnowQueen, the aurora palace's boss: she hovers summoning ice crystals, drops on the player to smash the
-// ice around them, then hovers breathing an ice beam, and seven ice shields circle her
 pub(crate) const NAME: &str = "snow_queen";
 const LABEL: &str = "Snow Queen";
 const SHIELD: &str = "snow_queen_shield";
@@ -30,7 +28,6 @@ mod queen
     pub const BEAM_DAMAGE_LIMIT: i32 = 25;
     pub const DROPS_MIN: i32 = 2;
     pub const DROPS_SPREAD: i32 = 3;
-    // EntityAITFHoverSummon, HoverThenDrop and HoverBeam: how high and how far around the target she hovers
     pub const SUMMON_HEIGHT: f64 = 6.0;
     pub const SUMMON_RADIUS: f32 = 6.0;
     pub const DROP_HEIGHT: f64 = 6.0;
@@ -97,12 +94,10 @@ struct Shown
 }
 
 static BRAINS: EntityState<Brain> = EntityState::new("brain");
-// the queen an ice shield circles, it melts once she no longer holds it
 static OWNER: EntityState<i32> = EntityState::new("owner");
 
 impl Brain
 {
-    // EntityTFSnowQueen.setCurrentPhase
     fn enter(&mut self, world: World, phase: Phase)
     {
         self.m_phase = phase;
@@ -128,7 +123,7 @@ impl Brain
 
 fn sees(world: World, from: [f64; 3], to: [f64; 3]) -> bool { world.rayTrace(from, to, false).is_none() }
 
-// the hover AIs' makeNewHoverSpot, which keeps trying until the spot is blocked and seen, as the source checks
+// the source keeps only blocked spots in sight
 fn hoverSpot(world: World, own: [f64; 3], target: &EntityInfo, height: f64, radius: f32) -> [f64; 3]
 {
     let mut spot: [f64; 3] = target.pos;
@@ -161,7 +156,6 @@ fn pull(entity: Entity, info: &EntityInfo, to: [f64; 3], lift: f64)
     let _ = entity.setMotion(motion);
 }
 
-// EntityTFSnowQueen.summonMinionAt, a crystal set somewhere the target can see, gone after 30 seconds
 fn summon(world: World, target: &EntityInfo, brain: &mut Brain)
 {
     let mut spot: [f64; 3] = target.pos;
@@ -194,7 +188,6 @@ fn summon(world: World, target: &EntityInfo, brain: &mut Brain)
     brain.m_summons -= 1;
 }
 
-// EntityTFIceCrystal.setToDieIn30Seconds for the queen's own crystals
 fn ageMinions(world: World, brain: &mut Brain)
 {
     brain.m_minions.retain_mut(|(id, left)|
@@ -211,7 +204,6 @@ fn ageMinions(world: World, brain: &mut Brain)
     });
 }
 
-// EntityTFSnowQueen.destroyBlocksInAABB, only ice gives way under her drop
 fn smashIce(world: World, info: &EntityInfo)
 {
     let below: [i32; 3] = info.pos.map(floor);
@@ -243,7 +235,6 @@ fn act(entity: Entity, info: &EntityInfo, target: &EntityInfo, brain: &mut Brain
 
     match brain.m_phase
     {
-        // EntityAITFHoverSummon
         Phase::Summon =>
         {
             let spot: [f64; 3] = *brain
@@ -269,7 +260,6 @@ fn act(entity: Entity, info: &EntityInfo, target: &EntityInfo, brain: &mut Brain
 
             pull(entity, info, spot, queen::HOVER_LIFT);
         }
-        // EntityAITFHoverThenDrop
         Phase::Drop =>
         {
             let spot: [f64; 3] =
@@ -317,7 +307,7 @@ fn act(entity: Entity, info: &EntityInfo, target: &EntityInfo, brain: &mut Brain
                 brain.m_seek = 0;
             }
         }
-        // EntityAITFHoverBeam, the beam itself does nothing in 2.4.3 but show
+        // the beam deals no damage in 2.4.3
         Phase::Beam =>
         {
             let mut spot: [f64; 3] = *brain
@@ -368,7 +358,6 @@ fn act(entity: Entity, info: &EntityInfo, target: &EntityInfo, brain: &mut Brain
     }
 }
 
-// EntityTFSnowQueen.onUpdate, six shields circling at her waist and one under her feet that strike what they touch
 fn shields(entity: Entity, info: &EntityInfo, brain: &mut Brain)
 {
     let world: World = entity.world;
@@ -442,7 +431,6 @@ fn think(entity: Entity, info: &EntityInfo, brain: &mut Brain)
     ageMinions(world, brain);
     shields(entity, info, brain);
 
-    // EntityTFSnowQueen.updateAITasks, the phase moves on
     match brain.m_phase
     {
         Phase::Summon if brain.m_summons == 0 && brain.m_minions.is_empty() => brain.enter(world, Phase::Drop),
@@ -465,10 +453,9 @@ fn think(entity: Entity, info: &EntityInfo, brain: &mut Brain)
     sync(entity, Synced { m_bar: bar(entity, LABEL, info), m_shown: shown });
 }
 
-// EntityTFSnowQueen.onLivingUpdate's snow and warning flakes and the ice beam, drawn on the clients
 fn sparkle(entity: Entity, info: &EntityInfo)
 {
-    // drawn by each client itself, the loader would echo server particles to them
+    // the loader echoes server particles to clients
     if !isClient()
     {
         return;
@@ -525,7 +512,6 @@ impl EntityBehavior for SnowQueen
 
     fn onTick(&self, entity: Entity, info: &EntityInfo) { sparkle(entity, info); }
 
-    // EntityTFSnowQueen.attackEntityFrom, damage taken while beaming ends the beam phase
     fn onHurt(&self, entity: Entity, _source: Option<i32>, amount: i32) -> Option<i32>
     {
         if let Some(mut brain) = BRAINS.find(entity)
@@ -578,7 +564,6 @@ impl EntityBehavior for SnowQueen
     }
 }
 
-// EntityTFSnowQueenIceShield, placed by the queen every tick
 struct IceShield;
 
 #[entity_behavior]
@@ -591,7 +576,6 @@ impl EntityBehavior for IceShield
             return;
         }
 
-        // a queen gone from the world leaves no state to ask so her shields only check that she is there
         let queen: Option<Brain> = OWNER
             .find(entity)
             .map(|id| Entity { world: entity.world, id })
@@ -605,7 +589,6 @@ impl EntityBehavior for IceShield
         }
     }
 
-    // RenderTFSnowQueenIceShield draws a small block of ice
     fn pose(&self, _input: &PoseInput) -> Pose
     {
         let mut program: Program = Program::new();
@@ -642,7 +625,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         Some(Rc::new(SnowQueen)),
     )?;
 
-    // one of the two bows, stacks of ice and snowballs, as loot pools of the queen
     let pools: [PoolBuilder; 3] = [
         PoolBuilder::new(1, 1).entry(item::TRIPLE_BOW, 1, 1, 1)?.entry(item::SEEKER_BOW, 1, 1, 1)?,
         PoolBuilder::new(queen::ICE_DROPS_MIN, queen::ICE_DROPS_MIN + queen::ICE_DROPS_SPREAD - 1).entry(

@@ -79,7 +79,6 @@ impl Maze
         maze
     }
 
-    // TFMaze constructor
     pub(crate) fn init(&self, cellsWidth: i32, cellsDepth: i32)
     {
         self.m_oddBias.set(3);
@@ -104,16 +103,12 @@ impl Maze
         self.m_rand.setSeed(0);
     }
 
-    // TFMaze.getCell
     pub(crate) fn getCell(&self, x: i32, z: i32) -> i32 { self.getRaw((x * 2) + 1, (z * 2) + 1) }
 
-    // TFMaze.putCell
     pub(crate) fn putCell(&self, x: i32, z: i32, value: i32) { self.putRaw((x * 2) + 1, (z * 2) + 1, value); }
 
-    // TFMaze.cellEquals
     pub(crate) fn cellEquals(&self, x: i32, z: i32, value: i32) -> bool { self.getCell(x, z) == value }
 
-    // TFMaze.getWall
     pub(crate) fn getWall(&self, sx: i32, sz: i32, dx: i32, dz: i32) -> i32
     {
         if (dx == (sx + 1)) && (dz == sz)
@@ -136,7 +131,6 @@ impl Maze
         i32::MIN
     }
 
-    // TFMaze.putWall
     pub(crate) fn putWall(&self, sx: i32, sz: i32, dx: i32, dz: i32, value: i32)
     {
         if (dx == (sx + 1)) && (dz == sz)
@@ -157,10 +151,8 @@ impl Maze
         }
     }
 
-    // TFMaze.isWall
     pub(crate) fn isWall(&self, sx: i32, sz: i32, dx: i32, dz: i32) -> bool { self.getWall(sx, sz, dx, dz) == 0 }
 
-    // TFMaze.putRaw
     pub(crate) fn putRaw(&self, rawx: i32, rawz: i32, value: i32)
     {
         if (((rawx >= 0) && (rawx < self.m_rawWidth.get())) && (rawz >= 0)) && (rawz < self.m_rawDepth.get())
@@ -169,7 +161,6 @@ impl Maze
         }
     }
 
-    // TFMaze.getRaw
     pub(crate) fn getRaw(&self, rawx: i32, rawz: i32) -> i32
     {
         return if (((rawx >= 0) && (rawx < self.m_rawWidth.get())) && (rawz >= 0)) && (rawz < self.m_rawDepth.get())
@@ -182,10 +173,8 @@ impl Maze
         };
     }
 
-    // TFMaze.setSeed
     pub(crate) fn setSeed(&self, newSeed: i64) { self.m_rand.setSeed(newSeed); }
 
-    // TFMaze.copyToStructure
     pub(crate) fn copyToStructure(
         &self,
         world: &GenWorld,
@@ -381,7 +370,6 @@ impl Maze
         }
     }
 
-    // TFMaze.makeWallThing
     pub(crate) fn makeWallThing(
         &self,
         world: &GenWorld,
@@ -410,13 +398,11 @@ impl Maze
         }
     }
 
-    // TFMaze.putPillarBlock
     pub(crate) fn putPillarBlock(&self, world: &GenWorld, x: i32, y: i32, z: i32, component: &Piece, sbb: StructureBox)
     {
         component.placeBlock(world, self.m_pillarBlockID.get(), self.m_pillarBlockMeta.get(), x, y, z, sbb);
     }
 
-    // TFMaze.putWallBlock
     pub(crate) fn putWallBlock6(&self, world: &GenWorld, x: i32, y: i32, z: i32, component: &Piece, sbb: StructureBox)
     {
         if (self.m_wallVarRarity.get() > 0.0) && (self.m_rand.nextFloat() < self.m_wallVarRarity.get())
@@ -429,25 +415,21 @@ impl Maze
         }
     }
 
-    // TFMaze.putDoorBlock
     pub(crate) fn putDoorBlock(&self, world: &GenWorld, x: i32, y: i32, z: i32, component: &Piece, sbb: StructureBox)
     {
         component.placeBlock(world, self.m_doorBlockID.get(), self.m_doorBlockMeta.get(), x, y, z, sbb);
     }
 
-    // TFMaze.putHeadBlock
     pub(crate) fn putHeadBlock6(&self, world: &GenWorld, x: i32, y: i32, z: i32, component: &Piece, sbb: StructureBox)
     {
         component.placeBlock(world, self.m_headBlockID.get(), self.m_headBlockMeta.get(), x, y, z, sbb);
     }
 
-    // TFMaze.putRootBlock
     pub(crate) fn putRootBlock6(&self, world: &GenWorld, x: i32, y: i32, z: i32, component: &Piece, sbb: StructureBox)
     {
         component.placeBlock(world, self.m_rootBlockID.get(), self.m_rootBlockMeta.get(), x, y, z, sbb);
     }
 
-    // TFMaze.putCanopyTree
     pub(crate) fn putCanopyTree(&self, world: &GenWorld, x: i32, y: i32, z: i32, component: &Piece, sbb: StructureBox)
     {
         let wx: i32 = component.xAt(x, z);
@@ -459,10 +441,8 @@ impl Maze
         }
     }
 
-    // TFMaze.isEven
     pub(crate) fn isEven(&self, n: i32) -> bool { (n % 2) == 0 }
 
-    // TFMaze.shouldTorch
     pub(crate) fn shouldTorch(&self, rx: i32, rz: i32) -> bool
     {
         if (((self.getRaw(rx + 1, rz) != i32::MIN) && (self.getRaw(rx - 1, rz) != i32::MIN))
@@ -485,7 +465,6 @@ impl Maze
         }
     }
 
-    // TFMaze.shouldPillar
     pub(crate) fn shouldPillar(&self, rx: i32, rz: i32) -> bool
     {
         if self.m_pillarBlockID.get().id() == 0
@@ -508,7 +487,6 @@ impl Maze
         }
     }
 
-    // TFMaze.shouldTree
     pub(crate) fn shouldTree(&self, rx: i32, rz: i32) -> bool
     {
         if ((rx != 0) && (rx != (self.m_rawWidth.get() - 1)))
@@ -530,7 +508,6 @@ impl Maze
         }
     }
 
-    // TFMaze.carveRoom1
     pub(crate) fn carveRoom1(&self, cx: i32, cz: i32)
     {
         let rx: i32 = (cx * 2) + 1;
@@ -570,7 +547,6 @@ impl Maze
         }
     }
 
-    // TFMaze.add4Exits
     pub(crate) fn add4Exits(&self)
     {
         let hx: i32 = (self.m_rawWidth.get() / 2) + 1;
@@ -582,10 +558,8 @@ impl Maze
         self.putRaw(self.m_rawWidth.get() - 1, hz, 5);
     }
 
-    // TFMaze.generateRecursiveBacktracker
     pub(crate) fn generateRecursiveBacktracker(&self, sx: i32, sz: i32) { self.rbGen(sx, sz); }
 
-    // TFMaze.rbGen
     pub(crate) fn rbGen(&self, sx: i32, sz: i32)
     {
         self.putCell(sx, sz, 1);

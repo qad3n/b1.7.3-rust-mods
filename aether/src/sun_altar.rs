@@ -13,9 +13,7 @@ const BUTTONS: &str = "minecraft:gui/gui";
 mod day
 {
     pub const LENGTH: i64 = 24000;
-    // AetherWorldProvider holds the sun at noon until the sun spirit falls
     pub const NOON: i64 = 6000;
-    // how often a steady sky is sent again, for players who joined since
     pub const RESEND: i64 = 20;
 }
 
@@ -35,7 +33,6 @@ mod slider
     pub const LEFT: i32 = 75;
     pub const KNOB: i32 = 4;
     pub const TRACK: i32 = WIDTH - 2 * KNOB;
-    // GuiSunAltarSlider.getHoverState is always 0, the dark button row of gui.png
     pub const BACK_V: i32 = 46;
     pub const BACK_RIGHT_U: i32 = 200;
     pub const KNOB_V: i32 = 66;
@@ -45,7 +42,6 @@ mod slider
     pub const TEXT_Y: i32 = (HEIGHT - 8) / 2;
 }
 
-// AetherData: the sun spirit's defeat and the sky's walk back to the world time
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq)]
 struct Sky
 {
@@ -61,7 +57,6 @@ impl Default for Sky
 
 fn eternalDay() -> bool { !config::enabled(config::DISABLE_ETERNAL_DAY) }
 
-// EntitySunSpirit.onDeath: the sky starts walking back to the world time
 pub(crate) fn unlock()
 {
     let mut sky: Sky = worldData(STATE);
@@ -72,7 +67,6 @@ pub(crate) fn unlock()
     }
 }
 
-// AetherWorldProvider.calculateCelestialAngle: noon until unlocked, then one tick back per tick until it meets the world
 fn advance(sky: &mut Sky, worldTime: i64)
 {
     if !sky.m_unlocked
@@ -81,7 +75,7 @@ fn advance(sky: &mut Sky, worldTime: i64)
     }
     else if !sky.m_caughtUp
     {
-        // one step a tick closes the gap by two so a world clock one off counts as met
+        // a gap of one tick counts as met
         let met: bool =
             [worldTime, worldTime + 1, worldTime - 1].iter().any(|time| sky.m_time == time.rem_euclid(day::LENGTH));
 
@@ -143,7 +137,6 @@ fn received(time: Option<i64>, _player: Player)
     }
 }
 
-// GuiSunAltarSlider and PacketSetTime: the time a slider position asks for, always ahead of the current time
 fn timeFor(value: f32, worldTime: i64) -> i64
 {
     let wanted: i64 = (day::LENGTH as f32 * value) as i64;
@@ -183,7 +176,6 @@ struct SunAltar;
 #[block_behavior]
 impl BlockBehavior for SunAltar
 {
-    // BlockSunAltar.onBlockActivated: the altar answers only in the Aether and only once the sun spirit is gone
     fn onActivated(&self, ctx: &mut BlockCtx, player: Player) -> bool
     {
         if !ctx.isAuthority()
@@ -228,7 +220,6 @@ impl BlockBehavior for SunAltar
     }
 }
 
-// GuiSunAltar with its one slider, dragging previews the time here and the release asks the server
 #[derive(Default)]
 struct AltarScreen
 {

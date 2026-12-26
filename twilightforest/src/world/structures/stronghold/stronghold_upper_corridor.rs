@@ -8,26 +8,22 @@ pub(crate) fn new(i: i32, facing: i32, x: i32, y: i32, z: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFStrongholdUpperCorridor constructor
 pub(crate) fn init(this: &Piece, i: i32, facing: i32, x: i32, y: i32, z: i32)
 {
     stronghold_component::init(this, i, facing, x, y, z);
 }
 
-// ComponentTFStrongholdUpperCorridor.generateBoundingBox
 pub(crate) fn generateBoundingBox(_this: &Piece, facing: i32, x: i32, y: i32, z: i32) -> Option<StructureBox>
 {
     Some(vanillaBox(x, y, z, -2, -1, 0, 5, 5, 9, facing))
 }
 
-// ComponentTFStrongholdUpperCorridor.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     stronghold_component::build(this, parent, list, random);
     stronghold_component::addNewUpperComponent(this, parent, list, random, 0, 2, 1, 9);
 }
 
-// ComponentTFStrongholdUpperCorridor.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     if this.liquidIn(world, sbb)
@@ -53,5 +49,4 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFStrongholdUpperCorridor.isComponentProtected
 pub(crate) fn isComponentProtected(_this: &Piece) -> bool { false }

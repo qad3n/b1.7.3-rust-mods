@@ -25,10 +25,8 @@ mod gui
     pub const TITLE_Y: i32 = 6;
 }
 
-// TileEngine holds one fuel slot
 const SLOTS: i32 = 1;
 
-// GuiSteamEngine and GuiCombustionEngine: the fuel slot and the burn gauge
 struct Gauge
 {
     m_title: &'static str,
@@ -113,7 +111,6 @@ impl BlockBehavior for EngineBlock
 
     fn onPlaced(&self, ctx: &mut BlockCtx, _face: i32) { engine::placed(ctx); }
 
-    // BlockEngine.randomDisplayTick, red dust around a burning engine
     fn onRandomDisplayTick(&self, ctx: &mut BlockCtx)
     {
         const HEIGHT: f64 = 6.0 / 16.0;
@@ -142,7 +139,6 @@ impl BlockBehavior for EngineBlock
 
 fn registerEngine(ctx: &mut RegisterCtx, row: &'static EngineRow) -> Result<()>
 {
-    // RenderEngine.inventoryRender, the engine at rest pointing up
     let item: ItemModelSpec = ItemModelSpec
     {
         cuboids: Vec::new(),
@@ -166,7 +162,6 @@ fn registerEngine(ctx: &mut RegisterCtx, row: &'static EngineRow) -> Result<()>
             .behavior(EngineBlock),
     )?;
 
-    // BuildCraftEnergy: a plate, a glass pane, two gears and a piston
     ctx.recipes()
         .shaped(row.m_name, ItemStack::of(format!("buildcraft:{}", row.m_name).as_str(), 1))
         .pattern(["www", " g ", "GpG"])

@@ -8,13 +8,11 @@ pub(crate) fn new(i: i32, random: &Random, x: i32, y: i32, z: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFMazeRoomCollapse constructor
 pub(crate) fn init(this: &Piece, i: i32, random: &Random, x: i32, y: i32, z: i32)
 {
     maze_room::init(this, i, random, x, y, z);
 }
 
-// ComponentTFMazeRoomCollapse.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     maze_room::add(this, world, random, sbb);

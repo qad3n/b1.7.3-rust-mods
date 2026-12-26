@@ -1,9 +1,7 @@
 use b173_api::prelude::*;
 
-// TileEntityRedstoneWirelessRenderer, the frequency in black on all four sides just under the top edge
 mod label
 {
-    // font pixels to blocks, and the gap that keeps the text off the face
     pub const SCALE: f32 = 0.01;
     pub const HEIGHT: f32 = 1.5;
     pub const LINE_Y: i32 = 50;
@@ -12,7 +10,6 @@ mod label
     pub const QUARTER: f32 = 90.0;
 }
 
-// where each side's text stands, its turn around the vertical axis and its normal's z
 struct Side
 {
     m_at: [f32; 3],

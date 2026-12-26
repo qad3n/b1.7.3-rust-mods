@@ -7,14 +7,12 @@ mod rune
 {
     pub const HARDNESS: f32 = 100.0;
     pub const RESISTANCE: f32 = 15.0;
-    // BlockTFCastleMagic.magicColors, the inverted bit flips each to its complement
     pub const COLORS: [u32; 4] = [0x00FFFF, 0xFFFF00, 0xFF00FF, 0x4B0082];
     pub const WHITE: u32 = 0xFFFFFF;
 }
 
 mod door
 {
-    // a door waits two to six ticks before it vanishes and eighty before it comes back
     pub const VANISH_BASE: i32 = 2;
     pub const VANISH_SPREAD: i32 = 5;
     pub const RETURN_DELAY: i32 = 80;
@@ -22,7 +20,6 @@ mod door
 
 const FORCE_FIELD_LIGHT: f32 = 2.0 / 15.0;
 
-// BlockTFCastleMagic: castle brick with a glowing rune floating a pixel off every face open to the air
 struct Runes;
 
 const RUNE_SPRITES: i32 = 8;
@@ -30,7 +27,6 @@ const RUNE_LIFT: f32 = 1.0;
 
 fn runeTexture(index: i32) -> String { texture(&format!("castleblock_magic_{index}")) }
 
-// BlockTFCastleMagic.getMagicIconFor, the rune each spot shows
 fn runeAt(pos: BlockPos) -> i32
 {
     let seed: i64 =
@@ -42,7 +38,6 @@ fn runeAt(pos: BlockPos) -> i32
 #[block_behavior]
 impl BlockBehavior for Runes
 {
-    // RenderBlockTFCastleMagic, the rune shows only where the neighbor is air
     fn overlay(&self, ctx: &mut BlockCtx, face: i32) -> Option<FaceOverlay>
     {
         let [dx, dy, dz] = *crate::math::NEIGHBORS.get(usize::try_from(face).ok()?)?;
@@ -66,7 +61,6 @@ pub(crate) fn runeColor(index: i32, inverted: bool) -> u32
     if inverted { color ^ rune::WHITE } else { color }
 }
 
-// BlockTFCastleDoor: a door that is not locked vanishes when used and pulls its neighbours along
 struct CastleDoor
 {
     m_vanished: bool,
@@ -195,7 +189,7 @@ fn registerRunes(ctx: &mut RegisterCtx) -> Result<()>
             .behavior(Runes),
     )?;
 
-    // no block spec names the rune sprites, asking for their slots now gives them room in the atlas
+    // reserves atlas slots no block spec names
     for index in 0..RUNE_SPRITES
     {
         let _ = b173_api::world::terrainSlot(&runeTexture(index));
@@ -243,7 +237,6 @@ fn registerRunes(ctx: &mut RegisterCtx) -> Result<()>
     Ok(())
 }
 
-// BlockTFForceField is a glass pane, a post with arms reaching to whatever it joins
 const FIELDS: [(&str, &str); 5] =
     [("purple", "Violet"), ("pink", "Pink"), ("orange", "Orange"), ("green", "Green"), ("blue", "Blue")];
 

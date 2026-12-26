@@ -3,7 +3,6 @@ use crate::progress::Gate;
 use b173_api::prelude::*;
 use b173_api::terrain::Random;
 
-// TFFeature, one landmark per 16x16 chunk region, its kind picked from the biome under the region center
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
 pub(crate) enum Feature
 {
@@ -33,10 +32,8 @@ pub(crate) enum Feature
 pub(crate) struct FeatureRow
 {
     pub m_feature: Feature,
-    // the structure identifier path under twilightforest
     pub m_name: &'static str,
     pub m_label: &'static str,
-    // radius in chunks of the area the feature claims
     pub m_size: i32,
     pub m_decorated: bool,
     pub m_structure: bool,
@@ -119,7 +116,6 @@ pub(crate) fn row(feature: Feature) -> &'static FeatureRow { &FEATURES[feature a
 
 mod region
 {
-    // features sit one per 16x16 chunks, a little off the region center
     pub const CHUNKS: i32 = 16;
     pub const SPREAD_X: i64 = 25117;
     pub const SPREAD_Z: i64 = 151121;
@@ -127,12 +123,10 @@ mod region
     pub const RINGS: i32 = 8;
 }
 
-// Java Math.round for floats
 fn round(value: f32) -> i32 { (value + 0.5).floor() as i32 }
 
 fn snap(chunk: i32) -> i32 { round(chunk as f32 / region::CHUNKS as f32) * region::CHUNKS }
 
-// TFFeature.generateFeatureFor1Point7
 pub(crate) fn forRegion(seed: i64, chunkX: i32, chunkZ: i32) -> Feature
 {
     let (chunkX, chunkZ): (i32, i32) = (snap(chunkX), snap(chunkZ));
@@ -162,7 +156,6 @@ pub(crate) fn forRegion(seed: i64, chunkX: i32, chunkZ: i32) -> Feature
     }
     let offsetX: i32 = (((chunkX + 64) >> 4) % region::RINGS).abs();
     let offsetZ: i32 = (((chunkZ + 64) >> 4) % region::RINGS).abs();
-    // the regions next to the world center always hold a lich tower and a naga courtyard
     if offsetX == 4 && (offsetZ == 5 || offsetZ == 3)
     {
         return Feature::LichTower;
@@ -183,7 +176,6 @@ pub(crate) fn forRegion(seed: i64, chunkX: i32, chunkZ: i32) -> Feature
     }
 }
 
-// TFFeature.getNearestCenterXYZ, the block the feature of this chunk's region centers on
 pub(crate) fn regionCenter(chunkX: i32, chunkZ: i32) -> (i32, i32)
 {
     let regionX: i32 = (chunkX + 8) >> 4;
@@ -208,14 +200,12 @@ pub(crate) fn regionCenter(chunkX: i32, chunkZ: i32) -> (i32, i32)
     (place(regionX, centerX), place(regionZ, centerZ))
 }
 
-// TFWorldChunkManager.isInFeatureChunk
 pub(crate) fn featureChunk(chunkX: i32, chunkZ: i32) -> bool
 {
     let (x, z): (i32, i32) = regionCenter(chunkX, chunkZ);
     chunkX == x >> 4 && chunkZ == z >> 4
 }
 
-// TFFeature.getFeatureDirectlyAt
 pub(crate) fn directlyAt(seed: i64, chunkX: i32, chunkZ: i32) -> Feature
 {
     if featureChunk(chunkX, chunkZ)
@@ -228,7 +218,6 @@ pub(crate) fn directlyAt(seed: i64, chunkX: i32, chunkZ: i32) -> Feature
     }
 }
 
-// TFFeature.getNearestFeature and getNearestCenter, the closest feature whose area covers this chunk
 pub(crate) fn nearest(seed: i64, chunkX: i32, chunkZ: i32) -> (Feature, [i32; 2])
 {
     for radius in 1..=3
@@ -251,12 +240,10 @@ pub(crate) fn nearest(seed: i64, chunkX: i32, chunkZ: i32) -> (Feature, [i32; 2]
 
 mod search
 {
-    // regions are 256 blocks wide and locate looks this many regions out from the world center
     pub const REGION: i32 = 256;
     pub const RINGS: i32 = 24;
 }
 
-// a test aid the source lacks, the closest center of a feature whose label holds the given words
 fn locate(seed: i64, from: i32, wanted: &str) -> String
 {
     for ring in from..from + search::RINGS
@@ -283,7 +270,6 @@ fn locate(seed: i64, from: i32, wanted: &str) -> String
     format!("no {wanted} within {} regions", search::RINGS)
 }
 
-// CommandTFFeature, the nearest feature to a player, or to the coordinates a console gives
 pub(crate) fn registerCommand(ctx: &mut RegisterCtx) -> Result<()>
 {
     ctx.commands().registerWithUsage(

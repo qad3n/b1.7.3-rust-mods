@@ -3,14 +3,10 @@ use crate::names::item;
 use b173_api::prelude::*;
 use b173_api::world::{putWhole, takeWhole};
 
-// TFEventListener's charm handling, the charm of life saves a dying player and the charms of keeping hold items
-// through death
 mod life
 {
     pub const FIRST_HEALTH: f64 = 8.0;
-    // EntityPlayer.applyArmorCalculations scales by what twenty five armor points leave
     pub const ARMOR_WHOLE: i32 = 25;
-    // TFEventListener.applyDeathItems' regeneration, five seconds at one, thirty at four
     pub const FIRST_TICKS: i32 = 100;
     pub const SECOND_TICKS: i32 = 600;
     pub const SECOND_REGEN: i32 = 3;
@@ -19,10 +15,8 @@ mod life
 const MAIN_SLOTS: i32 = 36;
 const HOTBAR: i32 = 9;
 pub(crate) const ARMOR_SLOTS: i32 = 4;
-// beta ItemArmor reduces by three eight six and three for helmet chestplate leggings and boots whatever the material
 const ARMOR_POINTS: [i32; 4] = [3, 8, 6, 3];
 
-// InventoryPlayer.consumeInventoryItem
 fn consume(player: Player, name: &str) -> bool
 {
     for slot in 0..MAIN_SLOTS
@@ -40,7 +34,6 @@ fn consume(player: Player, name: &str) -> bool
     false
 }
 
-// boots are slot thirty six, the helmet thirty nine
 fn armorValue(player: Player) -> i32
 {
     let worn: i32 = (0..ARMOR_SLOTS)
@@ -50,14 +43,12 @@ fn armorValue(player: Player) -> i32
     worn
 }
 
-// TFEventListener.willEntityDie
 fn fatal(player: Player, health: f64, amount: i32) -> bool
 {
     let left: f64 = f64::from(amount * (life::ARMOR_WHOLE - armorValue(player))) / f64::from(life::ARMOR_WHOLE);
     left.ceil() >= health.floor()
 }
 
-// EntityTFCharmEffect, a used charm circles its owner's head twice over, half a turn apart
 const CHARM_EFFECT: &str = "charm_effect";
 
 mod orbit
@@ -71,7 +62,6 @@ mod orbit
 #[derive(Serialize, Deserialize, Default, Clone)]
 struct Orbit
 {
-    // EntityTFCharmEffect saves its owner's name
     #[serde(rename = "m_ownerUid", default)]
     m_owner: Option<EntityUid>,
     m_offset: f64,
@@ -143,7 +133,6 @@ impl EntityBehavior for CharmEffect
         }
     }
 
-    // RenderTFCharm, the charm's icon facing the camera at half size
     fn pose(&self, input: &PoseInput) -> Pose
     {
         let state: Orbit = b173_api::fromBytes(&input.synced).unwrap_or_default();
@@ -163,7 +152,6 @@ impl EntityBehavior for CharmEffect
     }
 }
 
-// TFEventListener.livingHurt, a charm of life in the inventory cancels the killing blow
 fn hurt(event: &mut Event)
 {
     let EventData::Attack { entity: target, amount, .. } = event.data().clone()
@@ -193,7 +181,7 @@ fn hurt(event: &mut Event)
 
     if second
     {
-        // the second charm's resistance and fire resistance have no beta stat, its regeneration and full heal stay
+        // resistance and fire resistance have no beta stat
         entity.setField(EntityField::Health, entity.field(EntityField::MaxHealth));
         crate::effects::give(entity, crate::effects::Effect::Regeneration, life::SECOND_REGEN, life::SECOND_TICKS);
     }
@@ -216,7 +204,6 @@ fn hurt(event: &mut Event)
     );
 }
 
-// what a player kept through death in saved player data so a quit or a restart before respawn loses nothing
 #[derive(Serialize, Deserialize, Default)]
 struct Kept
 {
@@ -224,7 +211,7 @@ struct Kept
     m_charm: Option<String>,
 }
 
-// the store before whole stacks, still read so a save from then gets its items back
+// save format from before whole stacks
 #[derive(Serialize, Deserialize, Default)]
 struct Legacy
 {
@@ -232,7 +219,7 @@ struct Legacy
     m_charm: Option<String>,
 }
 
-// an item by name so the store outlives any change of numeric ids
+// stored by name across numeric id remaps
 #[derive(Serialize, Deserialize, Default)]
 struct Stored
 {
@@ -265,7 +252,6 @@ fn heldSlot(player: Player) -> Option<i32>
     (0..HOTBAR).find(|slot| player.slot(*slot).is_some_and(|stack| stack == held))
 }
 
-// TFEventListener.livingDies, the best charm of keeping decides what is set aside, tower keys always are
 fn died(event: &mut Event)
 {
     let EventData::Death { entity: target, .. } = event.data().clone()
@@ -280,7 +266,7 @@ fn died(event: &mut Event)
     }
 
     let player: Player = Player { id: target.id };
-    // a store left from an earlier death that was never restored keeps its items
+    // may still hold items from an earlier death
     let mut kept: Kept = player.data(KEPT_KEY);
     let before: usize = kept.m_slots.len();
     let armor = || ARMOR_FIRST_SLOT..ARMOR_FIRST_SLOT + ARMOR_SLOTS;
@@ -318,7 +304,6 @@ fn died(event: &mut Event)
     }
 }
 
-// a kept stack goes back to its slot and what does not fit there into the inventory or at the player's feet
 fn put(player: Player, slots: Vec<(i32, WholeStack)>)
 {
     for (slot, whole) in slots
@@ -341,7 +326,6 @@ fn put(player: Player, slots: Vec<(i32, WholeStack)>)
     }
 }
 
-// a kept item from the old store goes back to its slot or into the inventory or at the player's feet
 fn putStored(player: Player, slots: Vec<Stored>)
 {
     for stored in slots
@@ -371,7 +355,7 @@ fn putStored(player: Player, slots: Vec<Stored>)
     }
 }
 
-// TFEventListener.onPlayerRespawn, the store is cleared before the items come back so nothing doubles
+// clear the store before giving items back
 fn restore(player: Player)
 {
     let Some(info) = player.info().filter(|info| World { dimension: info.world }.isAuthority() && info.alive)

@@ -1,7 +1,6 @@
 use b173_api::prelude::*;
 use std::rc::Rc;
 
-// registry names shared by registration generation and behaviors
 pub(crate) mod block
 {
     pub(crate) const KNIGHTMETAL_BLOCK: &str = "knightmetal_block";
@@ -204,34 +203,30 @@ pub(crate) mod item
     pub(crate) const TOWER_KEY: &str = "tower_key";
 }
 
-// the loader property that carries metadata for blocks without named states, vanilla ones included
+// metadata property of blocks without named states
 pub(crate) const META: &str = "meta";
 
-// a vanilla block with the metadata beta stores for it
 pub(crate) fn vanilla(path: &str, meta: i32) -> StateData
 {
     StateData::of(Identifier::minecraft(path)).with(META, meta)
 }
 
-// a block's default state, a bare name means one of the forest's own
+// bare names belong to this mod
 pub(crate) fn state(name: &str) -> StateData
 {
     StateData::of(Identifier::parseIn(name, &modId()).expect("block names in code are valid identifiers"))
 }
 
-// a true or false property, false when the block has no such state
 pub(crate) fn flag(state: Option<Rc<StateData>>, property: &str) -> bool
 {
     state.is_some_and(|state| state.flag(property))
 }
 
-// a numbered property such as a color or a phase, zero when absent
 pub(crate) fn number(state: Option<Rc<StateData>>, property: &str) -> i32
 {
     state.and_then(|state| state.get(property)?.parse().ok()).unwrap_or(0)
 }
 
-// where a property's value sits in a list, so callers index their own tables
 pub(crate) fn pick(state: Option<Rc<StateData>>, property: &str, values: &[&str]) -> Option<usize>
 {
     let state: Rc<StateData> = state?;
@@ -239,11 +234,10 @@ pub(crate) fn pick(state: Option<Rc<StateData>>, property: &str, values: &[&str]
     values.iter().position(|known| *known == value)
 }
 
-// a still source of a fluid, beta keeps the fluid level in metadata and a source holds zero
+// beta sources hold fluid level zero
 pub(crate) fn source(world: World, pos: BlockPos, fluid: &str) -> bool
 {
     world.tagged(pos, fluid) && world.stateAt(pos).is_some_and(|state| state.get(META) == Some("0"))
 }
 
-// a block's default state with its stored id and metadata resolved once per content epoch
 pub(crate) fn handle(name: &str) -> StateHandle { StateHandle::new(state(name)) }

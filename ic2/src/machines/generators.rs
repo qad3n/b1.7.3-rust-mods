@@ -13,13 +13,11 @@ mod slot
     pub const FUEL: i32 = 1;
 }
 
-// BlockGenerator.setHardness, TileEntityBaseGenerator.wrenchRate
 const HARDNESS: f32 = 3.0;
 const WRENCH: f32 = 0.9;
 const TWO_SLOTS: i32 = 2;
 const ONE_SLOT: i32 = 1;
 
-// BlockGenerator.damageDropped keeps the water mill and turns every other generator back into a plain one
 const fn generator(name: &'static str, look: Look, wrench: f32, drop: &'static str, slots: i32) -> Machine
 {
     Machine
@@ -108,7 +106,6 @@ enum Kind
     Wind,
 }
 
-// TileEntityBaseGenerator's numbers per kind: storage, EU a tick and its sound loop
 struct Source
 {
     m_name: &'static str,
@@ -169,14 +166,11 @@ static SOURCES: [Source; 5] = [
 
 mod fuel
 {
-    // TileEntityGeoGenerator holds 24000 lava ticks, a bucket or cell gives 2000
     pub const MAX_LAVA: i32 = 24000;
     pub const LAVA: i32 = 2000;
-    // TileEntityWaterGenerator holds 2000, a bucket gives 500, flowing water fills a micro store of 100
     pub const MAX_WATER: i32 = 2000;
     pub const WATER: i32 = 500;
     pub const MICRO: i32 = 100;
-    // the water, solar and wind checks run once every 128 ticks
     pub const RECHECK: i32 = 128;
     pub const WIND_RECOUNT: i32 = 8;
     pub const SKY: i32 = 128;
@@ -190,7 +184,7 @@ pub(crate) struct Power
     pub(crate) m_itemFuel: i32,
     pub(crate) m_ticker: i32,
     pub(crate) m_checked: bool,
-    // water blocks around the mill, the sun's visibility, the wind's obstruction
+    // water blocks or sun visibility or wind obstruction
     pub(crate) m_found: i32,
     pub(crate) m_micro: i32,
     pub(crate) m_sub: f64,
@@ -201,12 +195,10 @@ pub(crate) struct Power
 
 thread_local!
 {
-    // mod_IC2.windStrength, drifting between about 10 and 20 every 128 ticks
     static WIND: Cell<i32> = const { Cell::new(15) };
     static TICKS: Cell<i64> = const { Cell::new(0) };
 }
 
-// mod_IC2.updateWind
 fn updateWind(world: World)
 {
     const CALM: i32 = 10;
@@ -238,7 +230,6 @@ fn updateWind(world: World)
 
 pub(crate) fn wind() -> i32 { WIND.with(Cell::get) }
 
-// TileEntityGeoGenerator.distributeLava: pumped lava tops up the tank, the rest goes back
 pub(crate) fn addLava(world: World, pos: BlockPos, amount: i32) -> i32
 {
     let mut power: Power = world.tileData(pos);
@@ -269,7 +260,6 @@ fn countAround(pos: BlockPos, low: [i32; 3], high: [i32; 3], test: impl Fn(Block
     count
 }
 
-// TileEntitySolarGenerator.updateSunVisibility: daytime and nothing but glass up to the sky
 fn sunVisible(world: World, pos: BlockPos) -> bool
 {
     const DAY: i64 = 24000;
@@ -283,7 +273,6 @@ fn sunVisible(world: World, pos: BlockPos) -> bool
     })
 }
 
-// gainFuel of each generator, true when it changed the inventory
 fn gainFuel(source: &Source, world: World, pos: BlockPos, power: &mut Power) -> bool
 {
     match source.m_kind
@@ -372,7 +361,6 @@ fn gainFuel(source: &Source, world: World, pos: BlockPos, power: &mut Power) -> 
     }
 }
 
-// TileEntityWaterGenerator.flowPower: each water block around adds a hundredth of an EU a tick
 fn flowPower(world: World, pos: BlockPos, power: &mut Power)
 {
     let ticker: i32 = power.m_ticker;
@@ -395,7 +383,6 @@ fn flowPower(world: World, pos: BlockPos, power: &mut Power)
     }
 }
 
-// TileEntityWindGenerator.gainFuel: height above the blocks around it times the wind
 fn windPower(world: World, pos: BlockPos, power: &mut Power)
 {
     const SHARE: f64 = 2.0 / 3.0;
@@ -456,7 +443,6 @@ fn needsFuel(source: &Source, power: &Power) -> bool
     }
 }
 
-// TileEntityBaseGenerator.updateEntity
 fn generate(source: &Source, world: World, pos: BlockPos, power: &mut Power)
 {
     let was: bool = converting(source, power);
@@ -532,13 +518,11 @@ impl TileBehavior for SourceTile
     }
 }
 
-// TileEntityBaseGenerator.emitsEnergyTo every side
 impl EnergyTile for Source
 {
     fn emits(&self, _world: World, _pos: BlockPos, _face: i32) -> bool { true }
 }
 
-// GuiGenerator and its siblings
 struct SourceScreen
 {
     m_source: &'static Source,
@@ -632,7 +616,6 @@ fn sheet(kind: Kind) -> &'static str
 
 fn registerScreen(ctx: &mut RegisterCtx, source: &'static Source) -> Result<()>
 {
-    // ContainerBaseGenerator, ContainerWaterGenerator, ContainerSolarGenerator and ContainerWindGenerator
     const FUEL_LEFT: [[i32; 2]; 2] = [[65, 17], [65, 53]];
     const FUEL_MIDDLE: [[i32; 2]; 2] = [[80, 17], [80, 53]];
     const SINGLE: [i32; 2] = [80, 26];
@@ -655,7 +638,6 @@ fn registerScreen(ctx: &mut RegisterCtx, source: &'static Source) -> Result<()>
     ctx.screens().register(source.m_name, builder, SourceScreen { m_source: source, m_pos: None })
 }
 
-// what each generator burns or needs as recipe viewers show it, fuel ticks at its EU a tick
 fn registerPages(ctx: &mut RegisterCtx, source: &Source) -> Result<()>
 {
     const WIND_NOTES: [&str; 2] = ["About wind x (height - blocks around) / 825 EU/t", "Wind drifts between 10 and 20"];

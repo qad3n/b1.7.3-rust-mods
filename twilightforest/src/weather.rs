@@ -6,9 +6,6 @@ use b173_api::terrain::Random;
 use b173_api::terrain::structure::StructureBox;
 use std::cell::Cell;
 
-// TFWeatherRenderer: in a biome the player has not earned, blizzards, mosquito clouds, ash, dark streams or heavy
-// rain fill the air around them, and a guarded piece they were turned away from glitters inside its box while
-// EntityTFProtectionBox outlines it
 const PROGRESS_CHANNEL: &str = "twilightforest:progress";
 const BOX_CHANNEL: &str = "twilightforest:protected_box";
 
@@ -17,7 +14,6 @@ mod tuning
     pub const RANGE: i32 = 10;
     pub const NEAR: i32 = 15;
     pub const SYNC_EVERY: i64 = 20;
-    // EntityTFProtectionBox lives sixty ticks and fades over its last twenty
     pub const BOX_LIFE: i64 = 60;
     pub const BOX_FADE: f32 = 20.0;
     pub const BOX_SCROLL: f32 = 0.05;
@@ -57,10 +53,8 @@ thread_local!
     static BOX: Cell<Option<(Guarded, i64)>> = const { Cell::new(None) };
 }
 
-// the gates last sent to each player
 static SENT: EntityState<Option<u64>> = EntityState::new("gates_sent");
 
-// the server tells each player in the forest what they have earned, the client draws the locks from it
 fn syncProgress()
 {
     let Some(twilight) = crate::world::dimension()
@@ -93,7 +87,6 @@ fn syncProgress()
     }
 }
 
-// TFGenericPacketHandler.makeAreaProtectionPacket, the refused player learns the guarded box
 pub(crate) fn showBox(player: Player, bounds: StructureBox)
 {
     let message: Guarded = Guarded { m_min: bounds.m_min, m_max: bounds.m_max };
@@ -108,7 +101,6 @@ fn locked(biome: Biome) -> bool
     progress::required(biome).is_some_and(|gate: Gate| GATES.get() & 1 << gate as u32 == 0)
 }
 
-// a column's draw, its texture, colour and the quad's texture scroll
 struct Column
 {
     m_texture: &'static str,
@@ -119,7 +111,6 @@ struct Column
 
 fn gaussian(random: &Random) -> f32 { random.nextGaussian() as f32 }
 
-// the per column effect of renderLockedBiome, None where nothing falls this frame
 fn effect(world: World, biome: Biome, random: &Random, at: [i32; 2], span: [i32; 2], frame: [f32; 3])
 -> Option<Column>
 {
@@ -187,7 +178,6 @@ fn effect(world: World, biome: Biome, random: &Random, at: [i32; 2], span: [i32;
     }
 }
 
-// the per column seed every TF and vanilla weather pass uses
 fn columnRandom(x: i32, z: i32) -> Random
 {
     let first: i32 = x.wrapping_mul(x).wrapping_mul(3121).wrapping_add(x.wrapping_mul(45238971));
@@ -195,7 +185,6 @@ fn columnRandom(x: i32, z: i32) -> Random
     Random::withSeed(i64::from(first ^ second))
 }
 
-// initializeRainCoords, each column's sheet faces the player, half a block either side
 fn sheet(at: [i32; 2], player: [i32; 2]) -> Option<[f32; 2]>
 {
     let (dx, dz): (f32, f32) = ((at[0] - player[0]) as f32, (at[1] - player[1]) as f32);
@@ -240,7 +229,6 @@ fn fade(at: [i32; 2], pos: [f64; 3]) -> f32
     1.0 - distance * distance
 }
 
-// renderLockedBiome
 fn lockedBiomes(world: World, info: &EntityInfo, camera: [f64; 3], frame: [f32; 2], ops: &mut Vec<ModelOp>)
 {
     let player: [i32; 2] = [floor(info.pos[0]), floor(info.pos[2])];
@@ -291,7 +279,6 @@ fn lockedBiomes(world: World, info: &EntityInfo, camera: [f64; 3], frame: [f32; 
     }
 }
 
-// renderLockedStructure, sparkles in the guarded box's columns near the player
 fn lockedStructure(guarded: Guarded, info: &EntityInfo, camera: [f64; 3], frame: [f32; 2], ops: &mut Vec<ModelOp>)
 {
     let player: [i32; 2] = [floor(info.pos[0]), floor(info.pos[2])];
@@ -336,7 +323,6 @@ fn lockedStructure(guarded: Guarded, info: &EntityInfo, camera: [f64; 3], frame:
     }
 }
 
-// RenderTFProtectionBox, a scrolling see through shell a sixteenth outside the guarded box
 fn protectionBox(guarded: Guarded, age: f32, camera: [f64; 3], ops: &mut Vec<ModelOp>)
 {
     let left: f32 = tuning::BOX_LIFE as f32 - age;

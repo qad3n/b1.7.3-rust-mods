@@ -8,7 +8,6 @@ pub(crate) fn new(i: i32, sx: i32, sy: i32, sz: i32, length: f64, angle: f64, ti
     Rc::new(this)
 }
 
-// ComponentTFHollowTreeMedBranch constructor
 pub(crate) fn init(this: &Piece, i: i32, sx: i32, sy: i32, sz: i32, length: f64, angle: f64, tilt: f64, leafy: bool)
 {
     this.m_depth.set(i);
@@ -43,7 +42,6 @@ pub(crate) fn init(this: &Piece, i: i32, sx: i32, sy: i32, sz: i32, length: f64,
     this.boxed(|bounds| bounds.expand(&hollow_tree_med_branch::makeExpandedBB(this, 0.1f64, length, -0.225, tilt)));
 }
 
-// ComponentTFHollowTreeMedBranch.makeExpandedBB
 pub(crate) fn makeExpandedBB(
     this: &Piece,
     outVar: f64,
@@ -69,13 +67,11 @@ pub(crate) fn makeExpandedBB(
     )
 }
 
-// ComponentTFHollowTreeMedBranch.func_74861_a
 pub(crate) fn build(this: &Piece, _structurecomponent: &Piece, _list: &mut Pieces, _random: &Random)
 {
     let _index: i32 = this.depth();
 }
 
-// ComponentTFHollowTreeMedBranch.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     let rSrc: [i32; 3] = [
@@ -179,7 +175,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: Structu
     true
 }
 
-// ComponentTFHollowTreeMedBranch.drawBresehnam
 pub(crate) fn drawBresehnam(
     this: &Piece,
     world: &GenWorld,
@@ -201,7 +196,6 @@ pub(crate) fn drawBresehnam(
     }
 }
 
-// ComponentTFHollowTreeMedBranch.makeLeafBlob
 pub(crate) fn makeLeafBlob(this: &Piece, world: &GenWorld, sbb: StructureBox, sx: i32, sy: i32, sz: i32, radius: i32)
 {
     for dx in 0..=radius
@@ -239,7 +233,6 @@ pub(crate) fn makeLeafBlob(this: &Piece, world: &GenWorld, sbb: StructureBox, sx
     }
 }
 
-// ComponentTFHollowTreeMedBranch.placeLeafBlock
 pub(crate) fn placeLeafBlock(
     this: &Piece,
     world: &GenWorld,
@@ -264,7 +257,6 @@ pub(crate) fn placeLeafBlock(
     }
 }
 
-// ComponentTFHollowTreeMedBranch.drawSmallBranch
 pub(crate) fn drawSmallBranch(
     this: &Piece,
     world: &GenWorld,

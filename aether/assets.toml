@@ -41,7 +41,7 @@ to = "textures/tile/"
 from = "assets/aether_legacy/sounds/"
 to = "sounds/"
 
-# beta draws chests as plain cubes, so each face stacks the ModelChest lid over the base and scales it to a block face
+# chest lid stacked over the base per face
 [[compose]]
 from = "assets/aether_legacy/textures/tile_entities/treasure_chest.png"
 to = "textures/block/treasure_chest_front.png"
@@ -72,7 +72,6 @@ parts = [
     { rect = [14, 0, 14, 14], at = [0, 0] },
 ]
 
-# PotionInebriation draws an 18 pixel cell of a 1.7 status icon sheet, the loader takes a whole icon texture
 [[compose]]
 from = "assets/aether_legacy/textures/gui/inventory/inebriation.png"
 to = "textures/gui/effect/inebriation.png"
@@ -82,8 +81,7 @@ parts = [
     { rect = [0, 198, 18, 18], at = [0, 0] },
 ]
 
-# block and item names, screen text, boss titles and book of lore entries under the port's namespace
-# the first rule a key matches wins so the renames from the source's keys to the registry names come first
+# first rule a key matches wins
 [[lang]]
 from = "assets/aether_legacy/lang/en_US.lang"
 rules = [
@@ -134,7 +132,6 @@ rules = [
     { from = "lore.aether_legacy.", to = "aether.lore." },
 ]
 
-# the opened treasure chest is its own block here and the source names it like the locked one
 [[lang]]
 from = "assets/aether_legacy/lang/en_US.lang"
 rules = [

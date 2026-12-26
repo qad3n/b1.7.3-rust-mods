@@ -1,4 +1,3 @@
-// names and message types other mods use to read the wireless ether, answered on the server
 #![no_std]
 
 use serde::{Deserialize, Serialize};
@@ -10,13 +9,13 @@ pub const FREQUENCIES: i32 = 10000;
 
 pub mod methods
 {
-    // service, Query in and bool out
+    // service with Query in and bool out
     pub const STATE: &str = "state";
-    // service, the dimension in and every powered frequency out as Vec<u16>
+    // service with dimension in and Vec<u16> out
     pub const ACTIVE: &str = "active";
-    // service, Near in and the closest powered transmitter as Option<[i32; 2]> out
+    // service with Near in and optional transmitter out
     pub const CLOSEST: &str = "closest";
-    // lookup at a receiver, transmitter or clocker, the i32 frequency out
+    // lookup with the i32 frequency out
     pub const FREQUENCY: &str = "frequency";
 }
 

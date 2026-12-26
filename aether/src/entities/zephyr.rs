@@ -11,7 +11,6 @@ const CALL: &str = "aether.aemob.zephyr.call";
 
 mod flight
 {
-    // EntityZephyr.updateEntityActionState, the ghast's wandering with a 16 block waypoint box
     pub const WAYPOINT_SPREAD: f64 = 16.0;
     pub const NEAR: f64 = 1.0;
     pub const FAR: f64 = 3600.0;
@@ -40,7 +39,6 @@ struct Course
 
 static COURSES: EntityState<Course> = EntityState::new("course");
 
-// the attack counter the client draws the squash from
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Charge
 {
@@ -54,7 +52,6 @@ struct Zephyr;
 #[entity_behavior]
 impl EntityBehavior for Zephyr
 {
-    // ZephyrAITravelCourse and ZephyrAIShootTarget in place of the ghast template's AI
     fn onAi(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
@@ -160,7 +157,6 @@ impl EntityBehavior for Zephyr
         crate::config::spawnRoll(entity, "zephyr") && onAetherGrass(info)
     }
 
-    // ZephyrRenderer.renderZephyrMovement squashes it while it charges, ZephyrModel sways its sides and tail
     fn pose(&self, input: &PoseInput) -> Pose
     {
         let charge: Charge = b173_api::fromBytes(&input.synced).unwrap_or_default();
@@ -246,10 +242,8 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             template: Identifier::parse("minecraft:ghast").ok(),
             texture: Some(TEXTURE.to_owned()),
             size: Some([4.0, 4.0]),
-            // 1.7 max health default, the class sets none
             health: Some(20),
             spawn: monster(50),
-            // EntityZephyr.dropFewItems
             drops: Some(vec![super::drop(crate::names::block::COLD_AERCLOUD, [1, 1])]),
             sounds: sounds(CALL, "aether.aemob.zephyr.call", "aether.aemob.zephyr.call"),
             model: Some(EntityModelSpec { shadow: 0.5, ..model::model() }),

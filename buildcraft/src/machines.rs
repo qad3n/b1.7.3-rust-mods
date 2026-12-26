@@ -1,14 +1,11 @@
 use crate::core::dir;
 use b173_api::prelude::*;
 
-// BuildCraft's IMachine blocks, which pipes join though they hold no items
 pub(crate) const MACHINES: &str = "buildcraft:machines";
-// blocks besides pipes that implement IPipeConnection
 pub(crate) const CONNECTORS: &str = "buildcraft:pipe_connections";
 const FRAME: &str = "buildcraft:frame";
 const MINING_PIPE: &str = "buildcraft:mining_pipe";
 
-// IMachine.isActive: a quarry or mining well while it digs, a pump always
 struct Machine
 {
     m_name: &'static str,
@@ -41,7 +38,6 @@ fn connector(world: World, pos: BlockPos) -> bool
     crate::transport::isPipe(world, pos) || world.tagged(pos, CONNECTORS)
 }
 
-// Utils.checkPipesConnections: one of the two must be a connector and every connector must agree
 pub(crate) fn connected(world: World, first: BlockPos, second: BlockPos) -> bool
 {
     let (firstJoins, secondJoins): (bool, bool) = (connector(world, first), connector(world, second));
@@ -53,7 +49,6 @@ pub(crate) fn connected(world: World, first: BlockPos, second: BlockPos) -> bool
     (!firstJoins || acceptsPipe(world, first, second)) && (!secondJoins || acceptsPipe(world, second, first))
 }
 
-// the IPipeConnection side of Utils.checkPipesConnections: whether the block at pos lets a pipe at `from` join it
 pub(crate) fn acceptsPipe(world: World, pos: BlockPos, from: BlockPos) -> bool
 {
     let face: i32 = faceToward(pos, from);

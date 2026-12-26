@@ -2,7 +2,6 @@ use crate::core::render;
 use b173_api::prelude::*;
 use std::cell::RefCell;
 
-// TileEntityPickupFX: a sucked up item flies into the obsidian pipe over three ticks on every client that sees it
 const CHANNEL: &str = "pipe_pickup";
 const TICKS: f32 = 3.0;
 const FLOOR: f64 = 0.25;
@@ -19,11 +18,9 @@ struct Pickup
 
 thread_local!
 {
-    // effects in flight and the ticks each has lived
     static FLYING: RefCell<Vec<(Pickup, f32)>> = const { RefCell::new(Vec::new()) };
 }
 
-// TransportProxy.obsidianPipePickup
 pub(crate) fn show(world: World, from: [f64; 3], pipe: BlockPos, stack: &ItemStack)
 {
     let Some(stored) = crate::core::stacks::Stored::of(stack)
@@ -39,7 +36,6 @@ pub(crate) fn show(world: World, from: [f64; 3], pipe: BlockPos, stack: &ItemSta
     }
 }
 
-// renderParticle: the item eased toward the pipe's floor, lit where it is
 fn ops(partial: f32, camera: [f64; 3]) -> Vec<ModelOp>
 {
     let Some(local) = localPlayer().and_then(|player| player.info())

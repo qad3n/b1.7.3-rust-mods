@@ -1,7 +1,6 @@
 // draft from ComponentTFDarkTowerWing.java by tools/structgen.py
 use crate::world::structures::prelude::*;
 
-// a single chest holds this many stacks
 const CHEST_SLOTS: i32 = 27;
 
 pub(crate) fn new(i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, direction: i32) -> Rc<Piece>
@@ -11,7 +10,6 @@ pub(crate) fn new(i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, dire
     Rc::new(this)
 }
 
-// ComponentTFDarkTowerWing constructor
 pub(crate) fn init(this: &Piece, i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, direction: i32)
 {
     tower_wing::init7(this, i, x, y, z, pSize, pHeight, direction);
@@ -19,7 +17,6 @@ pub(crate) fn init(this: &Piece, i: i32, x: i32, y: i32, z: i32, pSize: i32, pHe
     *this.m_openingTypes.borrow_mut() = Vec::new();
 }
 
-// ComponentTFDarkTowerWing.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
@@ -74,13 +71,11 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     }
 }
 
-// ComponentTFDarkTowerWing.validateChildHeight
 pub(crate) fn validateChildHeight(_this: &Piece, childHeight: i32, _childSize: i32) -> i32
 {
     ((childHeight / 4) * 4) + 1
 }
 
-// ComponentTFDarkTowerWing.makeARoof
 pub(crate) fn makeARoof(this: &Piece, _parent: &Piece, list: &mut Pieces, random: &Random)
 {
     let index: i32 = this.depth();
@@ -98,7 +93,6 @@ pub(crate) fn makeARoof(this: &Piece, _parent: &Piece, list: &mut Pieces, random
     this.m_roofType.set(Some(roof.m_kind));
 }
 
-// ComponentTFDarkTowerWing.makeAttachedRoof
 pub(crate) fn makeAttachedRoof(this: &Piece, list: &mut Pieces, random: &Random)
 {
     let index: i32 = this.depth();
@@ -126,7 +120,6 @@ pub(crate) fn makeAttachedRoof(this: &Piece, list: &mut Pieces, random: &Random)
     }
 }
 
-// ComponentTFDarkTowerWing.makeABeard
 pub(crate) fn makeABeard(this: &Piece, _parent: &Piece, list: &mut Pieces, random: &Random)
 {
     let beard: Rc<Piece> = dark_tower_beard::new(this.depth() + 1, this);
@@ -134,7 +127,6 @@ pub(crate) fn makeABeard(this: &Piece, _parent: &Piece, list: &mut Pieces, rando
     beard.build(this, list, random);
 }
 
-// ComponentTFDarkTowerWing.makeTowerWing
 pub(crate) fn makeTowerWing(
     this: &Piece,
     list: &mut Pieces,
@@ -177,7 +169,6 @@ pub(crate) fn makeTowerWing(
     true
 }
 
-// ComponentTFDarkTowerWing.makeTowerBalcony
 pub(crate) fn makeTowerBalcony(
     this: &Piece,
     list: &mut Pieces,
@@ -204,7 +195,6 @@ pub(crate) fn makeTowerBalcony(
     true
 }
 
-// ComponentTFDarkTowerWing.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     let decoRNG: Random = Random::withSeed(
@@ -261,7 +251,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFDarkTowerWing.destroyTower
 pub(crate) fn destroyTower7(
     this: &Piece,
     world: &GenWorld,
@@ -286,7 +275,6 @@ pub(crate) fn destroyTower7(
     }
 }
 
-// ComponentTFDarkTowerWing.netherTransformBlob
 pub(crate) fn netherTransformBlob(
     this: &Piece,
     world: &GenWorld,
@@ -336,7 +324,6 @@ pub(crate) fn netherTransformBlob(
     }
 }
 
-// ComponentTFDarkTowerWing.testAndChangeToNetherrack
 pub(crate) fn testAndChangeToNetherrack(
     this: &Piece,
     world: &GenWorld,
@@ -358,7 +345,6 @@ pub(crate) fn testAndChangeToNetherrack(
     }
 }
 
-// ComponentTFDarkTowerWing.drawBlob
 pub(crate) fn drawBlob(
     this: &Piece,
     world: &GenWorld,
@@ -406,7 +392,6 @@ pub(crate) fn drawBlob(
     }
 }
 
-// ComponentTFDarkTowerWing.addHalfFloors
 pub(crate) fn addHalfFloors(
     this: &Piece,
     world: &GenWorld,
@@ -516,7 +501,6 @@ pub(crate) fn addHalfFloors(
     );
 }
 
-// ComponentTFDarkTowerWing.makeHalfFloor
 pub(crate) fn makeHalfFloor(this: &Piece, world: &GenWorld, sbb: StructureBox, rotation: i32, y: i32, _spacing: i32)
 {
     this.fillTurned(
@@ -547,7 +531,6 @@ pub(crate) fn makeHalfFloor(this: &Piece, world: &GenWorld, sbb: StructureBox, r
     );
 }
 
-// ComponentTFDarkTowerWing.makeFullFloor
 pub(crate) fn makeFullFloor(this: &Piece, world: &GenWorld, sbb: StructureBox, _rotation: i32, y: i32, _spacing: i32)
 {
     this.fillMeta(
@@ -582,7 +565,6 @@ pub(crate) fn makeFullFloor(this: &Piece, world: &GenWorld, sbb: StructureBox, _
     );
 }
 
-// ComponentTFDarkTowerWing.decorateTreasureRoom
 pub(crate) fn decorateTreasureRoom(
     this: &Piece,
     world: &GenWorld,
@@ -681,7 +663,6 @@ pub(crate) fn decorateTreasureRoom(
     }
 }
 
-// ComponentTFDarkTowerWing.decorateSpawner
 pub(crate) fn decorateSpawner(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox, rotation: i32, y: i32)
 {
     let x: i32 = if this.m_size.get() > 9 { 4 } else { 3 };
@@ -706,7 +687,6 @@ pub(crate) fn decorateSpawner(this: &Piece, world: &GenWorld, random: &Random, s
     this.placeSpawnerRotated(world, x + 1, y + 2, z + 1, rotation, mobID, sbb);
 }
 
-// ComponentTFDarkTowerWing.decorateLounge
 pub(crate) fn decorateLounge(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox, rotation: i32, y: i32)
 {
     let mut cx: i32 = if this.m_size.get() > 9 { 9 } else { 7 };
@@ -765,7 +745,6 @@ pub(crate) fn decorateLounge(this: &Piece, world: &GenWorld, _random: &Random, s
     );
 }
 
-// ComponentTFDarkTowerWing.decorateReappearingFloor
 pub(crate) fn decorateReappearingFloor(
     this: &Piece,
     world: &GenWorld,
@@ -780,7 +759,6 @@ pub(crate) fn decorateReappearingFloor(
     this.fillTurned(world, sbb, 4, y + 1, 6, 7, y + 1, 6, blk("wooden_pressure_plate"), 0, rotation);
 }
 
-// ComponentTFDarkTowerWing.decorateExperimentLamp
 pub(crate) fn decorateExperimentLamp(
     this: &Piece,
     world: &GenWorld,
@@ -836,7 +814,6 @@ pub(crate) fn decorateExperimentLamp(
     );
 }
 
-// ComponentTFDarkTowerWing.decorateExperimentPulser
 pub(crate) fn decorateExperimentPulser(
     this: &Piece,
     world: &GenWorld,
@@ -858,7 +835,6 @@ pub(crate) fn decorateExperimentPulser(
     this.placeTurned(world, blk("redstone_wire"), 0, cx - 1, y + 1, cz + 1, rotation, sbb);
 }
 
-// ComponentTFDarkTowerWing.decorateLibrary
 pub(crate) fn decorateLibrary(
     this: &Piece,
     world: &GenWorld,
@@ -876,7 +852,6 @@ pub(crate) fn decorateLibrary(
     dark_tower_wing::makeSmallBookshelf(this, world, sbb, rotation, y, bx, bz);
 }
 
-// ComponentTFDarkTowerWing.makeSmallBookshelf
 pub(crate) fn makeSmallBookshelf(
     this: &Piece,
     world: &GenWorld,
@@ -933,7 +908,6 @@ pub(crate) fn makeSmallBookshelf(
     );
 }
 
-// ComponentTFDarkTowerWing.decoratePuzzleChest
 pub(crate) fn decoratePuzzleChest(
     this: &Piece,
     world: &GenWorld,
@@ -1061,7 +1035,6 @@ pub(crate) fn decoratePuzzleChest(
     this.placeTreasureRotated(world, x + 1, y + 2, z + 1, rotation, Table::DarkTowerCache, sbb);
 }
 
-// ComponentTFDarkTowerWing.makePillarFrame
 pub(crate) fn makePillarFrame(
     this: &Piece,
     world: &GenWorld,
@@ -1077,7 +1050,6 @@ pub(crate) fn makePillarFrame(
     dark_tower_wing::makePillarFrame11(this, world, sbb, myDeco, rotation, x, y, z, 3, 3, 3, fenced);
 }
 
-// ComponentTFDarkTowerWing.makePillarFrame
 pub(crate) fn makePillarFrame11(
     this: &Piece,
     world: &GenWorld,
@@ -1229,7 +1201,6 @@ pub(crate) fn makePillarFrame11(
     }
 }
 
-// ComponentTFDarkTowerWing.putItemInTreasure, into a random empty slot of the chest unless it already holds one
 pub(crate) fn putItemInTreasure(
     this: &Piece,
     world: &GenWorld,
@@ -1268,7 +1239,6 @@ pub(crate) fn putItemInTreasure(
     }
 }
 
-// ComponentTFDarkTowerWing.addStairsDown
 pub(crate) fn addStairsDown6(
     this: &Piece,
     world: &GenWorld,
@@ -1310,7 +1280,6 @@ pub(crate) fn addStairsDown6(
     }
 }
 
-// ComponentTFDarkTowerWing.addSmallTimberBeams
 pub(crate) fn addSmallTimberBeams(
     this: &Piece,
     world: &GenWorld,
@@ -1367,7 +1336,6 @@ pub(crate) fn addSmallTimberBeams(
     }
 }
 
-// ComponentTFDarkTowerWing.makeTimberFloor
 pub(crate) fn makeTimberFloor(
     this: &Piece,
     world: &GenWorld,
@@ -1419,7 +1387,6 @@ pub(crate) fn makeTimberFloor(
     this.placeTurned(world, blk("air"), 0, 5, y, 6, rotation, sbb);
 }
 
-// ComponentTFDarkTowerWing.makeSmallTimberBeams
 pub(crate) fn makeSmallTimberBeams(
     this: &Piece,
     world: &GenWorld,
@@ -1479,7 +1446,6 @@ pub(crate) fn makeSmallTimberBeams(
     }
 }
 
-// ComponentTFDarkTowerWing.pickBetweenExcluding
 pub(crate) fn pickBetweenExcluding(_this: &Piece, low: i32, high: i32, random: &Random, k: i32, l: i32, m: i32) -> i32
 {
     let mut result: i32;
@@ -1496,7 +1462,6 @@ pub(crate) fn pickBetweenExcluding(_this: &Piece, low: i32, high: i32, random: &
     result
 }
 
-// ComponentTFDarkTowerWing.pickFrom
 pub(crate) fn pickFrom(_this: &Piece, random: &Random, i: i32, j: i32, k: i32) -> i32
 {
     let var10000: i32 = match random.nextIntBounded(3)
@@ -1508,7 +1473,6 @@ pub(crate) fn pickFrom(_this: &Piece, random: &Random, i: i32, j: i32, k: i32) -
     var10000
 }
 
-// ComponentTFDarkTowerWing.checkPost
 pub(crate) fn checkPost(
     this: &Piece,
     world: &GenWorld,
@@ -1535,7 +1499,6 @@ pub(crate) fn checkPost(
             || (world.meta(worldX, worldY, worldZ) != this.m_deco.get().m_accentMeta))
 }
 
-// ComponentTFDarkTowerWing.makeEncasedWalls
 pub(crate) fn makeEncasedWalls(
     this: &Piece,
     world: &GenWorld,
@@ -1611,7 +1574,6 @@ pub(crate) fn makeEncasedWalls(
     this.placeBlock(world, this.m_deco.get().m_accentID, this.m_deco.get().m_accentMeta, maxX - 1, maxY, maxZ - 1, sbb);
 }
 
-// ComponentTFDarkTowerWing.getValidOpening
 pub(crate) fn getValidOpening(this: &Piece, _random: &Random, direction: i32) -> Vec<i32>
 {
     let verticalOffset: i32 = if this.m_size.get() == 19 { 5 } else { 4 };
@@ -1652,13 +1614,11 @@ pub(crate) fn getValidOpening(this: &Piece, _random: &Random, direction: i32) ->
     }
 }
 
-// ComponentTFDarkTowerWing.addOpening
 pub(crate) fn addOpening(this: &Piece, dx: i32, dy: i32, dz: i32, direction: i32)
 {
     dark_tower_wing::addOpening5(this, dx, dy, dz, direction, Door::Vanishing);
 }
 
-// ComponentTFDarkTowerWing.addOpening
 pub(crate) fn addOpening5(this: &Piece, dx: i32, dy: i32, dz: i32, direction: i32, r#type: Door)
 {
     tower_wing::addOpening(this, dx, dy, dz, direction);
@@ -1669,7 +1629,6 @@ pub(crate) fn addOpening5(this: &Piece, dx: i32, dy: i32, dz: i32, direction: i3
     );
 }
 
-// ComponentTFDarkTowerWing.makeOpenings
 pub(crate) fn makeOpenings(this: &Piece, world: &GenWorld, sbb: StructureBox)
 {
     for i in 0..(this.m_openings.borrow().len() as i32)
@@ -1712,7 +1671,6 @@ pub(crate) fn makeOpenings(this: &Piece, world: &GenWorld, sbb: StructureBox)
     }
 }
 
-// ComponentTFDarkTowerWing.makeDoorOpening
 pub(crate) fn makeDoorOpening(this: &Piece, world: &GenWorld, dx: i32, dy: i32, dz: i32, sbb: StructureBox)
 {
     this.darkenAt(world, dx - 3, dy - 1, dz - 3, dx + 3, dy + 3, dz + 3);
@@ -1758,7 +1716,6 @@ pub(crate) fn makeDoorOpening(this: &Piece, world: &GenWorld, dx: i32, dy: i32, 
     }
 }
 
-// ComponentTFDarkTowerWing.makeReappearingDoorOpening
 pub(crate) fn makeReappearingDoorOpening(this: &Piece, world: &GenWorld, dx: i32, dy: i32, dz: i32, sbb: StructureBox)
 {
     this.darkenAt(world, dx - 3, dy - 1, dz - 3, dx + 3, dy + 3, dz + 3);
@@ -1804,7 +1761,6 @@ pub(crate) fn makeReappearingDoorOpening(this: &Piece, world: &GenWorld, dx: i32
     }
 }
 
-// ComponentTFDarkTowerWing.makeLockedDoorOpening
 pub(crate) fn makeLockedDoorOpening(this: &Piece, world: &GenWorld, dx: i32, dy: i32, dz: i32, sbb: StructureBox)
 {
     this.darkenAt(world, dx - 3, dy - 1, dz - 3, dx + 3, dy + 3, dz + 3);
@@ -1858,7 +1814,6 @@ pub(crate) fn makeLockedDoorOpening(this: &Piece, world: &GenWorld, dx: i32, dy:
     }
 }
 
-// ComponentTFDarkTowerWing.isDeadEnd
 pub(crate) fn isDeadEnd(this: &Piece) -> bool
 {
     let mut nonBalconies: i32 = 0;
@@ -1874,13 +1829,10 @@ pub(crate) fn isDeadEnd(this: &Piece) -> bool
     nonBalconies <= 1
 }
 
-// ComponentTFDarkTowerWing.isKeyTower
 pub(crate) fn isKeyTower(this: &Piece) -> bool { this.m_keyTower.get() }
 
-// ComponentTFDarkTowerWing.setKeyTower
 pub(crate) fn setKeyTower(this: &Piece, keyTower: bool) { this.m_keyTower.set(keyTower); }
 
-// ComponentTFDarkTowerWing.getLeverMeta
 pub(crate) fn leverMeta(this: &Piece, mut rotation: i32, direction: i32) -> i32
 {
     if direction == 0

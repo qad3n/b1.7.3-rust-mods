@@ -8,14 +8,12 @@ pub(crate) fn new(i: i32, random: &Random, x: i32, y: i32, z: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFMazeRoomBoss constructor
 pub(crate) fn init(this: &Piece, i: i32, random: &Random, x: i32, y: i32, z: i32)
 {
     maze_room::init(this, i, random, x, y, z);
     this.m_taurPlaced.set(false);
 }
 
-// ComponentTFMazeRoomBoss.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     if this.getBlock(world, 7, 1, 0, sbb) == blk("air")

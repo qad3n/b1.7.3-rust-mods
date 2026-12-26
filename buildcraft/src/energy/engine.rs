@@ -5,7 +5,6 @@ use b173_api::prelude::*;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 
-// buildcraft.energy.Engine and its three kinds, by the block's row
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Kind
 {
@@ -23,7 +22,7 @@ pub(crate) struct EngineRow
     m_maxExtracted: i32,
     m_maxReceived: i32,
     m_explosion: f32,
-    // piston speed for the blue, green, yellow and red stages
+    // speeds of the blue green yellow red stages
     m_speeds: [f32; 4],
     pub(crate) m_ingredient: &'static str,
     pub(crate) m_gear: &'static str,
@@ -73,7 +72,6 @@ pub(crate) const ENGINES: [EngineRow; 3] = [
 
 mod fuel
 {
-    // TileEngine.OIL_BUCKET_TIME, a bucket of oil burns this long and the chamber holds ten
     pub const OIL_BUCKET_TIME: i32 = 10000;
     pub const CHAMBER_BUCKETS: i32 = 10;
     pub const BUCKET: i32 = 1000;
@@ -85,15 +83,12 @@ mod fuel
 
 mod timing
 {
-    // the redstone engine gains a unit a second while powered, idle engines tell clients once a second
     pub const REDSTONE_PERIOD: i64 = 20;
     pub const IDLE_SYNC: i64 = 20;
-    // TileEngine.doWork keeps 95 hundredths of what other engines push in
     pub const PASS_ON: f32 = 0.95;
     pub const HALF: f32 = 0.5;
 }
 
-// Engine.EnergyStage, a quarter of the store each, past full the engine blows up
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub(crate) enum Stage
 {
@@ -107,7 +102,6 @@ pub(crate) enum Stage
 
 pub(crate) const SLOT: i32 = 0;
 
-// TileEngine.progressPart: resting, pushing out before half stroke, coming back after it
 mod stroke
 {
     pub const REST: i32 = 0;
@@ -129,11 +123,9 @@ pub(crate) struct EngineState
     pub(crate) m_totalBurnTime: i32,
     m_provider: Provider,
     m_sync: Tracker,
-    // the energy a tick of the fuel now burning gives, from the job that filled the chamber
     m_rate: i32,
 }
 
-// what a client needs to draw and show an engine, sent when it changes as TileEngine's network updates
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 pub(crate) struct View
 {
@@ -144,16 +136,15 @@ pub(crate) struct View
     pub(crate) m_speed: f32,
     pub(crate) m_burning: bool,
     pub(crate) m_scaledBurn: i32,
-    // the world time it was sent, two strokes that look alike still have to reach the client as two values
+    // makes equal looking strokes differ
     pub(crate) m_sent: i64,
 }
 
-// kept by the loader on the engine's tile: clients near it get each change and whoever arrives later the last one
 static VIEW: Attachment<View> = Attachment::new("engine_view").synced();
 
 thread_local!
 {
-    // engines as their clients see them, the single player client reads the server's state
+    // single player reads the server's state
     static VIEWS: RefCell<HashMap<(i32, BlockPos), View>> = RefCell::new(HashMap::new());
 }
 
@@ -173,10 +164,8 @@ fn shownStage(row: &EngineRow, energy: i32) -> Stage
     }
 }
 
-// the burn ticks a combustion chamber holds, ten oil buckets' worth
 fn chamber() -> i32 { fuel::OIL_BUCKET_TIME * fuel::CHAMBER_BUCKETS }
 
-// what a tick of a job's fuel gives, a total spread over its duration, nothing for a job that names no energy
 fn rate(job: &JobMatch) -> i32
 {
     let Some(energy) = &job.energy_out
@@ -196,8 +185,7 @@ fn rate(job: &JobMatch) -> i32
     i32::try_from(amount).unwrap_or(i32::MAX)
 }
 
-// the job burning a fluid and the millibuckets it takes, asked with the most a chamber could hold since a job needs a
-// whole bucket to match and a pipe pours less
+// a job needs a whole bucket to match
 fn fluidJob(row: &EngineRow, stack: &FluidStack) -> Option<(JobMatch, i32)>
 {
     let offered: FluidStack = FluidStack { fluid: stack.fluid.clone(), amount: i32::MAX };
@@ -265,7 +253,6 @@ fn view(row: &EngineRow, world: World, pos: BlockPos, state: &EngineState) -> Vi
     }
 }
 
-// the engine as this side shows it: the server's state in single player, the last packet on a client
 pub(crate) fn shown(world: World, pos: BlockPos) -> Option<View>
 {
     if world.isAuthority()
@@ -297,7 +284,6 @@ fn start(row: &EngineRow, state: &mut EngineState)
     state.m_provider = Provider::new(0, 1, row.m_maxReceived, 1, row.m_maxEnergy);
 }
 
-// Engine.addEnergy, an engine past its store explodes from its block corner as createExplosion is given
 fn addEnergy(row: &EngineRow, world: World, pos: BlockPos, state: &mut EngineState, amount: i32)
 {
     state.m_energy += amount;
@@ -310,7 +296,6 @@ fn addEnergy(row: &EngineRow, world: World, pos: BlockPos, state: &mut EngineSta
     }
 }
 
-// Engine.extractEnergy within a receiver's packet sizes, capped by what the engine gives at once
 fn extractable(row: &EngineRow, state: &EngineState, min: i64, max: i64) -> i32
 {
     let energy: i64 = i64::from(state.m_energy);
@@ -323,7 +308,6 @@ fn extractable(row: &EngineRow, state: &EngineState, min: i64, max: i64) -> i32
     energy.min(cap) as i32
 }
 
-// isPoweredTile for any mod: the block in front takes this mod's energy or one that converts to it
 fn receiver(world: World, pos: BlockPos, face: i32) -> Option<EnergyDemand>
 {
     world.energyDemand(dir::step(pos, face), dir::reverse(face), &power::kind())
@@ -347,7 +331,7 @@ fn push(row: &EngineRow, world: World, pos: BlockPos, state: &mut EngineState)
     let target: BlockPos = dir::step(pos, face);
     let taken: i64 = world.sendEnergy(target, dir::reverse(face), &power::kind(), i64::from(offered), false);
 
-    // a full BuildCraft machine loses the rest of the packet as PowerProvider.receiveEnergy does
+    // excess is lost like in PowerProvider.receiveEnergy
     let spent: i64 = if crate::core::ours(world, target)
     {
         i64::from(offered)
@@ -386,7 +370,6 @@ fn burnSteam(world: World, pos: BlockPos, state: &mut EngineState, powered: bool
         return;
     }
 
-    // a burnt container leaves what it drains to, as the lava bucket leaves a bucket
     let left: Option<ItemStack> = match drainItem(&stack)
     {
         Some((empty, _)) => empty,
@@ -421,7 +404,6 @@ fn burnOil(world: World, pos: BlockPos, state: &mut EngineState, powered: bool, 
         return;
     }
 
-    // the job's first output, the empty bucket, takes the full bucket's place
     let left: Option<ItemStack> = match job.outputs.first().and_then(|output| output.stack.clone())
     {
         Some(output) => Some(ItemStack::fromRaw(output)),
@@ -437,7 +419,6 @@ fn burnOil(world: World, pos: BlockPos, state: &mut EngineState, powered: bool, 
     state.m_rate = rate(&job);
 }
 
-// TileEngine.updateEntity on the server: the piston pushes a packet at half stroke
 fn work(row: &EngineRow, world: World, pos: BlockPos, state: &mut EngineState)
 {
     if state.m_provider.update(world, pos)
@@ -450,7 +431,6 @@ fn work(row: &EngineRow, world: World, pos: BlockPos, state: &mut EngineState)
 
     let powered: bool = world.isPowered(pos);
 
-    // Engine.update and EngineWood.update
     if !powered && state.m_energy > 1
     {
         state.m_energy -= 1;
@@ -510,7 +490,6 @@ fn work(row: &EngineRow, world: World, pos: BlockPos, state: &mut EngineState)
     }
 }
 
-// the client's piston follows the server's speed between updates
 fn animate(world: World, pos: BlockPos)
 {
     VIEWS.with(|views|
@@ -529,7 +508,6 @@ fn animate(world: World, pos: BlockPos)
     });
 }
 
-// TileEngine.switchOrientation, the next face after the current one with a receiver
 pub(crate) fn switchOrientation(world: World, pos: BlockPos, state: &mut EngineState)
 {
     let current: i32 = state.m_orientation;
@@ -579,7 +557,6 @@ impl TileBehavior for EngineTile
 
     fn pose(&self, ctx: &mut BlockCtx, _partial: f32, _ticks: i32) -> Pose { super::model::pose(ctx) }
 
-    // TileEngine as IPowerReceptor, other engines push into it
     fn energyDemand(&self, ctx: &mut BlockCtx, _face: i32) -> Option<EnergyDemand>
     {
         let row: &EngineRow = rowOf(ctx.world(), ctx.pos())?;
@@ -607,7 +584,6 @@ impl TileBehavior for EngineTile
         taken
     }
 
-    // TileEngine.fill, only the combustion engine burns liquid, ten oil buckets' worth at most
     fn fillFluid(&self, ctx: &mut BlockCtx, _face: i32, stack: &FluidStack, simulate: bool) -> i32
     {
         let world: World = ctx.world();
@@ -669,7 +645,6 @@ fn onView(holder: Holder, view: Option<View>)
     world.markBlockForRender(pos);
 }
 
-// the engines as recipe viewers show them, what each burns and the energy it gives
 pub(crate) fn registerPages(ctx: &mut RegisterCtx) -> Result<()>
 {
     for row in &ENGINES
@@ -685,7 +660,6 @@ pub(crate) fn registerPages(ctx: &mut RegisterCtx) -> Result<()>
         .note(&format!("1 MJ every {} ticks while redstone powered", timing::REDSTONE_PERIOD))
         .build()?;
 
-    // every furnace fuel known while BuildCraft registers, read through the loader so burn times stay the furnace's
     let mut listed: HashSet<ItemRef> = HashSet::new();
     for stack in itemCatalog()
     {
@@ -706,7 +680,6 @@ pub(crate) fn registerPages(ctx: &mut RegisterCtx) -> Result<()>
             .build()?;
     }
 
-    // TileEngine burns oil only, other mods add jobs for their fuels to the same machine
     let per: i64 = i64::from(fuel::COMBUSTION_PER_TICK);
     ctx.machines()
         .job(combustion, fuel::OIL_BUCKET_TIME)
@@ -729,7 +702,6 @@ pub(crate) fn registerView(ctx: &mut RegisterCtx) -> Result<()>
     ctx.attachments().watch(&VIEW, onView)
 }
 
-// BlockEngine.blockActivated: a wrench turns it, the steam and combustion engines open their screens
 pub(crate) fn activated(ctx: &mut BlockCtx, player: Player) -> bool
 {
     let world: World = ctx.world();
@@ -763,7 +735,6 @@ pub(crate) fn activated(ctx: &mut BlockCtx, player: Player) -> bool
     true
 }
 
-// BlockEngine.onBlockPlaced faces up, then the first receiver around it
 pub(crate) fn placed(ctx: &mut BlockCtx)
 {
     let world: World = ctx.world();
@@ -786,7 +757,6 @@ pub(crate) fn placed(ctx: &mut BlockCtx)
     publish(world, pos, view(row, world, pos, &state));
 }
 
-// BlockEngine.isPipeConnected, never for the redstone engine and never through its output
 pub(crate) fn acceptsPipe(world: World, pos: BlockPos, face: i32) -> bool
 {
     let Some(row) = rowOf(world, pos)

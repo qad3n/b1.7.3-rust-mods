@@ -7,9 +7,6 @@ use super::
 use b173_api::{EntityModelSpec, ModelPart, Pose, PoseInput, math};
 use std::f32::consts::{FRAC_PI_4, FRAC_PI_8, PI};
 
-// setRotationAngles and setLivingAnimations of the twilight models the converter leaves standing, plus the child
-// parts it loses where a Java loop reuses one local for every spike's cube
-
 fn head(input: &PoseInput) -> [f32; 3]
 {
     [input.head_pitch / DEGREES_PER_RADIAN, input.head_yaw / DEGREES_PER_RADIAN, 0.0]
@@ -20,7 +17,7 @@ fn walk(input: &PoseInput, phase: f32, swing: f32) -> f32
     math::cos(input.walk * WALK_RATE + phase) * swing * input.walk_speed
 }
 
-// poses the listed parts, children before their parents, and draws every other part as it stands
+// children must come before their parents
 fn finish(body: &mut Program, posed: &[(u16, [f32; 3], [f32; 3])], parts: usize) -> Pose
 {
     for (part, rotation, pivot) in posed
@@ -39,7 +36,6 @@ fn finish(body: &mut Program, posed: &[(u16, [f32; 3], [f32; 3])], parts: usize)
     Pose { pre: Vec::new(), model: body.take() }
 }
 
-// one leg of a scuttling bug, its resting yaw and roll and the scuttle phase it moves in
 struct Leg
 {
     m_part: u16,
@@ -55,7 +51,6 @@ const fn leg(part: u16, yaw: f32, roll: f32, phase: f32, sign: f32) -> Leg
 }
 
 const SCUTTLE: f32 = 0.4;
-// the beetles' legZ, ModelSpider's quarter turn for the crab
 const BEETLE_ROLL: f32 = 0.28559935;
 const MIDDLE_ROLL: f32 = 0.74;
 const THREE_HALVES_PI: f32 = PI * 3.0 / 2.0;
@@ -74,7 +69,6 @@ fn scuttle(input: &PoseInput, legs: &[Leg], pivots: &[[f32; 3]]) -> Vec<(u16, [f
         .collect()
 }
 
-// ModelTFFireBeetle, ModelTFSlimeBeetle and ModelTFPinchBeetle share six legs in three pairs
 fn beetleLegs(legs: [u16; 6]) -> [Leg; 6]
 {
     let [one, two, three, four, five, six] = legs;
@@ -120,7 +114,6 @@ pub(crate) fn pinchBeetlePose(input: &PoseInput) -> Pose
     finish(&mut Program::new(), &posed, tf_pinch_beetle::PIVOTS.len())
 }
 
-// the slime beetle's tail and slime sway on their own clocks
 pub(crate) fn slimeBeetlePose(input: &PoseInput) -> Pose
 {
     const TAILS: [(f32, f32, f32); 4] =
@@ -153,7 +146,6 @@ pub(crate) fn slimeBeetlePose(input: &PoseInput) -> Pose
     finish(&mut Program::new(), &posed, tf_slime_beetle::PIVOTS.len())
 }
 
-// ModelTFHelmetCrab, five legs and a claw arm that swings as it walks
 pub(crate) fn helmetCrabPose(input: &PoseInput) -> Pose
 {
     const ARM_YAW: f32 = -1.319531;
@@ -179,7 +171,6 @@ pub(crate) fn helmetCrabPose(input: &PoseInput) -> Pose
 
 const LEG_SWING: f32 = 1.4;
 
-// ModelTFBunny, a quadruped on four short legs
 pub(crate) fn bunnyPose(input: &PoseInput) -> Pose
 {
     let posed: Vec<(u16, [f32; 3], [f32; 3])> =
@@ -191,7 +182,6 @@ pub(crate) fn bunnyPose(input: &PoseInput) -> Pose
     finish(&mut Program::new(), &posed, tf_bunny::PIVOTS.len())
 }
 
-// ModelTFSquirrel, its tail lashes when it runs and curls when it sits
 pub(crate) fn squirrelPose(input: &PoseInput) -> Pose
 {
     const RUNNING: f32 = 0.2;
@@ -230,7 +220,6 @@ pub(crate) fn squirrelPose(input: &PoseInput) -> Pose
     finish(&mut Program::new(), &posed, tf_squirrel::PIVOTS.len())
 }
 
-// RenderTFBird.getWingRotation, wings beat while it is off the ground
 fn wings(input: &PoseInput) -> f32
 {
     const BEAT: f32 = 2.0;
@@ -251,13 +240,11 @@ struct Bird
     m_arms: [u16; 2],
     m_legs: [u16; 2],
     m_pivots: &'static [[f32; 3]],
-    // leg pivot heights landed and flying
     m_legHeight: [f32; 2],
     m_legSwing: f32,
     m_legRate: f32,
 }
 
-// ModelTFTinyBird, ModelTFRaven and ModelTFPenguin
 fn birdPose(input: &PoseInput, bird: &Bird, tilt: f32) -> Pose
 {
     let flap: f32 = wings(input);
@@ -303,7 +290,6 @@ pub(crate) fn tinyBirdPose(input: &PoseInput) -> Pose
     birdPose(input, &bird, 0.0)
 }
 
-// the raven cocks its head once it looks far enough aside
 pub(crate) fn ravenPose(input: &PoseInput) -> Pose
 {
     const COCK_FROM: f32 = 5.0;
@@ -330,7 +316,6 @@ pub(crate) fn ravenPose(input: &PoseInput) -> Pose
     birdPose(input, &bird, tilt)
 }
 
-// the penguin waddles on short strides at the raw walk rate
 pub(crate) fn penguinPose(input: &PoseInput) -> Pose
 {
     const WADDLE: f32 = 0.7;
@@ -350,13 +335,12 @@ pub(crate) fn penguinPose(input: &PoseInput) -> Pose
     birdPose(input, &bird, 0.0)
 }
 
-// ModelTFTowerGolem's triangle wave, func_78172_a
+// from ModelTFTowerGolem.func_78172_a
 fn triangle(value: f32, period: f32) -> f32
 {
     ((value % period - period * 0.5).abs() - period * 0.25) / (period * 0.25)
 }
 
-// ModelTFTowerGolem, stiff legs and arms that sway against them
 pub(crate) fn towerGolemPose(input: &PoseInput) -> Pose
 {
     const STRIDE: f32 = 13.0;
@@ -387,7 +371,6 @@ pub(crate) fn towerGolemPose(input: &PoseInput) -> Pose
     finish(&mut Program::new(), &posed, tf_tower_golem::PIVOTS.len())
 }
 
-// ModelTFMosquitoSwarm, the six clouds of bugs tumble around the core
 pub(crate) fn mosquitoPose(input: &PoseInput) -> Pose
 {
     let t: f32 = input.age;
@@ -410,7 +393,6 @@ pub(crate) fn mosquitoPose(input: &PoseInput) -> Pose
     finish(&mut Program::new(), &posed, tf_mosquito_swarm::PIVOTS.len())
 }
 
-// ModelTFDeathTome, the book bobs and flaps open while loose pages circle it
 pub(crate) fn deathTomePose(input: &PoseInput) -> Pose
 {
     const OPEN: f32 = 0.9;
@@ -458,7 +440,7 @@ pub(crate) fn deathTomePose(input: &PoseInput) -> Pose
 
 const SPIKES: usize = 16;
 
-// the loop in ModelTFIceExploder and ModelTFIceCrystal hangs one cube on every spike, the converter kept a single cube
+// the converter kept one cube for all spikes
 fn spikeCubes(mut model: EntityModelSpec, cube: usize, height: impl Fn(usize) -> f32) -> EntityModelSpec
 {
     let mut template: ModelPart = model.parts[cube].clone();
@@ -489,7 +471,6 @@ fn spikeCubes(mut model: EntityModelSpec, cube: usize, height: impl Fn(usize) ->
     model
 }
 
-// ModelTFIceExploder's cube sits eight down every spike
 const CORE_CUBE: f32 = 8.0;
 
 pub(crate) fn iceExploderModel() -> EntityModelSpec
@@ -502,7 +483,6 @@ pub(crate) fn iceShooterModel() -> EntityModelSpec
     spikeCubes(tf_ice_shooter::model(), tf_ice_shooter::CUBE as usize, |_| CORE_CUBE)
 }
 
-// ModelTFIceCrystal's cube caps each spike, six or eight long
 pub(crate) fn iceCrystalModel() -> EntityModelSpec
 {
     spikeCubes(tf_ice_crystal::model(), tf_ice_crystal::CUBE as usize, |spike| if spike % 2 == 0 { 6.0 } else { 8.0 })
@@ -513,7 +493,6 @@ fn spikeParts(first: u16) -> impl Iterator<Item = (usize, u16)>
     (0..SPIKES).map(move |spike| (spike, first + spike as u16))
 }
 
-// ModelTFIceExploder.setLivingAnimations, the spikes orbit the core on drifting paths
 pub(crate) fn iceExploderPose(input: &PoseInput) -> Pose
 {
     let t: f32 = input.age;
@@ -525,7 +504,7 @@ pub(crate) fn iceExploderPose(input: &PoseInput) -> Pose
     for (spike, part) in spikeParts(tf_ice_exploder::SPIKES_0)
     {
         let i: f32 = spike as f32;
-        // spike 0 divides by zero in the source and sits wherever NaN puts it, here it stays at the core
+        // the source divides by zero for spike 0
         let orbit: f32 = if spike == 0 { 0.0 } else { t / i };
 
         let cube: u16 = if spike == SPIKES - 1
@@ -557,7 +536,6 @@ pub(crate) fn iceExploderPose(input: &PoseInput) -> Pose
     Pose { pre: Vec::new(), model: body.take() }
 }
 
-// ModelTFIceShooter, spikes fanned out and bobbing in place
 pub(crate) fn iceShooterPose(input: &PoseInput) -> Pose
 {
     const FAN: f32 = 1.570795;
@@ -594,7 +572,6 @@ pub(crate) fn iceShooterPose(input: &PoseInput) -> Pose
     Pose { pre: Vec::new(), model: body.take() }
 }
 
-// ModelTFIceCrystal, the star turns with every other spike leaning out
 pub(crate) fn iceCrystalPose(input: &PoseInput) -> Pose
 {
     let t: f32 = input.age;
@@ -619,5 +596,4 @@ pub(crate) fn iceCrystalPose(input: &PoseInput) -> Pose
     Pose { pre: Vec::new(), model: body.take() }
 }
 
-// the ice models draw their spikes see through while alive
 const SPIKE_ALPHA: f32 = 0.6;

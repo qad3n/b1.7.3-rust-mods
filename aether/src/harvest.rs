@@ -1,12 +1,9 @@
 use crate::names::{self, block, item};
 use b173_api::prelude::*;
 
-// a block a player placed saves placed=true, only blocks the world grew give skyroot tools a second drop
 const PLACED: &str = "placed";
-// golden dungeon grass is neither grown nor placed and never doubles
 const DUNGEON: &str = "dungeon";
 
-// a block that remembers being placed by a player, aether grass also remembers the golden dungeon marking it
 pub(crate) fn tracked(spec: BlockSpecBuilder, marked: bool) -> BlockSpecBuilder
 {
     let spec: BlockSpecBuilder = if marked
@@ -20,7 +17,6 @@ pub(crate) fn tracked(spec: BlockSpecBuilder, marked: bool) -> BlockSpecBuilder
     spec.property(Property::bool(PLACED))
 }
 
-// BlockAetherLog: the stronger axes chip one or two golden amber out of golden oak
 const AMBER_MIN: i32 = 1;
 const AMBER_SPREAD: i32 = 2;
 const ONCE: i32 = 1;
@@ -48,7 +44,6 @@ fn placedByPlayer(ctx: &mut BlockCtx, entity: Entity)
     }
 }
 
-// DoubleDropHelper.dropBlock: the matching skyroot tool drops a grown block twice
 pub(crate) fn doubled(ctx: &mut BlockCtx, player: Player, class: &str)
 {
     let twice: bool = natural(ctx) && holds(player, &skyroot(class));
@@ -57,7 +52,6 @@ pub(crate) fn doubled(ctx: &mut BlockCtx, player: Player, class: &str)
 
 pub(crate) fn placed(ctx: &mut BlockCtx, entity: Entity) { placedByPlayer(ctx, entity) }
 
-// holystone, aether dirt and quicksoil
 pub(crate) struct DoubleDrop
 {
     pub m_tool: &'static str,
@@ -71,7 +65,6 @@ impl BlockBehavior for DoubleDrop
     fn onHarvest(&self, ctx: &mut BlockCtx, player: Player) { doubled(ctx, player, self.m_tool) }
 }
 
-// BlockAetherOre.harvestBlock: a skyroot pickaxe drops the ore twice, placed or not
 pub(crate) struct Ore;
 
 #[block_behavior]
@@ -93,7 +86,6 @@ impl BlockBehavior for Ore
     }
 }
 
-// BlockAetherLog.harvestBlock: skyroot axes double grown logs, strong axes free amber from golden oak
 pub(crate) struct Log;
 
 #[block_behavior]

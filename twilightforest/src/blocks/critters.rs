@@ -7,7 +7,6 @@ use std::cell::{RefCell, RefMut};
 use std::collections::HashMap;
 use std::rc::Rc;
 
-// BlockTFCritter: tiny bugs that cling to a wall floor or ceiling like a torch
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Critter
 {
@@ -24,7 +23,6 @@ struct CritterRow
     m_texture: &'static str,
     m_light: f32,
     m_drops: bool,
-    // the source's TileEntitySpecialRenderer model and its skin
     m_model: fn() -> EntityModelSpec,
     m_skin: &'static str,
 }
@@ -67,20 +65,16 @@ const CRITTERS: [CritterRow; 3] = [
 
 mod critter
 {
-    // TileEntityTFFirefly, TileEntityTFCicada and TileEntityTFMoonworm turn a little every ten to twenty seconds
     pub const TURN_WAIT: i32 = 200;
     pub const TURN_SPREAD: i32 = 200;
     pub const TURN_RANGE: i32 = 15;
     pub const QUARTERS: i32 = 4;
     pub const QUARTER: i32 = 90;
     pub const FULL_TURN: i32 = 360;
-    // the firefly's glow climbs and fades a twentieth a tick and rests up to fifty ticks dark
     pub const GLOW_STEP: f32 = 0.05;
     pub const GLOW_REST: i32 = 50;
-    // a tiny firefly drifts off one tick in twenty while a player is within sixteen blocks
     pub const FIREFLY_ODDS: i32 = 20;
     pub const FIREFLY_RANGE: f64 = 16.0;
-    // the cicada sings for five seconds after a rest of five to ten, a note one tick in five
     pub const SONG_TICKS: i32 = 100;
     pub const SONG_REST: i32 = 100;
     pub const SONG_REST_SPREAD: i32 = 100;
@@ -89,7 +83,6 @@ mod critter
     pub const PITCH_SPREAD: f32 = 0.2;
 }
 
-// one critter's turn, glow and song as its tile entity keeps them on the client
 #[derive(Clone, Copy, Default)]
 struct Anim
 {
@@ -112,7 +105,6 @@ thread_local!
 
 impl Anim
 {
-    // TileEntityTFFirefly and TileEntityTFCicada.updateEntity, a small turn eased in one degree a tick
     fn twitch(&mut self, world: World)
     {
         if self.m_yawDelay > 0
@@ -134,7 +126,6 @@ impl Anim
         }
     }
 
-    // TileEntityTFMoonworm.updateEntity, a quarter turn picked now and then and crawled to a degree a tick
     fn crawl(&mut self, world: World)
     {
         if !self.m_placed
@@ -167,7 +158,6 @@ impl Anim
         }
     }
 
-    // TileEntityTFFirefly.updateEntity, the glow swells to full, fades out and rests before the next
     fn pulse(&mut self, world: World)
     {
         if self.m_glowDelay > 0
@@ -198,7 +188,6 @@ impl Anim
         }
     }
 
-    // TileEntityTFCicada.updateEntity, a song with notes after each rest
     fn sing(&mut self, world: World, pos: BlockPos)
     {
         if self.m_singDelay > 0
@@ -240,17 +229,15 @@ impl Anim
     }
 }
 
-// TileEntityTFFirefly.anyPlayerInRange for the player of this client
 fn playerNear(pos: BlockPos) -> bool
 {
     let center: [f64; 3] = crate::math::center(pos);
     localPlayer().and_then(Player::info).is_some_and(|info| distance(info.pos, center) <= critter::FIREFLY_RANGE)
 }
 
-// the face a critter clings by, in BlockTFCritter's metadata order so the torch template reads the same metadata
+// metadata order of BlockTFCritter
 pub(crate) const FACINGS: [&str; 7] = ["none", "east", "west", "south", "north", "up", "down"];
 
-// TileEntityTFCritterRenderer's turn for the face the critter clings to
 fn facing(state: Option<Rc<StateData>>) -> (f32, f32)
 {
     match state.as_ref().and_then(|state| state.get("facing"))
@@ -272,7 +259,6 @@ struct CritterTile
 #[tile_behavior]
 impl TileBehavior for CritterTile
 {
-    // the turns, glow and song are only seen, so the client keeps them
     fn onTick(&self, ctx: &mut BlockCtx)
     {
         if !isClient()
@@ -320,7 +306,6 @@ impl TileBehavior for CritterTile
         ANIMS.with(|anims| anims.borrow_mut().remove(&key));
     }
 
-    // TileEntityTFFireflyRenderer, TileEntityTFCicadaRenderer and TileEntityTFMoonwormRenderer
     fn pose(&self, ctx: &mut BlockCtx, partial: f32, _ticks: i32) -> Pose
     {
         let anim: Anim =
@@ -361,7 +346,6 @@ impl TileBehavior for CritterTile
 
             Critter::Moonworm =>
             {
-                // ModelTFMoonworm.setLivingAnimations, each piece dips in turn while the worm crawls
                 let crawling: bool = anim.m_yawDelay == 0;
                 let time: f32 = (anim.m_desiredYaw - anim.m_yaw) as f32 - partial;
 
@@ -390,7 +374,6 @@ fn row(critter: Critter) -> &'static CritterRow
     CRITTERS.iter().find(|row| row.m_critter == critter).expect("every critter has a row")
 }
 
-// BlockTFFireflyJar lets tiny fireflies drift around it
 struct Jar;
 
 #[block_behavior]
@@ -418,7 +401,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             TileEntitySpec { inventory: 0, ticks: true, sync: false, behavior: None, energy: None, tank: None };
         ctx.tileEntities().register(&tile, spec, Some(std::rc::Rc::new(CritterTile { m_critter: row.m_critter })))?;
         ctx.tileEntities().model(&tile, (row.m_model)())?;
-        // BlockTFCritter draws nothing itself, its tile entity draws the model
+        // the tile entity draws the model
         let hidden: Cuboid = Cuboid { texture: Some("twilightforest:block/blank".to_owned()), ..Cuboid::default() };
         let mut spec: BlockSpecBuilder = BlockSpecBuilder::template("minecraft:torch")
             .name(row.m_label)

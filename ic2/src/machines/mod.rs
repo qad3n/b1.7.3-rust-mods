@@ -13,14 +13,12 @@ use crate::core::{FLAG, blockTexture, dir, own, sprites, stacks};
 use crate::energy::net;
 use b173_api::prelude::*;
 
-// TileEntityBlock.facing and .active as block states, so the texture hooks and the client need no tile data
 mod state
 {
     pub const FACING: &str = "facing";
     pub const ACTIVE: &str = "active";
 }
 
-// who gets a machine's tile data as it changes, gauges only need the players with its screen open
 pub(crate) enum Reach
 {
     Local,
@@ -28,18 +26,15 @@ pub(crate) enum Reach
     Screen,
 }
 
-// a machine state's front face, down when it was never turned
 pub(crate) fn facing(state: &StateData) -> i32 { state.get(state::FACING).and_then(dir::parse).unwrap_or(dir::DOWN) }
 
 pub(crate) fn active(state: &StateData) -> bool { state.flag(state::ACTIVE) }
 
-// the front face of the machine at pos
 pub(crate) fn facingAt(world: World, pos: BlockPos) -> i32
 {
     world.stateAt(pos).map_or(dir::DOWN, |state| facing(&state))
 }
 
-// TileEntityBlock.active changes redraw the block, as markBlocksDirty
 pub(crate) fn setActive(world: World, pos: BlockPos, on: bool)
 {
     let Some(state) = world.stateAt(pos)
@@ -59,7 +54,6 @@ pub(crate) fn setActive(world: World, pos: BlockPos, on: bool)
     }
 }
 
-// a mirroring client leaves the turn to the server and gets the new state from it
 pub(crate) fn setFacing(world: World, pos: BlockPos, face: i32)
 {
     if !world.isAuthority()
@@ -79,7 +73,6 @@ pub(crate) fn setFacing(world: World, pos: BlockPos, face: i32)
     }
 }
 
-// how a block picks its sprite for a face: BlockMultiID, BlockElectric and the wind mill's BlockGenerator rule
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Faces
 {
@@ -88,7 +81,6 @@ pub(crate) enum Faces
     Axis,
 }
 
-// a sprite row of fillSpriteSheet: bottom, top, side and front, then the same four while active
 pub(crate) struct Look
 {
     pub(crate) m_idle: [&'static str; 4],
@@ -112,7 +104,6 @@ impl Look
         sprites::terrain(&blockTexture(row[index]))
     }
 
-    // BlockMultiID.getBlockTexture and its overrides
     fn world(&self, face: i32, front: i32, on: bool) -> i32
     {
         const BOTTOM: usize = 0;
@@ -130,7 +121,6 @@ impl Look
         }
     }
 
-    // getBlockTextureFromSideAndMetadata for the item: the front faces south
     fn item(&self, face: i32) -> i32
     {
         const SIDE: usize = 2;
@@ -145,17 +135,14 @@ impl Look
     }
 }
 
-// an item in hand that the block lets through to its own use instead of opening the screen
 pub(crate) struct Machine
 {
     pub(crate) m_name: &'static str,
     pub(crate) m_look: Look,
     pub(crate) m_hardness: f32,
     pub(crate) m_screen: bool,
-    // TileEntityBlock.wrenchRate, the chance the wrench gives back the block rather than its drop
     pub(crate) m_wrench: f32,
     pub(crate) m_drop: &'static str,
-    // an item tag whose held items the block lets through to their own use instead of opening its screen
     pub(crate) m_passes: Option<&'static str>,
     pub(crate) m_slots: i32,
 }
@@ -170,7 +157,6 @@ impl BlockBehavior for MachineBlock
 {
     fn texture(&self, face: i32, _meta: i32) -> i32 { self.m_machine.m_look.item(face) }
 
-    // the facing state also turns the spec's faces, this hook draws the look IC2 gave each family instead
     fn faceTexture(&self, ctx: &mut BlockCtx, face: i32) -> Option<i32>
     {
         let state: Option<std::rc::Rc<StateData>> = ctx.stateAt();
@@ -282,8 +268,7 @@ pub(crate) fn find(name: &str) -> Option<&'static Machine>
         .find(|row| own(row.m_name) == name)
 }
 
-// IWrenchableBlock.wrench for the BlockMultiID family: the failed roll falls back to idDropped with the block's own
-// metadata, which every family maps back to the block itself, so the machine always comes back with its inventory
+// a failed IWrenchableBlock.wrench roll still returns the machine
 pub(crate) fn dismantle(world: World, pos: BlockPos, machine: &Machine)
 {
     stacks::drop(world, pos, &ItemStack::of(own(machine.m_name).as_str(), 1));

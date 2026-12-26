@@ -4,21 +4,16 @@ use crate::models::Program;
 use b173_api::math::{blockOf, distance, length, sub};
 use b173_api::prelude::*;
 
-// the twilight forest's EntityThrowable shots: how they fall, what they do on a hit and the icon they show
 pub(crate) struct Shot
 {
     pub m_name: &'static str,
-    // EntityThrowable.getGravityVelocity
     pub m_gravity: f64,
     pub m_damage: i32,
-    // the vanilla damage type of the source's DamageSource for this shot
     pub m_kind: &'static str,
     pub m_impact: Impact,
     pub m_icon: Icon,
     pub m_puff: Puff,
-    // an entity kind the shot flies through, the knight phantoms' own axes and picks pass them
     pub m_passes: Option<&'static str>,
-    // makeTrail, what the shot leaves behind each tick on the client
     pub m_trail: Trail,
 }
 
@@ -26,17 +21,12 @@ pub(crate) struct Shot
 pub(crate) enum Trail
 {
     None,
-    // a few specks of one particle within half a block
     Specks(&'static str, i32),
-    // EntityTFLichBolt and EntityTFTwilightWandBolt, five pale green spell specks
     Spell,
-    // EntityTFLichBomb, a flame drawn back toward the bomb
     Ember,
-    // EntityFireball, a puff of smoke above it
     Smoke,
 }
 
-// what bursts where a shot lands, a named particle or bits of a block
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Puff
 {
@@ -48,19 +38,13 @@ pub(crate) enum Puff
 pub(crate) enum Impact
 {
     Plain,
-    // EntityTFNatureBolt, poisons what it hits, leaves where it lands
     Nature,
-    // EntityTFTomeBolt, slows what it hits
     Tome,
-    // EntityTFLichBomb, a small blast
     Bomb,
-    // EntityTFUrGhastFireball, a ghast's block breaking explosion
     Fireball,
-    // EntityTFMoonwormShot, a moonworm that clings where it lands
     Moonworm,
 }
 
-// RenderSnowball's icon, a cell of the beta item sheet or a twilight item texture
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Icon
 {
@@ -82,7 +66,6 @@ mod trail
 {
     pub const SPREAD: f64 = 0.5;
     pub const SPELL_SPECKS: i32 = 5;
-    // the spell's red green and blue, each scaled by a random half to whole
     pub const SPELL: [f32; 3] = [0.17, 0.8, 0.69];
     pub const EMBER_PULL: f64 = -0.25;
     pub const SMOKE_RISE: f64 = 0.5;
@@ -90,7 +73,6 @@ mod trail
 
 mod flight
 {
-    // EntityThrowable drag in the air and its life span before it gives up
     pub const DRAG: f64 = 0.99;
     pub const LIFETIME: i32 = 1200;
     pub const HIT_RADIUS: f64 = 0.3;
@@ -191,7 +173,7 @@ pub(crate) const SHOTS: [Shot; 11] = [
         m_passes: None,
         m_trail: Trail::Spell,
     },
-    // beta has no magma cream, the bomb shows the fire charge cell
+    // fire charge replaces the missing magma cream
     Shot
     {
         m_name: LICH_BOMB,
@@ -257,13 +239,11 @@ pub(crate) const SHOTS: [Shot; 11] = [
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Flight
 {
-    // EntityThrowable saves a player thrower's name
     #[serde(rename = "m_ownerUid", default)]
     m_owner: Option<EntityUid>,
     m_age: i32,
 }
 
-// EntityThrowable.setThrowableHeading toward a point at this speed with its inaccuracy
 pub(crate) fn fire(
     world: World,
     name: &str,
@@ -300,7 +280,7 @@ pub(crate) fn fire(
     Some(entity)
 }
 
-// EntityThrowable.setThrowableHeading's inaccuracy on one axis, uniform where upstream draws a gaussian
+// uniform where the source draws a gaussian
 pub(crate) fn wobble(world: World, spread: f64) -> f64
 {
     let (steps, scale, inaccuracy): (i32, f64, f64) = (2001, 1000.0, 0.0075);
@@ -359,14 +339,12 @@ mod bolt
 {
     use crate::combat::difficulty::LEVELS;
 
-    // EntityTFNatureBolt's and EntityTFTomeBolt's effect seconds by difficulty, easy gets the hard lengths as in the
-    // source
+    // easy gets the hard lengths like the source
     pub const POISON_SECONDS: [i32; LEVELS] = [0, 7, 3, 7];
     pub const SLOW_SECONDS: [i32; LEVELS] = [3, 9, 7, 9];
     pub const SECOND: i32 = 20;
 }
 
-// what each shot does where it lands, the target first and the block after
 fn land(shot: &Shot, entity: Entity, at: [f64; 3], target: Option<&EntityInfo>, owner: Option<i32>)
 {
     let world: World = entity.world;
@@ -402,7 +380,6 @@ fn land(shot: &Shot, entity: Entity, at: [f64; 3], target: Option<&EntityInfo>, 
         let pos: BlockPos = blockOf(at);
         let here: i32 = world.block(pos);
         let info: BlockInfo = World::blockInfo(here);
-        // birch leaves grow where the bolt hits stone or wood, grass gets bone meal
         let birch: i32 = 2;
 
         if blockIs(here, "minecraft:grass")
@@ -441,7 +418,7 @@ fn land(shot: &Shot, entity: Entity, at: [f64; 3], target: Option<&EntityInfo>, 
 #[entity_behavior]
 impl EntityBehavior for Thrown
 {
-    // EntityThrowable.onUpdate after the loader moved it, the hit check runs back over this tick's path
+    // checks hits back over this tick's path
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         if isClient()
@@ -499,7 +476,6 @@ impl EntityBehavior for Thrown
         let _ = entity.setData(&state);
     }
 
-    // RenderSnowball, the icon facing the camera
     fn pose(&self, _input: &PoseInput) -> Pose
     {
         let mut program: Program = Program::new();
@@ -554,7 +530,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     Ok(())
 }
 
-// World.newExplosion with neither fire nor broken blocks, Explosion.doExplosionA's damage to what stands near
 pub(crate) fn blast(world: World, at: [f64; 3], power: f32, source: Option<i32>)
 {
     let reach: f64 = f64::from(power) * 2.0;

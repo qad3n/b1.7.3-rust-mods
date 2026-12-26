@@ -17,7 +17,6 @@ mod text
     pub const FAILED: &str = "rei.text.rei.failed_cheat_items";
 }
 
-// the mode button reads R, or a red G while a click gives items, and its tooltip names the mode
 const MODES: [(&str, &str); 2] = [("R", "Recipe Mode"), ("G", "Give Mode")];
 
 #[derive(Serialize, Deserialize)]
@@ -30,7 +29,7 @@ struct Grab
 
 thread_local!
 {
-    // granted by the server, which checks op on every request again
+    // the server checks op again on every request
     static ENABLED: Cell<bool> = const { Cell::new(false) };
 }
 
@@ -57,7 +56,6 @@ pub(crate) fn grab(key: Key, count: i32)
 
 pub(crate) fn trash() { post(channel::TRASH, Target::Server, &()); }
 
-// a player who lost op since cheating was granted is told and switched back off
 fn permitted(player: Player) -> bool
 {
     if player.isOp()
@@ -76,7 +74,6 @@ fn onToggle(wanted: bool, player: Player)
     post(channel::STATE, Target::Player(player.id), &granted);
 }
 
-// the stack goes straight into the inventory and what does not fit drops at the player
 fn onGrab(request: Grab, player: Player)
 {
     if !permitted(player)

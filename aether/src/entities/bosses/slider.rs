@@ -31,7 +31,6 @@ mod sound
 
 mod slide
 {
-    // EntitySlider
     pub const HEALTH: i32 = 500;
     pub const CRITICAL: i32 = 80;
     pub const TOP_SPEED: f32 = 2.0;
@@ -80,7 +79,6 @@ enum Direction
     North,
 }
 
-// what clients see: the bar, whether it is awake or sliding, and its last hurt tilt
 #[derive(Serialize, Deserialize, Default, Clone, PartialEq)]
 struct Sync
 {
@@ -92,7 +90,6 @@ struct Sync
     m_hurtAxis: [f32; 2],
 }
 
-// the server's slide in progress, as the Java fields that never reach clients
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Slide
 {
@@ -130,7 +127,6 @@ fn sync(entity: Entity) -> Sync
 
 fn critical(state: &Sync) -> bool { state.m_bar.m_health <= slide::CRITICAL }
 
-// EntitySlider.stop
 fn stop(entity: Entity, state: &mut Sync, motion: &mut Slide)
 {
     state.m_moving = false;
@@ -143,7 +139,6 @@ fn stop(entity: Entity, state: &mut Sync, motion: &mut Slide)
 
 fn feet(entity: Entity) -> f64 { entity.field(EntityField::Bottom) }
 
-// EntitySlider.destroyBlock: everything but dungeon stone and unbreakable blocks gives way and drops
 fn crushBlock(world: World, at: [f64; 3]) -> bool
 {
     let pos: BlockPos = BlockPos::new(at[0] as i32, at[1] as i32, at[2] as i32);
@@ -167,7 +162,6 @@ fn crushBlock(world: World, at: [f64; 3]) -> bool
     true
 }
 
-// the 5 by 5 face of the slider in the way it was going
 fn crushAhead(world: World, info: &EntityInfo, bottom: f64, direction: Direction) -> bool
 {
     let [x, y, z] = [info.pos[0] - 0.5, bottom + 0.75, info.pos[2] - 0.5];
@@ -199,7 +193,6 @@ fn crushAhead(world: World, info: &EntityInfo, bottom: f64, direction: Direction
     crushed
 }
 
-// EntitySlider.reset: back to sleep on its spot, healed, with the door open
 fn reset(entity: Entity, state: &mut Sync, motion: &mut Slide)
 {
     stop(entity, state, motion);
@@ -238,7 +231,6 @@ fn openDoor(entity: Entity)
     let _ = entity.setData(&home);
 }
 
-// EntitySlider.closeDoor: walls up the first of the room's four doorways that is open
 fn closeDoor(entity: Entity)
 {
     let world: World = entity.world;
@@ -285,7 +277,6 @@ fn closeDoor(entity: Entity)
     let _ = entity.setData(&home);
 }
 
-// EntitySlider.updateEntityActionState: waits, picks the axis the player is furthest along and slides at them
 fn act(entity: Entity, info: &EntityInfo, state: &mut Sync, motion: &mut Slide)
 {
     let world: World = entity.world;
@@ -402,7 +393,6 @@ fn act(entity: Entity, info: &EntityInfo, state: &mut Sync, motion: &mut Slide)
     state.m_moving = true;
 }
 
-// EntitySlider.collideWithNearbyEntities and applyEntityCollision: a sliding slider crushes what it runs into
 fn crushEntities(entity: Entity, info: &EntityInfo, state: &mut Sync, motion: &mut Slide)
 {
     const REACH: f64 = 1.2;
@@ -424,7 +414,7 @@ fn crushEntities(entity: Entity, info: &EntityInfo, state: &mut Sync, motion: &m
             continue;
         }
 
-        // EntityLivingBase.addVelocity(motionY, 0.35, motionZ) as the source calls it
+        // the source passes motionY and motionZ this way
         let [x, y, z] = other.motion;
         let _ = hit.setMotion([x + y, y + slide::BOUNCE, z + z]);
 
@@ -434,7 +424,6 @@ fn crushEntities(entity: Entity, info: &EntityInfo, state: &mut Sync, motion: &m
     }
 }
 
-// the server's chat reaches the client so a mirror says nothing
 fn chat(entity: Entity, player: Player, key: &str)
 {
     let mut motion: Slide = slide(entity);
@@ -490,11 +479,9 @@ impl EntityBehavior for Slider
         }
     }
 
-    // EntitySlider.attackEntityFrom: only a player's pickaxe in close reach hurts it, the first hit wakes it
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
         let world: World = entity.world;
-        // EntitySlider.attackEntityFrom only takes a player's own blow, no shot, spell, blast or fire
         let indirect: bool = crate::damage::projectile()
             || crate::damage::magic()
             || crate::damage::explosion()
@@ -606,7 +593,6 @@ impl EntityBehavior for Slider
         Some(amount)
     }
 
-    // the dying hit opens the door, frees the dungeon stone, lays the trapdoors over the treasure and leaves the key
     fn onDeath(&self, entity: Entity, source: Option<i32>)
     {
         let world: World = entity.world;
@@ -620,7 +606,6 @@ impl EntityBehavior for Slider
 
         openDoor(entity);
         unlock(world, home.m_dungeon, &LOCKED);
-        // the killer and everyone in the dungeon earn it
         let dungeonReach: f64 = 10.0;
         progress::grantInside(world, home.m_dungeon, [dungeonReach; 3], Award::Bronze);
 
@@ -638,7 +623,6 @@ impl EntityBehavior for Slider
         entity.kill();
     }
 
-    // SliderRenderer: the stone cube, red when critical, tilted by its last hit, with glowing eyes while awake
     fn pose(&self, input: &PoseInput) -> Pose
     {
         let state: Sync = b173_api::fromBytes(&input.synced).unwrap_or_default();
@@ -695,7 +679,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             texture: Some(texture::ASLEEP.to_owned()),
             size: Some([2.0, 2.0]),
             health: Some(slide::HEALTH),
-            // EntitySlider.dropFewItems seven to nine carved stone and the bronze key
             drops: Some(vec![
                 crate::entities::drop(
                     "carved_stone",

@@ -8,14 +8,12 @@ pub(crate) fn new(world: &GenWorld, random: &Random, i: i32, x: i32, y: i32, z: 
     Rc::new(this)
 }
 
-// ComponentTFStrongholdEntrance constructor
 pub(crate) fn init(this: &Piece, _world: &GenWorld, _random: &Random, i: i32, x: i32, y: i32, z: i32)
 {
     stronghold_component::init(this, i, 0, x, y - 10, z);
     this.m_deco.set(Deco::decorator_stronghold());
 }
 
-// ComponentTFStrongholdEntrance.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, pieceList: &mut Pieces, random: &Random)
 {
     stronghold_component::build(this, parent, pieceList, random);
@@ -65,7 +63,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, pieceList: &mut Pieces, random
     accessChamber.build(this, pieceList, random);
 }
 
-// ComponentTFStrongholdEntrance.listContainsBossRoom
 pub(crate) fn listContainsBossRoom(_this: &Piece, list: &mut Pieces) -> bool
 {
     for component in list.clone()
@@ -79,13 +76,11 @@ pub(crate) fn listContainsBossRoom(_this: &Piece, list: &mut Pieces) -> bool
     false
 }
 
-// ComponentTFStrongholdEntrance.generateBoundingBox
 pub(crate) fn generateBoundingBox(_this: &Piece, facing: i32, x: i32, y: i32, z: i32) -> Option<StructureBox>
 {
     Some(vanillaBox(x, y, z, -1, -1, 0, 18, 7, 18, facing))
 }
 
-// ComponentTFStrongholdEntrance.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     stronghold_component::placeStrongholdWalls(

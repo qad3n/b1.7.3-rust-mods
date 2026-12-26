@@ -13,15 +13,12 @@ const WINGS_TEXTURE: &str = "aether:entity/valkyrie/valkyrie";
 const DEGREES_PER_RADIAN: f32 = 57.29578;
 const WHITE: u32 = 0xFFFFFF;
 const ENTERED: &str = "entered_aether";
-// PlayerAetherEvents.onAchievementGet: the first trip into the Aether hands these over, each behind its option
 const WELCOME_GIFTS: [(&str, &str); 2] =
     [("lore_book", crate::config::GIVE_LORE_BOOK), ("golden_parachute", crate::config::GIVE_GOLDEN_PARACHUTE)];
-// PlayerAether.shouldGetPortal, cleared once a player logged in with the option off or got the frame
 const PORTAL_FRAME_HANDLED: &str = "portal_frame_handled";
 
 mod repel
 {
-    // AbilityRepulsion: projectiles inside the player's box grown by three blocks are turned away
     pub const REACH: f64 = 3.0;
     pub const PLAYER_HALF_WIDTH: f64 = 0.3;
     pub const PLAYER_HEIGHT: f64 = 1.8;
@@ -35,7 +32,6 @@ mod repel
 
 mod flight
 {
-    // AbilityFlight
     pub const MAX_COUNT: i32 = 52;
     pub const LIFT_AFTER: i32 = 2;
     pub const MAX_MOD: f64 = 15.0;
@@ -45,12 +41,10 @@ mod flight
 
 mod wing
 {
-    // PlayerAether.onUpdate wingSinage
     pub const AIR_FLAP: f32 = 0.75;
     pub const GROUND_FLAP: f32 = 0.15;
     pub const DRIFT: f32 = 0.1;
     pub const TURN: f32 = std::f32::consts::TAU;
-    // ModelAetherWings
     pub const MODEL_SCALE: f32 = 0.0625;
     pub const TEXTURE: [f32; 2] = [64.0, 32.0];
     pub const UV: [f32; 2] = [24.0, 31.0];
@@ -73,7 +67,6 @@ mod double
     pub const SWORD: &str = "skyroot_sword";
     pub const VALKYRIE: &str = "aether:valkyrie";
     pub const ITEM: &str = "minecraft:item";
-    // ItemDungeonKey and the victory medal never double
     pub const KEPT_SINGLE: [&str; 4] = ["bronze_key", "silver_key", "golden_key", "victory_medal"];
     pub const REACH: f64 = 1.5;
     pub const FRESH: f64 = 1.0;
@@ -81,13 +74,12 @@ mod double
 
 thread_local!
 {
-    // AbilityFlight count and modifier of the local player
+    // count and modifier of the local player
     static FLIGHT: RefCell<(i32, f64)> = const { RefCell::new((0, 1.0)) };
-    // where a skyroot sword made a kill this tick, by dimension
+    // skyroot sword kills this tick by dimension
     static DOUBLES: RefCell<Vec<(i32, [f64; 3])>> = const { RefCell::new(Vec::new()) };
 }
 
-// PlayerAether.wingSinage of every player this side draws
 static SINAGE: EntityState<f32> = EntityState::new("wing_sinage");
 
 pub(crate) fn entityOf(player: Player) -> Option<(Entity, EntityInfo)>
@@ -96,7 +88,6 @@ pub(crate) fn entityOf(player: Player) -> Option<(Entity, EntityInfo)>
     Some((Entity { world: World { dimension: info.world }, id: player.id }, info))
 }
 
-// AbilityRepulsion.onUpdate: the projectile burns away and the shield wears, a shot with no shooter stops the sweep
 pub(crate) fn repel(player: Player, worn: &mut Worn)
 {
     let Some((entity, info)) = entityOf(player).filter(|_| worn.wearing(SHIELD))
@@ -145,8 +136,6 @@ pub(crate) fn repel(player: Player, worn: &mut Worn)
     }
 }
 
-// PlayerAetherEvents.onLivingAttack: the full phoenix set shrugs off fire, and AbilityRepulsion.onPlayerAttacked
-// lets no projectile through the shield
 fn shielded(event: &mut Event)
 {
     let EventData::Attack { entity, .. } = event.data().clone()
@@ -167,7 +156,6 @@ fn shielded(event: &mut Event)
     }
 }
 
-// AetherEventHandler.onEntityStruckByLightning: a player holding a lightning sword or knife is never struck
 fn grounded(event: &mut Event)
 {
     let EventData::Entity { entity } = event.data()
@@ -187,7 +175,6 @@ fn grounded(event: &mut Event)
     }
 }
 
-// AetherEventHandler.onFall: sentry boots and the full gravitite and valkyrie sets take every fall
 fn cushioned(player: Player) -> bool
 {
     crate::damage::fall()
@@ -196,8 +183,7 @@ fn cushioned(player: Player) -> bool
             || crate::player::wearingSet(player, "valkyrie"))
 }
 
-// AetherEventHandler.onEntityDropLoot: what a skyroot sword kills drops everything twice, the loot only falls after
-// the event so the second helping is laid out at the end of the tick
+// loot only falls after AetherEventHandler.onEntityDropLoot
 fn doubled(event: &mut Event)
 {
     let EventData::Death { entity: dead, source: Some(killer), .. } = event.data().clone()
@@ -243,7 +229,7 @@ fn layDoubles()
                 continue;
             }
 
-            // a look at the dropped stack with its components that leaves it lying
+            // reads the dropped stack and leaves it lying
             match takeWhole(StackRef::Item { world: dimension, id: info.id }, i32::MAX, true)
             {
                 Ok(Some(whole)) => spawnWhole(world, pos, whole),
@@ -255,7 +241,6 @@ fn layDoubles()
     }
 }
 
-// AbilityFlight.onUpdate: holding jump in the full valkyrie set lifts the player a little more each tick
 fn fly(entity: Entity, info: &EntityInfo)
 {
     let jumping: bool = entity.flag(EntityField::Jumping);
@@ -350,7 +335,7 @@ fn tick()
     }
 }
 
-// ModelBox faces of a flat 20 by 8 wing: the front and back quads, a mirrored box flips its x and its winding
+// mirrored ModelBox flips its x and winding
 fn wingQuads(origin: [f32; 3], mirror: bool) -> Vec<[f32; 5]>
 {
     let scale: f32 = wing::MODEL_SCALE;
@@ -388,7 +373,6 @@ fn wingQuads(origin: [f32; 3], mirror: bool) -> Vec<[f32; 5]>
     quads
 }
 
-// ModelAetherWings.setRotationAngles and the wingLeft and wingRight renders
 fn wingOps(origin: [f32; 3], pivot: [f32; 3], mirror: bool, angles: [f32; 3], offset: [f32; 2]) -> Vec<ModelOp>
 {
     let [pitch, yaw, roll] = angles.map(|angle| angle * DEGREES_PER_RADIAN);
@@ -404,7 +388,6 @@ fn wingOps(origin: [f32; 3], pivot: [f32; 3], mirror: bool, angles: [f32; 3], of
     ]
 }
 
-// PlayerAetherRenderer: the full valkyrie set grows the valkyrie's wings, flapping harder in the air
 pub(crate) fn wings(player: &EntityInfo, worn: &Worn) -> Option<PlayerLayer>
 {
     if !worn.m_valkyrieSet
@@ -459,7 +442,6 @@ pub(crate) fn wings(player: &EntityInfo, worn: &Worn) -> Option<PlayerLayer>
     })
 }
 
-// PlayerAetherEvents.onLivingHurt: the full obsidian set halves every hit, rounded up in whole half hearts
 fn hardened(event: &mut Event)
 {
     let wearer: Option<Player> = event
@@ -479,7 +461,6 @@ fn hardened(event: &mut Event)
     }
 }
 
-// PlayerAetherEvents.onPlayerAetherLoggedIn: with the option on a player gets one portal frame on the first login
 fn starter(event: &mut Event)
 {
     let (Some(player), Some(world)) = (event.player(), event.world())

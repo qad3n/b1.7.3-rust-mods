@@ -26,7 +26,6 @@ impl EntityBehavior for Phyg
             return;
         }
 
-        // EntityPhyg.onUpdate, a player riding earns it
         if let Some(rider) =
             entity.rider().and_then(|id| entity.world.entity(id)).filter(|rider| rider.player.is_some())
         {
@@ -58,7 +57,6 @@ impl EntityBehavior for Phyg
         crate::config::spawnRoll(entity, "phyg") && onAetherGrass(info)
     }
 
-    // PhygRenderer: the pig, its wings, then the saddle when it has one
     fn pose(&self, input: &PoseInput) -> Pose
     {
         let saddle: Saddle = b173_api::fromBytes(&input.synced).unwrap_or_default();

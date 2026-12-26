@@ -1,7 +1,6 @@
 use b173_api::math::{cos, sin};
 use b173_api::prelude::{BlockPos, World};
 
-// java.awt.Color.RGBtoHSB
 pub(crate) fn toHsb(red: u32, green: u32, blue: u32) -> (f32, f32, f32)
 {
     let max: u32 = red.max(green).max(blue);
@@ -48,7 +47,6 @@ pub(crate) fn toHsb(red: u32, green: u32, blue: u32) -> (f32, f32, f32)
     (hue, saturation, brightness)
 }
 
-// java.awt.Color.HSBtoRGB without the alpha byte
 pub(crate) fn fromHsb(hue: f32, saturation: f32, brightness: f32) -> u32
 {
     let scale = |value: f32| (value * 255.0 + 0.5) as u32;
@@ -77,7 +75,7 @@ pub(crate) fn fromHsb(hue: f32, saturation: f32, brightness: f32) -> u32
     scale(red) << 16 | scale(green) << 8 | scale(blue)
 }
 
-// Entity.getLook from a yaw and pitch in degrees, through the MathHelper sine table
+// from Entity.getLook with the MathHelper sine table
 pub(crate) fn look(yaw: f32, pitch: f32) -> [f64; 3]
 {
     let radians: f32 = std::f32::consts::PI / 180.0;
@@ -88,14 +86,13 @@ pub(crate) fn look(yaw: f32, pitch: f32) -> [f64; 3]
     [f64::from(turnSin * tiltCos), f64::from(tiltSin), f64::from(turnCos * tiltCos)]
 }
 
-// Random.nextGaussian by the Box Muller transform from two uniform draws in (0, 1]
+// a Box Muller transform over draws above zero
 pub(crate) fn gaussian(first: f64, second: f64) -> f64
 {
     let radius: f64 = (-2.0 * first.max(f64::MIN_POSITIVE).ln()).sqrt();
     radius * (std::f64::consts::TAU * second).cos()
 }
 
-// EntityLiving.knockBack, halve the motion then shove away from the hit along the ground and up
 pub(crate) fn knockback(motion: [f64; 3], toward: [f64; 2]) -> [f64; 3]
 {
     let push: f64 = 0.4;
@@ -111,21 +108,18 @@ pub(crate) fn knockback(motion: [f64; 3], toward: [f64; 2]) -> [f64; 3]
     [motion[0] / 2.0 - x * push, (motion[1] / 2.0 + push).min(push), motion[2] / 2.0 - z * push]
 }
 
-// Vec3.rotateAroundY
 pub(crate) fn turn(vector: [f64; 3], angle: f64) -> [f64; 3]
 {
     let (sin, cos): (f64, f64) = angle.sin_cos();
     [vector[0] * cos + vector[2] * sin, vector[1], vector[2] * cos - vector[0] * sin]
 }
 
-// EntityArrow.setArrowHeading's yaw and pitch in degrees for a flight direction
 pub(crate) fn heading(motion: [f64; 3]) -> (f64, f64)
 {
     let horizontal: f64 = motion[0].hypot(motion[2]);
     (motion[0].atan2(motion[2]).to_degrees(), motion[1].atan2(horizontal).to_degrees())
 }
 
-// String.hashCode, the seed a text setting stands for in Java
 pub(crate) fn javaHash(text: &str) -> i32
 {
     let factor: i32 = 31;
@@ -137,10 +131,10 @@ pub(crate) fn center(pos: BlockPos) -> [f64; 3]
     [f64::from(pos.x) + 0.5, f64::from(pos.y) + 0.5, f64::from(pos.z) + 0.5]
 }
 
-// the six neighbours of a block, down up north south west east
+// down up north south west east
 pub(crate) const NEIGHBORS: [[i32; 3]; 6] = [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0]];
 
-// a random fraction from the world random, the SDK only hands out bounded integers
+// the SDK only hands out bounded integers
 pub(crate) fn fraction(world: World) -> f32
 {
     let resolution: i32 = 1 << 16;

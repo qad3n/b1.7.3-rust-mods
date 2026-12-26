@@ -1,10 +1,8 @@
 use crate::names::{block, item};
 use b173_api::prelude::*;
 
-// one recipe key: symbol, item and metadata, ANY matches every metadata
 type Key = (char, &'static str, i32);
 
-// AetherRegistries.initializeRecipes rows: name, result, count, pattern, keys
 struct Shaped
 {
     m_name: &'static str,
@@ -14,7 +12,6 @@ struct Shaped
     m_keys: &'static [Key],
 }
 
-// AetherRegistries.initializeShapelessRecipes rows
 struct Shapeless
 {
     m_name: &'static str,
@@ -39,7 +36,6 @@ const fn shaped(
     Shaped { m_name: name, m_result: result, m_count: count, m_pattern: pattern, m_keys: keys }
 }
 
-// beta doors and signs stack to one, so they craft one at a time instead of the source's three
 const SHAPED: [Shaped; 36] = [
     shaped(
         "nature_staff",
@@ -184,7 +180,6 @@ const SHAPELESS: [Shapeless; 4] = [
     },
 ];
 
-// slab, wall and stair families: block prefix, the block they are cut from, and whether walls exist
 const FAMILIES: [(&str, &str); 7] = [
     ("carved", "carved_stone"),
     ("angelic", "angelic_stone"),
@@ -196,7 +191,6 @@ const FAMILIES: [(&str, &str); 7] = [
 ];
 const FAMILY_SHAPES: [(&str, i32, &[&str]); 2] = [("slab", 6, &["ZZZ"]), ("stairs", 4, &["Z  ", "ZZ ", "ZZZ"])];
 
-// tool and armor shapes shared by every material
 const PICKAXE: [&str; 3] = ["ZZZ", " Y ", " Y "];
 const AXE: [&str; 3] = ["ZZ", "ZY", " Y"];
 const SHOVEL: [&str; 3] = ["Z", "Y", "Y"];
@@ -216,11 +210,9 @@ const ARMOR_SHAPES: [(&str, &[&str]); 4] = [
 ];
 const ARMOR_MATERIALS: [(&str, &str); 2] = [("zanite", item::ZANITE_GEMSTONE), ("gravitite", ENCHANTED_GRAVITITE)];
 
-// vanilla dye metadata for purple
 const PURPLE_DYE: i32 = 5;
 const PURPLE_DYE_COUNT: i32 = 2;
 const PLANKS_PER_LOG: i32 = 4;
-// furnace output: charcoal is coal metadata 1
 const CHARCOAL: i32 = 1;
 
 fn build(ctx: &mut RegisterCtx, name: &str, result: ItemStack, pattern: &[&str], keys: &[Key]) -> Result<()>

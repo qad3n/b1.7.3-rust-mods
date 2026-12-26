@@ -9,7 +9,6 @@ const HURT: &str = "random.hurt";
 
 mod minion
 {
-    // EntityFireMinion
     pub const FLAMES: i32 = 2;
     pub const FLAME_LIFT: f64 = 0.1;
     pub const FLAME_FALL: f64 = -0.075;
@@ -18,7 +17,6 @@ mod minion
 
 mod look
 {
-    // SunSpiritModel
     pub const BREATH: f32 = 0.09;
     pub const SWAY: f32 = 0.067;
     pub const SPREAD: f32 = 0.05;
@@ -26,7 +24,6 @@ mod look
     pub const LIFT: f32 = -0.25;
 }
 
-// SunSpiritModel.setRotationAngles and render: floating fists that breathe, the sun spirit draws it larger
 pub(crate) fn spiritPose(input: &PoseInput, scale: f32) -> Pose
 {
     let pivot = |part: u16| model::PIVOTS[part as usize];
@@ -60,7 +57,6 @@ struct FireMinion;
 #[entity_behavior]
 impl EntityBehavior for FireMinion
 {
-    // EntityFireMinion.onUpdate: hunts players and trails flames
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         if entity.world.isAuthority()

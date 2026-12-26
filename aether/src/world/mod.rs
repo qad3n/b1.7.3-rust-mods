@@ -12,14 +12,12 @@ pub(crate) use gen_world::GenWorld;
 
 pub(crate) const DIMENSION: &str = "the_aether";
 pub(crate) const DIMENSION_ID: &str = "aether:the_aether";
-// AetherMusicTicker: aether1 to aether4, a minute to a minute and a quarter apart
 const MUSIC: &str = "aether.music.aether";
 const MUSIC_DELAY: [i32; 2] = [1200, 1500];
 const BIOME: &str = "highlands";
 
 mod sky
 {
-    // AetherBiome sky color and AetherWorldProvider fog color
     pub const SKY: u32 = 0xC0C0FF;
     pub const FOG: u32 = 0x9393BC;
     pub const MAP: u32 = 0x5DA243;
@@ -57,12 +55,11 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             portal_frame: None,
             biome: own(BIOME),
             generator: None,
-            // beds sleep here but beta keeps the spawn point in the overworld where Aether deaths respawn
+            // beta keeps the spawn point in the overworld
             beds: true,
             music: Some(MusicSpec { sound: MUSIC.to_owned(), delay: MUSIC_DELAY }),
         },
     )?;
-    // the biome joins shared groups so other mods' features and spawns can find it
     ctx.tags().add(RegistryKind::Biome, "aether:is_aether", &[BIOME])?;
     ctx.tags().add(RegistryKind::Biome, "c:is_magical", &[BIOME])?;
     dungeons::register(ctx)?;

@@ -11,30 +11,24 @@ use b173_api::terrain::Random;
 
 mod height
 {
-    // TFWorld.CHUNKHEIGHT, the source still draws its random heights over 256 blocks
+    // random heights still span TFWorld.CHUNKHEIGHT
     pub const SOURCE: i32 = 256;
     pub const SEA: i32 = 31;
-    // roots and torchberries start hanging from this height
     pub const ROOTS: i32 = 64;
-    // TFBiomeDecorator places its ruins only below this
     pub const RUINS: i32 = 75;
-    // BiomeDecorator draws spring heights under these
     pub const WATER_SPRINGS: i32 = 248;
     pub const LAVA_SPRINGS: i32 = 240;
     pub const CAVE_SPRINGS: i32 = 24;
     pub const CAVE_FLOOR: i32 = 4;
-    // the dark forest decorator draws heights over the old 128 block world
     pub const DARK: i32 = 128;
 }
 
 mod chunk
 {
     pub const SIZE: i32 = 16;
-    // decorations land half a chunk over so they spill into loaded neighbours
     pub const EDGE: i32 = 8;
 }
 
-// how many of each decoration one chunk tries, from the source decorators
 mod counts
 {
     pub const SAND: i32 = 3;
@@ -59,7 +53,6 @@ mod counts
     pub const ENCHANTED_PLANTS: i32 = 20;
 }
 
-// the source's one in n odds
 mod odds
 {
     pub const RUIN: i32 = 6;
@@ -78,7 +71,6 @@ mod odds
     pub const LAMPPOST: i32 = 4;
 }
 
-// WorldGenDoublePlant kinds
 mod double
 {
     pub const LILAC: i32 = 1;
@@ -88,7 +80,6 @@ mod double
     pub const PEONY: i32 = 5;
 }
 
-// one chunk's decoration, the source's BiomeDecorator fields
 struct Decorator<'a>
 {
     m_world: &'a GenWorld,
@@ -102,7 +93,6 @@ struct Decorator<'a>
 
 impl Decorator<'_>
 {
-    // a random column in the chunk offset by eight, as every decorator picks its spots
     fn column(&self) -> (i32, i32)
     {
         (
@@ -113,7 +103,7 @@ impl Decorator<'_>
 
     fn height(&self, x: i32, z: i32) -> i32 { self.m_world.height(x, z) }
 
-    // BiomeDecorator.nextInt as Forge patches it, no draw for a bound of one or less
+    // no draw for a bound of one
     fn below(&self, bound: i32) -> i32
     {
         if bound <= 1
@@ -126,7 +116,6 @@ impl Decorator<'_>
         }
     }
 
-    // TFBiomeDecorator.genDecorations
     fn decorate(&self)
     {
         if self.m_random.nextIntBounded(odds::RUIN) == 0
@@ -180,7 +169,6 @@ impl Decorator<'_>
 
     fn canopy(&self)
     {
-        // the shared canopy follows the config, the dark forest and the off switches keep their own
         let coverage: f32 = if self.m_decor.m_canopy == flora::CANOPY
         {
             crate::config::canopy()
@@ -227,7 +215,6 @@ impl Decorator<'_>
         };
     }
 
-    // BiomeDecorator.genDecorations of 1.7 with the plants beta lacks swapped for their nearest kin
     fn vanilla(&self)
     {
         let random: &Random = self.m_random;
@@ -423,7 +410,6 @@ impl Decorator<'_>
         }
     }
 
-    // the water and lava springs of BiomeDecorator.genDecorations
     fn springs(&self)
     {
         let random: &Random = self.m_random;
@@ -448,7 +434,6 @@ impl Decorator<'_>
         }
     }
 
-    // BiomeDecorator.generateOres
     fn ores(&self)
     {
         let rows: [(&'static str, i32, i32, i32); 7] = [
@@ -483,7 +468,6 @@ impl Decorator<'_>
         vanilla::ore(self.m_world, random, x, y, z, palette::plain("minecraft:lapis_ore"), 6);
     }
 
-    // TFBiomeDecorator.decorateUnderground
     fn underground(&self)
     {
         let random: &Random = self.m_random;
@@ -522,7 +506,6 @@ impl Decorator<'_>
         }
     }
 
-    // TFDarkForestBiomeDecorator.decorateChunk, the dark canopy and its sparse undergrowth
     fn dark(&self)
     {
         let random: &Random = self.m_random;
@@ -589,7 +572,6 @@ impl Decorator<'_>
         }
     }
 
-    // getGroundLevel of the firefly forest, dark forest and thornlands, the first grass above the sea
     fn ground(&self, x: i32, z: i32, extra: &[&'static str]) -> i32
     {
         let earth: [&str; 3] = ["minecraft:dirt", "minecraft:base_stone_overworld", "c:gravels"];
@@ -631,7 +613,7 @@ impl Decorator<'_>
         }
     }
 
-    // each biome's func_76728_a, its own extras around the shared decorator
+    // from func_76728_a of each biome
     fn biome(&self, decorated: bool)
     {
         let random: &Random = self.m_random;
@@ -743,7 +725,6 @@ impl Decorator<'_>
         }
     }
 
-    // TFBiomeFireflyForest.decorate after the shared decorator, mushglooms lamps and lampposts
     fn fireflyLights(&self)
     {
         let random: &Random = self.m_random;
@@ -773,7 +754,6 @@ impl Decorator<'_>
         }
     }
 
-    // TFBiomeHighlands.decorate before the shared decorator
     fn highlands(&self)
     {
         let random: &Random = self.m_random;
@@ -805,14 +785,10 @@ impl Decorator<'_>
     }
 }
 
-// ChunkProviderTwilightForest.populate, the chunk seed then every decoration of the chunk
-// the parts of ChunkProviderTwilightForest.populate other mods and players see by name, placed in their place in the
-// populate order on its random so the sequence stays the source's
 const STRUCTURES: &str = "structures";
 const HOLLOW_TREES: &str = "hollow_trees";
 const RUINS: &str = "ruins";
 
-// structures crossing the chunk, hollow hills and the rest, true when one was built
 fn structures(ctx: &FeatureCtx) -> bool
 {
     let world: GenWorld = GenWorld::new(ctx.world);
@@ -862,7 +838,6 @@ pub(crate) fn populate(chunk: ChunkInfo)
     let (mapX, mapZ): (i32, i32) = (chunk.x * 16, chunk.z * 16);
     let biome: Biome = biomes::at(chunk.seed, mapX + 16, mapZ + 16);
     let decor: &'static Decor = flora::decor(biome);
-    // ChunkProviderTwilightForest.populate, a structure crossing the chunk keeps lakes out, a nearby feature also the decorations
     let origin: BlockPos = BlockPos::new(mapX, 0, mapZ);
     let built: bool = world.feature(STRUCTURES, origin, &random);
 
@@ -921,7 +896,6 @@ pub(crate) fn populate(chunk: ChunkInfo)
     freeze(&world, mapX + 8, mapZ + 8);
 }
 
-// the snow and ice pass at the end of populate, by each column's biome temperature
 fn freeze(world: &GenWorld, x: i32, z: i32)
 {
     let seed: i64 = world.m_world.seed();
@@ -939,7 +913,7 @@ fn freeze(world: &GenWorld, x: i32, z: i32)
             }
 
             let top: i32 = world.topSolid(bx, bz).max(world.height(bx, bz));
-            // a still source holds metadata zero as beta stores fluid levels
+            // a still source holds metadata zero
             if world.is(bx, top - 1, bz, "minecraft:water") && world.meta(bx, top - 1, bz) == 0
             {
                 world.set(bx, top - 1, bz, ice);

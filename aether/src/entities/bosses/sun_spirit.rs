@@ -13,12 +13,10 @@ const FROZEN_TEXTURE: &str = "aether:entity/boss/sun_spirit/frozen_sun_spirit";
 const LOCKED: &str = "locked_hellfire_stone";
 const LOCKED_LIGHT: &str = "locked_light_hellfire_stone";
 
-// PlayerAether.seenSpiritDialog
 const SEEN_DIALOGUE: &str = "seen_spirit_dialog";
 
 mod spirit
 {
-    // EntitySunSpirit
     pub const HEALTH: i32 = 50;
     pub const SIZE: f32 = 2.0;
     pub const BASE_SPEED: f64 = 0.5;
@@ -38,12 +36,10 @@ mod spirit
     pub const BURN_DAMAGE: i32 = 10;
     pub const BURN_TICKS: f64 = 300.0;
     pub const BURN_REACH: f64 = 4.0;
-    // half the spirit's width plus a player's
     pub const BURN_SIDE: f64 = 1.3;
     pub const STEAM_RADIUS: i32 = 10;
     pub const STEAM_LAYERS: i32 = 8;
     pub const STEAM_PUFFS: i32 = 8;
-    // the water search runs every few ticks instead of every tick, puddles still vanish within a quarter second
     pub const STEAM_EVERY: f64 = 5.0;
     pub const DOOR_REACH: i32 = 13;
     pub const UNLOCK_REACH: i32 = 20;
@@ -64,7 +60,6 @@ mod spirit
     pub const FACING: [f64; 4] = [90.0, 270.0, 180.0, 0.0];
 }
 
-// gui.spirit lines in order, a line with two parts sends both
 const LINES: [&[&str]; 9] = [
     &["line0"],
     &["line1"],
@@ -101,7 +96,6 @@ struct Mind
 }
 
 static MINDS: EntityState<Mind> = EntityState::new("mind");
-// the chatLog line the Java saves with the spirit
 static CHAT_LINE: EntityState<u8> = EntityState::new("chat_line").saved();
 
 pub(crate) fn bar(boss: Entity) -> BossBar { boss.synced::<Sync>().m_bar }
@@ -137,7 +131,6 @@ fn line(player: Player, color: &str, key: &str)
     player.chat(&format!("{color}{}", translate(&format!("aether.gui.spirit.{key}"))));
 }
 
-// EntitySunSpirit.setDoor on the entrance side, unlockTreasure opens the side across the hall
 fn door(world: World, home: &Home, far: bool, block: Pick)
 {
     let [x, y, z] = home.m_dungeon;
@@ -187,7 +180,6 @@ fn unlockTreasure(world: World, home: &Home)
 
 fn pitch(world: World) -> f32 { fraction(world) as f32 - fraction(world) as f32 * spirit::PITCH_WOBBLE + spirit::PITCH }
 
-// EntitySunSpirit.burnEntities: anything living under or around it catches fire
 fn burn(entity: Entity, info: &EntityInfo)
 {
     let world: World = entity.world;
@@ -198,7 +190,6 @@ fn burn(entity: Entity, info: &EntityInfo)
     {
         let horizontal: bool = (other.pos[0] - info.pos[0]).abs() < spirit::BURN_SIDE
             && (other.pos[2] - info.pos[2]).abs() < spirit::BURN_SIDE;
-        // crystals and minions are immune to fire like the spirit's own aura
         let fireproof: bool =
             other.kind.as_ref().is_some_and(|kind| kind.namespace() == "aether" && FIREPROOF.contains(&kind.path()));
 
@@ -218,7 +209,6 @@ fn burn(entity: Entity, info: &EntityInfo)
     }
 }
 
-// EntitySunSpirit.evapWater over the hall floor
 fn evaporate(entity: Entity, info: &EntityInfo, originY: i32)
 {
     let world: World = entity.world;
@@ -254,7 +244,6 @@ fn evaporate(entity: Entity, info: &EntityInfo, originY: i32)
     }
 }
 
-// EntitySunSpirit.makeFireBall: every few fire balls one is an ice ball the player can bat back at it
 fn fireBall(entity: Entity, info: &EntityInfo, state: &mut Mind)
 {
     let world: World = entity.world;
@@ -270,7 +259,6 @@ fn fireBall(entity: Entity, info: &EntityInfo, state: &mut Mind)
     crystal::spawn(world, if icy { Kind::Ice } else { Kind::Fire }, at, None, Some(entity.id));
 }
 
-// EntitySunSpirit.updateEntityActionState: circles the hall at its origin height, bouncing off the walls
 fn circle(entity: Entity, info: &EntityInfo, target: &EntityInfo, home: &Home, state: &mut Mind)
 {
     let world: World = entity.world;
@@ -329,7 +317,6 @@ fn circle(entity: Entity, info: &EntityInfo, target: &EntityInfo, home: &Home, s
     }
 }
 
-// the player it fought died: back to its spot, healed, door open
 fn reset(entity: Entity, home: &Home, sync: &mut Sync, state: &mut Mind, loser: Player)
 {
     let [x, y, z] = home.m_dungeon;
@@ -373,7 +360,6 @@ impl EntityBehavior for SunSpirit
         setMind(entity, state);
     }
 
-    // EntitySunSpirit.onUpdate: flames, burning, steam and keeping track of its challenger
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
@@ -412,7 +398,7 @@ impl EntityBehavior for SunSpirit
         {
             reset(entity, &home, &mut state, &mut thinking, Player { id });
         }
-        // hurt frames freeze it on the client from hurt_time, only death keeps it frozen here
+        // client freezes hurt frames from hurt_time
         state.m_freezing = health <= 0;
 
         if health > 0
@@ -434,7 +420,6 @@ impl EntityBehavior for SunSpirit
         }
     }
 
-    // EntitySunSpirit.chatWithMe: nine warnings, then the duel
     fn onInteract(&self, entity: Entity, player: Player) -> bool
     {
         let world: World = entity.world;
@@ -450,7 +435,7 @@ impl EntityBehavior for SunSpirit
 
         let fighting: bool = focus(entity).is_some();
 
-        // the Java read this flag but never set it, it is set here once a player heard the whole warning
+        // the source never sets this flag
         let repeat: bool = crate::config::enabled(crate::config::REPEAT_SPIRIT_DIALOGUE);
         if !repeat && player.data::<bool>(SEEN_DIALOGUE) && state.m_chatLine < spirit::DIALOGUE_LINES
         {
@@ -507,7 +492,6 @@ impl EntityBehavior for SunSpirit
         }
     }
 
-    // EntitySunSpirit.attackEntityFrom: only an ice crystal batted back at it hurts, and each wound calls a minion
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
         let world: World = entity.world;
@@ -531,7 +515,6 @@ impl EntityBehavior for SunSpirit
         Some(amount)
     }
 
-    // the cold finally reaches it: the doors open, the hellfire stone unlocks and the key falls
     fn onDeath(&self, entity: Entity, _source: Option<i32>)
     {
         let world: World = entity.world;
@@ -562,7 +545,7 @@ impl EntityBehavior for SunSpirit
 
         crate::sun_altar::unlock();
 
-        // the spirit ticks on while it dies and starts its mind over as the source's fresh fields do
+        // the spirit still ticks while it dies
         let cleared: Result<()> = MINDS.clear(entity).and_then(|()| CHAT_LINE.clear(entity));
         if let Err(error) = cleared
         {
@@ -570,7 +553,6 @@ impl EntityBehavior for SunSpirit
         }
     }
 
-    // SunSpiritRenderer: the fire minion's body drawn larger, frozen blue while hurt
     fn pose(&self, input: &PoseInput) -> Pose
     {
         let state: Sync = b173_api::fromBytes(&input.synced).unwrap_or_default();
@@ -607,7 +589,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             fire_immune: true,
             persistent: true,
             immovable: true,
-            // EntitySunSpirit.dropFewItems
             drops: Some(vec![crate::entities::drop("golden_key", [1, 1]), crate::entities::drop("sun_altar", [1, 1])]),
             sounds: crate::entities::sounds("", "", ""),
             model: Some(EntityModelSpec { shadow: 1.0, ..crate::models::sun_spirit::model() }),

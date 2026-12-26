@@ -8,14 +8,12 @@ pub(crate) fn new(i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, dire
     Rc::new(this)
 }
 
-// ComponentTFDarkTowerBossTrap constructor
 pub(crate) fn init(this: &Piece, i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, direction: i32)
 {
     dark_tower_wing::init(this, i, x, y, z, pSize, pHeight, direction);
     this.m_spawnListIndex.set(-1);
 }
 
-// ComponentTFDarkTowerBossTrap.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
@@ -33,10 +31,8 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     }
 }
 
-// ComponentTFDarkTowerBossTrap.makeARoof
 pub(crate) fn makeARoof(_this: &Piece, _parent: &Piece, _list: &mut Pieces, _random: &Random) {}
 
-// ComponentTFDarkTowerBossTrap.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     let decoRNG: Random = Random::withSeed(
@@ -102,7 +98,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFDarkTowerBossTrap.addBossTrapFloors
 pub(crate) fn addBossTrapFloors(
     this: &Piece,
     world: &GenWorld,

@@ -4,8 +4,6 @@ use crate::names::item;
 use b173_api::math::distance;
 use b173_api::prelude::*;
 
-// ItemTFTransformPowder.itemInteractionForEntity: a pinch turns a creature into its twin; beta lacks bats, cave
-// spiders, blazes, villagers and witches, so the raven, swarm spider, wraith, redcap and druid pairs are left out
 const PAIRS: [(&str, &str); 7] = [
     ("twilightforest:minotaur", "minecraft:pig_zombie"),
     ("twilightforest:wild_deer", "minecraft:cow"),
@@ -17,7 +15,6 @@ const PAIRS: [(&str, &str); 7] = [
 ];
 const SPARKS: i32 = 30;
 
-// the player whose hand the powder came from, the nearest one holding it
 fn holder(world: World, at: [f64; 3]) -> Option<Player>
 {
     world
@@ -36,7 +33,6 @@ struct Powder;
 #[item_behavior]
 impl ItemBehavior for Powder
 {
-    // ItemTFTransformPowder.onItemRightClick, a cloud of sparks where the powder would land
     fn onRightClick(&self, world: World, player: Player, _stack: ItemStack) -> Use
     {
         let Some(info) = player.info()
@@ -95,7 +91,7 @@ impl ItemBehavior for Powder
             return;
         };
 
-        // the burst is drawn by each client since the item use runs on both sides
+        // item use runs on both sides
         let bursts: i32 = if isClient() { 30 } else { 0 };
         for _ in 0..bursts
         {

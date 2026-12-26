@@ -3,7 +3,6 @@ use crate::world::palette;
 use b173_api::prelude::*;
 use b173_api::terrain::Random;
 
-// TFTreasure loot tables, each chest draws four common two uncommon and one rare stack
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Table
 {
@@ -41,7 +40,7 @@ enum Tier
     UltraRare,
 }
 
-// one entry of a tier, quantity is the most a stack rolls and rarity its weight
+// quantity is the maximum and rarity the weight
 struct Treasure
 {
     m_table: Table,
@@ -57,7 +56,6 @@ const fn row(table: Table, tier: Tier, item: &'static str, quantity: i32, damage
     Treasure { m_table: table, m_tier: tier, m_item: item, m_quantity: quantity, m_damage: damage, m_rarity: rarity }
 }
 
-// TFTreasure.fill with every entry b1.7.3 has, potions enchanted books and later items left out
 const TREASURES: [Treasure; 405] = [
     row(Table::Hill1, Tier::Useless, "minecraft:red_flower", 4, 0, 10),
     row(Table::Hill1, Tier::Useless, "minecraft:yellow_flower", 4, 0, 10),
@@ -470,11 +468,9 @@ mod chest
 {
     pub const SLOTS: i32 = 27;
     pub const TRIES: i32 = 100;
-    // one draw in four comes from the useless or ultra rare side table when it has entries
     pub const SIDE_ODDS: i32 = 4;
 }
 
-// the loot table each TFTreasure registers as, in the loader's chest loot so recipe viewers and other mods see it
 struct TableRow
 {
     m_table: Table,
@@ -506,7 +502,6 @@ const TABLES: [TableRow; 22] = [
     TableRow { m_table: Table::TrollVault, m_name: "troll_vault" },
 ];
 
-// TFTreasure.generate's draws: four from the common tier or its useless side, two uncommon, one rare or ultra rare
 struct Draw
 {
     m_side: Tier,
@@ -532,9 +527,6 @@ fn entries(table: Table, tier: Tier) -> impl Iterator<Item = &'static Treasure>
 
 fn total(table: Table, tier: Tier) -> i32 { entries(table, tier).map(|row| row.m_rarity).sum() }
 
-// TFTreasure.getCommonItem and getRareItem pick the side tier one time in four when it has entries and the main tier
-// otherwise, as one weighted pick: side rarities scale by the main total and main rarities by three side totals, and
-// an empty main tier leaves its three quarters to nothing; answers side and main multipliers and the nothing weight
 fn scales(side: i32, main: i32) -> (i32, i32, i32)
 {
     let rest: i32 = chest::SIDE_ODDS - 1;
@@ -599,7 +591,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     Ok(())
 }
 
-// TFTreasure.generate, a chest filled from its loot table with a random seeded by its position
 pub(crate) fn place(world: &GenWorld, _random: &Random, table: Table, x: i32, y: i32, z: i32)
 {
     let seed: i64 = world.m_world.seed().wrapping_mul(i64::from(x)).wrapping_add(i64::from(y)) ^ i64::from(z);

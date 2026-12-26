@@ -8,19 +8,16 @@ pub(crate) fn new(world: &GenWorld, random: &Random, i: i32, x: i32, y: i32, z: 
     Rc::new(this)
 }
 
-// ComponentTFYetiCave constructor
 pub(crate) fn init(this: &Piece, world: &GenWorld, random: &Random, i: i32, x: i32, y: i32, z: i32)
 {
     hollow_hill::init(this, world, random, i, 2, x, y + 2, z);
 }
 
-// ComponentTFYetiCave.isInHill
 pub(crate) fn isInHill(this: &Piece, cx: i32, cz: i32) -> bool
 {
     (((cx < (this.m_radius.get() * 2)) && (cx > 0)) && (cz < (this.m_radius.get() * 2))) && (cz > 0)
 }
 
-// ComponentTFYetiCave.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     let sn: i32 = 128;

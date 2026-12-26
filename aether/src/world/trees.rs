@@ -23,7 +23,6 @@ mod oak
     pub const BRANCH_SLANT: i32 = 4;
 }
 
-// the grass the golden dungeon marks its tree spots with
 pub(crate) const DUNGEON_GRASS: Pick = Pick::with(block::AETHER_GRASS, &[("dungeon", "true"), ("placed", "true")]);
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -59,7 +58,6 @@ fn onSoil(world: &GenWorld, x: i32, y: i32, z: i32) -> bool
     world.is(x, y - 1, z, block::AETHER_GRASS) || world.is(x, y - 1, z, block::AETHER_DIRT)
 }
 
-// AetherGenSkyrootTree.generate
 pub(crate) fn skyrootTree(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32) -> bool
 {
     let height: i32 = random.nextIntBounded(skyroot::HEIGHT_SPREAD) + skyroot::MIN_HEIGHT;
@@ -80,7 +78,7 @@ pub(crate) fn skyrootTree(world: &GenWorld, random: &Random, x: i32, y: i32, z: 
             for leafZ in z - radius..=z + radius
             {
                 let corner: bool = (leafX - x).abs() == radius && (leafZ - z).abs() == radius;
-                // the Java skips the random draw on non corners, so it short circuits the same way
+                // only corners draw from the random
                 let keep: bool = !corner || random.nextIntBounded(2) != 0 && fromTop != 0;
                 if keep && !world.isOpaque(leafX, leafY, leafZ)
                 {
@@ -101,7 +99,6 @@ pub(crate) fn skyrootTree(world: &GenWorld, random: &Random, x: i32, y: i32, z: 
     true
 }
 
-// AetherGenOakTree.branch, a short diagonal arm mirrored on the far side of the trunk
 fn branch(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32, slant: i32)
 {
     let directionX: i32 = random.nextIntBounded(3) - 1;
@@ -109,7 +106,7 @@ fn branch(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32, slant: i32)
     let (mut x, mut y, mut z): (i32, i32, i32) = (x, y, z);
     let (mut mirrorX, mut mirrorZ): (i32, i32) = (x, z);
     let mut n: i32 = 0;
-    // the loop bound draws a new random on every check, as the Java condition does
+    // every bound check draws a fresh random
     while n < random.nextIntBounded(2)
     {
         x += directionX;
@@ -128,7 +125,6 @@ fn branch(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32, slant: i32)
     }
 }
 
-// AetherGenOakTree.generate body, shared with the dungeon variant
 fn oakBody(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     for leafX in x - oak::RADIUS..x + oak::RADIUS + 1
@@ -160,7 +156,6 @@ fn oakBody(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
     }
 }
 
-// AetherGenOakTree.generate
 pub(crate) fn goldenOakTree(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32) -> bool
 {
     if !onSoil(world, x, y, z)
@@ -172,7 +167,6 @@ pub(crate) fn goldenOakTree(world: &GenWorld, random: &Random, x: i32, y: i32, z
     true
 }
 
-// AetherGenDungeonOakTree.generate, grows only where the golden dungeon marked its grass
 pub(crate) fn dungeonOakTree(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32) -> bool
 {
     if !world.holds(x, y - 1, z, DUNGEON_GRASS)

@@ -12,11 +12,9 @@ const HURT: &str = "random.hurt";
 
 mod valk
 {
-    // EntityValkyrie
     pub const CHAT_COOLDOWN: i32 = 60;
     pub const CHASE_RANGE: f64 = 16.0;
     pub const LUNGE: f64 = 0.25;
-    // a fall step between these is plain gravity, which the wings soften
     pub const GRAVITY_LOW: f64 = 0.07;
     pub const GRAVITY_HIGH: f64 = 0.09;
     pub const LIFT: f64 = 0.055;
@@ -31,7 +29,6 @@ mod valk
 
 pub(crate) mod look
 {
-    // ValkyrieModel.setRotationAngles
     pub(crate) const ARM_SWING: f32 = 0.5;
     pub(crate) const LEG_SWING: f32 = 1.4;
     pub(crate) const ARM_SPREAD: f32 = 0.05;
@@ -52,7 +49,6 @@ pub(crate) mod look
     pub(crate) const AIR_FLAP: f64 = 3.0;
     pub(crate) const SKIRT: f32 = 0.2;
     pub(crate) const SKIRT_KICK: f32 = 0.3;
-    // EntityValkyrie.sinage steps
     pub(crate) const AIR_SINAGE: f32 = 0.75;
     pub(crate) const GROUND_SINAGE: f32 = 0.15;
 }
@@ -71,7 +67,6 @@ fn mood(entity: Entity) -> Mood { MOODS.get(entity) }
 
 fn setMood(entity: Entity, mood: Mood) { store(&MOODS, entity, &mood); }
 
-// EntityValkyrie.chatItUp: one line per three seconds, picked from a numbered lang group
 fn chatItUp(entity: Entity, player: Player, group: &str)
 {
     let mut current: Mood = mood(entity);
@@ -110,7 +105,6 @@ pub(crate) fn canSee(world: World, from: &EntityInfo, to: &EntityInfo) -> bool
     world.rayTrace(eyes(from), eyes(to), false).is_none()
 }
 
-// EntityValkyrie.onUpdate: lunges at the target from the top of a jump and glides down on its wings
 pub(crate) fn glide(entity: Entity, info: &EntityInfo, lastMotionY: &mut f64)
 {
     let onGround: bool = entity.flag(EntityField::OnGround);
@@ -171,7 +165,6 @@ impl EntityBehavior for Valkyrie
         }
     }
 
-    // EntityValkyrie.interact: turns to the player and talks, prouder words for a pile of medals
     fn onInteract(&self, entity: Entity, player: Player) -> bool
     {
         if let (Some(info), Some(seen)) = (entity.info(), player.info())
@@ -196,7 +189,6 @@ impl EntityBehavior for Valkyrie
         true
     }
 
-    // EntityValkyrie.attackEntityFrom: only players hurt it and never on peaceful, anything else is shrugged off and the fire put out
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
         let attacker: Option<EntityInfo> = source.and_then(|id| Entity { world: entity.world, id }.info());
@@ -207,7 +199,6 @@ impl EntityBehavior for Valkyrie
             return None;
         };
 
-        // the server's chat reaches the client so a mirror would say it twice
         if target(entity).is_none() && entity.world.isAuthority()
         {
             let mut current: Mood = mood(entity);
@@ -219,7 +210,6 @@ impl EntityBehavior for Valkyrie
         Some(amount)
     }
 
-    // a beaten valkyrie gives up with a line and vanishes in a puff, leaving its medal
     fn onDeath(&self, entity: Entity, source: Option<i32>)
     {
         let Some(info) = entity.info().filter(|_| entity.world.isAuthority())
@@ -265,7 +255,6 @@ impl EntityBehavior for Valkyrie
     }
 }
 
-// ValkyrieModel.setRotationAngles and render, shared with the valkyrie queen
 pub(crate) fn valkyriePose(input: &PoseInput, sinage: f32, swing: f32) -> Program
 {
     let pivot = |part: u16| model::PIVOTS[part as usize];

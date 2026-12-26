@@ -7,7 +7,6 @@ pub(crate) const HEIGHT: i32 = 166;
 pub(crate) const INVENTORY: [i32; 2] = [8, 84];
 const TEXT: u32 = 4210752;
 const TITLE_Y: i32 = 6;
-// drawGuiContainerForegroundLayer puts the inventory label at ySize - 96 + 2
 const INVENTORY_LABEL: i32 = HEIGHT - 96 + 2;
 
 pub(crate) fn texture(name: &str) -> String { format!("ic2:gui/{name}") }
@@ -27,7 +26,6 @@ pub(crate) fn text(draw: &mut Draw, x: i32, y: i32, line: &str) { draw.text(x, y
 
 pub(crate) fn name(block: &str) -> String { translate(&format!("tile.ic2.{block}.name")) }
 
-// a gauge on the background sheet: where it sits, where its full picture is, and its full size
 pub(crate) struct Bar
 {
     pub(crate) m_at: [i32; 2],
@@ -35,7 +33,6 @@ pub(crate) struct Bar
     pub(crate) m_size: [i32; 2],
 }
 
-// a gauge that fills from the bottom, as the fuel flames, level counted in pixels
 pub(crate) fn rising(draw: &mut Draw, sheet: &str, bar: &Bar, level: i32, extra: i32)
 {
     let [x, y] = bar.m_at;
@@ -45,7 +42,6 @@ pub(crate) fn rising(draw: &mut Draw, sheet: &str, bar: &Bar, level: i32, extra:
     draw.texture(&texture(sheet), x, y + height - level, u, v + height - level, width, level + extra);
 }
 
-// a gauge that fills to the right, as the progress arrows
 pub(crate) fn across(draw: &mut Draw, sheet: &str, bar: &Bar, level: i32)
 {
     let [x, y] = bar.m_at;
@@ -54,7 +50,6 @@ pub(crate) fn across(draw: &mut Draw, sheet: &str, bar: &Bar, level: i32)
     draw.texture(&texture(sheet), x, y, u, v, level.max(0), height);
 }
 
-// the tile data of the block a screen was opened on, as the client last got it
 pub(crate) fn state<T: serde::de::DeserializeOwned + Default>(pos: Option<BlockPos>) -> Option<T>
 {
     let pos: BlockPos = pos?;
@@ -62,7 +57,6 @@ pub(crate) fn state<T: serde::de::DeserializeOwned + Default>(pos: Option<BlockP
     Some(World { dimension: local.world }.tileData(pos))
 }
 
-// BlockMachine and BlockGenerator.randomDisplayTick: an active iron furnace or generator smokes and flames at its front
 pub(crate) fn flames(name: &str, ctx: &mut BlockCtx)
 {
     const HEIGHT: f64 = 6.0 / 16.0;

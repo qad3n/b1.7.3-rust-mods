@@ -10,22 +10,18 @@ use b173_api::screen::Draw;
 use b173_api::terrain::Random;
 use b173_api::terrain::structure::{self, StructureBox};
 
-// every Aether structure component starts as this box two blocks into its chunk: lowest y, highest y, width
+// lowest y and highest y and width
 const START_BOX: [i32; 3] = [80, 220, 100];
 const START_OFFSET: i32 = 2;
-// components are lifted by up to this many blocks
 const START_LIFT: i32 = 64;
-// MapGenBase.range
 const RANGE: i32 = 8;
 
 mod bronze_spot
 {
-    // ChunkProviderAether.populate places the bronze dungeon this high
     pub const LOWEST: i32 = 24;
     pub const SPREAD: i32 = 48;
 }
 
-// MapGenSilverDungeon.Start and MapGenGoldenDungeon.Start reseed from the world seed and their chunk
 fn startRandom(seed: i64, chunkX: i32, chunkZ: i32) -> Random
 {
     let random: Random = Random::withSeed(seed);
@@ -35,15 +31,13 @@ fn startRandom(seed: i64, chunkX: i32, chunkZ: i32) -> Random
     random
 }
 
-// the Java lifts each structure up to 63 blocks in a 256 high world, here the same draw spreads it over the
-// heights that keep its whole height under the b1.7.3 ceiling
+// spreads the source's lift under the b1.7.3 ceiling
 fn fitLift(component: &mut StructureBox, lift: i32, lowest: i32, highest: i32)
 {
     let height: i32 = lowest + lift * (highest - lowest) / (START_LIFT - 1);
     component.offset([0, height - component.m_min[1], 0]);
 }
 
-// the dungeons as structure kinds of the loader's registry, the silver and golden ones locatable from the seed
 struct KindRow
 {
     m_name: &'static str,
@@ -84,7 +78,6 @@ fn registerKinds(ctx: &mut RegisterCtx) -> Result<()>
     Ok(())
 }
 
-// hands a built dungeon to the loader's structure registry, which keeps one record per origin
 fn record(world: &GenWorld, kind: usize, origin: BlockPos, rooms: &[StructureBox])
 {
     let name: &str = KINDS[kind].m_name;
@@ -102,14 +95,12 @@ fn record(world: &GenWorld, kind: usize, origin: BlockPos, rooms: &[StructureBox
     }
 }
 
-// a start's origin is the middle of its chunk at the bottom of its box
 fn startOrigin(chunkX: i32, chunkZ: i32, component: &StructureBox) -> BlockPos
 {
     const MIDDLE: i32 = 8;
     BlockPos::new((chunkX << 4) + MIDDLE, component.m_min[1], (chunkZ << 4) + MIDDLE)
 }
 
-// MapGenStructure.generateStructuresInChunk for the silver and golden dungeons, before the biome decorates
 pub(crate) fn structures(world: &GenWorld, random: &Random, chunk: &ChunkInfo)
 {
     let clip: StructureBox = StructureBox::populated(chunk.x, chunk.z);
@@ -146,7 +137,6 @@ pub(crate) fn structures(world: &GenWorld, random: &Random, chunk: &ChunkInfo)
     }
 }
 
-// the bronze dungeon tries once per chunk after the decorations
 pub(crate) fn bronze(world: &GenWorld, random: &Random, x: i32, z: i32)
 {
     let y: i32 = random.nextIntBounded(bronze_spot::SPREAD) + bronze_spot::LOWEST;
@@ -157,7 +147,6 @@ pub(crate) fn bronze(world: &GenWorld, random: &Random, x: i32, z: i32)
     }
 }
 
-// BlockDungeonBase, the unbreakable copies a dungeon is built from until its boss falls, and BlockDungeonTrap
 struct Stone
 {
     m_name: &'static str,
@@ -171,7 +160,6 @@ const fn stone(name: &'static str, texture: &'static str, light: bool) -> Stone
     Stone { m_name: name, m_texture: texture, m_light: light, m_trapSpawns: None }
 }
 
-// a sentry appears two blocks off its trap, the others on top of it
 const BESIDE: [f64; 3] = [2.0, 1.0, 2.0];
 const ON_TOP: [f64; 3] = [0.5, 1.0, 0.5];
 
@@ -203,7 +191,6 @@ mod block
 {
     pub const LOCKED_RESISTANCE: f32 = 6000000.0;
     pub const UNBREAKABLE: f32 = -1.0;
-    // BlockDungeonBase lit variants give light 11
     pub const LIGHT: f32 = 11.0 / 15.0;
     pub const MIMIC_HARDNESS: f32 = 2.0;
     pub const TREASURE_RESISTANCE: f32 = 2000.0;
@@ -218,16 +205,13 @@ mod block
     pub const CHEST_VOLUME: f32 = 0.5;
     pub const CHEST_PITCH: f32 = 0.9;
     pub const CHEST_WOBBLE: f32 = 0.1;
-    // BlockChest sprites on terrain.png
     pub const CHEST_TOP: &str = "minecraft:block/chest_top";
     pub const CHEST_SIDE: &str = "minecraft:block/chest_side";
     pub const CHEST_FRONT: &str = "minecraft:block/chest_front";
 }
 
-// the plain stone a locked dungeon block turns into once its boss is beaten
 pub(crate) fn unlocked(name: &str) -> &str { name.trim_start_matches("locked_") }
 
-// BlockDungeonTrap.onEntityWalking: a player springs it, it turns to plain stone and calls its guard
 struct Trap
 {
     m_stone: &'static str,
@@ -258,7 +242,6 @@ impl BlockBehavior for Trap
     }
 }
 
-// BlockMimicChest: opening or breaking it lets a mimic out at whoever touched it
 struct MimicChest;
 
 fn releaseMimic(ctx: &mut BlockCtx, player: Player)
@@ -304,7 +287,6 @@ impl BlockBehavior for MimicChest
     }
 }
 
-// ItemDungeonKey types and the TileEntityTreasureChest loot each one unlocks
 struct KeyRow
 {
     m_key: &'static str,
@@ -321,7 +303,6 @@ const KEYS: [KeyRow; 3] = [
 const TREASURE: &str = "treasure_chest";
 const OPEN_TREASURE: &str = "unlocked_treasure_chest";
 
-// BlockTreasureChest: a dungeon key unlocks it, swapping in the breakable open chest filled with its key's loot
 struct TreasureChest;
 
 #[block_behavior]
@@ -378,7 +359,6 @@ impl BlockBehavior for OpenTreasureChest
 
 mod gui
 {
-    // GuiTreasureChest on the vanilla chest sheet, three rows
     pub const SHEET: &str = "minecraft:gui/container";
     pub const WIDTH: i32 = 176;
     pub const ROWS: i32 = 3;

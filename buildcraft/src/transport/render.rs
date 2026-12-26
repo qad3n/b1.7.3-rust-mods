@@ -4,12 +4,9 @@ use crate::core::render::{self, Scene};
 use crate::core::stacks;
 use b173_api::prelude::*;
 
-// RenderPipe: liquid as boxes growing along each arm and through the core, items riding inside
 const OIL_SPRITE: &str = "buildcraft:block/oil_still";
-// glRotatef angles that turn the west arm's box onto each face, by face index
 const ANGLE_Y: [f32; 6] = [0.0, 0.0, 270.0, 90.0, 0.0, 180.0];
 const ANGLE_Z: [f32; 6] = [90.0, 270.0, 0.0, 0.0, 0.0, 0.0];
-// the display list stages compileDisplayLists builds
 const SIDE_STAGES: f32 = 39.0;
 const CENTER_STAGES: f32 = 79.0;
 const SIDE_LENGTH: f32 = 0.25;
@@ -21,7 +18,6 @@ const CENTER_GAP: f32 = 0.01;
 const BLOCK_LIFT: f32 = 0.25;
 const ITEM_LIFT: f32 = 0.1;
 
-// one turn about the block's middle, as the glRotatef calls around the translated center
 fn turn(point: [f32; 3], angleY: f32, angleZ: f32) -> [f32; 3]
 {
     let [x, y, z] = point.map(|value| value - 0.5);
@@ -42,7 +38,6 @@ fn turned(draw: &mut Scene, min: [f32; 3], max: [f32; 3], face: i32, sprite: [f3
     draw.cube(low, high, sprite, light);
 }
 
-// renderSide, a full arm or the part flowing in from the face and the part flowing out to it
 fn side(draw: &mut Scene, face: i32, toCenter: i32, toSide: i32, sprite: [f32; 4], light: f32)
 {
     let toCenter: i32 = toCenter.min(SIDE_CAPACITY);
@@ -80,7 +75,6 @@ fn side(draw: &mut Scene, face: i32, toCenter: i32, toSide: i32, sprite: [f32; 4
     }
 }
 
-// renderCenter, turned toward where the liquid last came from or last went
 fn center(draw: &mut Scene, liquid: &Liquid, sprite: [f32; 4], light: f32)
 {
     let incoming: i32 = liquid.m_centerIn.min(CENTER_CAPACITY);

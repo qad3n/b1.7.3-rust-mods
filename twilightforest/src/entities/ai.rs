@@ -2,12 +2,10 @@ use super::shots;
 use b173_api::math::{distance, flatLength, floor, yawTowards};
 use b173_api::prelude::*;
 
-// the parts of the twilight mobs' EntityAI tasks the beta templates do not have
 #[derive(Clone, Copy, PartialEq)]
 pub(crate) enum Ai
 {
     Plain,
-    // EntityAIArrowAttack and EntityAITFMagicAttack, a shot every so many ticks at a target in sight
     Shooter
     {
         shot: &'static str,
@@ -15,50 +13,33 @@ pub(crate) enum Ai
         sound: &'static str,
     },
 
-    // EntityFlying wraiths and the hovering death tome, gliding at the target or drifting
     Flyer
     {
         speed: f64,
     },
-    // EntityAIPanic and EntityAIAvoidEntity of the small animals, away from a player close by
     Skittish,
-    // EntityTFBird, a hop into the air and a slow flutter down
     Bird,
-    // EntityTFIceExploder, it bursts once a player stands close
     Exploder,
-    // EntityAITFChargeAttack, a run at the target from a distance
     Charger,
-    // EntityTFRedcap and EntityTFRedcapSapper, see redcap.rs
     Redcap
     {
         sapper: bool,
     },
-    // EntityTFKobold's pack habits, see flock.rs
     Kobold,
-    // EntityAILeapAtTarget alone
     Leaper,
-    // EntityTFBlockGoblin's swinging chain, see goblin.rs
     Goblin,
-    // the goblin knight pair, see goblin_knight.rs
     KnightUpper,
     KnightLower,
-    // EntityTFYeti.attackEntityAsMob picks its target up and EntityAITFThrowRider flings it
     Grabber,
-    // EntityTFTroll, its death ripens the trollber around it
     Troll,
-    // EntityTFTowerTermite calls out the termites in infested wood when hurt and burrows into towerwood when idle
     Termite,
-    // EntityTFPinchBeetle, a charge, a pinch and a run off with the catch
     Pincher,
-    // EntityAITFBreathAttack, see breath.rs
     Breather(&'static super::breath::Breath),
 }
 
 mod tuning
 {
-    // EntityAITFMagicAttack only shoots inside ten blocks
     pub const RANGE: f64 = 10.0;
-    // EntityAIAvoidEntity and the birds keep this far from a player
     pub const SHY: f64 = 6.0;
     pub const FLEE: f64 = 0.3;
     pub const HOP: f64 = 0.45;
@@ -71,15 +52,12 @@ mod tuning
     pub const CHARGE_COOLDOWN: i32 = 60;
     pub const DRIFT: f64 = 0.5;
     pub const HOVER_ABOVE: f64 = 1.0;
-    // a mob's eyes sit at eight tenths of its height, a thrower lets go a little under them
     pub const EYES: f64 = 0.85;
     pub const LET_GO: f64 = 0.1;
-    // EntityAITFMagicAttack arcs the shot up a fifth of the flat distance and aims below the target's eyes
     pub const ARC: f64 = 0.2;
     pub const AIM_DROP: f64 = 1.1;
     pub const SHOT_SPEED: f64 = 0.6;
     pub const SHOT_SPREAD: f64 = 6.0;
-    // the yeti grabs at melee reach, throws with a one in five chance a tick and rests forty ticks after
     pub const GRAB_REACH: f64 = 2.0;
     pub const THROW_ODDS: i32 = 5;
     pub const THROW_SPEED: f64 = 2.0;
@@ -94,7 +72,6 @@ mod tuning
     pub const IDLE: f64 = 0.01;
 }
 
-// per mob countdowns
 static TIMERS: EntityState<i32> = EntityState::new("timer");
 
 fn timer(entity: Entity) -> i32 { TIMERS.get(entity) }
@@ -118,7 +95,6 @@ pub(crate) fn face(entity: Entity, from: [f64; 3], to: [f64; 3])
     entity.setField(EntityField::Yaw, f64::from(yawTowards(from, to)));
 }
 
-// EntityAITFMagicAttack.doRangedAttack
 fn shoot(entity: Entity, info: &EntityInfo, shot: &str, period: i32, sound: &str)
 {
     let Some(goal) = target(entity)
@@ -158,7 +134,6 @@ fn shoot(entity: Entity, info: &EntityInfo, shot: &str, period: i32, sound: &str
     setTimer(entity, period);
 }
 
-// EntityTFWraith and EntityTFDeathTome glide at what they hunt and hold themselves up otherwise
 fn fly(entity: Entity, info: &EntityInfo, speed: f64)
 {
     let motion: [f64; 3] = match target(entity)
@@ -171,7 +146,6 @@ fn fly(entity: Entity, info: &EntityInfo, speed: f64)
             face(entity, info.pos, goal.pos);
             [0, 1, 2].map(|axis| (aim[axis] - info.pos[axis]) / length * speed)
         }
-        // with nothing to hunt it drifts and never sinks
         None => [info.motion[0], info.motion[1].max(0.0) * tuning::DRIFT, info.motion[2]],
     };
     let _ = entity.setMotion(motion);
@@ -179,7 +153,6 @@ fn fly(entity: Entity, info: &EntityInfo, speed: f64)
     entity.setField(EntityField::FallDistance, 0.0);
 }
 
-// the shy animals run straight away from a close player
 fn flee(entity: Entity, info: &EntityInfo, hop: bool)
 {
     let Some(player) = super::closestPlayer(entity.world, info, tuning::SHY)
@@ -208,7 +181,6 @@ fn flee(entity: Entity, info: &EntityInfo, hop: bool)
     face(entity, player.pos, info.pos);
 }
 
-// EntityTFIceExploder bursts into a small ice blast beside its target
 fn burst(entity: Entity, info: &EntityInfo)
 {
     if target(entity).is_none_or(|goal| distance(info.pos, goal.pos) >= tuning::EXPLODE_REACH)
@@ -224,7 +196,6 @@ fn burst(entity: Entity, info: &EntityInfo)
     entity.kill();
 }
 
-// EntityAITFChargeAttack, a head down run once the target is a few blocks off
 fn charge(entity: Entity, info: &EntityInfo)
 {
     let left: i32 = (timer(entity) - 1).max(0);
@@ -250,7 +221,6 @@ fn charge(entity: Entity, info: &EntityInfo)
     setTimer(entity, tuning::CHARGE_COOLDOWN);
 }
 
-// EntityTFYeti and EntityTFPinchBeetle.attackEntityAsMob, a target in reach and riding nothing is picked up
 fn seize(entity: Entity, info: &EntityInfo)
 {
     let Some(goal) = target(entity)
@@ -299,7 +269,6 @@ fn grab(entity: Entity, info: &EntityInfo)
     }
 }
 
-// EntityTFPinchBeetle charges, pinches a player up and EntityAITFKidnapRider runs off with them
 fn pinch(entity: Entity, info: &EntityInfo)
 {
     let world: World = entity.world;
@@ -321,7 +290,6 @@ fn pinch(entity: Entity, info: &EntityInfo)
     seize(entity, info);
 }
 
-// EntityTFTroll.onDeathUpdate, half the unripe trollber in range ripens as it dies
 pub(crate) fn ripen(entity: Entity, info: &EntityInfo)
 {
     let world: World = entity.world;
@@ -360,7 +328,6 @@ pub(crate) fn ripen(entity: Entity, info: &EntityInfo)
     }
 }
 
-// the order EntityTFTowerTermite.tryToSummonAllies walks offsets in, 0 then 1, -1, 2, -2 out to the reach
 fn outward(reach: i32) -> impl Iterator<Item = i32>
 {
     (0..=reach * 2).map(|step|
@@ -423,7 +390,6 @@ fn summon(entity: Entity, info: &EntityInfo)
     }
 }
 
-// tryToBurrow, an idle termite crawls into plain towerwood beside it and leaves it infested
 fn burrow(entity: Entity, info: &EntityInfo)
 {
     let left: i32 = timer(entity);
@@ -470,7 +436,6 @@ pub(crate) fn tick(ai: Ai, entity: Entity, info: &EntityInfo)
         return;
     }
 
-    // the breath's puffs are each client's own
     if let Ai::Breather(breath) = ai
         && isClient()
     {

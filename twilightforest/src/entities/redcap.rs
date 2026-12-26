@@ -2,14 +2,11 @@ use super::ai::target;
 use b173_api::math::{blockOf, distance};
 use b173_api::prelude::*;
 
-// EntityTFRedcap's own tasks: EntityAITFRedcapShy circles a player who looks at it, EntityAITFRedcapLightTNT lights
-// tnt nearby, EntityAITFRedcapPlantTNT has the sapper plant its three tnt behind a player's back
 mod tuning
 {
     pub const SHY_FROM: f64 = 3.0;
     pub const SHY_TO: f64 = 6.0;
     pub const CIRCLE: f64 = 5.0;
-    // EntityLiving.recentlyHit, a redcap a player just hit stops being shy
     pub const BOLD_TICKS: i64 = 60;
     pub const LIGHT_SEARCH: i32 = 8;
     pub const LIGHT_REACH: f64 = 2.4;
@@ -17,9 +14,8 @@ mod tuning
     pub const PLANT_REACH: f64 = 5.0;
     pub const PLANT_CLEAR: i32 = 5;
     pub const LIT_CLEAR: f64 = 8.0;
-    // isTargetLookingAtMe allows sixty degrees either side
     pub const GAZE: f32 = 60.0;
-    // minecraft yaw counts from south where atan2 counts from east
+    // yaw counts from south and atan2 from east
     pub const YAW_OFFSET: f32 = 90.0;
     pub const FULL_TURN: f32 = 360.0;
     pub const SPEED: f32 = 1.0;
@@ -54,14 +50,12 @@ fn state(entity: Entity) -> Redcap
 
 fn setState(entity: Entity, redcap: Redcap) { super::store(&REDCAPS, entity, &redcap); }
 
-// recentlyHit for the shy check
 pub(crate) fn hurt(entity: Entity)
 {
     let redcap: Redcap = state(entity);
     setState(entity, Redcap { m_hit: entity.world.time(), ..redcap });
 }
 
-// EntityAITFRedcapBase.isTargetLookingAtMe
 fn watched(info: &EntityInfo, watcher: &EntityInfo) -> bool
 {
     let (dx, dz): (f64, f64) = (info.pos[0] - watcher.pos[0], info.pos[2] - watcher.pos[2]);
@@ -70,7 +64,6 @@ fn watched(info: &EntityInfo, watcher: &EntityInfo) -> bool
     difference < tuning::GAZE || difference > tuning::FULL_TURN - tuning::GAZE
 }
 
-// EntityAITFRedcapBase.findBlockTNTNearby, the first tnt in the cube around it
 fn tntNear(world: World, at: BlockPos, range: i32) -> Option<BlockPos>
 {
     (-range..=range)
@@ -86,7 +79,6 @@ fn litNear(world: World, info: &EntityInfo) -> bool
         .any(|other| other.kind.as_ref().is_some_and(|kind| kind.to_string() == PRIMED))
 }
 
-// EntityAITFRedcapShy.findCirclePoint
 fn circle(info: &EntityInfo, around: &EntityInfo, lefty: bool) -> BlockPos
 {
     let turn: f64 = if lefty { 1.0 } else { -1.0 };
@@ -112,7 +104,6 @@ fn shy(entity: Entity, info: &EntityInfo, redcap: Redcap) -> bool
     true
 }
 
-// EntityAITFRedcapLightTNT
 fn light(entity: Entity, info: &EntityInfo, redcap: &mut Redcap) -> bool
 {
     if redcap.m_delay > 0
@@ -150,7 +141,6 @@ fn light(entity: Entity, info: &EntityInfo, redcap: &mut Redcap) -> bool
     true
 }
 
-// EntityAITFRedcapPlantTNT, the sapper sets tnt at its feet while the player looks away
 fn plant(entity: Entity, info: &EntityInfo, redcap: &mut Redcap)
 {
     let world: World = entity.world;

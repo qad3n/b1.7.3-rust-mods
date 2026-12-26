@@ -7,7 +7,6 @@ mod transport;
 
 use b173_api::prelude::*;
 
-// BuildCraft 2.1.1's five mods in one: core, transport, energy, factory and builders
 #[mod_main]
 fn register(ctx: &mut RegisterCtx) -> Result<()>
 {

@@ -6,7 +6,6 @@ const SUFFIX: &str = "Spawner";
 
 fn spawner() -> Result<i32> { ItemRef::from(SPAWNER).id() }
 
-// a registry path such as pig_zombie read as Pig Zombie
 pub(crate) fn humanize(path: &str) -> String
 {
     let words: Vec<String> = path
@@ -21,7 +20,7 @@ pub(crate) fn humanize(path: &str) -> String
     words.join(" ")
 }
 
-// one spawner per registered mob with the entity id as its damage, the way old item viewers carried the mob
+// the damage holds the entity id
 pub(crate) fn stacks() -> Vec<(ItemStack, String, Identifier)>
 {
     if spawner().is_err()
@@ -41,14 +40,12 @@ pub(crate) fn stacks() -> Vec<(ItemStack, String, Identifier)>
         .collect()
 }
 
-// the listed spawner of a mob
 pub(crate) fn key(mob: &Identifier) -> Option<Key>
 {
     let numeric: i32 = resolve(RegistryKind::Entity, mob).ok()?;
     spawner().ok().map(|spawner| Key { m_id: spawner, m_damage: numeric })
 }
 
-// a spawner stack that carries a mob
 pub(crate) fn held(key: &Key) -> bool { key.m_damage > 0 && spawner().ok() == Some(key.m_id) }
 
 fn mob(damage: i32) -> Option<Identifier>
@@ -57,7 +54,7 @@ fn mob(damage: i32) -> Option<Identifier>
     mobList().contains(&mob).then_some(mob)
 }
 
-// the authority sets the mob before vanilla would place a plain pig spawner, a mirroring client keeps its prediction
+// must run before vanilla places a pig spawner
 fn place(event: &mut Event)
 {
     let EventData::Block { block: placed, .. } = *event.data()

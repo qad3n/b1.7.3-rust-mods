@@ -3,8 +3,7 @@
 */reference/
 */Cargo.lock
 */out/
-# art of ported mods belongs to its authors and comes from the player's download through assets.toml
-# ports whose names the port wrote itself commit only that lang file
+# only lang files the port wrote are committed
 aether/assets/
 rei/assets/
 twilightforest/assets/

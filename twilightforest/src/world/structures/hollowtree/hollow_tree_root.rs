@@ -8,7 +8,6 @@ pub(crate) fn new(i: i32, sx: i32, sy: i32, sz: i32, length: f64, angle: f64, ti
     Rc::new(this)
 }
 
-// ComponentTFHollowTreeRoot constructor
 pub(crate) fn init(this: &Piece, i: i32, sx: i32, sy: i32, sz: i32, length: f64, angle: f64, tilt: f64, leafy: bool)
 {
     hollow_tree_med_branch::init(this, i, sx, sy, sz, length, angle, tilt, leafy);
@@ -27,7 +26,6 @@ pub(crate) fn init(this: &Piece, i: i32, sx: i32, sy: i32, sz: i32, length: f64,
     ));
 }
 
-// ComponentTFHollowTreeRoot.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     if this.m_groundLevel.get() < 0
@@ -84,7 +82,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: Structu
     true
 }
 
-// ComponentTFHollowTreeRoot.drawRootLine
 pub(crate) fn drawRootLine(
     this: &Piece,
     world: &GenWorld,

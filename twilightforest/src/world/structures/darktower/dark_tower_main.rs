@@ -15,14 +15,12 @@ pub(crate) fn new7(random: &Random, index: i32, x: i32, y: i32, z: i32, rotation
     Rc::new(this)
 }
 
-// ComponentTFDarkTowerMain constructor
 pub(crate) fn init(this: &Piece, random: &Random, index: i32, x: i32, y: i32, z: i32)
 {
     init7(this, random, index, x + 10, y, z + 10, 2);
     this.m_placedKeys.set(false);
 }
 
-// ComponentTFDarkTowerMain constructor
 pub(crate) fn init7(this: &Piece, random: &Random, index: i32, x: i32, y: i32, z: i32, rotation: i32)
 {
     dark_tower_wing::init(this, index, x, y, z, 19, 56 + ((random.nextIntBounded(32) / 5) * 5), rotation);
@@ -38,7 +36,6 @@ pub(crate) fn init7(this: &Piece, random: &Random, index: i32, x: i32, y: i32, z
     this.m_deco.set(Deco::dark_tower());
 }
 
-// ComponentTFDarkTowerMain.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
@@ -144,7 +141,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     }
 }
 
-// ComponentTFDarkTowerMain.makeEntranceTower
 pub(crate) fn makeEntranceTower(
     this: &Piece,
     list: &mut Pieces,
@@ -168,7 +164,6 @@ pub(crate) fn makeEntranceTower(
     true
 }
 
-// ComponentTFDarkTowerMain.makeNewLargeTower
 pub(crate) fn makeNewLargeTower(
     this: &Piece,
     list: &mut Pieces,
@@ -191,7 +186,6 @@ pub(crate) fn makeNewLargeTower(
     true
 }
 
-// ComponentTFDarkTowerMain.makeBossTrapWing
 pub(crate) fn makeBossTrapWing(
     this: &Piece,
     list: &mut Pieces,
@@ -214,7 +208,6 @@ pub(crate) fn makeBossTrapWing(
     true
 }
 
-// ComponentTFDarkTowerMain.makeARoof
 pub(crate) fn makeARoof(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     if this.depth() < 2
@@ -223,7 +216,6 @@ pub(crate) fn makeARoof(this: &Piece, parent: &Piece, list: &mut Pieces, random:
     }
 }
 
-// ComponentTFDarkTowerMain.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     let decoRNG: Random = Random::withSeed(
@@ -299,7 +291,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFDarkTowerMain.addThreeQuarterFloors
 pub(crate) fn addThreeQuarterFloors(
     this: &Piece,
     world: &GenWorld,
@@ -348,7 +339,6 @@ pub(crate) fn addThreeQuarterFloors(
     }
 }
 
-// ComponentTFDarkTowerMain.addThreeQuarterFloorsDecorateBoss
 pub(crate) fn addThreeQuarterFloorsDecorateBoss(
     this: &Piece,
     world: &GenWorld,
@@ -391,7 +381,6 @@ pub(crate) fn addThreeQuarterFloorsDecorateBoss(
     }
 }
 
-// ComponentTFDarkTowerMain.decorateFloor
 pub(crate) fn decorateFloor(
     this: &Piece,
     world: &GenWorld,
@@ -510,7 +499,6 @@ pub(crate) fn decorateFloor(
     }
 }
 
-// ComponentTFDarkTowerMain.makeThreeQuarterFloor
 pub(crate) fn makeThreeQuarterFloor(
     this: &Piece,
     world: &GenWorld,
@@ -649,7 +637,6 @@ pub(crate) fn makeThreeQuarterFloor(
     }
 }
 
-// ComponentTFDarkTowerMain.makeLargeStairsUp
 pub(crate) fn makeLargeStairsUp(this: &Piece, world: &GenWorld, sbb: StructureBox, rotation: i32, y: i32)
 {
     for i in 0..5
@@ -729,7 +716,6 @@ pub(crate) fn makeLargeStairsUp(this: &Piece, world: &GenWorld, sbb: StructureBo
     }
 }
 
-// ComponentTFDarkTowerMain.decorateReappearingMaze
 pub(crate) fn decorateReappearingMaze(
     this: &Piece,
     world: &GenWorld,
@@ -862,7 +848,6 @@ pub(crate) fn decorateReappearingMaze(
     dark_tower_main::decorateMazeDeadEnds(this, world, decoRNG, &maze, y, rotation, sbb);
 }
 
-// ComponentTFDarkTowerMain.decorateMazeDeadEnds
 pub(crate) fn decorateMazeDeadEnds(
     this: &Piece,
     world: &GenWorld,
@@ -904,7 +889,6 @@ pub(crate) fn decorateMazeDeadEnds(
     }
 }
 
-// ComponentTFDarkTowerMain.decorateDeadEnd
 pub(crate) fn decorateDeadEnd9(
     this: &Piece,
     world: &GenWorld,
@@ -1024,7 +1008,6 @@ pub(crate) fn decorateDeadEnd9(
     }
 }
 
-// ComponentTFDarkTowerMain.decorateUnbuilderMaze
 pub(crate) fn decorateUnbuilderMaze(
     this: &Piece,
     world: &GenWorld,
@@ -1092,7 +1075,6 @@ pub(crate) fn decorateUnbuilderMaze(
     this.placeTurned(world, blk("tf:towerDevice"), 9, 5, y + 3, 13, rotation, sbb);
 }
 
-// ComponentTFDarkTowerMain.decorateLounge
 pub(crate) fn decorateLounge(this: &Piece, world: &GenWorld, decoRNG: &Random, sbb: StructureBox, rotation: i32, y: i32)
 {
     this.fillTurned(
@@ -1305,7 +1287,6 @@ pub(crate) fn decorateLounge(this: &Piece, world: &GenWorld, decoRNG: &Random, s
     dark_tower_main::placeTreePlanter(this, world, decoRNG.nextIntBounded(5), 6, y + 1, 12, rotation, sbb);
 }
 
-// ComponentTFDarkTowerMain.makeDispenserPillar
 pub(crate) fn makeDispenserPillar(
     this: &Piece,
     world: &GenWorld,
@@ -1323,7 +1304,6 @@ pub(crate) fn makeDispenserPillar(
     this.placeTurned(world, forgeDeco.m_stairID, stairMeta, x, y + 4, z, rotation, sbb);
 }
 
-// ComponentTFDarkTowerMain.decorateBossSpawner
 pub(crate) fn decorateBossSpawner(
     this: &Piece,
     world: &GenWorld,
@@ -1336,7 +1316,6 @@ pub(crate) fn decorateBossSpawner(
     this.placeTurned(world, blk("tf:bossSpawner"), 3, 9, y + 4, 9, rotation, sbb);
 }
 
-// ComponentTFDarkTowerMain.decorateExperiment
 pub(crate) fn decorateExperiment(
     this: &Piece,
     world: &GenWorld,
@@ -1548,7 +1527,6 @@ pub(crate) fn decorateExperiment(
     this.placeTurned(world, blk("sticky_piston"), 5 - this.stairMeta(0 + rotation), 9, y + 2, 14, rotation, sbb);
 }
 
-// ComponentTFDarkTowerMain.makeWoodPillar
 pub(crate) fn makeWoodPillar(
     this: &Piece,
     world: &GenWorld,
@@ -1566,7 +1544,6 @@ pub(crate) fn makeWoodPillar(
     this.placeTurned(world, blk("tf:log"), 3, x, y + 4, z, rotation, sbb);
 }
 
-// ComponentTFDarkTowerMain.decorateAquarium
 pub(crate) fn decorateAquarium(
     this: &Piece,
     world: &GenWorld,
@@ -1595,7 +1572,6 @@ pub(crate) fn decorateAquarium(
     this.fillTurned(world, sbb, 7, y + 4, 13, 8, y + 5, 14, blk("flowing_water"), 0, rotation);
 }
 
-// ComponentTFDarkTowerMain.decorateForge
 pub(crate) fn decorateForge(this: &Piece, world: &GenWorld, decoRNG: &Random, sbb: StructureBox, rotation: i32, y: i32)
 {
     let forgeDeco: Deco = this.m_deco.get();
@@ -1764,7 +1740,6 @@ pub(crate) fn decorateForge(this: &Piece, world: &GenWorld, decoRNG: &Random, sb
     dark_tower_main::makeFirePit(this, world, forgeDeco, 6, y + 1, 12, rotation, sbb);
 }
 
-// ComponentTFDarkTowerMain.makeFurnacePillar
 pub(crate) fn makeFurnacePillar(
     this: &Piece,
     world: &GenWorld,
@@ -1797,7 +1772,6 @@ pub(crate) fn makeFurnacePillar(
         let dz: i32 = this.zTurned(x, z, rotation);
         if sbb.contains(dx, dy, dz) && (world.getBlock(dx, dy, dz) == blk("furnace"))
         {
-            // the furnace's fuel slot gets charcoal, coal metadata 1
             let charcoal: b173_api::ItemStack =
                 b173_api::ItemStack { damage: 1, ..b173_api::ItemStack::of("minecraft:coal", amount) };
 
@@ -1811,7 +1785,6 @@ pub(crate) fn makeFurnacePillar(
     this.placeTurned(world, forgeDeco.m_stairID, stairMeta, x, y + 4, z, rotation, sbb);
 }
 
-// ComponentTFDarkTowerMain.makeStonePillar
 pub(crate) fn makeStonePillar(
     this: &Piece,
     world: &GenWorld,
@@ -1866,7 +1839,6 @@ pub(crate) fn makeStonePillar(
     }
 }
 
-// ComponentTFDarkTowerMain.makeFirePit
 pub(crate) fn makeFirePit(
     this: &Piece,
     world: &GenWorld,
@@ -1890,7 +1862,6 @@ pub(crate) fn makeFirePit(
     this.placeTurned(world, blk("fire"), 0, x, y + 1, z, rotation, sbb);
 }
 
-// ComponentTFDarkTowerMain.decorateNetherwart
 pub(crate) fn decorateNetherwart(
     this: &Piece,
     world: &GenWorld,
@@ -1935,7 +1906,6 @@ pub(crate) fn decorateNetherwart(
     dark_tower_wing::destroyTower7(this, world, decoRNG, 12, y, 3, 2, sbb);
 }
 
-// ComponentTFDarkTowerMain.decorateBotanical
 pub(crate) fn decorateBotanical(
     this: &Piece,
     world: &GenWorld,
@@ -2041,7 +2011,6 @@ pub(crate) fn decorateBotanical(
     dark_tower_main::placeTreePlanter(this, world, decoRNG.nextIntBounded(5), 6, y + 1, 12, rotation, sbb);
 }
 
-// ComponentTFDarkTowerMain.placeTreePlanter
 pub(crate) fn placeTreePlanter(
     this: &Piece,
     world: &GenWorld,
@@ -2121,7 +2090,6 @@ pub(crate) fn placeTreePlanter(
     }
 }
 
-// ComponentTFDarkTowerMain.placeRandomPlant
 pub(crate) fn placeRandomPlant(
     this: &Piece,
     world: &GenWorld,
@@ -2137,7 +2105,6 @@ pub(crate) fn placeRandomPlant(
     this.placeTurned(world, blk("flower_pot"), potMeta, x, y, z, rotation, sbb);
 }
 
-// ComponentTFDarkTowerMain.makeBottomEntrance
 pub(crate) fn makeBottomEntrance(
     this: &Piece,
     world: &GenWorld,
@@ -2153,7 +2120,6 @@ pub(crate) fn makeBottomEntrance(
     dark_tower_wing::makePillarFrame11(this, world, sbb, this.m_deco.get(), rotation, 7, y, 7, 3, 4, 3, false);
 }
 
-// ComponentTFDarkTowerMain.addTimberMaze
 pub(crate) fn addTimberMaze(
     this: &Piece,
     world: &GenWorld,
@@ -2196,7 +2162,6 @@ pub(crate) fn addTimberMaze(
     }
 }
 
-// ComponentTFDarkTowerMain.makeTimberBeams
 pub(crate) fn makeTimberBeams(
     this: &Piece,
     world: &GenWorld,
@@ -2367,7 +2332,6 @@ pub(crate) fn makeTimberBeams(
     this.placeTurned(world, blk("lever"), if random.nextBoolean() { 0 } else { 7 }, lx, y + 1, lz, rotation, sbb);
 }
 
-// ComponentTFDarkTowerMain.makeMiniGhastSpawner
 pub(crate) fn makeMiniGhastSpawner(
     this: &Piece,
     world: &GenWorld,
@@ -2378,11 +2342,10 @@ pub(crate) fn makeMiniGhastSpawner(
     sbb: StructureBox,
 )
 {
-    // the source widens the spawn range to 16 with 2 nearby and 1 per spawn, the beta spawner keeps its defaults
+    // beta spawners keep their default range and counts
     this.placeSpawner(world, random, sx, y + 2, sz, mob("Mini Ghast"), sbb);
 }
 
-// ComponentTFDarkTowerMain.addBuilderPlatforms
 pub(crate) fn addBuilderPlatforms(
     this: &Piece,
     world: &GenWorld,
@@ -2431,7 +2394,6 @@ pub(crate) fn addBuilderPlatforms(
     dark_tower_main::addTopBuilderPlatform(this, world, random, bottom, top, spacing, sbb);
 }
 
-// ComponentTFDarkTowerMain.makeBuilderPlatforms
 pub(crate) fn makeBuilderPlatforms(
     this: &Piece,
     world: &GenWorld,
@@ -2472,7 +2434,6 @@ pub(crate) fn makeBuilderPlatforms(
     }
 }
 
-// ComponentTFDarkTowerMain.addTopBuilderPlatform
 pub(crate) fn addTopBuilderPlatform(
     this: &Piece,
     world: &GenWorld,
@@ -2541,7 +2502,6 @@ pub(crate) fn addTopBuilderPlatform(
     );
 }
 
-// ComponentTFDarkTowerMain.makeBuilderPlatform
 pub(crate) fn makeBuilderPlatform(
     this: &Piece,
     world: &GenWorld,
@@ -2577,7 +2537,6 @@ pub(crate) fn makeBuilderPlatform(
     this.placeTurned(world, blk("lever"), if random.nextBoolean() { 5 } else { 6 }, 2, y + 1, z + 0, rotation, sbb);
 }
 
-// ComponentTFDarkTowerMain.makeLampCluster
 pub(crate) fn makeLampCluster(
     this: &Piece,
     world: &GenWorld,

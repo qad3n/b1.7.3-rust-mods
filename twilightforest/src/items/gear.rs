@@ -2,7 +2,7 @@ use super::{put, texture};
 use crate::names::item;
 use b173_api::prelude::*;
 
-// TFItems tool materials, damage is the 1.7 bonus a beta tier doubles for swords as beta does
+// swords double this 1.7 bonus in beta
 #[derive(Clone, Copy)]
 struct Tier
 {
@@ -21,7 +21,6 @@ const ICE: Tier = Tier { m_level: 0, m_uses: 32, m_speed: 1.0, m_damage: 3.5 };
 const GLASS: Tier = Tier { m_level: 0, m_uses: 1, m_speed: 1.0, m_damage: 36.0 };
 const EMERALD: Tier = Tier { m_level: 3, m_uses: 1561, m_speed: 8.0, m_damage: 3.0 };
 
-// how a tool class turns a tier into beta damage, ItemPickaxe ItemAxe ItemSpade ItemSword and ItemHoe
 #[derive(Clone, Copy, PartialEq)]
 enum Class
 {
@@ -30,7 +29,6 @@ enum Class
     Shovel,
     Sword,
     Hoe,
-    // the knightly axe knightly pick minotaur axe and giant pick hit as hard as a sword of their tier
     Heavy(ToolClass),
 }
 
@@ -49,7 +47,6 @@ fn damage(class: Class, tier: Tier) -> i32
     value as i32
 }
 
-// the modern item tag that groups a tool class
 fn classTag(class: ToolClass) -> &'static str
 {
     match class
@@ -83,7 +80,6 @@ struct Tool
     m_texture: &'static str,
     m_class: Class,
     m_tier: Tier,
-    // the efficiency the source enchants the crafted tool with, beta has no enchantments so it is part of the speed
     m_efficiency: i32,
 }
 
@@ -123,7 +119,6 @@ const TOOLS: [Tool; 21] = [
     tool(item::GLASS_SWORD, "Glass Sword", "glasssword", Class::Sword, GLASS, 0),
 ];
 
-// TFItems armor materials, the 1.7 per slot base durability times the material factor
 mod armor
 {
     pub const BASE: [i32; 4] = [11, 16, 15, 13];
@@ -260,7 +255,6 @@ fn iconTexture(name: &str) -> String
     }
 }
 
-// EfficiencyEnchantment adds the square of its level plus one to a tool that is already effective
 fn efficiency(level: i32) -> f32
 {
     if level == 0
@@ -329,14 +323,11 @@ fn registerArmor(ctx: &mut RegisterCtx) -> Result<()>
 
 mod boost
 {
-    // ItemTFGiantPick digs giant blocks sixty four times faster and giant obsidian sixty four times again
     pub const GIANT: f32 = 64.0;
-    // ItemTFMazebreakerPick digs mazestone sixteen times faster before its efficiency four
     pub const MAZE: f32 = 16.0;
     pub const MAZE_EFFICIENCY: i32 = 4;
 }
 
-// ItemPickaxe.func_150893_a for a giant block, only rock comes at the tier speed
 fn giantSpeed(block: i32) -> f32
 {
     let obsidian: bool = blockIs(block, crate::names::block::GIANT_OBSIDIAN);
@@ -346,7 +337,7 @@ fn giantSpeed(block: i32) -> f32
     base * boost::GIANT * extra
 }
 
-// the loader answers tool blocks from the tool speed alone, so the two picks raise their own blocks here
+// the loader only knows one speed per tool
 fn pickSpeed(event: &mut Event)
 {
     let Some(held) = event.player().and_then(Player::held)
@@ -370,7 +361,6 @@ fn pickSpeed(event: &mut Event)
     }
 }
 
-// ItemTFFieryPick smelts whatever it digs out, TFEventListener.harvestDrops
 struct Smelting;
 
 #[item_behavior]
@@ -387,7 +377,6 @@ impl ItemBehavior for Smelting
     }
 }
 
-// ItemTFGlassSword shatters on the first hit it lands
 struct Shatter;
 
 #[item_behavior]
@@ -417,7 +406,7 @@ impl ItemBehavior for Shatter
     }
 }
 
-// armor slots run from boots up, the reverse of SLOTS
+// armor slots run in reverse of SLOTS
 fn wornIn(player: Player, slot: usize) -> Option<ItemStack>
 {
     player.slot(super::ARMOR_FIRST_SLOT + (SLOTS.len() - 1 - slot) as i32)

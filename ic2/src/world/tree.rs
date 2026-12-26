@@ -3,18 +3,15 @@ use crate::core::dir;
 use b173_api::prelude::*;
 use b173_api::terrain::Random;
 
-// one rubber tree, placed by saplings, the terraformer and the worldgen trees alike
 pub(crate) const TREE: &str = "rubber_tree";
 
 mod shape
 {
     pub const MAX_HEIGHT: i32 = 8;
     pub const TOP: i32 = 128;
-    // WorldGenRubTree.grow: a quarter of logs, falling by ten points each time, get a resin hole
     pub const HOLE_CHANCE: i32 = 25;
     pub const HOLE_FALLOFF: i32 = 10;
     pub const PERCENT: i32 = 100;
-    // the hole's face is drawn from north, south, west and east
     pub const HOLE_FACES: i32 = 4;
     pub const RADIUS: i32 = 2;
     pub const LEAF_START: i32 = 4;
@@ -22,18 +19,15 @@ mod shape
     pub const MEDIUM: i32 = 7;
     pub const CROWN_DIVISOR: i32 = 4;
     pub const CROWN_EXTRA: i32 = 2;
-    // generate wanders up to seven blocks between attempts and loses three tries on a failed one
     pub const WANDER: i32 = 15;
     pub const WANDER_BACK: i32 = 7;
     pub const FAILED: i32 = 3;
 }
 
-// the states a rubber tree places, resolved once per tree
 struct Grower
 {
     m_world: World,
     m_plain: StateHandle,
-    // a full resin hole on each side, in face order from north
     m_holes: Vec<StateHandle>,
     m_leaves: StateHandle,
 }
@@ -48,7 +42,6 @@ impl Grower
         }
     }
 
-    // WorldGenRubTree.getGrowHeight: open air above grass, up to eight blocks
     fn room(&self, pos: BlockPos) -> i32
     {
         let world: World = self.m_world;
@@ -79,7 +72,6 @@ impl Grower
         }
     }
 
-    // one layer of leaves around the trunk, the corners thinning out near the top
     fn layer(&self, random: &Random, base: BlockPos, level: i32, height: i32)
     {
         let chance: i32 = (level + shape::LEAF_START - height).max(1);
@@ -175,7 +167,6 @@ fn grower(world: World) -> Option<Grower>
     }
 }
 
-// BlockRubSapling.growTree, with the world's random, through the named feature so players can turn it off
 pub(crate) fn grow(world: World, pos: BlockPos)
 {
     let random: Random = Random::withSeed(i64::from(world.random(i32::MAX)));
@@ -187,7 +178,6 @@ pub(crate) fn place(ctx: &FeatureCtx) -> bool
     grower(ctx.world).is_some_and(|grower| grower.grow(ctx.random, ctx.origin))
 }
 
-// WorldGenRubTree.generate: count tries across the area, each from the surface of its column
 pub(crate) fn generate(world: World, random: &Random, start: [i32; 2], count: i32)
 {
     let Some(grower) = grower(world)

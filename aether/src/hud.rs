@@ -12,18 +12,15 @@ const IRON_BUBBLE: &str = "iron_bubble";
 const WATER: &str = "minecraft:water";
 const WHITE: u32 = 0xFFFFFFFF;
 
-// AetherOverlay.renderCooldown
 mod cooldown
 {
     pub const WIDTH: i32 = 128;
     pub const HEIGHT: i32 = 8;
     pub const TEXT_Y: i32 = 32;
     pub const BAR_Y: i32 = 42;
-    // the empty bar sits under the full one on the sheet
     pub const EMPTY_V: i32 = 8;
 }
 
-// AetherOverlay.renderJumps
 mod jump
 {
     pub const Y: i32 = 18;
@@ -32,8 +29,6 @@ mod jump
     pub const SPENT_U: i32 = 10;
 }
 
-// AetherOverlay.renderIronBubble: a full air bubble per worn iron bubble over beta's air bubbles, which sit above
-// the hearts and climb with the extra heart rows life shards add, as GuiIngame lays them out
 mod bubble
 {
     pub const LEFT: i32 = 91;
@@ -41,13 +36,11 @@ mod bubble
     pub const ABOVE_BOTTOM: i32 = 41;
     pub const UV: [i32; 2] = [16, 18];
     pub const SIZE: i32 = 9;
-    // EntityPlayer.getEyeHeight above the position a player reports
     pub const EYES: f64 = 0.12;
     pub const HEARTS_PER_ROW: i32 = 10;
     pub const MIN_ROW_HEIGHT: i32 = 3;
 }
 
-// AetherOverlay.renderPoison and renderCure: grey vignettes, the poison one pulsing with each fifty tick beat
 mod vignette
 {
     pub const POISON_TICKS: i32 = 500;
@@ -61,12 +54,10 @@ mod vignette
 
 thread_local!
 {
-    // PlayerAether.poisonTime and cureTime of the local player
     static POISON: Cell<i32> = const { Cell::new(0) };
     static CURE: Cell<i32> = const { Cell::new(0) };
 }
 
-// PlayerAether.setCured: the remedy bucket and the white apple tint the view for a while
 pub(crate) fn cured(player: Player, ticks: i32)
 {
     if localPlayer().is_some_and(|local| local.id == player.id)
@@ -132,7 +123,6 @@ fn drawCooldown(draw: &mut Draw, entity: Entity, width: i32)
     draw.texture(COOLDOWN_BAR, x, cooldown::BAR_Y, 0, 0, (left * cooldown::WIDTH as f32) as i32, cooldown::HEIGHT);
 }
 
-// GuiIngame's lift of the air bubbles over every heart row past the first
 fn heartLift(entity: Entity) -> i32
 {
     let hearts: i32 = ((entity.field(EntityField::MaxHealth) as i32 + 1) / 2).max(bubble::HEARTS_PER_ROW);
@@ -184,7 +174,6 @@ fn drawJumps(draw: &mut Draw, entity: Entity, width: i32)
     }
 }
 
-// GuiAetherInGame.onRenderGui
 fn draw(draw: &mut Draw, _partial: f32, width: i32, height: i32)
 {
     let Some(entity) = localEntity()

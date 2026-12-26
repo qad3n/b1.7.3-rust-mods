@@ -9,7 +9,6 @@ const TEXT_COLOR: u32 = 0x404040;
 
 mod layout
 {
-    // GuiLore xSize and ySize
     pub const WIDTH: i32 = 256;
     pub const HEIGHT: i32 = 195;
     pub const LORE_SLOT: [i32; 2] = [104, -4];
@@ -30,7 +29,6 @@ mod button
     pub const SIZE: i32 = 20;
     pub const PREVIOUS: [i32; 2] = [-110, 72];
     pub const NEXT: [i32; 2] = [90, 72];
-    // GuiButton rows of lore_widgets.png: disabled, normal, hovered
     pub const ROW_V: i32 = 46;
     pub const RIGHT_U: i32 = 200;
     pub const TEXT_Y: i32 = (SIZE - 8) / 2;
@@ -39,7 +37,6 @@ mod button
     pub const HOVER_COLOR: u32 = 0xFFFFA0;
 }
 
-// GuiLore.drawGuiContainerBackgroundLayer: the page stretched from a small sheet, then the cover and its spine
 mod art
 {
     use super::{COVER, PAGE};
@@ -53,7 +50,6 @@ mod art
     ];
 }
 
-// the labels GuiLore.drawGuiContainerForegroundLayer prints around the book
 const LABELS: [(&str, i32, i32); 5] =
     [("Prev.", 16, 160), ("Next", 218, 160), ("Book", 32, -5), ("of Lore:", 24, 4), ("Item :", 75, 0)];
 
@@ -72,11 +68,10 @@ fn loreKey(stack: &ItemStack) -> String
         return format!("lore.minecraft.{}", id.path());
     }
 
-    // assets.toml renames the source's lore keys to the registry names
+    // assets.toml renames the lore keys to match
     format!("aether.lore.{}", id.path())
 }
 
-// FontRenderer.listFormattedStringToWidth: words fill a line up to the width, a word too long for any line is cut
 fn wrap(text: &str, width: i32) -> Vec<String>
 {
     let mut lines: Vec<String> = Vec::new();
@@ -131,7 +126,6 @@ struct LoreBook;
 #[item_behavior]
 impl ItemBehavior for LoreBook
 {
-    // ItemLoreBook.onItemRightClick opens the book with an empty slot
     fn onRightClick(&self, world: World, player: Player, _stack: ItemStack) -> Use
     {
         if world.isAuthority()
@@ -162,7 +156,6 @@ fn inside(corner: [i32; 2], x: i32, y: i32) -> bool
     x >= corner[0] && y >= corner[1] && x < corner[0] + button::SIZE && y < corner[1] + button::SIZE
 }
 
-// GuiLoreButton: a vanilla button drawn from the lore widget sheet
 fn drawButton(draw: &mut Draw, corner: [i32; 2], label: &str, enabled: bool, mouse: [i32; 2])
 {
     let hovered: bool = inside(corner, mouse[0], mouse[1]);
@@ -190,7 +183,6 @@ fn drawButton(draw: &mut Draw, corner: [i32; 2], label: &str, enabled: bool, mou
 
 impl LoreScreen
 {
-    // GuiLore.drawGuiContainerForegroundLayer: a new item starts on the first page
     fn follow(&mut self, stack: Option<ItemStack>)
     {
         match stack
@@ -292,7 +284,6 @@ impl Screen for LoreScreen
         self.m_current = None;
     }
 
-    // GuiLore.drawGuiContainerBackgroundLayer, its buttons and its foreground text
     fn draw(&mut self, draw: &mut Draw, mouse: [i32; 2], _partial: f32)
     {
         for (texture, rect, uv, size) in art::LAYERS

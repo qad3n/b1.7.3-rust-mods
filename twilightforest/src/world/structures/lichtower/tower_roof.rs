@@ -1,14 +1,12 @@
 // draft from ComponentTFTowerRoof.java by tools/structgen.py
 use crate::world::structures::prelude::*;
 
-// ComponentTFTowerRoof constructor
 pub(crate) fn init(this: &Piece, i: i32, _wing: &Piece)
 {
     this.m_depth.set(i);
     this.m_spawnListIndex.set(-1);
 }
 
-// ComponentTFTowerRoof.makeAttachedOverhangBB
 pub(crate) fn makeAttachedOverhangBB(this: &Piece, wing: &Piece)
 {
     match this.mode()
@@ -66,7 +64,6 @@ pub(crate) fn makeAttachedOverhangBB(this: &Piece, wing: &Piece)
     }
 }
 
-// ComponentTFTowerRoof.makeCapBB
 pub(crate) fn makeCapBB(this: &Piece, wing: &Piece)
 {
     this.m_box.set(StructureBox::new(
@@ -75,7 +72,6 @@ pub(crate) fn makeCapBB(this: &Piece, wing: &Piece)
     ));
 }
 
-// ComponentTFTowerRoof.makeOverhangBB
 pub(crate) fn makeOverhangBB(this: &Piece, wing: &Piece)
 {
     this.m_box.set(StructureBox::new(
@@ -84,10 +80,8 @@ pub(crate) fn makeOverhangBB(this: &Piece, wing: &Piece)
     ));
 }
 
-// ComponentTFTowerRoof.func_74875_a
 pub(crate) fn add(_this: &Piece, _world: &GenWorld, _random: &Random, _sbb: StructureBox) -> bool { false }
 
-// ComponentTFTowerRoof.fits
 pub(crate) fn fits(this: &Piece, parent: &Piece, list: &mut Pieces, _random: &Random) -> bool
 {
     same(&intersecting(list, this.m_box.get()), &parent)

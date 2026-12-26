@@ -6,7 +6,6 @@ use b173_api::world::takeWhole;
 use b173_api::{StackData, WornStack};
 use std::cell::Cell;
 
-// AccessoryType, the slot an accessory goes in
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Slot
 {
@@ -18,7 +17,6 @@ pub(crate) enum Slot
     Shield,
 }
 
-// one ItemAccessory: its slot, icon, tint and uses when it wears out
 pub(crate) struct Accessory
 {
     pub m_name: &'static str,
@@ -28,7 +26,6 @@ pub(crate) struct Accessory
     m_uses: Option<i32>,
 }
 
-// ItemAccessory.colorHex default
 pub(crate) const PLAIN: u32 = 14540253;
 
 const fn accessory(name: &'static str, slot: Slot, icon: &'static str, color: u32, uses: Option<i32>) -> Accessory
@@ -36,7 +33,6 @@ const fn accessory(name: &'static str, slot: Slot, icon: &'static str, color: u3
     Accessory { m_name: name, m_slot: slot, m_icon: icon, m_color: color, m_uses: uses }
 }
 
-// ItemsAether accessories in registration order
 pub(crate) const ACCESSORIES: [Accessory; 31] = [
     accessory("leather_gloves", Slot::Gloves, "leather_gloves", PLAIN, None),
     accessory("iron_gloves", Slot::Gloves, "solid_gloves", PLAIN, None),
@@ -71,7 +67,6 @@ pub(crate) const ACCESSORIES: [Accessory; 31] = [
     accessory("repulsion_shield", Slot::Shield, "repulsion_shield", PLAIN, Some(512)),
 ];
 
-// the common item tag of each accessory kind, so other mods' rings and capes fit these slots and Aether's fit theirs
 const KINDS: [(Slot, &str); 6] = [
     (Slot::Gloves, "c:accessories/gloves"),
     (Slot::Ring, "c:accessories/ring"),
@@ -81,7 +76,6 @@ const KINDS: [(Slot, &str); 6] = [
     (Slot::Shield, "c:accessories/shield"),
 ];
 
-// one accessory slot of the loader registry: its name, kind and empty slot icon
 struct WornSlot
 {
     m_name: &'static str,
@@ -89,7 +83,6 @@ struct WornSlot
     m_icon: &'static str,
 }
 
-// AccessoryType.createCompleteList, the eight worn slots in order
 const WORN: [WornSlot; 8] = [
     WornSlot { m_name: "pendant", m_slot: Slot::Pendant, m_icon: "pendant" },
     WornSlot { m_name: "cape", m_slot: Slot::Cape, m_icon: "cape" },
@@ -108,17 +101,13 @@ fn kindTag(slot: Slot) -> &'static str
 pub(crate) const SLOTS: usize = 8;
 const CLICK: &str = "accessory_click";
 
-// what a player wears, held in the loader's accessory slots, with the life shards it used and the valkyrie set flag
-// kept in the player's synced data so every client can draw them
 #[derive(Serialize, Deserialize, Default, Clone, PartialEq)]
 pub(crate) struct Worn
 {
-    // the slots as worlds saved them before the loader kept accessories, moved into its slots on first read
+    // slots from saves older than loader accessories
     pub m_slots: [Option<StackData>; SLOTS],
     pub m_lifeShards: i32,
-    // InventoryAccessories.isWearingValkyrieSet, worked out where the armor is known so every client can draw the wings
     pub m_valkyrieSet: bool,
-    // the loader's slots as read, so a save writes only the ones that changed
     #[serde(skip)]
     m_held: [Option<StackData>; SLOTS],
 }
@@ -162,7 +151,6 @@ impl Worn
         worn
     }
 
-    // the slots into the loader, the rest into this mod's synced data without the old slot copy
     fn store(&mut self, entity: Entity)
     {
         for (index, slot) in WORN.iter().enumerate()
@@ -201,13 +189,11 @@ impl Worn
 
     fn shardHealth(&self) -> f64 { f64::from(self.m_lifeShards * crate::player::SHARD_HEALTH) }
 
-    // InventoryAccessories.wearingAccessory
     pub(crate) fn wearing(&self, name: &str) -> bool
     {
         (0..SLOTS).any(|index| self.stack(index).is_some_and(|stack| stack.item.is(name)))
     }
 
-    // InventoryAccessories.damageWornStack: each worn copy loses a use and breaks at the end
     pub(crate) fn wear(&mut self, name: &str, amount: i32)
     {
         for index in 0..SLOTS
@@ -238,7 +224,6 @@ fn accessoryOf(stack: &ItemStack) -> Option<&'static Accessory>
     ACCESSORIES.iter().find(|row| stack.item.is(row.m_name))
 }
 
-// ItemAccessory.onItemRightClick: used out of hand it goes into the first free slot of its kind
 struct Wearable;
 
 #[item_behavior]
@@ -274,7 +259,7 @@ impl ItemBehavior for Wearable
     }
 }
 
-// one of the held stack goes into the slot with its components and the use reply takes it from the hand
+// the use reply takes it from the hand
 fn wearHeld(world: World, player: Player, slot: &str) -> Result<()>
 {
     let whole: WholeStack =
@@ -282,7 +267,6 @@ fn wearHeld(world: World, player: Player, slot: &str) -> Result<()>
     Entity { world, id: player.id }.setAccessoryWhole(slot, Some(whole))
 }
 
-// PlayerAetherEvents.onPlayerAetherDrops: a player who dies drops what it wore unless the world keeps inventories
 fn spill(event: &mut Event)
 {
     let EventData::Death { entity: dead, .. } = event.data().clone()
@@ -315,7 +299,7 @@ fn spill(event: &mut Event)
             continue;
         };
 
-        // the slot empties before the drop so a failed write cannot copy the item
+        // empty the slot before the drop
         if let Err(error) = entity.setAccessoryWhole(slot.m_name, None)
         {
             warn(&format!("accessory slot {} not emptied: {}", slot.m_name, error.0));
@@ -326,14 +310,12 @@ fn spill(event: &mut Event)
     }
 }
 
-// SlotAccessory: a click swaps the cursor stack with the slot when the cursor holds an accessory of its kind
 #[derive(Serialize, Deserialize)]
 struct Click
 {
     m_slot: u8,
 }
 
-// SlotAccessory: the loader swaps the cursor stack and the slot when the slot's tag takes the cursor stack
 fn click(message: Click, player: Player)
 {
     if let Some(slot) = WORN.get(message.m_slot as usize)
@@ -344,17 +326,13 @@ fn click(message: Click, player: Player)
 
 mod panel
 {
-    // the equipment panel beside the vanilla inventory, the toggle sits where AetherClientEvents puts it on GuiInventory
     pub const TOGGLE: [i32; 4] = [26, 65, 12, 12];
-    // GuiAccessoryButton draws the cloud at 14 one pixel left of its 12 pixel hitbox
     pub const TOGGLE_ART: [i32; 4] = [25, 65, 14, 14];
-    // same gap as the rei panel on the other side and rows level with the vanilla armor slots
     pub const GAP: i32 = 6;
     pub const LEFT: i32 = -(WIDTH + GAP);
     pub const TOP: i32 = 0;
     pub const WIDTH: i32 = 50;
     pub const HEIGHT: i32 = 86;
-    // slot items sit eight in from the edge like vanilla so the slot frames leave seven on every side
     pub const INSET: i32 = 8;
     pub const SLOT: i32 = 18;
     pub const ROWS: usize = 4;
@@ -383,7 +361,6 @@ fn inside(point: [i32; 2], rect: [i32; 4]) -> bool
     point[0] >= rect[0] && point[1] >= rect[1] && point[0] < rect[0] + rect[2] && point[1] < rect[1] + rect[3]
 }
 
-// the toggle on the vanilla inventory and, while shown, the eight accessory slots in a beta style panel
 struct Equipment;
 
 impl Overlay for Equipment
@@ -459,7 +436,6 @@ impl Overlay for Equipment
         }
     }
 
-    // the open panel hides what sits under it such as the inventory effect boxes
     fn covered(&mut self, x: i32, y: i32) -> bool
     {
         SHOWN.with(Cell::get) && inside([x, y], [panel::LEFT, panel::TOP, panel::WIDTH, panel::HEIGHT])
@@ -468,25 +444,21 @@ impl Overlay for Equipment
 
 mod ability
 {
-    // AbilityAccessories
     pub const WEAR_EVERY: f64 = 400.0;
     pub const AGILE_STEP: f64 = 1.0;
     pub const NORMAL_STEP: f64 = 0.5;
     pub const FEATHER_FALL: f64 = 0.6;
-    // the regeneration stone hands a hurt wearer eighty ticks of regeneration whenever it has none
     pub const REGEN_TICKS: i32 = 80;
     pub const FULL_AIR: f64 = 300.0;
     pub const BURN_EVERY: f64 = 5.0;
     pub const FREEZE_REACH: i32 = 1;
 }
 
-// players whose step height the agility cape raised, and players whose worn list reached their own client
 static STEPPING: EntityState<bool> = EntityState::new("stepping");
 static ANNOUNCED: EntityState<bool> = EntityState::new("announced");
-// the life shard count each player's health modifier was last set for
 static SHARDS: EntityState<Option<i32>> = EntityState::new("shards");
 
-// PlayerAether's health modifier, set only when the shards change since every set resends the player's modifiers
+// every set resends all modifiers of the player
 fn shardHealth(entity: Entity, worn: &Worn)
 {
     let applied: Option<i32> = SHARDS.get(entity);
@@ -505,7 +477,6 @@ fn shardHealth(entity: Entity, worn: &Worn)
     crate::entities::store(&SHARDS, entity, &Some(worn.m_lifeShards));
 }
 
-// the ice ring and pendant freeze water to ice and lava to obsidian around the wearer's feet
 fn freeze(world: World, entity: Entity, worn: &mut Worn) -> bool
 {
     let Some(info) = entity.info()
@@ -552,7 +523,6 @@ fn freeze(world: World, entity: Entity, worn: &mut Worn) -> bool
     changed
 }
 
-// AbilityAccessories.onUpdate on the server for each player
 fn serverTick(player: Player)
 {
     let Some(info) = player.info()
@@ -574,7 +544,6 @@ fn serverTick(player: Player)
 
     if !ANNOUNCED.get(entity) && player.canSend(CLICK)
     {
-        // the worn list loaded with the player reaches its client once the mod handshake is done
         worn.save(player);
         crate::entities::store(&ANNOUNCED, entity, &true);
     }
@@ -620,7 +589,6 @@ fn serverTick(player: Player)
     }
 }
 
-// ItemLifeShard.onItemRightClick: each shard adds a heart until the configured limit
 pub(crate) struct LifeShard;
 
 #[item_behavior]
@@ -651,7 +619,6 @@ impl ItemBehavior for LifeShard
 
 pub(crate) fn lifeShard() -> LifeShard { LifeShard }
 
-// the movement half of AbilityAccessories runs where the player moves, on its own client
 fn localTick()
 {
     let Some(player) = localPlayer()
@@ -698,7 +665,6 @@ fn localTick()
     }
 }
 
-// the zanite ring and pendant speed up mining as they wear
 fn breakSpeed(event: &mut Event)
 {
     let Some(player) = event.player()
@@ -731,7 +697,6 @@ fn breakSpeed(event: &mut Event)
 
 mod look
 {
-    // PlayerAetherRenderer: modelMisc is a biped grown by one, gloves draw it at 0.9375, the shield a 0.7 biped at 1.1
     pub const MISC: f32 = 1.0;
     pub const GLOVE_SCALE: f32 = 0.9375;
     pub const SHIELD: f32 = 0.7;
@@ -741,7 +706,6 @@ mod look
     pub const BASE: &str = "base";
 }
 
-// ItemAccessory.setTexture names, accessories without one draw the tinted base sheet
 const SHEETS: [(&str, &str); 8] = [
     ("leather_gloves", "leather"),
     ("chain_gloves", "chain"),
@@ -776,7 +740,6 @@ fn layer(row: &Accessory, parts: Vec<BipedPart>, inflate: f32, scale: f32, blend
     PlayerLayer { texture: sheet(row), color: tint(row), parts, inflate, glow: false, scale, blend, ops: Vec::new() }
 }
 
-// PlayerAetherRenderer.renderModel: pendant on the body, cape on the cloak, gloves on the arms, the shield all over
 fn layers(player: &EntityInfo, _synced: &[u8]) -> Vec<PlayerLayer>
 {
     let worn: Worn = Worn::ofEntity(Entity { world: World { dimension: player.world }, id: player.id });

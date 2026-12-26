@@ -5,8 +5,6 @@ use b173_api::prelude::*;
 use b173_api::screen::Draw;
 use b173_api::world::takeWhole;
 
-// ContainerTFUncrafting on a tile inventory: the input, the result, nine assembly slots, and the uncrafted
-// ingredients kept in tile data and drawn as ghosts over the assembly grid
 mod table
 {
     pub const INPUT: i32 = 0;
@@ -30,13 +28,11 @@ mod gui
     pub const ASSEMBLY: [i32; 2] = [62, 17];
     pub const CELL: i32 = 18;
     pub const ITEM: i32 = 16;
-    // GuiTFGoblinCrafting greys ghost ingredients and tints broken ones red
     pub const GHOST: u32 = 0x9F8B8B8B;
     pub const BROKEN: u32 = 0x80FF8B8B;
     pub const FURNACE_INPUT: [i32; 2] = [56, 17];
     pub const FURNACE_FUEL: [i32; 2] = [56, 53];
     pub const FURNACE_OUTPUT: [i32; 2] = [116, 35];
-    // GuiTFCinderFurnace draws the flame and the arrow from the right of its sheet
     pub const FLAME: [i32; 4] = [56, 36, 176, 0];
     pub const ARROW: [i32; 4] = [79, 34, 176, 14];
     pub const FLAME_WIDTH: i32 = 14;
@@ -51,7 +47,7 @@ const TABLE_TITLE: &str = "Uncrafting Table";
 const FURNACE_NAME: &str = "cinder_furnace";
 const FURNACE_LIT: &str = "cinder_furnace_lit";
 const FURNACE_TITLE: &str = "Cinder Furnace";
-// the block keeps its 2.4.3 name, the screen the furnace title
+// block name from 2.4.3
 const FURNACE_LABEL: &str = "Cinder Furnace [NYI]";
 const FURNACE_SHEET: &str = "minecraft:gui/furnace";
 const TABLE_SHEET: &str = "twilightforest:gui/guigoblintinkering";
@@ -60,11 +56,9 @@ const STICK: &str = "minecraft:stick";
 #[derive(Serialize, Deserialize, Default, Clone, PartialEq)]
 struct Uncraft
 {
-    // the input this grid was made for, the ingredients, and how many input items one uncraft eats
     m_input: Option<StackData>,
     m_grid: Vec<Option<StackData>>,
     m_uses: i32,
-    // the result the table placed and whether it recrafts the input
     m_result: Option<StackData>,
     m_combined: bool,
 }
@@ -75,7 +69,6 @@ fn cooked(stack: Option<StackData>) -> Option<ItemStack> { stack.map(ItemStack::
 
 fn named(stack: &ItemStack) -> String { stack.item.name().map(|name| name.path().to_owned()).unwrap_or_default() }
 
-// ContainerTFUncrafting.isValidMatchForInput, a recraft keeps the kind of tool or the armor slot
 fn kind(stack: &ItemStack) -> Option<&'static str>
 {
     let name: String = named(stack);
@@ -84,10 +77,8 @@ fn kind(stack: &ItemStack) -> Option<&'static str>
         .find(|kind| name == *kind || name.ends_with(&format!("_{kind}")))
 }
 
-// Item.hasContainerItem, buckets and any mod item that leaves something behind never come out of the table
 fn problematic(stack: &StackData) -> bool { containerItem(&ItemStack::fromRaw(stack.clone())).is_some() }
 
-// ContainerTFUncrafting.getRecipeFor, the first shaped recipe that makes the input
 fn recipeFor(input: &ItemStack) -> Option<(i32, Vec<Option<StackData>>, i32)>
 {
     let id: i32 = input.item.id().ok()?;
@@ -107,7 +98,6 @@ fn recipeFor(input: &ItemStack) -> Option<(i32, Vec<Option<StackData>>, i32)>
     })
 }
 
-// ContainerTFUncrafting.onCraftMatrixChanged for the input, its ingredients one each, worn parts lost
 fn uncraftGrid(input: &ItemStack) -> (Vec<Option<StackData>>, i32)
 {
     let mut grid: Vec<Option<StackData>> = vec![None; table::CELLS as usize];
@@ -193,7 +183,6 @@ fn shrink(world: World, pos: BlockPos, slot: i32, by: i32)
     setSlot(world, pos, slot, (stack.count > by).then(|| ItemStack { count: stack.count - by, ..stack }));
 }
 
-// SlotCrafting.onPickupFromSlot, one of every assembly item is used and buckets come back
 fn useAssembly(world: World, pos: BlockPos)
 {
     for slot in table::ASSEMBLY..table::SLOTS
@@ -217,7 +206,6 @@ fn useAssembly(world: World, pos: BlockPos)
     }
 }
 
-// the result for what is in the table now, either crafted from the assembly or the input recrafted
 fn result(world: World, pos: BlockPos, state: &Uncraft) -> (Option<ItemStack>, bool)
 {
     let assembly: Vec<Option<ItemStack>> = slots(world, pos, table::ASSEMBLY, table::CELLS);
@@ -246,7 +234,7 @@ fn result(world: World, pos: BlockPos, state: &Uncraft) -> (Option<ItemStack>, b
     (made, recraft)
 }
 
-// SlotCrafting.onPickupFromSlot as a player takes the result, paid before it moves so one result costs one assembly
+// pay before the result moves
 fn pay(ctx: &mut BlockCtx, count: i32) -> bool
 {
     let (world, pos): (World, BlockPos) = (ctx.world(), ctx.pos());
@@ -254,7 +242,6 @@ fn pay(ctx: &mut BlockCtx, count: i32) -> bool
     let (made, combined): (Option<ItemStack>, bool) = result(world, pos, &state);
     let shown: Option<ItemStack> = world.tileSlot(pos, table::RESULT);
 
-    // a stale result waits for the tick and InventoryCraftResult hands out the whole stack or nothing
     let whole: bool = shown.as_ref().is_some_and(|shown| count >= shown.count);
     if !whole || raw(&shown) != raw(&made)
     {
@@ -276,7 +263,7 @@ fn pay(ctx: &mut BlockCtx, count: i32) -> bool
     true
 }
 
-// a result that left its slot some other way than a player's take, a pipe pulling it, pays on the next tick
+// a result pulled by a pipe pays late
 fn consume(world: World, pos: BlockPos, state: &mut Uncraft)
 {
     let taken: bool = state.m_result.is_some() && raw(&world.tileSlot(pos, table::RESULT)) != state.m_result;
@@ -294,7 +281,6 @@ fn consume(world: World, pos: BlockPos, state: &mut Uncraft)
     state.m_result = None;
 }
 
-// the table's tick, which notices what players took and keeps the grid and the result up to date
 fn tableTick(ctx: &mut BlockCtx)
 {
     if !ctx.isAuthority()
@@ -332,7 +318,6 @@ fn tableTick(ctx: &mut BlockCtx)
     }
 }
 
-// a click on a ghost ingredient, the player's cursor takes it and the rest fill the assembly grid
 #[derive(Serialize, Deserialize, Default)]
 struct Pick
 {
@@ -390,7 +375,6 @@ fn pick(message: Pick, player: Player)
     }
 }
 
-// ContainerTFUncrafting.onContainerClosed, the table keeps nothing once its user walks away
 #[derive(Serialize, Deserialize, Default)]
 struct Leave
 {
@@ -411,7 +395,7 @@ fn leave(message: Leave, player: Player)
         return;
     }
 
-    // a result taken since the last tick pays for itself before anything goes back
+    // pay for a taken result first
     let mut state: Uncraft = world.tileData(pos);
     consume(world, pos, &mut state);
     if let Err(error) = world.setTileData(pos, &state)
@@ -419,7 +403,6 @@ fn leave(message: Leave, player: Player)
         warn(&format!("uncrafting table state: {}", error.0));
     }
 
-    // a stack that does not fit the inventory drops at the player's feet
     for slot in (table::ASSEMBLY..table::SLOTS).chain([table::INPUT])
     {
         match takeWhole(StackRef::Tile { world: world.dimension, pos, slot }, i32::MAX, false)
@@ -485,7 +468,7 @@ fn localTile<T: serde::de::DeserializeOwned + Default>(pos: Option<BlockPos>) ->
 // the loader draws the screen title
 fn labels(draw: &mut Draw) { draw.text(gui::INVENTORY[0], gui::INVENTORY_LABEL_Y, "Inventory", gui::TEXT); }
 
-// GuiTFGoblinCrafting, beta has no experience so uncrafting is free and no cost is shown
+// beta has no experience cost to show
 struct TableScreen
 {
     m_pos: Option<BlockPos>,
@@ -581,7 +564,6 @@ impl Screen for TableScreen
     }
 }
 
-// TileEntityTFCinderFurnace, a furnace that runs faster and doubles ores and logs with cinder logs around it
 mod furnace
 {
     pub const INPUT: i32 = 0;
@@ -595,7 +577,6 @@ mod furnace
     pub const HARDNESS: f32 = 7.0;
     pub const MAX_STACK: i32 = 64;
     pub const LIGHT: f32 = 1.0;
-    // beta's wooden slab is the stone slab's third kind
     pub const WOODEN_SLAB: i32 = 2;
     pub const SLAB_FUEL: i32 = 150;
     pub const TOOL_FUEL: i32 = 200;
@@ -609,8 +590,6 @@ struct Burn
     m_cook: i32,
 }
 
-// the wooden tools 1.7's furnace burns and beta's does not, cinder furnace fuels in the machine registry so other
-// mods add their own
 const WOODEN_TOOLS: [&str; 5] = [
     "minecraft:wooden_pickaxe",
     "minecraft:wooden_axe",
@@ -619,8 +598,7 @@ const WOODEN_TOOLS: [&str; 5] = [
     "minecraft:wooden_hoe",
 ];
 
-// TileEntityTFCinderFurnace.getItemBurnTime is 1.7's furnace fuel: the machine's own fuels over beta's furnace
-// fuels, and the wooden slab, which beta keeps as a stone slab's metadata the fuel registry cannot name
+// the fuel registry cannot name the wooden slab
 fn burnTime(stack: &ItemStack) -> i32
 {
     let slab: bool = stack.item.is("minecraft:stone_slab") && stack.damage == furnace::WOODEN_SLAB;
@@ -632,10 +610,8 @@ fn burnTime(stack: &ItemStack) -> i32
     machineFuel(FURNACE_NAME, stack, true)
 }
 
-// the source's logWood ore dictionary entry, any mod's logs included
 fn logLike(block: i32) -> bool { blockTagged(block, tags::LOGS) && !blockIs(block, block::CINDER_LOG) }
 
-// TileEntityTFCinderFurnace.canMultiply, ores and logs come out multiplied
 fn multiplies(input: &ItemStack) -> bool { input.item.tagged("c:ores") || input.item.tagged(tags::LOGS) }
 
 fn cinders(world: World, pos: BlockPos) -> i32
@@ -647,7 +623,6 @@ fn cinders(world: World, pos: BlockPos) -> i32
         .count() as i32
 }
 
-// TileEntityTFCinderFurnace.getCurrentMultiplier
 fn multiplier(world: World, logs: i32, factor: i32) -> i32
 {
     if logs < factor
@@ -717,7 +692,6 @@ fn smeltOne(world: World, pos: BlockPos, output: ItemStack)
     );
 }
 
-// TileEntityTFCinderFurnace.cinderizeNearbyLog, a burning furnace chars a log beside it
 fn cinderize(world: World, pos: BlockPos)
 {
     let step = || world.random(2) - world.random(2);
@@ -728,7 +702,7 @@ fn cinderize(world: World, pos: BlockPos)
         return;
     }
 
-    // beta logs only stand upright, the source turned the cinder log to face the furnace
+    // beta logs only stand upright
     let _ = world.setBlockState(at, names::state(block::CINDER_LOG));
 
     world.playSound(crate::math::center(at), "fire.fire", 1.0, 1.0);
@@ -827,7 +801,7 @@ impl TileBehavior for FurnaceTile
     fn onTick(&self, ctx: &mut BlockCtx) { furnaceTick(ctx); }
 }
 
-// BlockTFCinderFurnace, idle and lit are two blocks since beta keeps light per block id
+// beta keeps light per block id
 struct FurnaceBlock
 {
     m_lit: bool,
@@ -846,7 +820,6 @@ impl BlockBehavior for FurnaceBlock
         true
     }
 
-    // BlockTFCinderFurnace.randomDisplayTick, smoke and flame from a random side
     fn onRandomDisplayTick(&self, ctx: &mut BlockCtx)
     {
         if !self.m_lit
@@ -872,7 +845,6 @@ impl BlockBehavior for FurnaceBlock
     }
 }
 
-// GuiTFCinderFurnace, the vanilla furnace screen
 struct FurnaceScreen
 {
     m_pos: Option<BlockPos>,
@@ -1000,7 +972,6 @@ fn registerFurnace(ctx: &mut RegisterCtx) -> Result<()>
     )
 }
 
-// the uncrafting table as a recipe viewer page and the cinder furnace beside the vanilla furnace
 fn registerPages(ctx: &mut RegisterCtx) -> Result<()>
 {
     ctx.machines().register(TABLE_NAME, Some(TABLE_TITLE), &[TABLE_NAME])?;

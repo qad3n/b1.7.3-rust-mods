@@ -8,14 +8,12 @@ pub(crate) fn new(world: &GenWorld, random: &Random, index: i32, x: i32, y: i32,
     Rc::new(this)
 }
 
-// ComponentTFIceTowerMain constructor
 pub(crate) fn init(this: &Piece, world: &GenWorld, random: &Random, index: i32, x: i32, y: i32, z: i32)
 {
     init7(this, world, random, index, x + 11, y + 40, z + 11, 2);
     this.m_hasBossWing.set(false);
 }
 
-// ComponentTFIceTowerMain constructor
 pub(crate) fn init7(this: &Piece, _world: &GenWorld, random: &Random, index: i32, x: i32, y: i32, z: i32, rotation: i32)
 {
     ice_tower_wing::init(this, index, x, y, z, 11, 31 + (random.nextIntBounded(3) * 10), rotation);
@@ -23,7 +21,6 @@ pub(crate) fn init7(this: &Piece, _world: &GenWorld, random: &Random, index: i32
     this.m_deco.set(Deco::ice_tower());
 }
 
-// ComponentTFIceTowerMain.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     ice_tower_wing::build(this, parent, list, random);
@@ -86,7 +83,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     );
 }
 
-// ComponentTFIceTowerMain.makeEntranceBridge
 pub(crate) fn makeEntranceBridge(
     this: &Piece,
     list: &mut Pieces,
@@ -106,7 +102,6 @@ pub(crate) fn makeEntranceBridge(
     bridge.build(&Rc::clone(&list[0usize]), list, random);
 }
 
-// ComponentTFIceTowerMain.makeEntranceTower
 pub(crate) fn makeEntranceTower(
     this: &Piece,
     list: &mut Pieces,

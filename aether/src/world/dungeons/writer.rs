@@ -4,9 +4,6 @@ use b173_api::blockIs;
 use b173_api::terrain::Random;
 use b173_api::terrain::structure::StructureBox;
 
-// AetherStructure and AetherDungeon: builders that fill lines, planes and boxes with a block, sometimes swapped for
-// an extra one. A structure works in its component box clipped to the chunk being populated, a dungeon in plain
-// world coordinates
 pub(crate) struct Writer<'a>
 {
     pub m_world: &'a GenWorld,
@@ -19,7 +16,6 @@ pub(crate) struct Writer<'a>
     m_block: Pick,
     m_extra: Pick,
     pub m_chance: i32,
-    // every room and tube built, so a finished dungeon can be recorded piece by piece
     pub m_rooms: Vec<StructureBox>,
 }
 
@@ -72,7 +68,6 @@ impl<'a> Writer<'a>
         self.m_clip.is_none_or(|clip| clip.contains(at[0], at[1], at[2]))
     }
 
-    // StructureComponent.getBlockAtCurrentPosition, air outside the clip
     pub(crate) fn get(&self, x: i32, y: i32, z: i32) -> i32
     {
         let at: [i32; 3] = self.actual(x, y, z);
@@ -105,7 +100,6 @@ impl<'a> Writer<'a>
         self.put(x + self.m_offset[0], y + self.m_offset[1], z + self.m_offset[2], pick);
     }
 
-    // AetherStructure.setBlock: the current block, or the extra one on a roll of the chance
     pub(crate) fn place(&self, x: i32, y: i32, z: i32)
     {
         let pick: Pick = if self.m_chance != 0 && self.m_random.nextIntBounded(self.m_chance) == 0
@@ -126,7 +120,7 @@ impl<'a> Writer<'a>
 
     fn allowed(&self, block: i32) -> bool { (self.m_replaceAir || block != 0) && (self.m_replaceSolid || block == 0) }
 
-    // every line, plane and box fill walks x, then y, then z
+    // fill order is x then y then z
     pub(crate) fn fill(&self, from: [i32; 3], size: [i32; 3])
     {
         for x in from[0]..from[0] + size[0]
@@ -142,7 +136,7 @@ impl<'a> Writer<'a>
 
                     self.placeOffset(x, y, z);
 
-                    // AetherDungeon's fills stop after their first block whenever no chance is set
+                    // fills stop after one block without a chance
                     if self.m_clip.is_none() && self.m_chance == 0
                     {
                         return;
@@ -175,7 +169,6 @@ impl<'a> Writer<'a>
 
     pub(crate) fn solidBox(&self, from: [i32; 3], size: [i32; 3]) { self.fill(from, size); }
 
-    // addHollowBox and addSquareTube clear the box with air at the current chance first, which leaves the chance at least one
     fn clear(&mut self, from: [i32; 3], size: [i32; 3]) -> (Pick, Pick)
     {
         let kept: (Pick, Pick) = (self.m_block, self.m_extra);
@@ -208,7 +201,6 @@ impl<'a> Writer<'a>
         self.planeZ(x, y, z + d - 1, w, h);
     }
 
-    // walls on two sides: 0 floor and ends, 1 sides and ends, 2 floor and sides
     pub(crate) fn squareTube(&mut self, from: [i32; 3], size: [i32; 3], angle: i32)
     {
         self.addRoom(from, size);
@@ -253,14 +245,13 @@ impl<'a> Writer<'a>
         !self.every(from, size, |block| !blockIs(block, wanted))
     }
 
-    // the world position of an offset structure position, AetherStructure.getActualX and friends
     pub(crate) fn actualOffset(&self, x: i32, y: i32, z: i32) -> [i32; 3]
     {
         self.actual(x + self.m_offset[0], y + self.m_offset[1], z + self.m_offset[2])
     }
 }
 
-// java.util.Collections.shuffle over a list, swapping from the end with nextInt
+// same draws as java.util.Collections.shuffle
 pub(crate) fn shuffle<T>(random: &Random, list: &mut [T])
 {
     for i in (2..=list.len()).rev()
@@ -269,7 +260,7 @@ pub(crate) fn shuffle<T>(random: &Random, list: &mut [T])
     }
 }
 
-// RandomTracker.testRandom: a draw that repeats the previous one is drawn again and reported as -1
+// from RandomTracker.testRandom with repeats reported as -1
 #[derive(Default)]
 pub(crate) struct RandomTracker
 {

@@ -9,9 +9,7 @@ use b173_api::terrain::structure::StructureBox;
 
 mod silver
 {
-    // MapGenSilverDungeon and ComponentSilverDungeon
     pub const ODDS: [i32; 2] = [110, 150];
-    // the roof tops out 45 above the box floor
     pub const BASE: [i32; 2] = [50, 82];
     pub const GRID: i32 = 6;
     pub const CLOUD_TRIES: i32 = 100;
@@ -33,7 +31,6 @@ mod silver
     pub const SAPLING_CHANCE: i32 = 2;
 }
 
-// MapGenSilverDungeon.Start: the stair rows, cloud drift and box height drawn from the world seed
 pub(crate) struct Start
 {
     m_stairs: [i32; 3],
@@ -61,7 +58,6 @@ pub(crate) fn start(seed: i64, chunkX: i32, chunkZ: i32) -> Start
     Start { m_stairs: stairs, m_tendency: tendency, m_box: component }
 }
 
-// beta wool has no named states so its color is the metadata the loader reports as meta
 const BLUE_WOOL: Pick = Pick::with("minecraft:wool", &[("meta", "11")]);
 
 struct Blocks
@@ -92,7 +88,6 @@ const BLOCKS: Blocks = Blocks
     m_fence: Pick::of("minecraft:fence"),
 };
 
-// ComponentSilverDungeon.generate
 pub(crate) fn generate(world: &GenWorld, random: &Random, start: &Start, clip: StructureBox)
 {
     let mut writer: Writer = Writer::structure(world, random, &start.m_box, clip);
@@ -116,7 +111,7 @@ impl Silver<'_>
 
     fn locked(&mut self, chance: i32) { self.m_writer.setChance(BLOCKS.m_locked, BLOCKS.m_lockedLight, chance); }
 
-    // AetherGenUtils.generateClouds, its loop bounds draw again on every pass and it tests air without the offset
+    // bounds redraw and air test skips the offset
     fn clouds(&mut self, tendency: [i32; 2])
     {
         self.m_writer.setOffset(silver::CLOUD_OFFSET);
@@ -323,7 +318,6 @@ impl Silver<'_>
         self.m_rooms[0][2][second as usize] = 1;
     }
 
-    // the doors toward the neighbouring rows of the floor, each row number gets its own set
     fn sideDoors(&self, r: i32, x: i32, y: i32, low: i32)
     {
         match r
@@ -355,7 +349,7 @@ impl Silver<'_>
                     if p == 0 && q != 0 && second == r
                     {
                         self.doorX(11 + 7 * p, y, z);
-                        // the first row's door sits at -3, outside the room, as in the Java
+                        // the source puts this door outside the room
                         self.sideDoors(r, x, y, -3 + 7 * r);
                     }
                     else if p == 1 && q != 2 && first == r
@@ -386,7 +380,6 @@ impl Silver<'_>
         }
     }
 
-    // a room off the stairs: doors toward rooms it may join, then a trap with a chest or mimics
     fn plainRoom(&mut self, p: usize, q: usize, r: usize)
     {
         let (pi, qi, ri) = (p as i32, q as i32, r as i32);
@@ -477,7 +470,6 @@ impl Silver<'_>
         }
     }
 
-    // the queen's hall: an ellipse of light stone, her throne, pools, chandeliers and saplings
     fn hall(&mut self)
     {
         for x in 0..24

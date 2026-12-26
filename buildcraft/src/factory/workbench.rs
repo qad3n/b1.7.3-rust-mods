@@ -1,19 +1,15 @@
 use crate::core::{dir, items, render, stacks};
 use b173_api::prelude::*;
 
-// TileAutoWorkbench: a crafting grid that only refills stacks already in it and crafts whenever a pipe pulls,
-// taking the last item of a slot from the inventories around it
 const NAME: &str = "auto_workbench";
 const SLOTS: i32 = 9;
 const HARDNESS: f32 = 1.0;
 const TOP: &str = "buildcraft:block/auto_workbench_top";
 const SIDE: &str = "buildcraft:block/auto_workbench_side";
-// getNearbyItem looks west, east, down, up, north and south
 const SOURCES: [i32; 6] = [dir::WEST, dir::EAST, dir::DOWN, dir::UP, dir::NORTH, dir::SOUTH];
 
 mod gui
 {
-    // GuiAutoCrafting on the vanilla crafting table background
     pub const WIDTH: i32 = 176;
     pub const HEIGHT: i32 = 166;
     pub const BACKGROUND: &str = "minecraft:gui/crafting";
@@ -37,15 +33,12 @@ fn grid(world: World, pos: BlockPos) -> [Option<ItemStack>; 9]
     std::array::from_fn(|slot| world.tileSlot(pos, slot as i32))
 }
 
-// where one ingredient comes from: a slot of the table or of a neighbouring inventory
 struct Source
 {
     m_pos: BlockPos,
     m_slot: i32,
 }
 
-// TileAutoWorkbench.getNearbyItemFromOrientation: plain inventories only, never a special one, a chest with its
-// other half
 fn nearby(world: World, pos: BlockPos, wanted: &ItemStack, used: &[Source]) -> Option<Source>
 {
     for face in SOURCES
@@ -71,7 +64,6 @@ fn nearby(world: World, pos: BlockPos, wanted: &ItemStack, used: &[Source]) -> O
     None
 }
 
-// the ingredients one craft takes, None when a last item has no spare nearby
 fn plan(world: World, pos: BlockPos, slots: &[Option<ItemStack>; 9]) -> Option<Vec<Source>>
 {
     let mut sources: Vec<Source> = Vec::new();
@@ -98,7 +90,6 @@ fn plan(world: World, pos: BlockPos, slots: &[Option<ItemStack>; 9]) -> Option<V
     Some(sources)
 }
 
-// TileAutoWorkbench.extractItem: one craft, the ingredients' containers such as buckets left in their place
 fn craft(world: World, pos: BlockPos, simulate: bool) -> Option<ItemStack>
 {
     let slots: [Option<ItemStack>; 9] = grid(world, pos);
@@ -136,7 +127,6 @@ fn craft(world: World, pos: BlockPos, simulate: bool) -> Option<ItemStack>
     Some(result)
 }
 
-// TileAutoWorkbench.addItem: one item at a time into the smallest matching stack of the grid
 fn fill(world: World, pos: BlockPos, stack: &ItemStack, simulate: bool) -> i32
 {
     let mut counts: [Option<ItemStack>; 9] = grid(world, pos);
@@ -214,7 +204,6 @@ impl BlockBehavior for WorkbenchBlock
     }
 }
 
-// GuiAutoCrafting: the vanilla crafting screen over the table's grid
 struct WorkbenchScreen;
 
 impl Screen for WorkbenchScreen

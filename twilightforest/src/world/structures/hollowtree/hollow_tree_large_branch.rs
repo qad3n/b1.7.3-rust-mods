@@ -8,14 +8,12 @@ pub(crate) fn new(i: i32, sx: i32, sy: i32, sz: i32, length: f64, angle: f64, ti
     Rc::new(this)
 }
 
-// ComponentTFHollowTreeLargeBranch constructor
 pub(crate) fn init(this: &Piece, i: i32, sx: i32, sy: i32, sz: i32, length: f64, angle: f64, tilt: f64, leafy: bool)
 {
     hollow_tree_med_branch::init(this, i, sx, sy, sz, length, angle, tilt, leafy);
     this.m_hasLeafDungeon.set(false);
 }
 
-// ComponentTFHollowTreeLargeBranch.func_74861_a
 pub(crate) fn build(this: &Piece, _structurecomponent: &Piece, list: &mut Pieces, random: &Random)
 {
     let index: i32 = this.depth();
@@ -65,7 +63,6 @@ pub(crate) fn build(this: &Piece, _structurecomponent: &Piece, list: &mut Pieces
     }
 }
 
-// ComponentTFHollowTreeLargeBranch.makeLeafDungeon
 pub(crate) fn makeLeafDungeon(this: &Piece, list: &mut Pieces, random: &Random, index: i32, x: i32, y: i32, z: i32)
 {
     let dungeon: Rc<Piece> = hollow_tree_leaf_dungeon::new(index, x, y, z, 4);
@@ -73,7 +70,6 @@ pub(crate) fn makeLeafDungeon(this: &Piece, list: &mut Pieces, random: &Random, 
     dungeon.build(this, list, random);
 }
 
-// ComponentTFHollowTreeLargeBranch.makeMedBranch
 pub(crate) fn makeMedBranch10(
     this: &Piece,
     list: &mut Pieces,
@@ -94,7 +90,6 @@ pub(crate) fn makeMedBranch10(
     branch.build(this, list, random);
 }
 
-// ComponentTFHollowTreeLargeBranch.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     let rsrc: [i32; 3] = [

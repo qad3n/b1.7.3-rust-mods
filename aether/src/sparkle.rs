@@ -5,13 +5,11 @@ use b173_api::prelude::*;
 const HALF: f64 = 0.5;
 const DRIFT: f64 = 0.5;
 
-// BlockAetherLeaves.randomDisplayTick: the source's leaf motes drift around golden oak, crystal and holiday leaves
 pub(crate) struct LeafSparkle
 {
     pub m_particle: &'static str,
     pub m_count: i32,
     pub m_spread: f64,
-    // one display tick in this many sparkles, one sparkles every tick
     pub m_odds: i32,
 }
 
@@ -50,11 +48,9 @@ impl BlockBehavior for LeafSparkle
 
 mod portal
 {
-    // BlockAetherPortal.randomDisplayTick and ParticleAetherPortal
     pub const MOTES: i32 = 4;
     pub const SOUND_ODDS: i32 = 100;
     pub const VOLUME: f32 = 0.5;
-    // raised over the nether hum's 0.8 so the two portals sound apart
     pub const PITCH: f32 = 1.4;
     pub const PITCH_SPREAD: f64 = 0.4;
     pub const EDGE: f64 = 0.25;
@@ -65,7 +61,6 @@ mod portal
     pub const CHANNEL: f64 = 255.0;
 }
 
-// ParticleAetherPortal: a blue mote, red and green at a fifth of a random brightness
 fn portalColor(world: World) -> String
 {
     let brightness: f64 = fraction(world) * portal::BRIGHTNESS + portal::DARKEST;
@@ -74,7 +69,6 @@ fn portalColor(world: World) -> String
     format!("tintportal_{dim:02X}{dim:02X}{blue:02X}")
 }
 
-// BlockAetherPortal.randomDisplayTick: the portal hums now and then and throws blue motes from its faces
 pub(crate) fn portalTick(ctx: &BlockCtx, portalBlock: &str)
 {
     let world: World = ctx.world();

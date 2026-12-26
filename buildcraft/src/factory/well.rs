@@ -4,7 +4,6 @@ use crate::core::power::{Provider, Setup};
 use crate::core::stacks;
 use b173_api::prelude::*;
 
-// TileMiningWell: twenty five energy per block, drilling a shaft of mining pipe straight down
 const NAME: &str = "mining_well";
 const POWER: Setup =
     Setup { m_latency: 50, m_minReceived: 25, m_maxReceived: 25, m_minActivation: 25, m_maxStored: 1000, m_loss: None };
@@ -12,7 +11,6 @@ const DIG_COST: i32 = 25;
 const HARDNESS: f32 = 1.5;
 const RESISTANCE: f32 = 10.0;
 
-// whether the well still digs, kept by the loader on its tile and sent to the clients near it
 static DIGGING: Attachment<bool> = Attachment::new("well_digging").saved().synced();
 
 const FACES: Faces = Faces
@@ -24,7 +22,6 @@ const FACES: Faces = Faces
     m_back: Some("buildcraft:block/mining_well_back"),
 };
 
-// IMachine.isActive, a mining well is active until it reaches bedrock
 pub(crate) fn active(world: World, pos: BlockPos) -> bool
 {
     if world.isAuthority()
@@ -33,7 +30,6 @@ pub(crate) fn active(world: World, pos: BlockPos) -> bool
         return state.m_provider.is_none() || state.m_digging;
     }
 
-    // clients see whether the well still digs, for the glow of the machines around it
     DIGGING.get((world, pos)).unwrap_or(true)
 }
 
@@ -57,7 +53,6 @@ impl WellState
     fn provider(&mut self) -> &mut Provider { self.m_provider.get_or_insert_with(|| POWER.provider()) }
 }
 
-// TileMiningWell.doWork: below the shaft the next block goes to the machine's output and the shaft grows
 fn dig(world: World, pos: BlockPos, state: &mut WellState)
 {
     if state.provider().useEnergy(DIG_COST, DIG_COST, true) < DIG_COST
@@ -167,7 +162,6 @@ impl BlockBehavior for MachineBlock
 
     fn onPlacedBy(&self, ctx: &mut BlockCtx, entity: Entity) { facePlacer(ctx, entity); }
 
-    // BlockMachineRoot.getBlockBrightness, half again as bright beside a working machine
     fn brightness(&self, ctx: &mut BlockCtx, base: f32) -> Option<f32>
     {
         const GLOW: f32 = 0.5;

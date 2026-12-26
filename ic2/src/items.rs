@@ -2,14 +2,12 @@ use crate::blocks::{RESIN, Sap, resinAt, rubberWoodTickRate, setResin, tapChance
 use crate::core::{dir, itemTexture, own, sound, stacks};
 use b173_api::prelude::*;
 
-// a plain ItemIC2 or ItemGradual: its stack size, damage range and the shared tags it joins
 struct Plain
 {
     m_name: &'static str,
     m_stack: Option<i32>,
     m_damage: Option<i32>,
     m_tags: &'static [&'static str],
-    // the item whose sprite it draws with, as the source gives both one icon index
     m_sprite: Option<&'static str>,
 }
 
@@ -23,7 +21,6 @@ const fn sharing(name: &'static str, sprite: &'static str) -> Plain
     Plain { m_name: name, m_stack: None, m_damage: None, m_tags: &[], m_sprite: Some(sprite) }
 }
 
-// ItemGradual holds one and wears down over ten thousand points, the reactor counts its life in them
 const fn gradual(name: &'static str) -> Plain
 {
     const LIFE: i32 = 10000;
@@ -126,7 +123,6 @@ fn registerPlain(ctx: &mut RegisterCtx) -> Result<()>
     Ok(())
 }
 
-// ItemResin: placed as a puddle on top of a block
 struct ResinItem;
 
 #[item_behavior]
@@ -158,7 +154,6 @@ impl ItemBehavior for ResinItem
 mod tap
 {
     pub const USES: i32 = 16;
-    // a fresh hole gives one to three resin, a dry one still gives one now and then
     pub const FRESH_SPREAD: i32 = 3;
     pub const OFFSET: f64 = 0.3;
 }
@@ -178,7 +173,6 @@ fn ejectResin(world: World, pos: BlockPos, face: i32, count: i32)
     }
 }
 
-// ItemTreetap.onItemUse: tapping a rubber log's resin hole on its own face
 struct Treetap;
 
 #[item_behavior]
@@ -226,14 +220,12 @@ impl ItemBehavior for Treetap
     }
 }
 
-// the shared material tag an IC2 item joins, such as c:ingots/copper, which recipes take instead of the item
 pub(crate) fn materialTag(item: &str) -> Option<&'static str>
 {
     let name: &str = item.strip_prefix("ic2:")?;
     PLAIN.iter().find(|row| row.m_name == name).and_then(|row| row.m_tags.first().copied())
 }
 
-// Item.damageItem: the stack breaks once worn past its last point
 pub(crate) fn wear(stack: ItemStack, amount: i32) -> Option<ItemStack>
 {
     let max: i32 = maxDamage(&stack.item);
@@ -252,7 +244,6 @@ mod cell
     pub const EYE: f64 = 1.62;
 }
 
-// ItemCell.onItemRightClick: an empty cell scoops a still water or lava source the player looks at
 struct EmptyCell;
 
 #[item_behavior]
@@ -275,7 +266,6 @@ impl ItemBehavior for EmptyCell
             return Use::Pass;
         };
         let pos: BlockPos = hit.pos;
-        // any fluid some cell holds, as the loader's fluid containers name them
         let Some((filled, _)) =
             world.fluidAt(pos).filter(|fluid| fluid.source).and_then(|fluid| fill(&stack, &fluid.fluid))
         else
@@ -298,7 +288,6 @@ impl ItemBehavior for EmptyCell
     }
 }
 
-// ItemTinCan.onItemRightClick: half a heart at once, the empty can goes back into the inventory
 struct FilledCan;
 
 #[item_behavior]
@@ -332,7 +321,6 @@ impl ItemBehavior for FilledCan
     }
 }
 
-// ItemScrapbox.randomizeDropID: thirty three equally likely things, dirt twice
 const SCRAP_DROPS: [&str; 33] = [
     "minecraft:dirt",
     "minecraft:dirt",
@@ -371,8 +359,7 @@ const SCRAP_DROPS: [&str; 33] = [
 
 const SCRAP_BOX: &str = "scrap_box";
 
-// the scrap box's drops as a weighted loot table, one pick a box and duplicate rows as extra weight, so opening a box
-// rolls it and other mods add their own drops
+// duplicate rows count as extra weight
 fn registerScrap(ctx: &mut RegisterCtx) -> Result<()>
 {
     const PICK: i32 = 1;
@@ -382,7 +369,6 @@ fn registerScrap(ctx: &mut RegisterCtx) -> Result<()>
     ctx.loot().pool(LootTarget::Chest, SCRAP_BOX, pool.m_spec)
 }
 
-// ItemScrapbox.randomizeDropID, one roll of the scrap box table
 fn scrapDrop(world: World) -> Option<ItemStack>
 {
     let table: Identifier = Identifier::parse(&own(SCRAP_BOX)).ok()?;
@@ -443,7 +429,6 @@ pub(crate) const COLORS: [&str; 16] = [
     "white",
 ];
 
-// ItemToolPainter: sixteen coats of one color on cables, then the plain painter is left
 struct Painter
 {
     m_color: usize,
@@ -510,14 +495,12 @@ fn registerTools(ctx: &mut RegisterCtx) -> Result<()>
         )?;
     }
 
-    // ItemIC2 with a container: a burnt out fuel can is handed back empty
     let mut fuelCan: ItemSpecBuilder = ItemSpecBuilder::new().texture(&itemTexture("fuel_can")).maxStack(1);
     fuelCan.m_spec.container_item = Some(Identifier::parse(&own("fuel_can_empty"))?);
     ctx.items().register("fuel_can", fuelCan)?;
     Ok(())
 }
 
-// the bronze tools take iron's tier with 350 uses, ItemArmorIC2 multiplies the leather durability per piece
 mod bronze
 {
     pub const LEVEL: i32 = 2;
@@ -527,7 +510,7 @@ mod bronze
     pub const VEST_MULTIPLIER: i32 = 50;
 }
 
-// ItemArmor.damageReduceAmountArray and maxDamageArray, helmet first
+// from ItemArmor.damageReduceAmountArray and maxDamageArray helmet first
 pub(crate) const ARMOR_REDUCE: [i32; 4] = [3, 8, 6, 3];
 pub(crate) const ARMOR_DURABILITY: [i32; 4] = [11, 16, 15, 13];
 pub(crate) const ARMOR_SLOTS: [ArmorSlot; 4] = [ArmorSlot::Head, ArmorSlot::Chest, ArmorSlot::Legs, ArmorSlot::Feet];
@@ -546,7 +529,7 @@ pub(crate) fn armor(slot: usize, durability: i32, layer: &str) -> ArmorSpec
 
 fn registerBronze(ctx: &mut RegisterCtx) -> Result<()>
 {
-    // beta's iron tool damage, ItemIC2Sword's own weaponDamage of 7 shadows the private one ItemSword reads
+    // the source's sword damage of 7 is dead
     for (name, class, damage) in [
         ("bronze_pickaxe", ToolClass::Pickaxe, 4),
         ("bronze_axe", ToolClass::Axe, 5),
@@ -582,7 +565,6 @@ fn registerBronze(ctx: &mut RegisterCtx) -> Result<()>
     Ok(())
 }
 
-// the cells that carry a fluid and drain back to an empty cell
 const CELLS: [(&str, &str); 2] = [("water_cell", "minecraft:water"), ("lava_cell", "minecraft:lava")];
 
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
@@ -600,8 +582,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     registerBronze(ctx)
 }
 
-// ItemFood.getHealAmount for beta's foods, the canner fills a tin per two points
-// the food the canner fills cans from with its healing
 pub(crate) const FOODS: [(&str, i32); 10] = [
     ("minecraft:apple", 4),
     ("minecraft:mushroom_stew", 10),

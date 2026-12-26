@@ -8,13 +8,11 @@ pub(crate) fn new(i: i32, facing: i32, x: i32, y: i32, z: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFStrongholdUpperAscender constructor
 pub(crate) fn init(this: &Piece, i: i32, facing: i32, x: i32, y: i32, z: i32)
 {
     stronghold_component::init(this, i, facing, x, y, z);
 }
 
-// ComponentTFStrongholdUpperAscender.generateBoundingBox
 pub(crate) fn generateBoundingBox(this: &Piece, facing: i32, x: i32, y: i32, z: i32) -> Option<StructureBox>
 {
     if y < 36
@@ -29,7 +27,6 @@ pub(crate) fn generateBoundingBox(this: &Piece, facing: i32, x: i32, y: i32, z: 
     }
 }
 
-// ComponentTFStrongholdUpperAscender.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     stronghold_component::build(this, parent, list, random);
@@ -45,7 +42,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     );
 }
 
-// ComponentTFStrongholdUpperAscender.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     if this.liquidIn(world, sbb)
@@ -108,7 +104,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFStrongholdUpperAscender.makeStairsAt
 pub(crate) fn makeStairsAt(this: &Piece, world: &GenWorld, y: i32, z: i32, facing: i32, sbb: StructureBox)
 {
     if (this.getBlock(world, 0, y, z, sbb) != blk("air")) || (this.getBlock(world, 4, y, z, sbb) != blk("air"))
@@ -120,7 +115,6 @@ pub(crate) fn makeStairsAt(this: &Piece, world: &GenWorld, y: i32, z: i32, facin
     }
 }
 
-// ComponentTFStrongholdUpperAscender.makePlatformAt
 pub(crate) fn makePlatformAt(this: &Piece, world: &GenWorld, y: i32, z: i32, sbb: StructureBox)
 {
     if (this.getBlock(world, 0, y, z, sbb) != blk("air")) || (this.getBlock(world, 4, y, z, sbb) != blk("air"))
@@ -132,5 +126,4 @@ pub(crate) fn makePlatformAt(this: &Piece, world: &GenWorld, y: i32, z: i32, sbb
     }
 }
 
-// ComponentTFStrongholdUpperAscender.isComponentProtected
 pub(crate) fn isComponentProtected(_this: &Piece) -> bool { false }

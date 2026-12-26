@@ -10,7 +10,6 @@ use b173_api::math::{blockOf, distance, flatLength, floor, length, sub};
 use b173_api::prelude::*;
 use std::rc::Rc;
 
-// EntityTFYetiAlpha, the yeti cave's boss: ice bombs until hurt, then rampages that bring the ceiling down
 pub(crate) const NAME: &str = "yeti_alpha";
 const LABEL: &str = "Alpha Yeti";
 pub(crate) const ICE_BOMB: &str = "ice_bomb";
@@ -22,23 +21,18 @@ mod yeti
     // the 0.38 movement attribute on beta's monster scale
     pub const SPEED: f32 = 0.83;
     pub const SEARCH: f64 = 40.0;
-    // EntityAIArrowAttack fires every 40 ticks from up to 40 blocks
     pub const SHOT_PERIOD: i32 = 40;
     pub const SHOT_RANGE: f64 = 40.0;
-    // EntityAIStayNearHome keeps it within 30 of its spawn
     pub const HOME_RANGE: f64 = 30.0;
-    // EntityAITFYetiRampage(10, 180) and EntityAITFYetiTired(100)
     pub const RAMPAGE_WAIT: i32 = 10;
     pub const RAMPAGE_TICKS: i32 = 180;
     pub const TIRED_TICKS: i32 = 100;
     pub const RAMPAGE_JUMP: f64 = 0.4;
     pub const COLLISIONS: i32 = 15;
-    // EntityAITFThrowRider waits 40 ticks before it may carry someone again
     pub const THROW_REST: i32 = 40;
     pub const THROW_ODDS: i32 = 5;
     pub const THROW_SPEED: f64 = 2.0;
     pub const THROW_LIFT: f64 = 0.9;
-    // hitNearbyEntities when a rampage jump lands
     pub const STOMP: i32 = 5;
     pub const STOMP_RANGE: f64 = 5.0;
     pub const STOMP_LIFT: f64 = 0.4;
@@ -56,7 +50,6 @@ mod bomb
     pub const ZONE_PERIOD: i32 = 10;
     pub const ZONE_RANGE: f64 = 3.0;
     pub const TERRAIN: i32 = 3;
-    // the yeti's own bombs vanish when they land within 10 blocks of it
     pub const OWN_RANGE: f64 = 10.0;
     pub const HIT_RADIUS: f64 = 0.3;
     pub const LIFETIME: i32 = 1200;
@@ -77,7 +70,6 @@ mod ice
     pub const NEAR_RANGE: i32 = 15;
     pub const CHILL: i32 = 2;
     pub const CHILL_TICKS: i32 = 100;
-    // EntityTFFallingIce.fall shatters into two hundred bits of ice around a spot two blocks up
     pub const SHARDS: i32 = 200;
     pub const SHARD_SPREAD: f64 = 3.0;
     pub const SHARD_RISE: f64 = 2.0;
@@ -105,7 +97,6 @@ struct Brain
 
 static BRAINS: EntityState<Brain> = EntityState::new("brain");
 
-// EntityTFYetiAlpha.destroyBlocksInAABB, all but obsidian, end stone and bedrock
 fn destroyBox(world: World, low: [f64; 3], high: [f64; 3])
 {
     let (low, high): (BlockPos, BlockPos) = (blockOf(low), blockOf(high));
@@ -139,7 +130,6 @@ fn bounds(entity: Entity, info: &EntityInfo, grow: [f64; 3], lift: f64) -> ([f64
     (low, high)
 }
 
-// EntityTFYetiAlpha.makeBlockFallAbove, the first block above the spot turns to ice that drops
 fn dropAbove(world: World, x: i32, y: i32, z: i32)
 {
     if world.block(BlockPos::new(x, y, z)) != 0
@@ -165,7 +155,6 @@ fn dropAbove(world: World, x: i32, y: i32, z: i32)
     }
 }
 
-// EntityTFYetiAlpha.makeRandomBlockFall
 fn dropRandom(world: World, info: &EntityInfo, eyes: f64, range: i32)
 {
     let x: i32 = floor(info.pos[0]) + world.random(range) - world.random(range);
@@ -183,7 +172,6 @@ fn target(entity: Entity, info: &EntityInfo) -> Option<EntityInfo>
     found
 }
 
-// EntityTFYetiAlpha.attackEntityWithRangedAttack, an ice bomb lobbed at the target
 fn throwBomb(world: World, from: [f64; 3], to: [f64; 3], owner: Option<i32>)
 {
     let flat: f64 = flatLength(to[0] - from[0], to[2] - from[2]);
@@ -198,7 +186,6 @@ fn throwBomb(world: World, from: [f64; 3], to: [f64; 3], owner: Option<i32>)
 
     let delta: [f64; 3] = sub(aim, from);
     let length: f64 = length(delta).max(1.0e-4);
-    // RenderTFThrownIce draws the bomb as a block of ice
     crate::world::palette::withPlain("minecraft:ice", |state| bomb.setCarried(state));
 
     let _ = bomb.setMotion(delta.map(|axis| axis / length * bomb::SPEED));
@@ -208,7 +195,6 @@ fn throwBomb(world: World, from: [f64; 3], to: [f64; 3], owner: Option<i32>)
     world.playSound(from, "random.bow", 1.0, pitch);
 }
 
-// EntityAITFThrowRider, whoever climbed on is flung forward
 fn throwRider(entity: Entity, info: &EntityInfo, brain: &mut Brain)
 {
     let Some(rider) = entity.rider()
@@ -231,7 +217,6 @@ fn throwRider(entity: Entity, info: &EntityInfo, brain: &mut Brain)
     brain.m_rest = 0;
 }
 
-// EntityTFYetiAlpha.fall while rampaging, the landing knocks everyone around into the air
 fn stomp(entity: Entity, info: &EntityInfo)
 {
     let world: World = entity.world;
@@ -252,7 +237,6 @@ fn stomp(entity: Entity, info: &EntityInfo)
     }
 }
 
-// EntityAITFYetiRampage.updateTask
 fn rampage(entity: Entity, info: &EntityInfo, goal: Option<&EntityInfo>, brain: &mut Brain)
 {
     let world: World = entity.world;
@@ -298,7 +282,6 @@ fn rampage(entity: Entity, info: &EntityInfo, goal: Option<&EntityInfo>, brain: 
     }
 }
 
-// EntityAIArrowAttack with EntityAIStayNearHome and EntityAIWander
 fn hunt(entity: Entity, info: &EntityInfo, goal: Option<&EntityInfo>, brain: &mut Brain)
 {
     let world: World = entity.world;
@@ -404,10 +387,9 @@ fn think(entity: Entity, info: &EntityInfo, brain: &mut Brain)
     }
 }
 
-// the snow whirling round a rampaging yeti and the sweat of a tired one, drawn on each client
 fn effects(entity: Entity, info: &EntityInfo)
 {
-    // drawn by each client itself, the loader would echo server particles to them
+    // the loader echoes server particles to clients
     if !isClient()
     {
         return;
@@ -467,7 +449,6 @@ impl EntityBehavior for YetiAlpha
 
     fn onTick(&self, entity: Entity, info: &EntityInfo) { effects(entity, info); }
 
-    // EntityTFYetiAlpha.interact, a player climbs on its back
     fn onInteract(&self, entity: Entity, player: Player) -> bool
     {
         if !entity.world.isAuthority() || entity.rider().is_some_and(|rider| rider != player.id)
@@ -478,8 +459,6 @@ impl EntityBehavior for YetiAlpha
         Entity { world: entity.world, id: player.id }.mount(Some(entity.id)).is_ok()
     }
 
-    // EntityTFYetiAlpha.attackEntityFrom, shots bounce off until it has been hurt up close or while tired
-    // EntityTFYetiAlpha.attackEntityFrom, shots bounce off until it has rampaged or tired
     fn onHurt(&self, entity: Entity, _source: Option<i32>, amount: i32) -> Option<i32>
     {
         let kind: Option<Identifier> = b173_api::world::damageType();
@@ -531,14 +510,12 @@ impl EntityBehavior for YetiAlpha
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Bomb
 {
-    // EntityThrowable saves a player thrower's name
     #[serde(rename = "m_ownerUid", default)]
     m_owner: Option<EntityUid>,
     m_age: i32,
     m_zone: Option<i32>,
 }
 
-// EntityTFIceBomb.doTerrainEffect, water freezes, lava sets and snow settles around where it lands
 fn chill(world: World, at: [f64; 3])
 {
     let center: BlockPos = blockOf(at);
@@ -567,7 +544,6 @@ fn chill(world: World, at: [f64; 3])
     }
 }
 
-// EntityTFIceBomb.hitNearbyEntities, yetis freeze solid and the rest take a hit
 fn zone(entity: Entity, at: [f64; 3], owner: Option<i32>)
 {
     let world: World = entity.world;
@@ -590,7 +566,6 @@ fn zone(entity: Entity, at: [f64; 3], owner: Option<i32>)
         }
         else
         {
-            // EntityTFIceBomb, a chill of five seconds at slowness three
             crate::combat::hit(victim, 1, owner, crate::combat::kind::MAGIC);
             crate::effects::give(victim, crate::effects::Effect::Slowness, ice::CHILL, ice::CHILL_TICKS);
         }
@@ -712,7 +687,6 @@ struct FallingIce;
 #[entity_behavior]
 impl EntityBehavior for FallingIce
 {
-    // EntityTFFallingIce.onUpdate, it hangs a moment, then drops through ice and stone until it lands
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
@@ -800,7 +774,7 @@ impl EntityBehavior for FallingIce
                 crate::particles::crack(world, "minecraft:ice", at, [0.0; 3]);
             }
 
-            // the anvil's step sound breaks as stone does in beta
+            // closest beta sound to the anvil
             world.playSound(info.pos, "step.stone", 3.0, 0.5);
             world.playSound(info.pos, "random.glass", 3.0, 0.5);
             entity.kill();
@@ -819,7 +793,6 @@ impl EntityBehavior for FallingIce
     }
 }
 
-// ItemTFIceBomb, thrown like a snowball
 struct IceBombItem;
 
 #[item_behavior]

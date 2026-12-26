@@ -3,7 +3,6 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-// registry names, shared by registration, generation and behaviors
 pub(crate) mod block
 {
     pub(crate) const AETHER_GRASS: &str = "aether_grass";
@@ -46,7 +45,6 @@ pub(crate) mod item
     pub(crate) const VICTORY_MEDAL: &str = "victory_medal";
 }
 
-// a block by name with chosen named properties, its default state when none are listed
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub(crate) struct Pick
 {
@@ -75,9 +73,8 @@ pub(crate) const AIR: Pick = Pick::of("minecraft:air");
 
 thread_local!
 {
-    // a handle resolves again after every remap so one per pick serves every call
+    // handles follow remaps on their own
     static HANDLES: RefCell<HashMap<Pick, Rc<StateHandle>>> = RefCell::new(HashMap::new());
-    // states read from the world, few distinct ones so a scan beats hashing their strings
     static READ: RefCell<Vec<Rc<StateHandle>>> = const { RefCell::new(Vec::new()) };
 }
 
@@ -89,10 +86,8 @@ pub(crate) fn handle(pick: Pick) -> Rc<StateHandle>
     })
 }
 
-// the id a block's default state is stored as, for engine fields that hold a numeric block
 pub(crate) fn numeric(name: &'static str) -> i32 { handle(Pick::of(name)).block() }
 
-// the block's state with one property changed, written where it stands
 pub(crate) fn setProperty(ctx: &BlockCtx, property: &str, value: impl ToString)
 {
     let Some(state) = ctx.stateAt()
@@ -107,13 +102,11 @@ pub(crate) fn setProperty(ctx: &BlockCtx, property: &str, value: impl ToString)
     }
 }
 
-// the spot holds exactly this state
 pub(crate) fn holds(world: World, pos: BlockPos, pick: Pick) -> bool
 {
     handle(pick).matches(world.block(pos), world.meta(pos))
 }
 
-// a handle for a state read from the world or saved data, shared by every caller holding an equal state
 pub(crate) fn handleOf(state: &StateData) -> Rc<StateHandle>
 {
     READ.with(|read|

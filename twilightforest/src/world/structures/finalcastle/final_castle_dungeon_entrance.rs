@@ -8,14 +8,12 @@ pub(crate) fn new(random: &Random, i: i32, x: i32, y: i32, z: i32, direction: i3
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleDungeonEntrance constructor
 pub(crate) fn init(this: &Piece, random: &Random, i: i32, x: i32, y: i32, z: i32, direction: i32, level: i32)
 {
     final_castle_dungeon_room31::init(this, random, i, x, y, z, direction, level);
     this.m_hasExit.set(false);
 }
 
-// ComponentTFFinalCastleDungeonEntrance.func_74861_a
 pub(crate) fn build(this: &Piece, _parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.m_deco.set(Deco::decorator_castle());
@@ -26,7 +24,6 @@ pub(crate) fn build(this: &Piece, _parent: &Piece, list: &mut Pieces, random: &R
     final_castle_dungeon_room31::build(this, this, list, random);
 }
 
-// ComponentTFFinalCastleDungeonEntrance.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     final_castle_dungeon_room31::add(this, world, random, sbb);
@@ -72,8 +69,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFFinalCastleDungeonEntrance.getForceFieldMeta
 pub(crate) fn getForceFieldMeta(_this: &Piece, _decoRNG: &Random) -> i32 { 1 }
 
-// ComponentTFFinalCastleDungeonEntrance.getRuneMeta
 pub(crate) fn getRuneMeta(_this: &Piece, _fieldMeta: i32) -> i32 { 0 }

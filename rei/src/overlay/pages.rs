@@ -5,7 +5,6 @@ use crate::spawner;
 use b173_api::prelude::*;
 use std::rc::Rc;
 
-// positions on a loot page from the page's corner
 mod loot
 {
     pub const SOURCE_LEFT: i32 = 8;
@@ -16,7 +15,6 @@ mod loot
     pub const TEXT_ROOM: i32 = 38;
 }
 
-// positions on a machine page from the page's corner
 mod machine
 {
     pub const COLUMNS: usize = 2;
@@ -28,7 +26,6 @@ mod machine
 }
 const TAG_COLUMNS: usize = 8;
 const PERCENT: f32 = 100.0;
-// the mark on a drop with a condition its tooltip names
 const CONDITION: &str = "*";
 
 impl Painter<'_>
@@ -41,18 +38,14 @@ impl Painter<'_>
 
         if index == view.m_tab
         {
-            // the page's left border column inside the tab
             let border: i32 = x + w - tab::OVERLAP;
             let inner: i32 = border + 1;
             let face: i32 = h - tab::RIM * 3;
 
-            // clears the page border and tab right edge so the two faces join
             self.m_draw.rect(border, y + tab::RIM + 1, tab::OVERLAP, face, color::PANEL_FACE);
 
-            // the tab's top light turns up into the page's left light
             self.m_draw.rect(inner, y + 1, tab::RIM, tab::RIM, color::PANEL_LIGHT);
 
-            // the tab's bottom shadow stops at the page border then its edge turns down into the page's
             self.m_draw.rect(inner, y + h - tab::RIM - 1, tab::OVERLAP - 1, tab::RIM, color::PANEL_FACE);
             self.m_draw.rect(inner, y + h - 1, tab::RIM, 1, color::PANEL_LIGHT);
         }
@@ -65,7 +58,6 @@ impl Painter<'_>
         }
     }
 
-    // the source, an arrow, then two columns of drops each with its count and chance
     pub(crate) fn lootPage(&mut self, table: usize, start: usize, top: i32, bottom: i32) -> (String, Option<String>)
     {
         let catalog: &Catalog = self.m_catalog;
@@ -96,7 +88,6 @@ impl Painter<'_>
         (title(catalog, view), Some(sourceLine(view)))
     }
 
-    // the inputs in up to two columns, an arrow, the outputs with their chance, then the machine's notes
     pub(crate) fn machinePage(
         &mut self,
         machine: usize,
@@ -149,7 +140,6 @@ impl Painter<'_>
         (view.title.clone(), Some(view.id.to_string()))
     }
 
-    // a slot a tag fills shows each of its items in turn
     fn machineSlot(&mut self, x: i32, y: i32, slot: &MachineSlot)
     {
         self.slot(x, y, layout::ICON);
@@ -164,7 +154,6 @@ impl Painter<'_>
         self.stack(x, y, Key::of(stack), stack.count);
     }
 
-    // every item the tag holds in a grid, members with subtypes cycling through them
     pub(crate) fn tagPage(
         &mut self,
         tag: &Identifier,
@@ -220,7 +209,6 @@ fn sourceLine(view: &LootView) -> String
     }
 }
 
-// the count range and chance beside a drop, a sampled chance marked as measured
 fn amount(drop: &LootDrop, sampled: bool) -> String
 {
     let (min, max): (i32, i32) = (drop.stack.count, drop.max);
@@ -264,7 +252,6 @@ fn percent(chance: f32, sampled: bool) -> String
     if sampled { format!("~{shown}") } else { shown }
 }
 
-// the tooltip lines under a drop's name spelling out its count, chance and conditions
 fn notes(drop: &LootDrop, view: &LootView) -> Vec<String>
 {
     let (min, max): (i32, i32) = (drop.stack.count, drop.max);

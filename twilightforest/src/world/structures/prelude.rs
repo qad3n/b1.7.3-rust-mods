@@ -1,4 +1,3 @@
-// what every generated piece module sees
 pub(crate) use super::base::maze::Maze;
 pub(crate) use super::base::{hedge_maze, hollow_hill, hydra_lair, naga_courtyard, quest_grove, yeti_cave};
 pub(crate) use super::component::*;

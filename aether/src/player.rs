@@ -4,27 +4,23 @@ use b173_api::terrain::Random;
 use std::cell::Cell;
 use std::rc::Rc;
 
-// each life shard adds two half hearts to beta's twenty
 pub(crate) const SHARD_HEALTH: i32 = 2;
 
 mod inebriation
 {
-    // EffectInebriation as darts, needles and poison buckets give it
     pub const TICKS: i32 = 500;
-    // PotionInebriation.distractEntity: a gaussian push and turn, each smoothed into the last
     pub const PUSH: f64 = 0.1;
     pub const TURN: f64 = std::f64::consts::FRAC_PI_4;
     pub const PUSH_KEEP: f64 = 0.8;
     pub const TURN_KEEP: f64 = 0.875;
     pub const SPIT_HEIGHT: f64 = 0.8;
     pub const SPITS: i32 = 2;
-    // red dye, item 351 metadata 1, whose icon bits the poisoned spit
+    // red dye icon bits
     pub const SPIT: &str = "iconcrack_351_1";
 }
 
 thread_local!
 {
-    // PotionInebriation keeps one push and one turn for every poisoned entity
     static DRIFT: Cell<(f64, f64)> = const { Cell::new((0.0, 0.0)) };
     static GAUSSIAN: Random = Random::withSeed(0);
 }
@@ -39,7 +35,6 @@ pub(crate) fn poison(entity: Entity)
     crate::effects::give(entity, Effect::Inebriation, inebriation::TICKS);
 }
 
-// the remedy bucket and the white apple cure it, PlayerAether.setCured tints the cured player's view for a while
 pub(crate) fn cure(entity: Entity, ticks: i32)
 {
     crate::hud::cured(Player { id: entity.id }, ticks);
@@ -52,7 +47,6 @@ pub(crate) fn cure(entity: Entity, ticks: i32)
     crate::effects::remove(entity, Effect::Inebriation);
 }
 
-// PotionInebriation.distractEntity: the push sways the walk, the turn shakes the view
 fn distract(entity: Entity, info: &EntityInfo)
 {
     let gaussian: f64 = GAUSSIAN.with(Random::nextGaussian);
@@ -79,14 +73,11 @@ fn spit(entity: Entity, info: &EntityInfo)
     }
 }
 
-// PotionInebriation.performEffect, the effect's own interval deals the damage
 struct Inebriation;
 
 #[effect_behavior]
 impl EffectBehavior for Inebriation
 {
-    // the server sways mobs and spits for everyone, a player's own client sways that player since a server cannot
-    // steer it
     fn onTick(&self, entity: Entity, _level: i32, _ticks: i32)
     {
         let Some(info) = entity.info().filter(|info| info.alive && info.health.unwrap_or(0) > 0)
@@ -112,20 +103,16 @@ pub(crate) fn inebriation() -> Rc<dyn EffectBehavior> { Rc::new(Inebriation) }
 
 mod armor
 {
-    // InventoryPlayer keeps boots, leggings, chestplate and helmet after the 36 main slots
     pub const FIRST_SLOT: i32 = 36;
     pub const PIECES: [&str; 4] = ["boots", "leggings", "chestplate", "helmet"];
     pub const GLOVES: usize = 6;
-    // AbilityArmor: the gravitite jump, liquid strokes and the phoenix set burning out in water
     pub const GRAVITITE_JUMP: f64 = 1.0;
     pub const WATER_STROKE: f64 = 0.03;
     pub const LAVA_STROKE: f64 = 0.06;
-    // AetherLiquidMovement.negativeDifference eases each movement input this much toward rest
     pub const EASE: f64 = 0.1;
-    // Entity.moveFlying ignores inputs this small
+    // smallest input Entity.moveFlying accepts
     pub const STILL: f64 = 0.01;
     pub const QUENCH_EVERY: f64 = 5.0;
-    // PlayerAether.onUpdate sends a player who falls below the Aether to the overworld sky
     pub const FALL_OUT: f64 = -12.0;
     pub const OVERWORLD: i32 = 0;
     pub const SKY: f64 = 127.0;
@@ -133,13 +120,11 @@ mod armor
 
 fn armorPiece(player: Player, index: usize) -> Option<ItemStack> { player.slot(armor::FIRST_SLOT + index as i32) }
 
-// InventoryAccessories.wearingArmor for the boots
 pub(crate) fn wearingBoots(player: Player, name: &str) -> bool
 {
     armorPiece(player, 0).is_some_and(|stack| stack.item.is(name))
 }
 
-// isWearingGravititeSet and friends: the four pieces and the matching gloves
 pub(crate) fn wearingSet(player: Player, set: &str) -> bool
 {
     let gloves: bool = crate::accessories::Worn::of(player)
@@ -152,7 +137,6 @@ pub(crate) fn wearingSet(player: Player, set: &str) -> bool
         })
 }
 
-// AbilityArmor.damagePhoenixArmor: phoenix pieces wear in water and cool into obsidian
 fn quench(player: Player)
 {
     for (index, piece) in armor::PIECES.iter().enumerate()
@@ -222,7 +206,6 @@ thread_local!
     static JUMP_BOOSTED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-// the movement half of AbilityArmor on the player's own client
 fn localArmor()
 {
     let Some(player) = localPlayer()
@@ -256,7 +239,7 @@ fn localArmor()
         return;
     }
 
-    // AetherLiquidMovement repeats the stroke vanilla already takes, once in water and once more in lava
+    // repeats vanilla's stroke once more per liquid
     let strafe: f64 = ease(entity.field(EntityField::MoveStrafe));
     let forward: f64 = ease(entity.field(EntityField::MoveForward));
     for (liquid, scale) in [(EntityField::InWater, armor::WATER_STROKE), (EntityField::InLava, armor::LAVA_STROKE)]
@@ -272,7 +255,6 @@ fn localArmor()
     }
 }
 
-// AetherLiquidMovement.negativeDifference
 fn ease(input: f64) -> f64
 {
     if input == 0.0
@@ -285,7 +267,6 @@ fn ease(input: f64) -> f64
     }
 }
 
-// Entity.moveFlying: the horizontal push of one stroke along the look
 fn stroke(yaw: f32, strafe: f64, forward: f64, scale: f64) -> [f64; 2]
 {
     let length: f64 = strafe.hypot(forward);

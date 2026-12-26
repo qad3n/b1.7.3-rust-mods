@@ -21,20 +21,19 @@ use b173_api::prelude::*;
 
 pub(crate) const DIMENSION: &str = "twilight_forest";
 pub(crate) const DIMENSION_ID: &str = "twilightforest:twilight_forest";
-// TFWorld.CHUNKHEIGHT, structures such as the final castle build up to it while players keep beta's build limit
+// structures build above beta's player limit
 pub(crate) const WORLD_HEIGHT: i32 = 256;
 pub(crate) const BUILD_LIMIT: i32 = 128;
 
 mod sky
 {
-    // WorldProviderTwilightForest.getSkyColor and getFogColor, divided by the light the vanilla sky lends at angle 0.225
+    // source colors divided by vanilla sky light
     pub const SKY: u32 = 0x35387A;
     pub const FOG: u32 = 0x7BA48E;
-    // the world time whose celestial angle is the source's fixed 0.225, a sky stuck in the evening
+    // world time of celestial angle 0.225
     pub const TIME: i64 = 12216;
 }
 
-// the forest's biomes in the shared groups, so other mods' features and spawns that follow tags reach them
 const BIOME_TAGS: [(&str, &[&str]); 8] = [
     (
         "twilightforest:is_twilight",
@@ -147,7 +146,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     features::registerCommand(ctx)?;
     structures::register(ctx)?;
 
-    // each side pins its own sky, again whenever the dimension's numeric id changes with a new server
+    // numeric dimension ids change per server
     ctx.events().on::<TickPost>(Priority::Normal, |_|
     {
         let current: Option<i32> = dimension();

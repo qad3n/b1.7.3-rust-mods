@@ -17,7 +17,6 @@ pub(crate) fn new(
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleEntranceBottomTower constructor
 pub(crate) fn init(
     this: &Piece,
     random: &Random,
@@ -33,7 +32,6 @@ pub(crate) fn init(
     final_castle_maze_tower13::init9(this, random, i, x, y, z, floors, entranceFloor, 0, direction);
 }
 
-// ComponentTFFinalCastleEntranceBottomTower.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
@@ -43,7 +41,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     this.addStairs(list, random, this.depth() + 1, this.m_size.get() / 2, 1, this.m_size.get() - 1, 1);
 }
 
-// ComponentTFFinalCastleEntranceBottomTower.addStairs
 pub(crate) fn addStairs(
     this: &Piece,
     list: &mut Pieces,
@@ -65,5 +62,4 @@ pub(crate) fn addStairs(
     true
 }
 
-// ComponentTFFinalCastleEntranceBottomTower.hasAccessibleRoof
 pub(crate) fn hasAccessibleRoof(_this: &Piece) -> bool { false }

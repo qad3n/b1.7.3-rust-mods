@@ -2,7 +2,6 @@ use crate::portal;
 use b173_api::prelude::*;
 use std::cell::Cell;
 
-// PlayerAether.timeInPortal steps and AetherOverlay.renderAetherPortal's fade curve
 mod fade
 {
     pub const RISE: f32 = 0.0125;
@@ -17,7 +16,6 @@ const TEXTURE: &str = "aether:block/aether_portal";
 
 thread_local!
 {
-    // previous and current time in the portal on this client, 0 outside up to 1 after a full wait
     static TIME: Cell<[f32; 2]> = const { Cell::new([0.0; 2]) };
 }
 
@@ -37,7 +35,6 @@ fn tick()
     TIME.set([time, next]);
 }
 
-// GuiIngame.renderPortalOverlay with the aether portal texture
 fn draw(draw: &mut Draw, partial: f32, width: i32, height: i32)
 {
     let [previous, time] = TIME.get();

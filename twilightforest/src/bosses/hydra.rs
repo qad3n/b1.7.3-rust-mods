@@ -9,8 +9,6 @@ use b173_api::prelude::*;
 use std::cell::Cell;
 use std::rc::Rc;
 
-// EntityTFHydra and HydraHeadContainer: a body that only turns, seven heads on necks that bite, breathe fire and
-// lob mortars, each head knocked out after enough damage and grown back with a second one
 pub(crate) const NAME: &str = "hydra";
 const LABEL: &str = "Hydra";
 const HEAD: &str = "hydra_head";
@@ -20,7 +18,6 @@ const MORTAR: &str = "hydra_mortar";
 const HEADS: usize = 7;
 const NECKS: usize = 5;
 const STATES: usize = 17;
-// the heads that start grown, the other four wait to be regrown
 const START_ACTIVE: usize = 3;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -46,7 +43,7 @@ enum State
     RoarRawr,
 }
 
-// HydraHeadContainer's state table in State order: the state after it and how many ticks it lasts
+// next state and duration in State order
 const FLOW: [(State, i32); STATES] = [
     (State::Idle, 10),
     (State::BiteReady, 40),
@@ -67,7 +64,7 @@ const FLOW: [(State, i32); STATES] = [
     (State::Idle, 50),
 ];
 
-// HydraHeadContainer.setupStateRotations by head and state: pitch, yaw, neck length and mouth opening
+// pitch and yaw and neck length and mouth
 const POSES: [[[f32; 4]; STATES]; HEADS] = [
     [
         [60.0, 0.0, 7.0, 0.0],
@@ -204,7 +201,6 @@ const POSES: [[[f32; 4]; STATES]; HEADS] = [
     ],
 ];
 
-// HydraHeadContainer.setNeckPosition: where each neck leaves the body and the way it turns from there
 const NECK_ROOTS: [([f64; 3], f32); HEADS] = [
     ([0.0, 3.0, -1.0], 0.0),
     ([-1.0, 3.0, 3.0], 90.0),
@@ -215,13 +211,11 @@ const NECK_ROOTS: [([f64; 3], f32); HEADS] = [
     ([1.0, 3.0, 5.0], -135.0),
 ];
 
-// the idle sway of each head, x and y periods in ticks
 const SWAY: [(f32, f32); HEADS] =
     [(20.0, 10.0), (5.0, 6.0), (7.0, 5.0), (20.0, 5.0), (5.0, 10.0), (7.0, 5.0), (7.0, 6.0)];
 
 mod hydra
 {
-    // EntityTFHydra.dropFewItems, five to seven stacks of chops
     pub const CHOP_STACKS: [i32; 2] = [5, 7];
     pub const HEALTH: i32 = 360;
     pub const BLOOD_DROPS: [i32; 2] = [7, 10];
@@ -238,7 +232,6 @@ mod hydra
     pub const MORTAR_CHANCE: i32 = 160;
     pub const SEARCH: f64 = 48.0;
     pub const SECONDARY_RANGE: f64 = 20.0;
-    // attacks from farther than 20 blocks do nothing
     pub const OUT_OF_REACH: f64 = 20.0;
     pub const FLAME_DAMAGE: i32 = 19;
     pub const FLAME_BURN: f64 = 3.0 * 20.0;
@@ -255,11 +248,9 @@ mod hydra
     pub const BODY_SIZE: f64 = 6.0;
     pub const PUSH: f64 = 4.0;
     pub const HEAD_SIZE: f64 = 4.0;
-    // the bite aims 16 blocks along the gaze, idle heads look 30 blocks ahead of the body
     pub const BITE_AIM: f64 = 16.0;
     pub const IDLE_LOOK: f64 = 30.0;
     pub const IDLE_TURN: f32 = 1.5;
-    // heads ride three blocks over the hydra and hide four under it while dead
     pub const HEAD_RISE: f64 = 3.0;
     pub const HIDDEN: f64 = 4.0;
     pub const WARN_TICK: i32 = 60;
@@ -314,11 +305,10 @@ struct Brain
     m_quiet: i32,
     m_spin: f32,
     m_ticks: i32,
-    // ticks since its health ran out, zero while alive
+    // ticks at zero health and zero while alive
     m_death: i32,
 }
 
-// what the clients draw of a head: its state and how wide its mouth is
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct HeadShown
 {
@@ -327,12 +317,11 @@ struct HeadShown
 }
 
 static BRAINS: EntityState<Brain> = EntityState::new("brain");
-// the hydra and head a head or neck entity belongs to
 static PARTS: EntityState<(i32, Option<usize>)> = EntityState::new("part");
 
 thread_local!
 {
-    // damage the hydra deals itself through its parts skips the body armor
+    // damage passed on by parts skips the armor
     static DIRECT: Cell<bool> = const { Cell::new(false) };
 }
 
@@ -352,13 +341,11 @@ fn wrap(angle: f32) -> f32
     angle
 }
 
-// HydraHeadContainer.updateRotation
 fn approach(current: f32, intended: f32, step: f32) -> f32
 {
     wrap(current + wrap(intended - current).clamp(-step, step))
 }
 
-// Vec3.rotateAroundX and rotateAroundY
 fn turnX(vector: [f64; 3], angle: f64) -> [f64; 3]
 {
     let (cos, sin): (f64, f64) = (angle.cos(), angle.sin());
@@ -408,7 +395,6 @@ impl Head
 
     fn progress(&self) -> f32 { self.m_progress as f32 / self.m_needed.max(1) as f32 }
 
-    // HydraHeadContainer.getCurrentNeckLength and its siblings, one pose value eased from the last state
     fn pose(&self, number: usize, index: usize) -> f32
     {
         let from: f32 = POSES[number][self.m_prev as usize][index];
@@ -416,7 +402,6 @@ impl Head
         from + (to - from) * self.progress()
     }
 
-    // HydraHeadContainer.advanceHeadState
     fn advance(&mut self)
     {
         self.m_progress += 1;
@@ -452,7 +437,6 @@ impl Head
 
 fn part(world: World, id: Option<i32>) -> Option<Entity> { id.map(|id| Entity { world, id }) }
 
-// EntityTFHydra.onLivingUpdate's first job, the seven heads and their necks spawned around the body
 fn spawnParts(entity: Entity, info: &EntityInfo, brain: &mut Brain)
 {
     let world: World = entity.world;
@@ -493,7 +477,6 @@ fn spawnPart(world: World, kind: &str, at: [f64; 3], hydra: i32, head: Option<us
     }
 }
 
-// HydraHeadContainer.setHeadPosition
 fn placeHead(info: &EntityInfo, ticks: i32, number: usize, head: &Head) -> [f64; 3]
 {
     let (periodX, periodY): (f32, f32) = SWAY[number];
@@ -507,14 +490,13 @@ fn placeHead(info: &EntityInfo, ticks: i32, number: usize, head: &Head) -> [f64;
         (0.0, 0.0)
     };
     let length: f32 = head.pose(number, 2);
-    // the source scales only the pitch by pi before dividing the sum by 180, its sway barely tilts
+    // the source scales only the pitch by pi
     let pitch: f64 = f64::from((head.pose(number, 0) * std::f32::consts::PI + swingX) / 180.0);
     let yaw: f64 = f64::from(-(info.yaw + head.pose(number, 1) + swingY)).to_radians();
     let vector: [f64; 3] = turnY(turnX([0.0, 0.0, f64::from(length)], pitch), yaw);
     [info.pos[0] + vector[0], info.pos[1] + vector[1] + hydra::HEAD_RISE, info.pos[2] + vector[2]]
 }
 
-// HydraHeadContainer.faceVec, the head turned a few degrees a tick toward a point
 fn faceToward(head: &mut Head, at: [f64; 3], to: [f64; 3], step: f32)
 {
     let (dx, dz): (f64, f64) = (to[0] - at[0], to[2] - at[2]);
@@ -533,7 +515,6 @@ fn eyesOf(world: World, id: i32) -> Option<[f64; 3]>
     Some([info.pos[0], info.pos[1] + height * 0.85, info.pos[2]])
 }
 
-// HydraHeadContainer.setHeadFacing
 fn faceHead(world: World, info: &EntityInfo, at: [f64; 3], number: usize, head: &mut Head)
 {
     let target: Option<[f64; 3]> = head.m_target.and_then(|id| eyesOf(world, id));
@@ -592,7 +573,6 @@ fn faceHead(world: World, info: &EntityInfo, at: [f64; 3], number: usize, head: 
             {
                 let delta: [f64; 3] = sub(goal.pos, head.m_aim);
                 let length: f64 = length(delta).max(1.0e-4);
-                // HydraHeadContainer.setDifficultyVariables
                 let tracking: f64 = if crate::combat::hard(world)
                 {
                     hydra::HARD_TRACKING
@@ -639,7 +619,6 @@ fn hydraPart(info: &EntityInfo) -> bool
         .is_some_and(|kind| kind.namespace() == "twilightforest" && [NAME, HEAD, NECK, MORTAR].contains(&kind.path()))
 }
 
-// HydraHeadContainer.getHeadLookTarget, the first thing in a line along the head's gaze
 fn lookTarget(world: World, at: [f64; 3], head: &Head) -> Option<EntityInfo>
 {
     let from: [f64; 3] = [at[0], at[1] + 1.0, at[2]];
@@ -652,7 +631,6 @@ fn lookTarget(world: World, at: [f64; 3], head: &Head) -> Option<EntityInfo>
         .min_by(|a, b| distance(a.pos, from).total_cmp(&distance(b.pos, from)))
 }
 
-// HydraHeadContainer.executeAttacks
 fn attack(entity: Entity, at: [f64; 3], head: &mut Head)
 {
     let world: World = entity.world;
@@ -728,7 +706,6 @@ fn attack(entity: Entity, at: [f64; 3], head: &mut Head)
     }
 }
 
-// EntityThrowable(world, thrower) along the head's gaze tipped 20 degrees up
 fn launchMortar(world: World, from: [f64; 3], yaw: f32, pitch: f32, mega: bool, owner: Option<i32>)
 {
     let Ok(shell) = world.spawnEntity(&format!("twilightforest:{MORTAR}"), from)
@@ -742,14 +719,12 @@ fn launchMortar(world: World, from: [f64; 3], yaw: f32, pitch: f32, mega: bool, 
     let _ = shell.setMotion(aim.map(|axis| axis * mortar::SPEED));
     let _ = shell.setData(&Shell { m_mega: mega, m_fuse: mortar::FUSE, m_landed: false });
 
-    // a hydra is never a player so no save names the thrower
     if let Some(owner) = owner
     {
         throw(shell, owner);
     }
 }
 
-// HydraHeadContainer.addMouthParticles, drawn on the clients from the shown state
 fn mouthParticles(world: World, info: &EntityInfo, shown: HeadShown)
 {
     let aim: [f64; 3] = look(info.yaw, info.pitch);
@@ -788,7 +763,6 @@ fn mouthParticles(world: World, info: &EntityInfo, shown: HeadShown)
     }
 }
 
-// HydraHeadContainer.setNeckPositon, five necks eased from behind the head back to the body
 fn placeNecks(world: World, info: &EntityInfo, number: usize, at: [f64; 3], head: &Head)
 {
     let (root, turn): ([f64; 3], f32) = NECK_ROOTS[number];
@@ -815,7 +789,6 @@ fn placeNecks(world: World, info: &EntityInfo, number: usize, at: [f64; 3], head
 
         let factor: f64 = index as f64 * 0.25;
         let spot: [f64; 3] = [0, 1, 2].map(|axis| end[axis] + (start[axis] - end[axis]) * factor);
-        // a dead head's neck hides under the body
         let spot: [f64; 3] = if visible
         {
             spot
@@ -832,7 +805,6 @@ fn placeNecks(world: World, info: &EntityInfo, number: usize, at: [f64; 3], head
     }
 }
 
-// HydraHeadContainer.onUpdate on the server
 fn updateHead(entity: Entity, info: &EntityInfo, ticks: i32, number: usize, head: &mut Head)
 {
     let world: World = entity.world;
@@ -909,7 +881,6 @@ fn updateHead(entity: Entity, info: &EntityInfo, ticks: i32, number: usize, head
     }
 }
 
-// EntityTFHydra.destroyBlocksInAABB, all but obsidian and bedrock
 fn destroyAround(world: World, center: [f64; 3], half: f64, height: f64)
 {
     let low: [i32; 3] = [floor(center[0] - half), floor(center[1]), floor(center[2] - half)];
@@ -936,7 +907,6 @@ fn destroyAround(world: World, center: [f64; 3], half: f64, height: f64)
 
 fn activeCount(brain: &Brain) -> usize { brain.m_heads.iter().filter(|head| head.active()).count() }
 
-// EntityTFHydra.areTooManyHeadsAttacking
 fn crowded(brain: &Brain, number: usize, activity: f32) -> bool
 {
     let busy: usize = brain
@@ -949,12 +919,10 @@ fn crowded(brain: &Brain, number: usize, activity: f32) -> bool
     busy as f32 >= 1.0 + activeCount(brain) as f32 * activity
 }
 
-// EntityTFHydra.attackEntity, idle heads pick a bite, a flame or a mortar by range
 fn choose(world: World, info: &EntityInfo, target: &EntityInfo, brain: &mut Brain)
 {
     let range: f64 = distance(info.pos, target.pos);
     let above: bool = target.pos[1] > info.pos[1] + Entity { world, id: info.id }.field(EntityField::Height);
-    // EntityTFHydra.setDifficultyVariables
     let activity: f32 = if crate::combat::hard(world)
     {
         hydra::HARD_ACTIVITY
@@ -1002,7 +970,6 @@ fn choose(world: World, info: &EntityInfo, target: &EntityInfo, brain: &mut Brai
     }
 }
 
-// EntityTFHydra.secondaryAttacks, side heads take on whoever else came along
 fn secondary(world: World, info: &EntityInfo, brain: &mut Brain)
 {
     if brain.m_heads.iter().any(|head| head.m_id.is_none())
@@ -1064,7 +1031,6 @@ fn secondary(world: World, info: &EntityInfo, brain: &mut Brain)
     }
 }
 
-// EntityTFHydra.updateEntityActionState
 fn think(entity: Entity, info: &EntityInfo, brain: &mut Brain)
 {
     let world: World = entity.world;
@@ -1154,7 +1120,6 @@ fn think(entity: Entity, info: &EntityInfo, brain: &mut Brain)
     secondary(world, info, brain);
 }
 
-// EntityTFHydra.collideWithEntities, the body and tail shove what stands in them
 fn shove(world: World, center: [f64; 3], half: f64)
 {
     for near in world.entitiesNear(center, half)
@@ -1207,20 +1172,18 @@ fn body(entity: Entity, info: &EntityInfo, brain: &mut Brain)
     destroyAround(world, back(hydra::TAIL_BACK), half, 2.0);
 }
 
-// EntityTFHydra.onDeathUpdate, ten seconds of explosions while the heads drop one by one
 mod death
 {
     pub const LENGTH: i32 = 200;
     pub const HEAD_EVERY: i32 = 20;
     pub const LAST_HEAD: i32 = 140;
-    // beta removes a dying entity when its death time reaches twenty, so it is held just under that
+    // beta removes a dying entity at twenty
     pub const HOLD: f64 = 18.0;
     pub const RELEASE: f64 = 19.0;
     pub const PUFFS: i32 = 20;
     pub const SPREAD: f64 = 0.02;
 }
 
-// the heads go quiet, then one more falls every second, then the hydra and its parts are gone
 fn dying(entity: Entity, info: &EntityInfo, brain: &mut Brain) -> bool
 {
     brain.m_death += 1;
@@ -1270,7 +1233,6 @@ fn dying(entity: Entity, info: &EntityInfo, brain: &mut Brain) -> bool
     done
 }
 
-// the clients' share of onDeathUpdate, explosions all over the body
 fn deathPuffs(world: World, info: &EntityInfo)
 {
     let size: f64 = hydra::BODY_SIZE;
@@ -1299,7 +1261,6 @@ fn deathPuffs(world: World, info: &EntityInfo)
     }
 }
 
-// the hydra's heads and necks go with it
 fn removeParts(world: World, brain: Brain)
 {
     for head in brain.m_heads
@@ -1335,7 +1296,6 @@ impl EntityBehavior for Hydra
         sync(entity, Synced { m_bar: bar(entity, LABEL, info), m_shown: () });
     }
 
-    // EntityTFHydra.attackEntityFromPart for its body, armored and out of reach from afar
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
         if DIRECT.with(Cell::get)
@@ -1412,7 +1372,6 @@ impl EntityBehavior for Hydra
         }
     }
 
-    // ModelTFHydra.render, the body, legs and tail; the heads and necks are their own entities
     fn pose(&self, _input: &PoseInput) -> Pose
     {
         let mut program: Program = Program::new();
@@ -1433,7 +1392,6 @@ impl EntityBehavior for Hydra
     }
 }
 
-// EntityTFHydra.calculateRange, attacks from more than 20 blocks away do nothing
 fn far(entity: Entity, source: Option<i32>) -> bool
 {
     let world: World = entity.world;
@@ -1444,7 +1402,6 @@ fn far(entity: Entity, source: Option<i32>) -> bool
     }
 }
 
-// EntityTFHydraPart.attackEntityFrom passed to the hydra: open mouths take full damage, the rest is armored
 fn hurtFromPart(entity: Entity, source: Option<i32>, amount: i32)
 {
     let world: World = entity.world;
@@ -1454,7 +1411,7 @@ fn hurtFromPart(entity: Entity, source: Option<i32>, amount: i32)
         return;
     };
 
-    // EntityTFHydra.attackEntityFromPart, a part stuck in a wall breaks the blocks it is caught in
+    // a part stuck in a wall breaks it
     if crate::combat::hurtBy(crate::combat::kind::IN_WALL)
         && let Some(info) = entity.info()
     {
@@ -1514,7 +1471,7 @@ struct Part
 #[entity_behavior]
 impl EntityBehavior for Part
 {
-    // the hydra places its heads and necks, they never move or think on their own
+    // the hydra places its heads and necks
     fn onAi(&self, entity: Entity, _info: &EntityInfo)
     {
         if entity.world.isAuthority() && PARTS.find(entity).is_none()
@@ -1579,7 +1536,6 @@ struct Shell
     m_landed: bool,
 }
 
-// EntityTFHydraMortar.detonate, a small fiery blast or, when its target hid, a big one
 fn detonate(entity: Entity, at: [f64; 3], state: &Shell, owner: Option<i32>)
 {
     let world: World = entity.world;
@@ -1618,7 +1574,6 @@ struct Mortar;
 #[entity_behavior]
 impl EntityBehavior for Mortar
 {
-    // EntityTFHydraMortar.onUpdate and onImpact, it rolls to a stop and its fuse burns down
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
@@ -1726,7 +1681,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         Some(Rc::new(Hydra)),
     )?;
 
-    // five to seven stacks of five hydra chops, a loot pool of the hydra
     let chops: PoolBuilder =
         PoolBuilder::new(hydra::CHOP_STACKS[0], hydra::CHOP_STACKS[1]).entry(item::HYDRA_CHOP, 1, 5, 5)?;
     ctx.loot().pool(LootTarget::Entity, NAME, chops.m_spec)?;

@@ -17,7 +17,6 @@ pub(crate) fn new(
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleEntranceSideTower constructor
 pub(crate) fn init(
     this: &Piece,
     random: &Random,
@@ -34,7 +33,6 @@ pub(crate) fn init(
     this.addOpening(0, 1, this.m_size.get() / 2, 2);
 }
 
-// ComponentTFFinalCastleEntranceSideTower.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());

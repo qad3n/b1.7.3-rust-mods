@@ -8,7 +8,6 @@ pub(crate) fn new(random: &Random, i: i32, sideTower: &Piece) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleFoundation48 constructor
 pub(crate) fn init(this: &Piece, _random: &Random, i: i32, sideTower: &Piece)
 {
     this.m_depth.set(i);
@@ -20,13 +19,11 @@ pub(crate) fn init(this: &Piece, _random: &Random, i: i32, sideTower: &Piece)
     ));
 }
 
-// ComponentTFFinalCastleFoundation48.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, _list: &mut Pieces, _random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
 }
 
-// ComponentTFFinalCastleFoundation48.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     for x in 4..45
@@ -100,7 +97,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: Structu
     true
 }
 
-// ComponentTFFinalCastleFoundation48.makePiling
 pub(crate) fn makePiling(this: &Piece, world: &GenWorld, sbb: StructureBox, mid: i32, rotation: i32, i: i32)
 {
     this.fillDownTurned(world, this.m_deco.get().m_blockID, this.m_deco.get().m_blockMeta, i, -7, 3, rotation, sbb);

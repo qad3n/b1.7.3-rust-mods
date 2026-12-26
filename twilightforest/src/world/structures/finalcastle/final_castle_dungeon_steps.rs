@@ -8,7 +8,6 @@ pub(crate) fn new(random: &Random, i: i32, x: i32, y: i32, z: i32, rotation: i32
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleDungeonSteps constructor
 pub(crate) fn init(this: &Piece, _random: &Random, _i: i32, x: i32, y: i32, z: i32, rotation: i32)
 {
     this.m_spawnListIndex.set(2);
@@ -16,13 +15,11 @@ pub(crate) fn init(this: &Piece, _random: &Random, _i: i32, x: i32, y: i32, z: i
     this.m_box.set(boxFor2(x, y, z, -2, -15, -3, 5, 15, 20, rotation));
 }
 
-// ComponentTFFinalCastleDungeonSteps.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, _list: &mut Pieces, _random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
 }
 
-// ComponentTFFinalCastleDungeonSteps.buildMoreStepsTowards
 pub(crate) fn buildMoreStepsTowards(
     this: &Piece,
     _parent: &Piece,
@@ -71,7 +68,6 @@ pub(crate) fn buildMoreStepsTowards(
     Rc::clone(&steps)
 }
 
-// ComponentTFFinalCastleDungeonSteps.buildLevelUnder
 pub(crate) fn buildLevelUnder(
     this: &Piece,
     _parent: &Piece,
@@ -89,7 +85,6 @@ pub(crate) fn buildLevelUnder(
     Rc::clone(&room)
 }
 
-// ComponentTFFinalCastleDungeonSteps.buildBossRoomUnder
 pub(crate) fn buildBossRoomUnder(this: &Piece, _parent: &Piece, list: &mut Pieces, random: &Random) -> Rc<Piece>
 {
     let dx: i32 = this.xAt(2, 19);
@@ -101,7 +96,6 @@ pub(crate) fn buildBossRoomUnder(this: &Piece, _parent: &Piece, list: &mut Piece
     Rc::clone(&room)
 }
 
-// ComponentTFFinalCastleDungeonSteps.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     for z in 0..15

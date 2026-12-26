@@ -5,7 +5,6 @@ use crate::world::palette::Placed;
 use b173_api::prelude::*;
 use b173_api::terrain::{Random, math};
 
-// the vanilla world generators the twilight decorator calls, ported from beta where beta has them
 const TOP: i32 = 128;
 
 fn grassOrDirt(world: &GenWorld, x: i32, y: i32, z: i32) -> bool
@@ -38,7 +37,6 @@ fn clearForTree(world: &GenWorld, x: i32, y: i32, z: i32, height: i32, widthAt: 
     true
 }
 
-// WorldGenTrees and WorldGenForest, the round oak or birch
 pub(crate) fn tree(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32, minimum: i32, meta: i32) -> bool
 {
     let height: i32 = random.nextIntBounded(3) + minimum;
@@ -120,7 +118,6 @@ fn spruceFits(world: &GenWorld, x: i32, y: i32, z: i32, height: i32, trunk: i32,
     clearForTree(world, x, y, z, height, |cy| if cy - y < trunk { 0 } else { radius })
 }
 
-// WorldGenTaiga1, the lean spruce
 pub(crate) fn taiga1(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32) -> bool
 {
     let height: i32 = random.nextIntBounded(5) + 7;
@@ -178,7 +175,6 @@ pub(crate) fn taiga1(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32) 
     true
 }
 
-// WorldGenTaiga2, the layered spruce
 pub(crate) fn taiga2(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32) -> bool
 {
     let height: i32 = random.nextIntBounded(4) + 6;
@@ -243,7 +239,6 @@ pub(crate) fn taiga2(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32) 
     true
 }
 
-// WorldGenShrub from 1.7, a log stump wrapped in a leafy mound
 pub(crate) fn shrub(world: &GenWorld, random: &Random, x: i32, mut y: i32, z: i32) -> bool
 {
     while y > 0
@@ -309,7 +304,6 @@ fn scatter(random: &Random, x: i32, y: i32, z: i32, reach: i32, rise: i32) -> (i
     )
 }
 
-// WorldGenTallGrass, 128 tries at a plant around the first ground below
 pub(crate) fn tallGrass(
     world: &GenWorld,
     random: &Random,
@@ -334,7 +328,6 @@ pub(crate) fn tallGrass(
     true
 }
 
-// WorldGenFlowers and WorldGenPumpkin, 64 tries around the spot
 pub(crate) fn flowers(
     world: &GenWorld,
     random: &Random,
@@ -368,7 +361,6 @@ pub(crate) fn lit(world: &GenWorld, x: i32, y: i32, z: i32) -> bool
     onSoil(world, x, y, z) && (light >= 8 || world.height(x, z) <= y)
 }
 
-// WorldGenDeadBush
 pub(crate) fn deadBush(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32) -> bool
 {
     let ground: i32 = surfaceBelow(world, x, y, z);
@@ -377,7 +369,7 @@ pub(crate) fn deadBush(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32
     for _ in 0..4
     {
         let (px, py, pz): (i32, i32, i32) = scatter(random, x, ground, z, 8, 4);
-        // beta dead bushes need sand, the twilight forest scatters them on any soil
+        // beta dead bushes only grow on sand
         let below: i32 = world.block(px, py - 1, pz);
         if world.isAir(px, py, pz) && (blockIs(below, "minecraft:sand") || blockTagged(below, tags::SOIL))
         {
@@ -388,7 +380,6 @@ pub(crate) fn deadBush(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32
     true
 }
 
-// WorldGenReed, sugar cane beside water
 pub(crate) fn reeds(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32) -> bool
 {
     let reed: Placed = palette::plain("minecraft:reeds");
@@ -418,7 +409,6 @@ pub(crate) fn reeds(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32) -
     true
 }
 
-// WorldGenPumpkin
 pub(crate) fn pumpkins(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32) -> bool
 {
     for _ in 0..64
@@ -433,7 +423,6 @@ pub(crate) fn pumpkins(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32
     true
 }
 
-// WorldGenMinable, an ore vein of this many blocks through stone
 pub(crate) fn ore(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32, block: Placed, size: i32)
 {
     let pi: f32 = std::f32::consts::PI;
@@ -487,7 +476,6 @@ pub(crate) fn ore(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32, blo
     }
 }
 
-// WorldGenSand and WorldGenClay from 1.7, a disc of sand gravel or clay under shallow water
 pub(crate) fn disc(
     world: &GenWorld,
     random: &Random,
@@ -555,7 +543,6 @@ fn lakeEdge(shape: &[bool], x: i32, z: i32, y: i32) -> bool
     at(1, 0, 0) || at(-1, 0, 0) || at(0, 1, 0) || at(0, -1, 0) || at(0, 0, 1) || at(0, 0, -1)
 }
 
-// WorldGenLakes, a pond of water or lava sunk four blocks into the ground
 pub(crate) fn lake(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32, liquid: &'static str) -> bool
 {
     let (x, z): (i32, i32) = (x - 8, z - 8);
@@ -690,7 +677,6 @@ pub(crate) fn lake(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32, li
     true
 }
 
-// WorldGenDungeons.pickCheckLootItem
 fn dungeonLoot(random: &Random) -> Option<ItemStack>
 {
     let stack = |name: &str, count: i32| Some(ItemStack::of(name, count));
@@ -722,7 +708,6 @@ fn dungeonLoot(random: &Random) -> Option<ItemStack>
     }
 }
 
-// WorldGenDungeons, a cobblestone room with a spawner and chests
 pub(crate) fn dungeon(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32) -> bool
 {
     let roof: i32 = 3;
@@ -853,7 +838,6 @@ pub(crate) fn dungeon(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
     true
 }
 
-// WorldGenLiquids, a spring in a stone wall
 pub(crate) fn spring(world: &GenWorld, x: i32, y: i32, z: i32, liquid: Placed) -> bool
 {
     let stone = |x: i32, y: i32, z: i32| world.is(x, y, z, "minecraft:stone");
@@ -878,7 +862,6 @@ pub(crate) fn spring(world: &GenWorld, x: i32, y: i32, z: i32, liquid: Placed) -
     true
 }
 
-// WorldGenBigMushroom, the 1.7 huge mushroom drawn in the port's own huge mushroom blocks
 pub(crate) fn bigMushroom(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32) -> bool
 {
     let red: bool = random.nextIntBounded(2) == 1;
@@ -931,13 +914,11 @@ pub(crate) fn bigMushroom(world: &GenWorld, random: &Random, x: i32, y: i32, z: 
             {
                 let edgeX: bool = bx == x - reach || bx == x + reach;
                 let edgeZ: bool = bz == z - reach || bz == z + reach;
-                // a brown cap or the walls of a red one skip their corners
                 if (!red || by < top) && edgeX && edgeZ
                 {
                     continue;
                 }
 
-                // the inside of a red cap stays hollow
                 let inside: bool = by < top && !edgeX && !edgeZ;
                 if !inside && world.isReplaceable(bx, by, bz)
                 {
@@ -958,7 +939,6 @@ pub(crate) fn bigMushroom(world: &GenWorld, random: &Random, x: i32, y: i32, z: 
     true
 }
 
-// WorldGenBlockBlob, three overlapping balls rolling downhill from the ground
 pub(crate) fn boulder(world: &GenWorld, random: &Random, x: i32, mut y: i32, z: i32, block: Placed) -> bool
 {
     let ground = |block: i32| blockTagged(block, "minecraft:dirt") || blockIs(block, "minecraft:stone");
@@ -1004,7 +984,7 @@ pub(crate) fn boulder(world: &GenWorld, random: &Random, x: i32, mut y: i32, z: 
     true
 }
 
-// WorldGenVines, beta has no vines so only the random draws stay to keep later decorations in place
+// keeps only the random draws of WorldGenVines
 pub(crate) fn vines(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     let top: i32 = 128;
@@ -1020,7 +1000,7 @@ pub(crate) fn vines(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
     }
 }
 
-// WorldGenWaterlily, beta has no lily pads so only the random draws stay
+// keeps only the random draws of WorldGenWaterlily
 pub(crate) fn waterlily(random: &Random, x: i32, y: i32, z: i32)
 {
     for _ in 0..10
@@ -1029,7 +1009,7 @@ pub(crate) fn waterlily(random: &Random, x: i32, y: i32, z: i32)
     }
 }
 
-// WorldGenDoublePlant, beta has no double plants so each kind places its closest single plant
+// closest single plants replace WorldGenDoublePlant
 pub(crate) fn doublePlant(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32, kind: i32) -> bool
 {
     let plant: Placed = match kind

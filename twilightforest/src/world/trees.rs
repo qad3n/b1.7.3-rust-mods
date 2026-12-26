@@ -22,10 +22,8 @@ pub(crate) enum Tree
     Rainbow,
 }
 
-// TF log data values keep the wood in the low bits and the orientation in bits 4 and 8, 12 is all bark
 mod orient
 {
-    // the TF log data value of an all bark branch log, placed upright like every beta log
     pub const BARK: i32 = 12;
 }
 
@@ -36,7 +34,7 @@ const PLAIN_LEAVES: [&str; 4] =
 const MAGIC_LEAVES: [&str; 4] = [block::TIME_LEAVES, block::TRANS_LEAVES, block::MINE_LEAVES, block::SORT_LEAVES];
 const CORES: [&str; 4] = [block::TIME_CORE, block::TRANS_CORE, block::MINE_CORE, block::SORT_CORE];
 
-// a TF log data value to this port's block; beta logs only stand upright, so sideways and bark logs are upright too
+// beta logs only stand upright
 fn logFrom(woods: &[&'static str; 4], data: i32) -> Placed { palette::plain(woods[(data & 3) as usize]) }
 
 pub(crate) fn log(data: i32) -> Placed { logFrom(&PLAIN_WOODS, data) }
@@ -51,7 +49,6 @@ pub(crate) fn core(kind: i32) -> Placed { palette::plain(CORES[(kind & 3) as usi
 
 pub(crate) fn root() -> Placed { palette::plain(block::ROOT) }
 
-// the woods a TF tree generator draws with, TFTreeGenerator treeBlock branchBlock leafBlock rootBlock
 #[derive(Clone, Copy)]
 pub(crate) struct Woods
 {
@@ -80,7 +77,6 @@ impl Woods
     }
 }
 
-// TFGenerator.translate, a point some distance away at an angle around and a tilt down from up
 pub(crate) fn translate(from: [i32; 3], distance: f64, angle: f64, tilt: f64) -> [i32; 3]
 {
     let around: f64 = angle * 2.0 * std::f64::consts::PI;
@@ -93,13 +89,11 @@ pub(crate) fn translate(from: [i32; 3], distance: f64, angle: f64, tilt: f64) ->
     ]
 }
 
-// TFGenerator.getBresehnamArrayCoords, every block on a 3D line including both ends
 pub(crate) fn line(from: [i32; 3], to: [i32; 3]) -> Vec<[i32; 3]>
 {
     let delta: [i32; 3] = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
     let step: [i32; 3] = delta.map(|value| if value < 0 { -1 } else { 1 });
     let length: [i32; 3] = delta.map(i32::abs);
-    // the axis that changes most leads, the other two follow on error terms
     let lead: usize = if length[0] >= length[1] && length[0] >= length[2]
     {
         0
@@ -151,7 +145,6 @@ pub(crate) fn line(from: [i32; 3], to: [i32; 3]) -> Vec<[i32; 3]>
     points
 }
 
-// TFGenerator.drawBlob distance, longest axis plus a half and a quarter of the others
 fn blobDistance(dx: i32, dy: i32, dz: i32) -> i32
 {
     let mut axes: [i32; 3] = [dx, dy, dz];
@@ -159,7 +152,7 @@ fn blobDistance(dx: i32, dy: i32, dz: i32) -> i32
     axes[2] + (axes[1] >> 1) + (axes[0] >> 2)
 }
 
-// the world a tree is drawn into, quiet during generation and notifying neighbours when a sapling grows
+// grown saplings notify neighbours and generation does not
 pub(crate) struct Builder<'a>
 {
     pub m_world: &'a GenWorld,
@@ -184,7 +177,6 @@ impl Builder<'_>
 
     pub(crate) fn isAir(&self, x: i32, y: i32, z: i32) -> bool { self.m_world.isAir(x, y, z) }
 
-    // TFGenerator.putLeafBlock, leaves go only where Block.canBeReplacedByLeaves says
     pub(crate) fn putLeaf(&self, x: i32, y: i32, z: i32, placed: Placed)
     {
         let there: i32 = self.block(x, y, z);
@@ -202,7 +194,6 @@ impl Builder<'_>
         }
     }
 
-    // TFGenerator.makeLeafCircle, the hack trims the 3,3 corner off the round
     pub(crate) fn leafCircle(&self, x: i32, y: i32, z: i32, radius: i32, placed: Placed, hack: bool)
     {
         for dx in 0..=radius
@@ -229,7 +220,6 @@ impl Builder<'_>
         }
     }
 
-    // TFGenerator.makeLeafCircle2, a circle around a 2x2 trunk
     pub(crate) fn leafCircle2(&self, x: i32, y: i32, z: i32, radius: i32, placed: Placed)
     {
         for dx in 0..=radius
@@ -290,7 +280,6 @@ impl Builder<'_>
         self.eachBlob(x, y, z, radius, |bx, by, bz| self.set(bx, by, bz, placed));
     }
 
-    // TFGenerator.hasAirAround, any of the four sides or the top open
     pub(crate) fn airAround(&self, x: i32, y: i32, z: i32) -> bool
     {
         [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, 1, 0]]
@@ -298,13 +287,11 @@ impl Builder<'_>
             .any(|[dx, dy, dz]| self.isAir(x + dx, y + dy, z + dz))
     }
 
-    // TFGenerator.isNearSolid
     fn nearSolid(&self, x: i32, y: i32, z: i32) -> bool
     {
         [[1, 0], [-1, 0], [0, 1], [0, -1]].iter().any(|[dx, dz]| self.m_world.isSolid(x + dx, y, z + dz))
     }
 
-    // TFTreeGenerator.canRootGrowIn, roots fill air only beside something solid and never break bedrock
     pub(crate) fn rootFits(&self, x: i32, y: i32, z: i32) -> bool
     {
         let there: i32 = self.block(x, y, z);
@@ -324,7 +311,6 @@ impl Builder<'_>
         }
     }
 
-    // TFTreeGenerator.buildRoot, a root reaching down and out from below the trunk
     pub(crate) fn buildRoot(&self, x: i32, y: i32, z: i32, offset: f64, index: i32, woods: &Woods)
     {
         let start: [i32; 3] = [x, y - index - 2, z];
@@ -337,7 +323,6 @@ impl Builder<'_>
         }
     }
 
-    // a firefly on one of four sides of the trunk, TFGenCanopyTree.addFirefly
     pub(crate) fn firefly(&self, x: i32, y: i32, z: i32, height: i32, angle: f64)
     {
         let firefly: Placed = palette::plain(block::FIREFLY);
@@ -353,7 +338,6 @@ impl Builder<'_>
         }
     }
 
-    // a trunk foot, log where air can reach it and root where buried
     pub(crate) fn foot(&self, x: i32, y: i32, z: i32, woods: &Woods)
     {
         let placed: Placed = if self.airAround(x, y, z)
@@ -379,7 +363,6 @@ mod small
 {
     use super::*;
 
-    // TFGenSmallTwilightOak, a vanilla style little oak with twilight wood
     pub fn oak(builder: &Builder, random: &Random, x: i32, y: i32, z: i32, woods: &Woods, minimum: i32) -> bool
     {
         let height: i32 = random.nextIntBounded(3) + minimum;
@@ -459,7 +442,6 @@ mod small
         true
     }
 
-    // TFGenSortingTree, a stubby tree around its engine
     pub fn sorting(builder: &Builder, x: i32, y: i32, z: i32) -> bool
     {
         let woods: Woods = Woods::magic(3);
@@ -495,7 +477,6 @@ mod small
         true
     }
 
-    // TFGenMinersTree, a pole with two drooping arms and the minewood core near the foot
     pub fn miners(builder: &Builder, random: &Random, x: i32, y: i32, z: i32) -> bool
     {
         let woods: Woods = Woods::magic(2);
@@ -597,7 +578,6 @@ mod canopy
         }
     }
 
-    // TFGenCanopyTree.buildBranch
     fn branch(
         builder: &Builder,
         random: &Random,
@@ -627,7 +607,6 @@ mod canopy
         bark4(builder, end, woods.m_branch);
     }
 
-    // TFGenCanopyTree.generate, a tall trunk with a few long boughs ending in flat leaf pads
     pub fn tree(builder: &Builder, random: &Random, x: i32, y: i32, z: i32, woods: &Woods, shape: &Shape) -> bool
     {
         if !builder.soilBelow(x, y, z) || y >= TOP - 12
@@ -670,7 +649,6 @@ mod canopy
         true
     }
 
-    // TFGenCanopyOak, a 2x2 trunk feathered with many short branches
     pub fn oak(builder: &Builder, random: &Random, x: i32, y: i32, z: i32) -> bool
     {
         let woods: Woods = Woods::plain(0, 0);
@@ -726,7 +704,7 @@ mod canopy
         true
     }
 
-    // TFGenCanopyMushroom, a giant mushroom with boughs, drawn with mushroom blocks beta lacks so huge mushgloom stands in
+    // huge mushgloom replaces the missing mushroom blocks
     pub fn mushroom(builder: &Builder, random: &Random, x: i32, y: i32, z: i32) -> bool
     {
         let mut height: i32 = 12;
@@ -804,7 +782,6 @@ mod swamp
         end[2] = end[2].clamp(z - 4, z + 4);
     }
 
-    // TFGenMangroveTree.buildBranch
     fn branch(
         builder: &Builder,
         random: &Random,
@@ -837,7 +814,6 @@ mod swamp
         builder.leafCircle(end[0], end[1] + 1, end[2], size - 2, woods.m_leaf, false);
     }
 
-    // TFGenMangroveTree.buildRoot, stilt roots that stay wood above ground
     fn stilt(builder: &Builder, origin: [i32; 3], angle: f64, tilt: f64, woods: &Woods)
     {
         let start: [i32; 3] = [origin[0], origin[1] + 5, origin[2]];
@@ -861,7 +837,6 @@ mod swamp
         }
     }
 
-    // TFGenMangroveTree, a tree on stilts in the water
     pub fn mangrove(builder: &Builder, random: &Random, x: i32, y: i32, z: i32, onWater: bool) -> bool
     {
         let woods: Woods = Woods::plain(2, 2);
@@ -924,7 +899,6 @@ mod dark
         builder.leafCircle(x, y + 2, z, size - 2, leaf, false);
     }
 
-    // TFGenDarkCanopyTree, a short trunk carrying four boughs of dark leaves
     pub fn canopy(builder: &Builder, random: &Random, x: i32, mut y: i32, z: i32) -> bool
     {
         let woods: Woods =
@@ -994,7 +968,6 @@ mod dark
 
 pub(crate) fn soil(block: i32) -> bool { blockTagged(block, tags::SOIL) }
 
-// BlockTFSapling.growTree, the sapling steps aside for its tree and comes back when the tree does not fit
 pub(crate) fn growSapling(world: World, pos: BlockPos, tree: Tree)
 {
     let generator: GenWorld = GenWorld::new(world);
@@ -1034,7 +1007,6 @@ pub(crate) fn grow(builder: &Builder, random: &Random, tree: Tree, x: i32, y: i3
     }
 }
 
-// TFGenTreeOfTransformation, a short canopy tree of transwood with its heart three up
 fn transformation(builder: &Builder, random: &Random, x: i32, y: i32, z: i32) -> bool
 {
     let shape: canopy::Shape = canopy::Shape { m_minimum: 11, m_firstFive: i32::MAX, m_secondFive: i32::MAX };
@@ -1047,7 +1019,6 @@ fn transformation(builder: &Builder, random: &Random, x: i32, y: i32, z: i32) ->
     true
 }
 
-// the decorator's own trees, which grow without notifying neighbours
 pub(crate) fn twilightOak(builder: &Builder, random: &Random, x: i32, y: i32, z: i32) -> bool
 {
     small::oak(builder, random, x, y, z, &Woods::plain(0, 0), 4)

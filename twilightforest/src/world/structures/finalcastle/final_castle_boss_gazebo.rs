@@ -8,7 +8,6 @@ pub(crate) fn new(random: &Random, i: i32, keep: &Piece) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleBossGazebo constructor
 pub(crate) fn init(this: &Piece, _random: &Random, i: i32, keep: &Piece)
 {
     this.m_depth.set(i);
@@ -20,7 +19,6 @@ pub(crate) fn init(this: &Piece, _random: &Random, i: i32, keep: &Piece)
     ));
 }
 
-// ComponentTFFinalCastleBossGazebo.func_74861_a
 pub(crate) fn build(this: &Piece, _parent: &Piece, _list: &mut Pieces, _random: &Random)
 {
     this.m_deco.set(Deco::decorator_castle());
@@ -30,7 +28,6 @@ pub(crate) fn build(this: &Piece, _parent: &Piece, _list: &mut Pieces, _random: 
     this.m_deco.get().m_fenceMeta = 10;
 }
 
-// ComponentTFFinalCastleBossGazebo.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     for rotation in 0..4

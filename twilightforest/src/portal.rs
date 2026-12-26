@@ -6,31 +6,24 @@ use b173_api::prelude::*;
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-// BlockTFPortal and TFTeleporter, a pool ringed by flowers turns into a portal when a diamond lands in it
 const PORTALS_KEY: &str = "portals";
 
 pub(crate) mod travel
 {
     pub(crate) const OVERWORLD: i32 = 0;
-    // a fresh arrival waits above the world for one tick while the portal is found or built under it
     pub(crate) const HOLD_Y: f64 = 120.0;
-    // TFTeleporter.placeInExistingPortal looks this far for a portal
     pub(crate) const SEARCH: i32 = 200;
-    // TFTeleporter.findPortalCoords looks this far for a good spot to build one
     pub(crate) const BUILD_SEARCH: i32 = 16;
     pub(crate) const LOWEST: i32 = 30;
     pub(crate) const HIGHEST: i32 = 118;
     pub(crate) const SCAN_TOP: i32 = 127;
-    // a portal spot needs this many replaceable cells over its floor
     pub(crate) const HEADROOM: i32 = 3;
-    // the overworld spot is weighed at twice the player's height, the twilight one at half
     pub(crate) const OVERWORLD_FACTOR: f64 = 2.0;
     pub(crate) const TWILIGHT_FACTOR: f64 = 0.5;
 }
 
 mod toss
 {
-    // a tossed diamond checks for a pool once a second, PortalEntityItem.onUpdate
     pub const CHECK: i64 = 20;
 }
 
@@ -39,7 +32,6 @@ mod look
     pub const HARDNESS: f32 = -1.0;
     pub const RESISTANCE: f32 = 6000000.0;
     pub const LIGHT: f32 = 0.75;
-    // the portal surface sits a quarter below the top of the block
     pub const HEIGHT: f32 = 12.0;
     pub const SOUND_ODDS: i32 = 100;
     pub const MOTES: i32 = 4;
@@ -49,22 +41,18 @@ mod look
 
 fn water(world: World, x: i32, y: i32, z: i32) -> bool { world.tagged(BlockPos::new(x, y, z), "minecraft:water") }
 
-// BlockTFPortal.isGrassOrDirt, Material.grass and Material.ground
 fn earth(world: World, x: i32, y: i32, z: i32) -> bool { world.tagged(BlockPos::new(x, y, z), tags::SOIL) }
 
-// BlockTFPortal.isNatureBlock, Material.plants, vine and leaves
 fn nature(world: World, x: i32, y: i32, z: i32) -> bool
 {
     let block: i32 = world.block(BlockPos::new(x, y, z));
     blockTagged(block, tags::PLAINS_PLANTS) || blockTagged(block, tags::CAVE_PLANTS) || blockTagged(block, tags::LEAVES)
 }
 
-// the twelve blocks ringing a two by two pool
 const RING: [[i32; 2]; 12] =
     [[-1, -1], [-1, 0], [-1, 1], [-1, 2], [0, -1], [1, -1], [0, 2], [1, 2], [2, -1], [2, 0], [2, 1], [2, 2]];
 const POOL: [[i32; 2]; 4] = [[0, 0], [1, 0], [1, 1], [0, 1]];
 
-// BlockTFPortal.isGoodPortalPoolStrict, water over solid ground, earth around and plants on the earth
 fn goodPool(world: World, x: i32, y: i32, z: i32) -> bool
 {
     POOL.iter().all(|[dx, dz]|
@@ -73,7 +61,6 @@ fn goodPool(world: World, x: i32, y: i32, z: i32) -> bool
     }) && RING.iter().all(|[dx, dz]| earth(world, x + dx, y, z + dz) && nature(world, x + dx, y + 1, z + dz))
 }
 
-// BlockTFPortal.tryToCreatePortal, any pool the spot belongs to lights up with a lightning strike
 fn tryCreate(world: World, x: i32, y: i32, z: i32) -> bool
 {
     let corners: [[i32; 2]; 9] = [[0, 0], [-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]];
@@ -130,7 +117,6 @@ fn remember(dimension: i32, corner: [i32; 3])
 
 fn isPortal(world: World, x: i32, y: i32, z: i32) -> bool { world.is(BlockPos::new(x, y, z), block::PORTAL) }
 
-// TFTeleporter.placeInExistingPortal over the portals this mod made, the nearest one still standing
 fn existing(world: World, at: [f64; 3]) -> Option<[f64; 3]>
 {
     let log: PortalLog = worldData(PORTALS_KEY);
@@ -153,7 +139,6 @@ fn existing(world: World, at: [f64; 3]) -> Option<[f64; 3]>
     Some(arrival(world, corner))
 }
 
-// where TFTeleporter stands the traveller, beside the portal and a block above it
 fn arrival(world: World, [x, y, z]: [i32; 3]) -> [f64; 3]
 {
     let half: f64 = 0.5;
@@ -189,8 +174,6 @@ fn arrival(world: World, [x, y, z]: [i32; 3]) -> [f64; 3]
     [spot[0] + f64::from(dx), spot[1] + 1.0, spot[2] + f64::from(dz)]
 }
 
-// TFTeleporter.isIdealPortal and isOkayPortal, a four by four patch of grass or anything solid with room above
-// the columns TFTeleporter.findPortalCoords searches read in one box, block properties kept for both passes
 struct Scan
 {
     m_world: World,
@@ -209,7 +192,7 @@ impl Scan
         Ok(Self { m_world: world, m_cells: world.blocks(low, high)?, m_info: HashMap::new() })
     }
 
-    // a floor check at the search edge reaches one column past the box and reads it live
+    // the edge check reads one column outside
     fn block(&self, pos: BlockPos) -> i32
     {
         let (min, max): (BlockPos, BlockPos) = (self.m_cells.min, self.m_cells.max);
@@ -262,7 +245,6 @@ impl Scan
         true
     }
 
-    // TFTeleporter.findPortalCoords, the nearest fitting floor around the traveller
     fn findSpot(&mut self, at: [f64; 3], ideal: bool, factor: f64) -> Option<[i32; 3]>
     {
         let (x, z): (i32, i32) = (floor(at[0]), floor(at[2]));
@@ -307,7 +289,6 @@ impl Scan
     }
 }
 
-// TFTeleporter.makePortalAt, a grassy rim with a ring of flowers and mushrooms around the pool
 fn build(world: World, [x, y, z]: [i32; 3])
 {
     let py: i32 = y.clamp(travel::LOWEST, travel::HIGHEST) - 1;
@@ -337,7 +318,7 @@ fn build(world: World, [x, y, z]: [i32; 3])
         }
     }
 
-    // beta tall grass needs metadata one to show as grass
+    // beta tall grass needs metadata one
     let plants: [StateHandle; 5] = [
         StateHandle::new(names::vanilla("brown_mushroom", 0)),
         StateHandle::new(names::vanilla("red_mushroom", 0)),
@@ -358,7 +339,6 @@ fn build(world: World, [x, y, z]: [i32; 3])
     remember(world.dimension, [x, py, z]);
 }
 
-// TFTeleporter.makePortal, an ideal spot, an okay one, or right where the traveller stands
 fn makePortal(world: World, at: [f64; 3]) -> [f64; 3]
 {
     let factor: f64 = if world.dimension == travel::OVERWORLD
@@ -387,7 +367,6 @@ fn makePortal(world: World, at: [f64; 3]) -> [f64; 3]
 
 thread_local!
 {
-    // the player whose diamond is about to join the world, and the tossed diamonds being watched
     static TOSSER: std::cell::Cell<Option<i32>> = const { std::cell::Cell::new(None) };
     static TOSSED: RefCell<Vec<(Entity, Player)>> = const { RefCell::new(Vec::new()) };
     static TICKS: std::cell::Cell<i64> = const { std::cell::Cell::new(0) };
@@ -396,18 +375,15 @@ thread_local!
 fn inPortal(info: &EntityInfo) -> bool
 {
     let world: World = World { dimension: info.world };
-    // a beta player's position is at its eyes, its feet are the bottom of its box
+    // a beta player's position is at its eyes
     let feet: f64 = Entity { world, id: info.id }.field(EntityField::Bottom);
     let [x, y, z] = [info.pos[0], feet, info.pos[2]].map(floor);
     isPortal(world, x, y, z) || isPortal(world, x, y + 1, z)
 }
 
-// a player must step out of the portal before it sends them again, as timeUntilPortal holds them
 static SENT: EntityState<bool> = EntityState::new("portal_sent");
-// where a sent player left from, read once they stand in the target dimension
 static ARRIVALS: EntityState<Option<[f64; 3]>> = EntityState::new("portal_from");
 
-// BlockTFPortal.onEntityCollidedWithBlock for a player, off to the twilight forest or back home
 fn enter(world: World, player: Player)
 {
     let entity: Entity = Entity { world, id: player.id };
@@ -445,7 +421,7 @@ fn enter(world: World, player: Player)
     }
 }
 
-// once the player stands in the target dimension, the nearest portal there or a new one takes them in
+// needs the player in the target dimension
 fn arrive(player: Player, to: i32)
 {
     let arriving: Entity = Entity { world: World { dimension: to }, id: player.id };
@@ -489,7 +465,6 @@ fn rearm()
     }
 }
 
-// TFTickHandler.PortalEntityItem.onUpdate, each watched diamond looks for a pool once a second
 fn watchTosses()
 {
     let now: i64 = TICKS.with(|ticks|
@@ -531,7 +506,6 @@ fn watchTosses()
     });
 }
 
-// BlockTFPortal: a waist high shimmering pool that carries players between the worlds
 struct Portal;
 
 #[block_behavior]
@@ -544,7 +518,6 @@ impl BlockBehavior for Portal
             return;
         }
 
-        // the source only sends a player who rides nothing and carries no rider
         if entity.info().is_some_and(|info| info.player.is_some())
             && entity.riding().is_none()
             && entity.rider().is_none()
@@ -553,7 +526,6 @@ impl BlockBehavior for Portal
         }
     }
 
-    // BlockTFPortal.onNeighborBlockChange, a portal block needs portal on one side and earth on the other along both axes
     fn onNeighborChanged(&self, ctx: &mut BlockCtx, _neighbor: i32)
     {
         if !ctx.isAuthority()
@@ -585,7 +557,6 @@ impl BlockBehavior for Portal
         }
     }
 
-    // BlockTFPortal.randomDisplayTick
     fn onRandomDisplayTick(&self, ctx: &mut BlockCtx)
     {
         let world: World = ctx.world();

@@ -15,9 +15,7 @@ pub(crate) const ACTIVE: &str = "active";
 pub(crate) const LOCATE: &str = "locate";
 pub(crate) const CLOSEST: &str = "closest";
 
-// the remote's pulse lasted 1000 ms, its thread slept that long
 const PULSE_TICKS: i32 = 20;
-// Container.canInteractWith in the source, the square of 8 blocks from the block center
 const REACH_SQUARED: f64 = 64.0;
 
 #[derive(Serialize, Deserialize)]
@@ -74,7 +72,6 @@ thread_local!
 
 fn world(player: Player) -> Option<World> { player.info().map(|info| World { dimension: info.world }) }
 
-// the player's world when the player stands within reach of the block, as Container.canInteractWith
 fn reach(player: Player, pos: BlockPos) -> Option<World>
 {
     let info: EntityInfo = player.info()?;
@@ -91,7 +88,6 @@ fn saveTile(world: World, pos: BlockPos, tile: &Tile)
     }
 }
 
-// GuiRedstoneWireless.actionPerformed, frequencies wrap around 0 and 9999
 fn stepFreq(message: Step, player: Player)
 {
     let Some(pos) = message.m_pos
@@ -123,7 +119,6 @@ fn stepFreq(message: Step, player: Player)
     blocks::join(world, pos, kind);
 }
 
-// GuiRedstoneWirelessClocker.actionPerformed, the period stays between 200 ms and 2000000000 ms
 fn stepPeriod(message: Step, player: Player)
 {
     let Some(pos) = message.m_pos
@@ -151,7 +146,6 @@ fn stepPeriod(message: Step, player: Player)
     saveTile(world, pos, &tile);
 }
 
-// GuiRedstoneWirelessPowerDirector.actionPerformed
 fn flipRoute(message: Route, player: Player)
 {
     let Some(world) = reach(player, message.m_pos)
@@ -183,7 +177,6 @@ fn flipRoute(message: Route, player: Player)
     blocks::notifyAround(world, message.m_pos);
 }
 
-// the remote and triangulator guis, the frequency lives on the held stack
 fn stepItemFreq(message: Step, player: Player)
 {
     let held: bool =
@@ -204,7 +197,6 @@ fn stepItemFreq(message: Step, player: Player)
     }
 }
 
-// ThreadWirelessRemote, a transmitter that stays on for a second where the remote was used
 fn pulse(message: Pulse, player: Player)
 {
     let remote: bool = player.held().is_some_and(|stack| stack.item.is(items::REMOTE));

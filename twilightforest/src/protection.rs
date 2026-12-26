@@ -6,16 +6,12 @@ use b173_api::math::blockOf;
 use b173_api::prelude::*;
 use b173_api::terrain::structure::StructureBox;
 
-// TFEventListener.isAreaProtected: until a player has the progress a feature asks for, its unconquered pieces turn
-// away their pickaxe, keep their chests and levers shut and shelter the monsters inside
-
 fn gate(world: World, x: i32, z: i32) -> Option<Gate>
 {
     let (feature, _): (Feature, [i32; 2]) = features::nearest(world.seed(), x >> 4, z >> 4);
     features::row(feature).m_gate
 }
 
-// the box the player may not touch at this spot, None when they may
 fn guarded(world: World, player: Player, pos: BlockPos) -> Option<StructureBox>
 {
     if !crate::world::isTwilight(world) || !world.isAuthority()
@@ -59,7 +55,6 @@ fn breaking(event: &mut Event)
     }
 }
 
-// TFEventListener.isBlockProtectedFromInteraction, chests, buttons, levers and the tower devices
 fn activating(event: &mut Event)
 {
     let EventData::Block { world, block, pos, .. } = event.data().clone()
@@ -76,7 +71,6 @@ fn activating(event: &mut Event)
     }
 }
 
-// TFEventListener.livingAttack, monsters inside a guarded piece shrug off the player
 fn attacking(event: &mut Event)
 {
     let EventData::Attack { entity, source: Some(source), .. } = event.data().clone()

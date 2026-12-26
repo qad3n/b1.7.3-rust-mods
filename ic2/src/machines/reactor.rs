@@ -34,7 +34,6 @@ mod grid
     pub const COLUMNS: i32 = 9;
     pub const ROWS: i32 = 6;
     pub const BASE: i32 = 3;
-    // ItemGradual.setMaxDamage, every part that wears in a reactor
     pub const LIFE: i32 = 10000;
 }
 
@@ -72,7 +71,6 @@ pub(crate) struct Core
     m_sound: i32,
 }
 
-// the reactor grid, read once per update and written back as it changes; the dice are the world's random
 struct Grid
 {
     m_size: i32,
@@ -101,7 +99,6 @@ impl Grid
 
     fn roll(&mut self, bound: i32) -> i32 { (self.m_dice)(bound) }
 
-    // getMatrixCoord, empty outside the nine by six grid
     fn at(&self, x: i32, y: i32) -> Option<&ItemStack>
     {
         let inside: bool = (0..grid::COLUMNS).contains(&x) && (0..grid::ROWS).contains(&y);
@@ -133,7 +130,6 @@ impl Grid
         }
     }
 
-    // ItemStack.damageItem on an ItemGradual part: worn past its ten thousand points it breaks
     fn wear(&mut self, x: i32, y: i32, amount: i32)
     {
         if let Some(stack) = self.at(x, y).cloned()
@@ -144,7 +140,6 @@ impl Grid
     }
 }
 
-// TileEntityNuclearReactor.getReactorSize: three columns and one more per chamber around it
 pub(crate) fn size(world: World, pos: BlockPos) -> i32
 {
     let mut size: i32 = grid::BASE;
@@ -166,10 +161,8 @@ pub(crate) fn size(world: World, pos: BlockPos) -> i32
     size
 }
 
-// TileEntityNuclearReactor.isUsefulItem
 const USEFUL: &str = "ic2:reactor_components";
 
-// dropAllUnfittingStuff: what sits outside the grid's width or does nothing in a reactor falls out
 fn dropUnfitting(grid: &mut Grid) -> Vec<i32>
 {
     let mut ejected: Vec<i32> = Vec::new();
@@ -201,7 +194,6 @@ fn dropUnfitting(grid: &mut Grid) -> Vec<i32>
     ejected
 }
 
-// coolReactorFromOutside: chambers and water cool it, air helps a little, fire and lava heat it
 fn outsideCooling(world: World, pos: BlockPos) -> i32
 {
     const CHAMBER_COOLING: i32 = 2;
@@ -262,10 +254,8 @@ fn randomAround(world: World, pos: BlockPos) -> Option<BlockPos>
     (at != pos).then_some(at)
 }
 
-// Material.rock, iron, lava, ground and clay melt into lava, the rest catches fire
 fn melts(block: i32) -> bool { blockTagged(block, "ic2:meltable") }
 
-// Material.wood, leaves and cloth
 fn burns(block: i32) -> bool { blockTagged(block, "ic2:burnable") }
 
 fn place(world: World, pos: BlockPos, name: &str)
@@ -276,7 +266,6 @@ fn place(world: World, pos: BlockPos, name: &str)
     }
 }
 
-// calculateHeatEffects: true when the reactor blew up
 fn heatEffects(world: World, pos: BlockPos, grid: &Grid, core: &Core) -> bool
 {
     const BOIL: f32 = 0.5;
@@ -369,7 +358,6 @@ fn takesHeat(grid: &Grid, x: i32, y: i32, plating: bool, disperser: bool) -> i32
 }
 
 const AROUND: [(i32, i32); 4] = [(1, 0), (-1, 0), (0, 1), (0, -1)];
-// spreadHeat hands heat on in this order
 const SPREAD: [(i32, i32); 4] = [(-1, 0), (1, 0), (0, -1), (0, 1)];
 
 fn spreadHeatTo(grid: &mut Grid, x: i32, y: i32, amount: i32, deep: bool)
@@ -388,7 +376,6 @@ fn spreadHeatTo(grid: &mut Grid, x: i32, y: i32, amount: i32, deep: bool)
     grid.wear(x, y, amount);
 }
 
-// spreadHeat: plating shares its heat evenly with the parts that can hold it
 fn spreadHeat(grid: &mut Grid, x: i32, y: i32, amount: i32, deep: bool)
 {
     let takers: i32 = AROUND.iter().map(|(dx, dy)| takesHeat(grid, x + dx, y + dy, deep, false)).sum();
@@ -435,7 +422,6 @@ fn giveHeat(grid: &mut Grid, x: i32, y: i32, amount: i32)
     grid.wear(x, y, amount);
 }
 
-// enrichDepleted: a depleted cell next to a working one may take two points back, faster when hot
 fn enrich(grid: &mut Grid, core: &Core, x: i32, y: i32) -> i32
 {
     const ODDS: [(i32, i32); 3] = [(9000, 2), (6000, 4), (3000, 8)];
@@ -466,7 +452,6 @@ fn enrich(grid: &mut Grid, core: &Core, x: i32, y: i32) -> i32
     1
 }
 
-// generateEnergy: a uranium cell pulses once plus once per neighbouring cell, each pulse heating its surroundings
 fn generate(grid: &mut Grid, core: &mut Core, x: i32, y: i32)
 {
     let neighbours: i32 = AROUND.iter().filter(|(dx, dy)| grid.is(x + dx, y + dy, "ic2:uranium_cell")).count() as i32;
@@ -507,7 +492,6 @@ fn generate(grid: &mut Grid, core: &mut Core, x: i32, y: i32)
     }
 }
 
-// switchHeat: a disperser trades heat with neighbouring coolant and plating, six points at most
 fn switchHeat(grid: &mut Grid, x: i32, y: i32, ox: i32, oy: i32)
 {
     let coolant: bool = grid.is(ox, oy, "ic2:coolant_cell");
@@ -541,7 +525,6 @@ fn switchHeat(grid: &mut Grid, x: i32, y: i32, ox: i32, oy: i32)
     grid.setDamage(ox, oy, theirs - flow);
 }
 
-// disperseHeat: the disperser evens out with its neighbours and then with the hull
 fn disperse(grid: &mut Grid, core: &mut Core, x: i32, y: i32)
 {
     for (dx, dy) in SPREAD
@@ -572,7 +555,6 @@ fn swapItem(grid: &mut Grid, x: i32, y: i32, item: &str)
     }
 }
 
-// processChamber for one grid slot
 fn chamber(grid: &mut Grid, core: &mut Core, x: i32, y: i32, producing: bool)
 {
     let Some(stack) = grid.at(x, y).cloned()
@@ -615,7 +597,6 @@ fn chamber(grid: &mut Grid, core: &mut Core, x: i32, y: i32, producing: bool)
     }
 }
 
-// processChambers: every slot of the reactor's width, row by row
 fn processChambers(grid: &mut Grid, core: &mut Core, producing: bool)
 {
     for y in 0..grid::ROWS
@@ -627,7 +608,6 @@ fn processChambers(grid: &mut Grid, core: &mut Core, producing: bool)
     }
 }
 
-// TileEntityNuclearReactor.sendEnergy: what the net does not take goes out through the chambers
 fn send(world: World, pos: BlockPos, amount: i32)
 {
     let mut left: i32 = net::emit(world, pos, amount);
@@ -653,7 +633,6 @@ fn geiger(level: i32) -> Option<&'static str>
     }
 }
 
-// TileEntityNuclearReactor.updateEntity
 fn tick(world: World, pos: BlockPos, core: &mut Core)
 {
     send(world, pos, core.m_output);
@@ -704,7 +683,6 @@ fn tick(world: World, pos: BlockPos, core: &mut Core)
 
 struct Reactor;
 
-// TileEntityNuclearReactor and TileEntityReactorChamber both emit to every side
 impl EnergyTile for Reactor
 {
     fn emits(&self, _world: World, _pos: BlockPos, _face: i32) -> bool { true }
@@ -735,7 +713,6 @@ impl TileBehavior for ReactorTile
     }
 }
 
-// the reactor next to a chamber, BlockReactorChamber.getReactorEntity
 fn reactorBeside(world: World, pos: BlockPos) -> Option<BlockPos>
 {
     [dir::EAST, dir::WEST, dir::UP, dir::DOWN, dir::SOUTH, dir::NORTH]
@@ -758,7 +735,6 @@ pub(crate) fn openScreen(world: World, pos: BlockPos, player: Player)
     }
 }
 
-// BlockReactorChamber: touches exactly one reactor, opens its screen and smokes with its heat
 struct ChamberBlock;
 
 #[block_behavior]
@@ -797,7 +773,6 @@ impl BlockBehavior for ChamberBlock
     fn onRemoved(&self, ctx: &mut BlockCtx) { net::changed(ctx.world()); }
 }
 
-// BlockGenerator and BlockReactorChamber.randomDisplayTick: smoke and flames by the reactor's heat
 pub(crate) fn smoke(world: World, at: BlockPos, reactor: BlockPos)
 {
     const PER_PUFF: i32 = 1000;
@@ -826,7 +801,6 @@ pub(crate) fn smoke(world: World, at: BlockPos, reactor: BlockPos)
     }
 }
 
-// GuiNuclearReactor: the 6byN sheet for the reactor's width, its title and the grid
 struct ReactorScreen;
 
 impl Screen for ReactorScreen
@@ -855,7 +829,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     registerBlock(ctx, &MACHINE, ReactorTile, Reach::Watchers)?;
     energy::add(MACHINE.m_name, &REACTOR);
 
-    // ContainerNuclearReactor lays out the columns the reactor has, centered
     for width in grid::BASE..=MAX_SIZE
     {
         let start: i32 = CENTER - HALF_SLOT * width;
@@ -956,7 +929,7 @@ mod tests
 
         assert_eq!(core.m_heat, 0);
         assert_eq!(core.m_output, 10);
-        // the cells before the uranium cool down before they are heated, the ones after cool straight away
+        // cells before the uranium cool before the heat
         assert_eq!([grid.damage(1, 0), grid.damage(0, 1), grid.damage(2, 1), grid.damage(1, 2)], [1, 1, 0, 0]);
     }
 
@@ -970,7 +943,7 @@ mod tests
         cycle(&mut grid, &mut core);
 
         assert_eq!(core.m_heat, 0);
-        // the left one is processed before the pulse, the right one cools a point after it
+        // only the right one cools after the pulse
         assert_eq!([grid.damage(0, 1), grid.damage(2, 1)], [4, 3]);
     }
 
@@ -1006,7 +979,6 @@ mod tests
         cycle(&mut grid, &mut core);
 
         assert_eq!(grid.damage(1, 0), 8);
-        // two pulses of ten, one for the cell and one for the enrichment, then the depleted cell's own point
         assert_eq!(core.m_heat, 21);
     }
 

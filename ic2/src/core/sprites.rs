@@ -19,7 +19,7 @@ fn cached(
         return slot;
     }
 
-    // a lookup while registering only requests the sprite so a miss is never kept
+    // lookups while registering only request the sprite
     let Some(slot) = find(name)
     else
     {
@@ -30,8 +30,7 @@ fn cached(
     slot
 }
 
-// a terrain sprite's slot for the texture hooks, looked up once since slots never move after loading
+// slots never move after loading
 pub(crate) fn terrain(sprite: &str) -> i32 { cached(&TERRAIN, sprite, terrainSlot) }
 
-// an item sheet sprite's slot for icon hooks
 pub(crate) fn item(sprite: &str) -> i32 { cached(&ITEMS, sprite, itemSlot) }

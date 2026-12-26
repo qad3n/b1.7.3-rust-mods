@@ -4,17 +4,13 @@ use b173_api::prelude::*;
 use std::cell::Cell;
 
 const COBBLESTONE: &str = "minecraft:cobblestone";
-// a pickaxe digs what it is made for faster than a bare hand does
 const BARE_HAND: f32 = 1.0;
 
 thread_local!
 {
-    // the block whose cobblestone becomes one giant cobblestone, TFEventListener.shouldMakeGiantCobble
     static COBBLE_AT: Cell<Option<(i32, BlockPos)>> = const { Cell::new(None) };
 }
 
-// TFEventListener.breakBlock: the giant's pickaxe takes every block like its target out of the four block cell the
-// target sits in, each one wearing the pick, and a cell of nothing but cobblestone leaves one giant cobblestone
 fn breakCell(event: &mut Event)
 {
     if event.isCanceled()
@@ -57,7 +53,6 @@ fn breakCell(event: &mut Event)
     COBBLE_AT.set(allCobble.then_some((world.dimension, pos)));
 }
 
-// TFEventListener.harvestDrops: the cobblestone of the block that was hit turns into the giant cobblestone
 fn giantDrop(event: &mut Event)
 {
     let Some((dimension, at)) = COBBLE_AT.take()

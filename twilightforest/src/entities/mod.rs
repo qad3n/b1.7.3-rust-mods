@@ -22,12 +22,10 @@ pub(crate) const SKELETON_DRUID: &str = "twilightforest:skeleton_druid";
 pub(crate) const SWARM_SPIDER: &str = "twilightforest:swarm_spider";
 pub(crate) const UR_GHAST: &str = "twilightforest:ur_ghast";
 
-// beta saves no attack strength and a joining entity is not in its world yet so the first tick after each load sets it
 static ARMED: EntityState<bool> = EntityState::new("armed");
-// who threw or tamed an entity this session, the Java entity saves only a player's name so a reload drops the rest
+// only a player's name survives a reload
 static THROWERS: EntityState<i32> = EntityState::new("thrower");
 
-// writes per-entity state and logs a failed host call since the next tick reads the default
 pub(crate) fn store<T>(state: &EntityState<T>, entity: Entity, value: &T)
 where T: Serialize + serde::de::DeserializeOwned + Default
 {
@@ -37,7 +35,7 @@ where T: Serialize + serde::de::DeserializeOwned + Default
     }
 }
 
-// drops per-entity state before the entity leaves its world, as a boss that keeps ticking while it dies
+// must run before the entity leaves its world
 pub(crate) fn clear<T>(state: &EntityState<T>, entity: Entity)
 where T: Serialize + serde::de::DeserializeOwned + Default
 {
@@ -47,7 +45,6 @@ where T: Serialize + serde::de::DeserializeOwned + Default
     }
 }
 
-// keeps the thrower or tamer and gives the uid a save names it by when it is a player
 pub(crate) fn throw(entity: Entity, owner: i32) -> Option<EntityUid>
 {
     store(&THROWERS, entity, &owner);
@@ -62,7 +59,6 @@ pub(crate) fn throw(entity: Entity, owner: i32) -> Option<EntityUid>
     thrower.uid()
 }
 
-// the thrower, a saved player found again in the same world after a reload
 pub(crate) fn thrower(entity: Entity, uid: Option<EntityUid>) -> Option<i32>
 {
     if let Some(owner) = THROWERS.find(entity)
@@ -75,7 +71,6 @@ pub(crate) fn thrower(entity: Entity, uid: Option<EntityUid>) -> Option<i32>
     Some(found.id)
 }
 
-// EntityMob.attackEntityAsMob hits as hard as the attack damage attribute
 pub(crate) fn arm(entity: Entity, strength: f64)
 {
     if ARMED.get(entity)
@@ -87,7 +82,6 @@ pub(crate) fn arm(entity: Entity, strength: f64)
     store(&ARMED, entity, &true);
 }
 
-// TileEntityTFGhastTrapActive.setInTrap, a held ur-ghast stops hunting while the trap pulls it down
 pub(crate) fn ghastTrapped(entity: Entity, boss: bool)
 {
     if boss
@@ -96,7 +90,6 @@ pub(crate) fn ghastTrapped(entity: Entity, boss: bool)
     }
 }
 
-// a mob placed by world generation, a mob type that is not registered yet is logged and skipped
 pub(crate) fn spawnAt(world: World, kind: &str, pos: [f64; 3], yaw: f32) -> Option<Entity>
 {
     match world.spawnEntity(kind, pos)
@@ -131,7 +124,6 @@ pub(crate) fn sounds(living: Option<&str>, hurt: &str, death: &str) -> Option<En
     Some(EntitySounds { living: living.map(str::to_owned), hurt: Some(hurt.to_owned()), death: Some(death.to_owned()) })
 }
 
-// World.getClosestPlayerToEntity
 pub(crate) fn closestPlayer(world: World, info: &EntityInfo, range: f64) -> Option<EntityInfo>
 {
     world

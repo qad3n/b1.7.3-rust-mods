@@ -8,13 +8,11 @@ pub(crate) fn new(i: i32, facing: i32, x: i32, y: i32, z: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFStrongholdAtrium constructor
 pub(crate) fn init(this: &Piece, i: i32, facing: i32, x: i32, y: i32, z: i32)
 {
     stronghold_component::init(this, i, facing, x, y, z);
 }
 
-// ComponentTFStrongholdAtrium.generateBoundingBox
 pub(crate) fn generateBoundingBox(this: &Piece, facing: i32, x: i32, y: i32, z: i32) -> Option<StructureBox>
 {
     if y > 17
@@ -41,7 +39,6 @@ pub(crate) fn generateBoundingBox(this: &Piece, facing: i32, x: i32, y: i32, z: 
     )
 }
 
-// ComponentTFStrongholdAtrium.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     stronghold_component::build(this, parent, list, random);
@@ -60,7 +57,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     stronghold_component::addNewComponent(this, parent, list, random, 0, 4, 8, 18);
 }
 
-// ComponentTFStrongholdAtrium.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     stronghold_component::placeStrongholdWalls(
@@ -102,7 +98,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFStrongholdAtrium.spawnATree
 pub(crate) fn spawnATree(this: &Piece, world: &GenWorld, treeNum: i32, x: i32, y: i32, z: i32, sbb: StructureBox)
 {
     let dx: i32 = this.xAt(x, z);
@@ -129,7 +124,6 @@ pub(crate) fn spawnATree(this: &Piece, world: &GenWorld, treeNum: i32, x: i32, y
     }
 }
 
-// ComponentTFStrongholdAtrium.placeBalconyPillar
 pub(crate) fn placeBalconyPillar(this: &Piece, world: &GenWorld, sbb: StructureBox, rotation: i32)
 {
     this.fillTurned(

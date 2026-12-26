@@ -1,5 +1,5 @@
 #[allow(dead_code)]
-// converter output keeps the Java float literals, 3.141593F and friends
+// converter output keeps the Java float literals
 #[allow(clippy::approx_constant, clippy::excessive_precision)]
 mod generated;
 
@@ -10,7 +10,6 @@ use b173_api::
 pub(crate) use generated::*;
 use std::vec::IntoIter;
 
-// builders the generated models call, kept short so each generated part stays on one line
 pub(crate) fn part(
     name: &str,
     parent: Option<&str>,
@@ -40,7 +39,6 @@ pub(crate) fn cuboid(origin: [f32; 3], size: [i32; 3], inflate: f32, uv: Option<
     ModelBox { origin, size, inflate, uv }
 }
 
-// a pose program under construction, one call per ModelRenderer.render in the Java model
 pub(crate) struct Program
 {
     pub m_ops: Vec<ModelOp>,
@@ -122,7 +120,7 @@ impl Program
         self
     }
 
-    // one quad of four x, y, z, u, v vertices
+    // four vertices of x y z u v
     pub(crate) fn quad(&mut self, vertices: [[f32; 5]; 4]) -> &mut Self
     {
         self.m_ops.push(ModelOp::Quads(vertices.to_vec()));
@@ -138,11 +136,9 @@ impl Program
     pub(crate) fn take(&mut self) -> Vec<ModelOp> { std::mem::take(&mut self.m_ops) }
 }
 
-// ModelBase angle conversions the Java models write inline
 pub(crate) const DEGREES_PER_RADIAN: f32 = 180.0 / std::f32::consts::PI;
 pub(crate) const HALF_PI: f32 = std::f32::consts::FRAC_PI_2;
 
-// several Java models drawn as one spec, a later model's part index is shifted by the parts before it
 pub(crate) fn combine(models: Vec<EntityModelSpec>) -> EntityModelSpec
 {
     let mut models: IntoIter<EntityModelSpec> = models.into_iter();
@@ -159,7 +155,6 @@ pub(crate) fn combine(models: Vec<EntityModelSpec>) -> EntityModelSpec
     combined
 }
 
-// ModelQuadruped part order: head, body, then four legs
 pub(crate) mod quadruped
 {
     pub(crate) const HEAD: u16 = 0;
@@ -171,7 +166,6 @@ pub(crate) mod quadruped
 
 pub(crate) const WALK_RATE: f32 = 0.6662;
 
-// ModelQuadruped.setRotationAngles and render for the six parts starting at base
 pub(crate) fn quadrupedPose(
     program: &mut Program,
     base: u16,
@@ -193,7 +187,6 @@ pub(crate) fn quadrupedPose(
     }
 }
 
-// a per entity angle a Java entity steps once a tick for its renderer, kept on the client by the last tick seen
 pub(crate) struct Phases
 {
     m_phases: EntityState<(f32, i32)>,

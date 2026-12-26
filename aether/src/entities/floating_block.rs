@@ -7,7 +7,6 @@ const FIRE: &str = "minecraft:fire";
 
 mod float
 {
-    // BlockFloating and EntityFloatingBlock
     pub const DELAY: i32 = 3;
     pub const LIFT: f64 = 0.04;
     pub const DRAG: f64 = 0.98;
@@ -16,12 +15,11 @@ mod float
     pub const REACH: f64 = 1.5;
     pub const SIDE: f64 = 0.49;
     pub const WORLD_TOP: f64 = 128.0;
-    // EntitiesAether registers it with a 160 block range and every tick updates
     pub const TRACKING: i32 = 160;
     pub const UPDATES: i32 = 1;
 }
 
-// saved by name so a carried block survives a remap of numeric ids
+// saved by name across numeric id remaps
 #[derive(Serialize, Deserialize, Default, Clone)]
 struct Carried
 {
@@ -33,7 +31,6 @@ fn canContinue(world: World, pos: BlockPos) -> bool
     world.isAir(pos) || world.is(pos, FIRE) || World::blockInfo(world.block(pos)).liquid
 }
 
-// BlockFloating: gravitite ore rises whenever nothing holds it down, enchanted gravitite only while powered
 pub(crate) struct Floating
 {
     pub m_leveled: bool,
@@ -73,7 +70,6 @@ impl BlockBehavior for Floating
     }
 }
 
-// the block at a spot becomes a floating block entity rising from there
 pub(crate) fn lift(world: World, pos: BlockPos)
 {
     let carried: Carried = Carried { m_state: world.blockState(pos) };
@@ -88,7 +84,6 @@ pub(crate) fn lift(world: World, pos: BlockPos)
     }
 }
 
-// the entity draws the block it carries, which the engine knows only by numeric id
 fn show(entity: Entity, carried: &Carried)
 {
     if let Some(state) = &carried.m_state
@@ -107,7 +102,6 @@ fn dropAndVanish(entity: Entity, info: &EntityInfo, carried: Carried)
     entity.kill();
 }
 
-// EntityFloatingBlock.onUpdate: speeds upward, lifts whatever stands on it and settles under the first solid block
 struct FloatingBlock;
 
 #[entity_behavior]

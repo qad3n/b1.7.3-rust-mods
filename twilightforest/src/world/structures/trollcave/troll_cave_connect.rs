@@ -8,7 +8,6 @@ pub(crate) fn new(index: i32, x: i32, y: i32, z: i32, caveSize: i32, caveHeight:
     Rc::new(this)
 }
 
-// ComponentTFTrollCaveConnect constructor
 pub(crate) fn init(this: &Piece, index: i32, x: i32, y: i32, z: i32, caveSize: i32, caveHeight: i32, direction: i32)
 {
     troll_cave_main::init(this, index);
@@ -30,7 +29,6 @@ pub(crate) fn init(this: &Piece, index: i32, x: i32, y: i32, z: i32, caveSize: i
     ));
 }
 
-// ComponentTFTrollCaveConnect.func_74861_a
 pub(crate) fn build(this: &Piece, _parent: &Piece, list: &mut Pieces, random: &Random)
 {
     if this.depth() < 3
@@ -68,7 +66,6 @@ pub(crate) fn build(this: &Piece, _parent: &Piece, list: &mut Pieces, random: &R
     }
 }
 
-// ComponentTFTrollCaveConnect.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     if troll_cave_main::boundingBoxOutOfHighlands(this, world, sbb)
@@ -157,7 +154,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFTrollCaveConnect.makeMonolith
 pub(crate) fn makeMonolith(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox)
 {
     let mid: i32 = this.m_size.get() / 2;
@@ -169,7 +165,6 @@ pub(crate) fn makeMonolith(this: &Piece, world: &GenWorld, random: &Random, sbb:
     this.fillTurned(world, sbb, mid + 0, 0, mid + 0, mid + 0, height - 4, mid + 0, blk("obsidian"), 0, rotation);
 }
 
-// ComponentTFTrollCaveConnect.countExits
 pub(crate) fn countExits(this: &Piece) -> i32
 {
     let mut count: i32 = 0;
@@ -185,7 +180,6 @@ pub(crate) fn countExits(this: &Piece) -> i32
     count
 }
 
-// ComponentTFTrollCaveConnect.decorateWall
 pub(crate) fn decorateWall(this: &Piece, world: &GenWorld, sbb: StructureBox, decoRNG: &Random, rotation: i32)
 {
     if decoRNG.nextBoolean()
@@ -203,7 +197,6 @@ pub(crate) fn decorateWall(this: &Piece, world: &GenWorld, sbb: StructureBox, de
     }
 }
 
-// ComponentTFTrollCaveConnect.decorateStoneFormation
 pub(crate) fn decorateStoneFormation(this: &Piece, world: &GenWorld, sbb: StructureBox, decoRNG: &Random, rotation: i32)
 {
     let mut z: i32 = 5 + decoRNG.nextIntBounded(7);
@@ -221,7 +214,6 @@ pub(crate) fn decorateStoneFormation(this: &Piece, world: &GenWorld, sbb: Struct
     }
 }
 
-// ComponentTFTrollCaveConnect.makeSingleStoneFormation
 pub(crate) fn makeSingleStoneFormation(
     this: &Piece,
     world: &GenWorld,
@@ -284,7 +276,6 @@ pub(crate) fn makeSingleStoneFormation(
     }
 }
 
-// ComponentTFTrollCaveConnect.decorateStoneProjection
 pub(crate) fn decorateStoneProjection(
     this: &Piece,
     world: &GenWorld,
@@ -355,7 +346,6 @@ pub(crate) fn decorateStoneProjection(
     }
 }
 
-// ComponentTFTrollCaveConnect.decorateBracketMushrooms
 pub(crate) fn decorateBracketMushrooms(
     this: &Piece,
     world: &GenWorld,
@@ -395,7 +385,6 @@ pub(crate) fn decorateBracketMushrooms(
     }
 }
 
-// ComponentTFTrollCaveConnect.makeSingleBracketMushroom
 pub(crate) fn makeSingleBracketMushroom(
     this: &Piece,
     world: &GenWorld,
@@ -486,7 +475,6 @@ pub(crate) fn makeSingleBracketMushroom(
     );
 }
 
-// ComponentTFTrollCaveConnect.getMushroomMetaFor, huge mushroom sides turned with the piece
 pub(crate) fn mushroomMetaFor(this: &Piece, meta: i32, rotation: i32) -> i32
 {
     if meta <= 0 || meta >= 10
@@ -494,7 +482,7 @@ pub(crate) fn mushroomMetaFor(this: &Piece, meta: i32, rotation: i32) -> i32
         return meta;
     }
 
-    // the java switch falls through from a quarter turn to the half turn and from three quarters to the stem
+    // the source's switch falls through here
     let quarter: Option<i32> = match meta
     {
         1 => Some(3),
@@ -525,7 +513,6 @@ pub(crate) fn mushroomMetaFor(this: &Piece, meta: i32, rotation: i32) -> i32
     }
 }
 
-// ComponentTFTrollCaveConnect.makeGardenCave
 pub(crate) fn makeGardenCave(
     this: &Piece,
     list: &mut Pieces,
@@ -557,7 +544,6 @@ pub(crate) fn makeGardenCave(
     }
 }
 
-// ComponentTFTrollCaveConnect.findNearbyGarden
 pub(crate) fn findNearbyGarden(_this: &Piece, list: &mut Pieces, boundingBox: StructureBox) -> Option<Rc<Piece>>
 {
     let mut largeBox: StructureBox = boundingBox;
@@ -579,7 +565,6 @@ pub(crate) fn findNearbyGarden(_this: &Piece, list: &mut Pieces, boundingBox: St
     None
 }
 
-// ComponentTFTrollCaveConnect.makeSmallerCave
 pub(crate) fn makeSmallerCave(
     this: &Piece,
     list: &mut Pieces,

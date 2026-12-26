@@ -8,17 +8,14 @@ pub(crate) fn new(index: i32, x: i32, y: i32, z: i32, wingSize: i32, wingHeight:
     Rc::new(this)
 }
 
-// ComponentTFIceTowerBossWing constructor
 pub(crate) fn init(this: &Piece, index: i32, x: i32, y: i32, z: i32, wingSize: i32, wingHeight: i32, direction: i32)
 {
     ice_tower_wing::init(this, index, x, y, z, wingSize, wingHeight, direction);
     this.m_spawnListIndex.set(-1);
 }
 
-// ComponentTFIceTowerBossWing.shouldHaveBase
 pub(crate) fn shouldHaveBase(_this: &Piece, _random: &Random) -> bool { false }
 
-// ComponentTFIceTowerBossWing.placeFloor
 pub(crate) fn placeFloor5(
     this: &Piece,
     world: &GenWorld,
@@ -49,7 +46,6 @@ pub(crate) fn placeFloor5(
     }
 }
 
-// ComponentTFIceTowerBossWing.decorateFloor
 pub(crate) fn decorateFloor8(
     this: &Piece,
     world: &GenWorld,
@@ -72,7 +68,6 @@ pub(crate) fn decorateFloor8(
     }
 }
 
-// ComponentTFIceTowerBossWing.placeIceStairs
 pub(crate) fn placeIceStairs(this: &Piece, world: &GenWorld, sbb: StructureBox, random: &Random, y: i32, rotation: i32)
 {
     this.fillTurned(world, sbb, 8, y + 1, 1, 10, y + 1, 3, blk("packed_ice"), 0, rotation);
@@ -136,7 +131,6 @@ pub(crate) fn placeIceStairs(this: &Piece, world: &GenWorld, sbb: StructureBox, 
     );
 }
 
-// ComponentTFIceTowerBossWing.decorateTopFloor
 pub(crate) fn decorateTopFloor(
     this: &Piece,
     world: &GenWorld,

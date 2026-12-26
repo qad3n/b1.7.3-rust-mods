@@ -12,13 +12,11 @@ use b173_api::prelude::*;
 pub(crate) use pipe::toRandomPipe;
 use std::collections::BTreeMap;
 
-// the states a model cuboid shows in, one when entry each
 type Whens = Vec<BTreeMap<String, String>>;
 
 pub(crate) const ALWAYS_CONNECT: &str = "pipes.always_connect";
 pub(crate) const EXCLUSION: &str = "wooden_pipe.exclusion";
 
-// the pipes of BuildCraftTransport in their order there
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Kind
 {
@@ -38,13 +36,11 @@ pub(crate) struct Pipe
     m_material: &'static str,
     m_sound: &'static str,
     m_ingredient: &'static str,
-    // the block a pipe of the same kind refuses to join, as BlockWoodenPipe.isPipeConnected and friends
     m_refuses: Option<Kind>,
-    // the named state a pipe keeps where BuildCraft kept metadata, values in that metadata's order
+    // values in BuildCraft's metadata order
     m_state: Option<(&'static str, &'static [&'static str])>,
 }
 
-// the wooden pipe's source, the iron pipe's output and the golden pipe's power
 pub(crate) mod property
 {
     pub const SOURCE: &str = "source";
@@ -130,7 +126,6 @@ pub(crate) const PIPES: [Pipe; 7] = [
 
 mod shape
 {
-    // ModLoader's pipe model: a quarter to three quarters core and an arm to each joined face
     pub const MIN: f32 = 4.0;
     pub const MAX: f32 = 12.0;
     pub const EDGE: f32 = 16.0;
@@ -143,14 +138,12 @@ pub(crate) fn kindAt(world: World, pos: BlockPos) -> Option<Kind>
     PIPES.iter().find(|pipe| blockIs(block, pipe.m_name)).map(|pipe| pipe.m_kind)
 }
 
-// the face an iron pipe sends items and liquid out of
 pub(crate) fn output(world: World, pos: BlockPos) -> Option<i32> { state::faceAt(world, pos, property::OUTPUT) }
 
 pub(crate) fn isPipe(world: World, pos: BlockPos) -> bool { kindAt(world, pos).is_some() }
 
 fn alwaysConnect() -> bool { configValue(ALWAYS_CONNECT) == true.to_string() }
 
-// BlockPipe.isPipeConnected: a pipe joins pipes, inventories, fluid holders and BuildCraft machines
 fn pipeJoins(world: World, kind: Kind, other: BlockPos, face: i32) -> bool
 {
     if let Some(otherKind) = kindAt(world, other)
@@ -163,13 +156,11 @@ fn pipeJoins(world: World, kind: Kind, other: BlockPos, face: i32) -> bool
     world.capabilities(other, dir::reverse(face)) & reachable != 0 || crate::machines::isMachine(world, other)
 }
 
-// a pipe's own rule toward a face, for a pipe on that side asking to join it
 pub(crate) fn pipeAccepts(world: World, pos: BlockPos, face: i32) -> bool
 {
     kindAt(world, pos).is_some_and(|kind| pipeJoins(world, kind, dir::step(pos, face), face))
 }
 
-// Utils.checkPipesConnections from a pipe toward a face: the pipe's own rule, then the neighbour's if it has one
 pub(crate) fn joins(world: World, pos: BlockPos, face: i32) -> bool
 {
     let Some(kind) = kindAt(world, pos)
@@ -182,14 +173,13 @@ pub(crate) fn joins(world: World, pos: BlockPos, face: i32) -> bool
     pipeJoins(world, kind, other, face) && crate::machines::acceptsPipe(world, other, pos)
 }
 
-// a pipe cuboid in the states given, every state for none
+// no states means every state
 fn cuboid(from: [f32; 3], to: [f32; 3], texture: &str, whens: Whens, connect: Option<i32>) -> Vec<StateCuboid>
 {
     let cuboid: Cuboid = Cuboid { from, to, texture: Some(texture.to_owned()), metas: Vec::new(), connect };
     state::cuboids(&cuboid, whens)
 }
 
-// an arm from the core to one face, the box the model and collision share
 pub(crate) fn arm(face: i32) -> ([f32; 3], [f32; 3])
 {
     let mut from: [f32; 3] = [shape::MIN; 3];
@@ -217,13 +207,11 @@ pub(crate) fn arm(face: i32) -> ([f32; 3], [f32; 3])
 
 fn texture(name: &str) -> String { format!("buildcraft:block/{name}") }
 
-// the states whose value is or is not the one given, for cuboids drawn only in them
 fn when(property: &str, values: &[&str], value: &str, equal: bool) -> Whens
 {
     state::when(property, values, |known| (known == value) == equal)
 }
 
-// each arm's sprite: IBlockPipe.getTextureForConnection by face and state
 fn arms(kind: Kind, name: &str) -> Vec<StateCuboid>
 {
     let mut cuboids: Vec<StateCuboid> = Vec::new();
@@ -270,7 +258,6 @@ fn arms(kind: Kind, name: &str) -> Vec<StateCuboid>
     cuboids
 }
 
-// BlockGoldenPipe draws its powered sprite while redstone reaches it
 fn powered(from: [f32; 3], to: [f32; 3], plain: &str, connect: Option<i32>) -> Vec<StateCuboid>
 {
     let [off, on] = property::POWER;
@@ -356,7 +343,6 @@ fn registerPipe(ctx: &mut RegisterCtx, row: &'static Pipe) -> Result<()>
             .behavior(PipeBlock { m_kind: row.m_kind }),
     )?;
 
-    // BuildCraftTransport: eight pipes from two ingredient blocks around a glass pane
     ctx.recipes()
         .shaped(row.m_name, ItemStack::of(format!("buildcraft:{}", row.m_name).as_str(), 8))
         .pattern(["   ", "PGP", "   "])

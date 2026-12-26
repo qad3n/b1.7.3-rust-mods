@@ -1,4 +1,4 @@
-# every mod builds into one cache so shared crates compile once
+# shared build cache for every mod
 [build]
 target-dir = "target"
 

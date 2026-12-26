@@ -4,7 +4,6 @@ use b173_api::prelude::*;
 use b173_api::world::World;
 use wirelessredstone_api::{LOOKUP, Near, Query, SERVICE, VERSION, methods};
 
-// other mods read frequencies through the loader's service registry instead of reaching into the ether
 struct Ether;
 
 impl Service for Ether

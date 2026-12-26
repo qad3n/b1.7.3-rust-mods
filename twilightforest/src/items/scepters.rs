@@ -8,7 +8,6 @@ use b173_api::math::{add, distance, flatLength};
 use b173_api::prelude::*;
 use std::rc::Rc;
 
-// ItemTFTwilightWand, ItemTFScepterLifeDrain and ItemTFZombieWand, the lich's three scepters, held in use
 const LOYAL_ZOMBIE: &str = "loyal_zombie";
 
 mod scepter
@@ -17,20 +16,16 @@ mod scepter
     pub const ZOMBIES: i32 = 9;
     pub const REACH: f64 = 20.0;
     pub const BOLT_SPEED: f64 = 1.5;
-    // ItemTFScepterLifeDrain: a weak first hit marks the target, a held target is drained, a shatter at 3 health
     pub const DRAIN: i32 = 1;
     pub const SIPHON: i32 = 3;
     pub const SHATTER: i32 = 3;
-    // the source marks the target with twenty ticks of slowness three
     pub const HOLD_TICKS: i32 = 20;
     pub const HOLD_LEVEL: i32 = 2;
     pub const TRAIL: i32 = 32;
     pub const HEAL: f64 = 1.0;
-    // while held the wand fires every sixth tick, the life drain works every fifth and heals every tenth
     pub const WAND_EVERY: i32 = 6;
     pub const DRAIN_EVERY: i32 = 5;
     pub const HEAL_EVERY: i32 = 10;
-    // ItemTFZombieWand stays raised for a second and a half after each zombie
     pub const ZOMBIE_USE: i32 = 30;
 }
 
@@ -39,7 +34,6 @@ mod zombie
     pub const HEALTH: i32 = 40;
     pub const SPEED: f32 = 0.6;
     pub const ATTACK: i32 = 7;
-    // the strength the scepter grants, the zombie burns once it runs out
     pub const LIFETIME: i32 = 1200;
     pub const BURN: f64 = 100.0;
     pub const SEARCH: f64 = 16.0;
@@ -47,7 +41,7 @@ mod zombie
     pub const NEAR: f64 = 2.0;
     pub const REACH: f64 = 2.0;
     pub const COOLDOWN: i32 = 20;
-    // ModelTFLoyalZombie's glColor3f(0.25, 2, 0.25), clamped green
+    // from ModelTFLoyalZombie with green clamped
     pub const TINT: [f32; 3] = [0.25, 1.0, 0.25];
     pub const LEAP: f64 = 0.2;
     pub const WALK: f64 = 0.25;
@@ -59,7 +53,6 @@ fn eyes(info: &EntityInfo) -> [f64; 3] { [info.pos[0], info.pos[1], info.pos[2]]
 
 fn charged(stack: &ItemStack, charges: i32) -> bool { stack.damage < charges }
 
-// ItemTFScepterLifeDrain.makeRedMagicTrail
 fn trail(world: World, from: [f64; 3], to: [f64; 3])
 {
     for i in 0..scepter::TRAIL
@@ -70,7 +63,6 @@ fn trail(world: World, from: [f64; 3], to: [f64; 3])
     }
 }
 
-// the living thing first in the player's line of sight
 fn lookTarget(world: World, player: Player, info: &EntityInfo) -> Option<EntityInfo>
 {
     let from: [f64; 3] = eyes(info);
@@ -102,7 +94,6 @@ impl ItemBehavior for TwilightWand
 
     fn useAction(&self, _stack: ItemStack) -> UseAction { UseAction::Bow }
 
-    // ItemTFTwilightWand.onUsingTick, a bolt every sixth tick of the hold until the charges run out
     fn onUsingTick(&self, world: World, player: Player, stack: ItemStack, left: i32)
     {
         if !charged(&stack, scepter::CHARGES)
@@ -131,7 +122,6 @@ impl ItemBehavior for TwilightWand
     }
 }
 
-// ItemTFScepterLifeDrain marks a target with a second of slowness three and drains one that is still slowed
 fn held(victim: Entity) -> bool { victim.effectLevel("twilightforest:slowness").is_some() }
 
 fn hold(victim: Entity)
@@ -158,7 +148,6 @@ impl ItemBehavior for LifeDrain
 
     fn useAction(&self, _stack: ItemStack) -> UseAction { UseAction::Bow }
 
-    // ItemTFScepterLifeDrain.onUsingTick, every fifth tick of the hold works on the target in sight
     fn onUsingTick(&self, world: World, player: Player, stack: ItemStack, left: i32)
     {
         if !charged(&stack, scepter::CHARGES)
@@ -229,7 +218,6 @@ impl ItemBehavior for LifeDrain
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Loyal
 {
-    // EntityTameable saves its owner's name
     #[serde(rename = "m_ownerUid", default)]
     m_owner: Option<EntityUid>,
     m_age: i32,
@@ -241,7 +229,6 @@ struct ZombieWand;
 #[item_behavior]
 impl ItemBehavior for ZombieWand
 {
-    // ItemTFZombieWand.onItemRightClick, a loyal zombie where the player looks
     fn onRightClick(&self, world: World, player: Player, stack: ItemStack) -> Use
     {
         let Some(info) = player.info()
@@ -275,7 +262,6 @@ impl ItemBehavior for ZombieWand
                 .setData(&Loyal { m_owner: crate::entities::throw(spawned, player.id), ..Loyal::default() })
                 .is_ok()
         {
-            // ItemTFZombieWand, a minute of strength two
             crate::effects::give(spawned, crate::effects::Effect::Strength, zombie::STRENGTH, zombie::STRENGTH_TICKS);
             wearHeld(player, 1);
         }
@@ -288,7 +274,6 @@ impl ItemBehavior for ZombieWand
     fn useAction(&self, _stack: ItemStack) -> UseAction { UseAction::Bow }
 }
 
-// EntityTFLoyalZombie: follows its summoner, fights the monsters near it and burns when its strength runs out
 struct LoyalZombie;
 
 #[entity_behavior]

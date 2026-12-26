@@ -9,8 +9,6 @@ use b173_api::math::{distance, floor};
 use b173_api::prelude::*;
 use std::rc::Rc;
 
-// EntityTFLich: a shielded caster that splits into shadow clones, then calls up zombie minions, then fights hand to
-// hand once both run out
 pub(crate) const NAME: &str = "twilight_lich";
 pub(crate) const MINION: &str = "lich_minion";
 const LABEL: &str = "Twilight Lich";
@@ -26,13 +24,11 @@ mod lich
     pub const RANGE: f64 = 20.0;
     pub const MELEE: f64 = 2.0;
     pub const BITE: i32 = 6;
-    // the attack timer the phases run on, EntityLiving.attackTime
     pub const CAST_PHASE_ONE: i32 = 100;
     pub const CAST_PHASE_TWO: i32 = 60;
     pub const MELEE_COOLDOWN: i32 = 20;
     pub const CLONE_AT: i32 = 60;
     pub const POP_EVERY: i32 = 15;
-    // a hit has to hurt more than this to crack the shield
     pub const SHIELD_CRACK: i32 = 2;
     pub const BOLT_SPEED: f64 = 0.5;
     pub const BOMB_SPEED: f64 = 0.35;
@@ -42,7 +38,6 @@ mod lich
     pub const HAND_HEIGHT: f64 = 0.82;
     pub const SPARKLE_HEIGHT: f64 = 0.94;
     pub const CLONE_SHADE: f32 = 0.33;
-    // onLivingUpdate's sparkles, up to eight a tick on a client whose attack timer stays at zero
     pub const SPARKLES: i32 = 8;
     pub const SPARKLE_GLOW: f32 = 0.967;
     pub const SPARKLE_JITTER: f64 = 0.025;
@@ -51,16 +46,13 @@ mod lich
     pub const CLONE_ALPHA: f32 = 0.8;
 }
 
-// the lich's synced state, its shield shows on the client
 #[derive(Serialize, Deserialize, Default, Clone, Copy, PartialEq)]
 struct Lich
 {
     m_clone: bool,
     m_shield: i32,
     m_minions: i32,
-    // a fresh lich starts with its whole shield and all its minions to call
     m_started: bool,
-    // EntityTFLich.getNextAttackType, a bomb next tints the sparkles in its hand orange
     m_bomb: bool,
 }
 
@@ -72,9 +64,7 @@ struct Brain
 }
 
 static BRAINS: EntityState<Brain> = EntityState::new("brain");
-// the lich, clone or minion state, apart from the home the spawner gives the lich in the entity data
 static STATES: EntityState<Lich> = EntityState::new("lich").saved();
-// the lich a clone or minion serves, EntityTFLich.masterLich and EntityTFLichMinion.master are not saved
 static MASTERS: EntityState<i32> = EntityState::new("lich_master");
 
 fn state(entity: Entity) -> Lich
@@ -94,7 +84,6 @@ fn save(entity: Entity, lich: Lich, bar: BossBar)
     sync(entity, Synced { m_bar: bar, m_shown: lich });
 }
 
-// EntityTFLich.getPhase
 fn phase(lich: &Lich) -> i32
 {
     if lich.m_clone || lich.m_shield > 0
@@ -124,7 +113,6 @@ fn mine(world: World, info: &EntityInfo, kind: &str, master: i32) -> Vec<EntityI
     near(world, info, kind).filter(|other| MASTERS.find(Entity { world, id: other.id }) == Some(master)).collect()
 }
 
-// findNewMaster on EntityTFLich and EntityTFLichMinion, a servant without a lich joins one nearby with room for it
 fn master(entity: Entity, info: &EntityInfo, kind: &str, room: usize, particle: &str) -> Option<i32>
 {
     if let Some(master) = MASTERS.find(entity)
@@ -150,7 +138,6 @@ fn master(entity: Entity, info: &EntityInfo, kind: &str, room: usize, particle: 
     Some(found.id)
 }
 
-// EntityTFLich.findVecInLOSOf, a standing spot the target can see
 fn spotSeenBy(world: World, target: &EntityInfo) -> Option<[f64; 3]>
 {
     let sight: [f64; 3] = eyes(Entity { world, id: target.id }, target);
@@ -186,7 +173,6 @@ fn trail(world: World, from: [f64; 3], to: [f64; 3], particle: &str)
     }
 }
 
-// EntityTFLich.teleportToSightOfEntity
 fn teleport(entity: Entity, info: &EntityInfo, goal: &EntityInfo)
 {
     let world: World = entity.world;
@@ -203,7 +189,6 @@ fn teleport(entity: Entity, info: &EntityInfo, goal: &EntityInfo)
     face(entity, dest, goal.pos);
 }
 
-// EntityTFLich.onLivingUpdate, spell sparkles in the casting hand tinted by the next attack
 fn sparkle(entity: Entity, info: &EntityInfo)
 {
     let world: World = entity.world;
@@ -261,7 +246,6 @@ fn launch(entity: Entity, info: &EntityInfo, goal: &EntityInfo, bomb: bool)
     let _ = shots::fire(world, shot, from, aim, speed, 1.0, Some(entity.id));
 }
 
-// EntityTFLich.popNearbyMob, a plain monster in sight is torn apart
 fn popNearby(entity: Entity, info: &EntityInfo)
 {
     let world: World = entity.world;
@@ -432,7 +416,6 @@ impl EntityBehavior for TwilightLich
         save(entity, lich, shown);
     }
 
-    // EntityTFLich.attackEntityFrom, clones only fizz, the shield takes the hard hits one by one
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
         let world: World = entity.world;
@@ -489,7 +472,7 @@ impl EntityBehavior for TwilightLich
         Some(amount)
     }
 
-    // EntityTFLich.dropFewItems and onDeath, beta has no ender pearls or enchanted gold
+    // beta has no ender pearls or enchanted gold
     fn onDeath(&self, entity: Entity, source: Option<i32>)
     {
         let world: World = entity.world;
@@ -515,7 +498,6 @@ impl EntityBehavior for TwilightLich
         }
     }
 
-    // RenderTFLich, a clone drawn dark and see through
     fn pose(&self, input: &PoseInput) -> Pose
     {
         let lich: Lich = parseShown(&input.synced);
@@ -536,7 +518,6 @@ struct Minion;
 #[entity_behavior]
 impl EntityBehavior for Minion
 {
-    // EntityTFLichMinion.onLivingUpdate, a minion falls when its lich is gone
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         if !entity.world.isAuthority()
@@ -552,7 +533,6 @@ impl EntityBehavior for Minion
         }
     }
 
-    // EntityTFLichMinion.attackEntityFrom, a blow from its own lich spurs it on with speed five and strength two
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
         let spurred: bool = source.is_some_and(|source| MASTERS.find(entity) == Some(source));
@@ -574,13 +554,11 @@ impl EntityBehavior for Minion
         }
     }
 
-    // ModelTFLichMinion tints it pale green without the strength potion beta lacks
     fn pose(&self, input: &PoseInput) -> Pose { crate::models::minionPose(input, MINION_TINT) }
 }
 
 const MINION_TINT: [f32; 3] = [0.5, 1.0, 0.5];
 
-// EntityTFLich.dropFewItems: only the lich itself drops, a scepter, two to four gold gear pieces, bones and the trophy
 fn loot(ctx: &mut RegisterCtx) -> Result<()>
 {
     const ORIGINAL: &str = "lich_original";

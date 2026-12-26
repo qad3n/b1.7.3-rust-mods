@@ -8,7 +8,6 @@ pub(crate) fn new(random: &Random, i: i32, sideTower: &Piece) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleRoof9Crenellated constructor
 pub(crate) fn init(this: &Piece, _random: &Random, i: i32, sideTower: &Piece)
 {
     this.m_depth.set(i);
@@ -22,13 +21,11 @@ pub(crate) fn init(this: &Piece, _random: &Random, i: i32, sideTower: &Piece)
     ));
 }
 
-// ComponentTFFinalCastleRoof9Crenellated.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, _list: &mut Pieces, _random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
 }
 
-// ComponentTFFinalCastleRoof9Crenellated.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     for rotation in 0..4

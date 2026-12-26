@@ -15,7 +15,6 @@ mod world;
 
 use b173_api::prelude::*;
 
-// IndustrialCraft 2 v1.00 for beta 1.7.3
 #[mod_main]
 fn register(ctx: &mut RegisterCtx) -> Result<()>
 {

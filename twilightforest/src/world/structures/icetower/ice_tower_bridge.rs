@@ -8,7 +8,6 @@ pub(crate) fn new(index: i32, x: i32, y: i32, z: i32, length: i32, direction: i3
     Rc::new(this)
 }
 
-// ComponentTFIceTowerBridge constructor
 pub(crate) fn init(this: &Piece, index: i32, x: i32, y: i32, z: i32, length: i32, direction: i32)
 {
     this.m_depth.set(index);
@@ -17,13 +16,11 @@ pub(crate) fn init(this: &Piece, index: i32, x: i32, y: i32, z: i32, length: i32
     this.m_box.set(boxFor(x, y, z, 0, 0, 0, length, 6, 5, direction));
 }
 
-// ComponentTFIceTowerBridge.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, _list: &mut Pieces, _random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
 }
 
-// ComponentTFIceTowerBridge.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     this.fillAir(world, sbb, 0, 1, 0, this.m_lengthIceTowerBridge.get(), 5, 4);

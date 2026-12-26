@@ -24,7 +24,6 @@ enum Look
     },
 }
 
-// a plain cube built on the "block" template, values from the Aether block constructors and BlocksAether
 struct Cube
 {
     m_name: &'static str,
@@ -35,18 +34,14 @@ struct Cube
     m_light: f32,
     m_sound: &'static str,
     m_tool: (ToolClass, i32),
-    // an item dropped in place of the block itself
     m_drop: Option<&'static str>,
 }
 
-// BlockDungeonBase lit variants answer light 11 of 15
 const DUNGEON_LIGHT: f32 = 11.0 / 15.0;
 const ALWAYS: f32 = 1.0;
-// BlockLeaves drops its sapling one time in twenty
 const SAPLING_CHANCE: f32 = 0.05;
-// aether leaves keep their own colors instead of the foliage tint
+// keeps the foliage tint off aether leaves
 const UNTINTED: u32 = 0xFFFFFF;
-// quicksoil and its glass speed walkers up, BlockQuicksoil.slipperiness
 const QUICKSOIL_SLIPPERINESS: f32 = 1.1;
 const QUICKSOIL_GLASS_LIGHT: f32 = 0.7375;
 const AMBROSIUM_TORCH_LIGHT: f32 = 0.9375;
@@ -402,7 +397,6 @@ fn cube(row: &Cube) -> Result<BlockSpecBuilder>
     Ok(spec)
 }
 
-// BlockAetherGrass.updateTick, dies under cover and spreads onto lit untouched aether dirt
 struct AetherGrass;
 
 mod grass
@@ -466,7 +460,6 @@ impl BlockBehavior for AetherGrass
     }
 }
 
-// BlockAercloud.onEntityCollidedWithBlock, cold and golden clouds slow a fall, blue clouds launch upward
 struct Aercloud
 {
     m_bounce: bool,
@@ -478,7 +471,6 @@ mod aercloud
     pub const LAUNCH: f64 = 2.0;
     pub const SPLASHES: i32 = 50;
     pub const HARDNESS: f32 = 0.2;
-    // cold and golden clouds hold an entity on a sliver at their base and let it sink through slowly
     pub const SLIVER: f32 = 0.16;
     pub const JITTER_STEPS: i32 = 1000;
 }
@@ -488,7 +480,7 @@ impl BlockBehavior for Aercloud
 {
     fn onEntityCollided(&self, ctx: &mut BlockCtx, entity: Entity)
     {
-        // client particles collide too and the world holds no entity for them
+        // client particles collide without an entity
         let Some(info) = entity.info()
         else
         {
@@ -535,7 +527,6 @@ impl BlockBehavior for Aercloud
     }
 }
 
-// BlockAetherFlower.canBlockStay, plants root only in aether soil
 struct Plant;
 
 fn rooted(ctx: &BlockCtx) -> bool { ctx.world().tagged(ctx.pos().offset(0, -1, 0), crate::tags::SOIL) }
@@ -548,7 +539,6 @@ impl BlockBehavior for Plant
     fn canStay(&self, ctx: &mut BlockCtx) -> bool { rooted(ctx) }
 }
 
-// BlockBerryBush.harvestBlock: picked berries leave the bare stem behind
 struct BerryBush;
 
 #[block_behavior]
@@ -558,7 +548,7 @@ impl BlockBehavior for BerryBush
 
     fn canStay(&self, ctx: &mut BlockCtx) -> bool { rooted(ctx) }
 
-    // BlockBerryBush.harvestBlock reads the spot it just cleared, so the enchanted grass bonus never applies
+    // the source never applies the enchanted grass bonus
     fn onHarvest(&self, ctx: &mut BlockCtx, _player: Player)
     {
         if !ctx.isAuthority()
@@ -572,7 +562,6 @@ impl BlockBehavior for BerryBush
     }
 }
 
-// BlockAetherSapling.updateTick, grows its tree with light above
 struct Sapling
 {
     m_tree: Tree,
@@ -642,7 +631,6 @@ fn aercloud(name: &str, bounce: bool) -> BlockSpecBuilder
 fn registerSpecial(ctx: &mut RegisterCtx) -> Result<()>
 {
     let blocks: Blocks = ctx.blocks();
-    // BlockAetherGrass.canSustainPlant takes the plains plants, flowers and saplings
     blocks.register(
         block::AETHER_GRASS,
         harvest::tracked(cube(&AETHER_GRASS)?, true).tickRandomly().tag("minecraft:flower_soil").behavior(AetherGrass),

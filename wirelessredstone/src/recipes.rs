@@ -6,7 +6,6 @@ const IRON: &str = "c:ingots/iron";
 const REDSTONE: &str = "c:dusts/redstone";
 const TORCH: &str = "minecraft:redstone_torch";
 
-// the AddRecipes of all six mods
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
     ctx.recipes()

@@ -8,12 +8,11 @@ use std::collections::HashMap;
 
 pub(crate) const KIND: &str = "ic2:eu";
 
-// what one EU is worth in the loader's shared base unit, 2.5 EU to BuildCraft's MJ of worth 10
+// one EU in the loader's base unit
 const WORTH: i64 = 4;
 
 pub(crate) fn kind() -> Identifier { Identifier::parse(KIND).expect("the energy kind is an identifier") }
 
-// a cable's numbers, TileEntityCable by cable type
 pub(crate) struct Conductor
 {
     pub(crate) m_loss: f64,
@@ -21,8 +20,6 @@ pub(crate) struct Conductor
     pub(crate) m_breakdown: i32,
 }
 
-// IEnergyAcceptor, IEnergyEmitter, IEnergySink, IEnergySource and IEnergyConductor in one, faces are the side of
-// this block that looks at the other block
 pub(crate) trait EnergyTile
 {
     fn accepts(&self, _world: World, _pos: BlockPos, _face: i32) -> bool { false }
@@ -30,19 +27,15 @@ pub(crate) trait EnergyTile
     fn conductor(&self, _world: World, _pos: BlockPos) -> Option<&'static Conductor> { None }
     fn sink(&self) -> bool { false }
     fn demands(&self, _world: World, _pos: BlockPos) -> bool { false }
-    // the amount left over, a packet above the tile's rating blows it up first
     fn inject(&self, _world: World, _pos: BlockPos, _face: i32, amount: i32) -> i32 { amount }
-    // whether another block's cable joins it, TileEntityLuminator narrows this
     fn joins(&self, _world: World, _pos: BlockPos, _from: BlockPos) -> bool { true }
 }
 
 thread_local!
 {
-    // by block name without the namespace, the net asks for every target on every tick
     static TILES: RefCell<HashMap<String, &'static dyn EnergyTile>> = RefCell::new(HashMap::new());
 }
 
-// the blocks of this mod that take part in the energy net, each with its rules
 pub(crate) fn add(block: &str, tile: &'static dyn EnergyTile)
 {
     let name: &str =
@@ -50,7 +43,6 @@ pub(crate) fn add(block: &str, tile: &'static dyn EnergyTile)
     TILES.with(|tiles| tiles.borrow_mut().insert(name.to_owned(), tile));
 }
 
-// one cached name read and one map lookup, no matter how many IC2 blocks take part
 pub(crate) fn tileAt(world: World, pos: BlockPos) -> Option<&'static dyn EnergyTile>
 {
     nameWith(RegistryKind::Block, world.block(pos), |name|
@@ -60,13 +52,11 @@ pub(crate) fn tileAt(world: World, pos: BlockPos) -> Option<&'static dyn EnergyT
     })
 }
 
-// a block of another mod that takes EU through the loader's energy registry
 pub(crate) fn foreignSink(world: World, pos: BlockPos, face: i32) -> bool
 {
     tileAt(world, pos).is_none() && world.energyDemand(pos, face, &kind()).is_some_and(|demand| demand.max > 0)
 }
 
-// RenderBlockCable.canConnectCableWith and TileEntityCable.canInteractWith
 pub(crate) fn connects(world: World, from: BlockPos, to: BlockPos, face: i32) -> bool
 {
     match tileAt(world, to)
@@ -76,7 +66,6 @@ pub(crate) fn connects(world: World, from: BlockPos, to: BlockPos, face: i32) ->
     }
 }
 
-// TileEntityElecMachine and the storage blocks take EU from other mods' engines and cables, never above their rating
 pub(crate) fn demand(world: World, pos: BlockPos, face: i32, room: bool, max: i32) -> Option<EnergyDemand>
 {
     if !room && !voids(world, pos, face)
@@ -87,7 +76,6 @@ pub(crate) fn demand(world: World, pos: BlockPos, face: i32, room: bool, max: i3
     Some(EnergyDemand { kind: kind(), min: 1, max: i64::from(max) })
 }
 
-// what another mod's sender pays for a packet the block took part of
 pub(crate) fn accepted(world: World, pos: BlockPos, face: i32, offered: i32, taken: i32) -> i64
 {
     if taken < offered && voids(world, pos, face)
@@ -98,7 +86,7 @@ pub(crate) fn accepted(world: World, pos: BlockPos, face: i32, offered: i32, tak
     i64::from(taken)
 }
 
-// a full block wastes what an engine pushes as a BuildCraft machine does while a loader kept store keeps its energy
+// a full block wastes what an engine pushes
 fn voids(world: World, pos: BlockPos, face: i32) -> bool
 {
     let sender: BlockPos = crate::core::dir::step(pos, face);

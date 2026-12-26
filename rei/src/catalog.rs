@@ -6,11 +6,9 @@ use std::collections::{BTreeSet, HashMap};
 use std::rc::Rc;
 
 const ANY_DAMAGE: i32 = -1;
-// blue italics as later REI versions name the owning mod under an item
 const ORIGIN_STYLE: &str = "§9§o";
 const CHEST: &str = "minecraft:chest";
 
-// an item and damage pair, the identity every list, filter and recipe lookup works on
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize, Deserialize)]
 pub(crate) struct Key
 {
@@ -27,7 +25,6 @@ impl Key
         stack.item.id().ok().map(|id| Self { m_id: id, m_damage: stack.damage })
     }
 
-    // the id alone finds the mod so damaged tools match too, only a spawner keeps the mob it holds
     fn origin(self) -> Self
     {
         if spawner::held(&self)
@@ -40,7 +37,7 @@ impl Key
         }
     }
 
-    // a recipe ingredient with damage -1 takes every damage of its item
+    // damage of -1 accepts every damage
     pub(crate) fn accepts(self, other: Self) -> bool
     {
         self.m_id == other.m_id && (self.wildcard() || self.m_damage == other.m_damage)
@@ -66,7 +63,6 @@ pub(crate) struct Entry
 
 impl Entry
 {
-    // vanilla first then each mod by namespace keeping id order inside a group
     fn group(&self) -> (bool, &str) { (!self.m_vanilla, &self.m_namespace) }
 }
 
@@ -92,8 +88,6 @@ thread_local!
     static CATALOG: RefCell<Option<Rc<Catalog>>> = const { RefCell::new(None) };
 }
 
-// built on first use, after every mod registered its items and recipes
-// rebuilt whenever the loader remaps ids or rebuilds recipes, as on joining a server with its own recipe table
 pub(crate) fn get() -> Rc<Catalog>
 {
     let generation: i32 = contentGeneration();
@@ -127,7 +121,6 @@ impl Catalog
         entries.sort_by(|left, right| left.group().cmp(&right.group()));
 
         let spawners: Vec<Entry> = spawner::stacks().into_iter().filter_map(Self::named).collect();
-        // each mob's spawner sits right after the plain one even when its mob comes from a mod
         let at: usize = spawners
             .first()
             .and_then(|first| entries.iter().position(|entry| entry.m_key.m_id == first.m_key.m_id))
@@ -184,7 +177,6 @@ impl Catalog
         })
     }
 
-    // a spawner belongs to the mod of the mob it holds
     fn named((stack, name, mob): (ItemStack, String, Identifier)) -> Option<Entry>
     {
         let mut entry: Entry = Self::listed(stack)?;
@@ -202,13 +194,11 @@ impl Catalog
 
     pub(crate) fn origin(&self, key: Key) -> Option<&str> { self.m_origins.get(&key.origin()).map(String::as_str) }
 
-    // asked of the host once per item id, so hovering costs nothing after the first frame
     pub(crate) fn details(&self, id: i32) -> Rc<[String]>
     {
         Rc::clone(self.m_details.borrow_mut().entry(id).or_insert_with(|| self.detail(id).into()))
     }
 
-    // the registry id, then every item tag and the tags of the block it places
     fn detail(&self, id: i32) -> Vec<String>
     {
         let Some(item) = nameOf(RegistryKind::Item, id)
@@ -224,7 +214,6 @@ impl Catalog
         lines
     }
 
-    // the worldgen features of any mod that place this block, by name and dimension
     fn generated(&self, item: &Identifier) -> Vec<String>
     {
         self.m_features
@@ -243,7 +232,6 @@ impl Catalog
             .collect()
     }
 
-    // the fluid a container item holds
     fn holds(&self, item: &Identifier) -> Vec<String>
     {
         self.m_containers
@@ -258,7 +246,6 @@ impl Catalog
         self.entry(key).map_or_else(|| displayName(&key.stack(1)), |entry| entry.m_name.clone())
     }
 
-    // the damage a wildcard ingredient shows at one step of its cycle through every damage listed for its item
     pub(crate) fn variant(&self, key: Key, step: usize) -> Key
     {
         if key.m_damage != ANY_DAMAGE
@@ -282,14 +269,11 @@ impl Catalog
             .collect()
     }
 
-    // tables dropping the item, as a mob, a broken block or a chest
-    // machine recipes giving the item, as machine and recipe indices
     pub(crate) fn machineRecipesFor(&self, key: Key) -> Vec<(usize, usize)>
     {
         self.machineRecipes(|recipe| slotsAccept(&recipe.outputs, key))
     }
 
-    // machine recipes taking the item, every recipe of a machine the item runs
     pub(crate) fn machineUsagesOf(&self, key: Key) -> Vec<(usize, usize)>
     {
         let stations: Vec<usize> =
@@ -306,7 +290,6 @@ impl Catalog
         found
     }
 
-    // crafting or smelting when a mod named the item one of their workstations
     pub(crate) fn vanillaStations(&self, key: Key) -> Vec<Category>
     {
         self.m_machines
@@ -341,13 +324,11 @@ impl Catalog
             .collect()
     }
 
-    // tables of what the item is the source of, a block's drops, a spawner's mob or a chest's loot
     pub(crate) fn lootFrom(&self, key: Key) -> Vec<usize>
     {
         (0..self.m_loot.len()).filter(|index| self.source(&self.m_loot[*index].source) == Some(key)).collect()
     }
 
-    // the stack standing for a table's source, a mob through its spawner
     pub(crate) fn source(&self, source: &LootSource) -> Option<Key>
     {
         match source
@@ -360,13 +341,11 @@ impl Catalog
 
     pub(crate) fn tags(&self, id: i32) -> BTreeSet<Identifier> { tags(id) }
 
-    // every item a tag holds, a block member through its item, each damage of a member taken
     pub(crate) fn members(&self, tag: &Identifier) -> Rc<[Key]>
     {
         Rc::clone(self.m_members.borrow_mut().entry(tag.clone()).or_insert_with(|| members(tag).into()))
     }
 
-    // a search matches every word against the name and tags, @word against the owning mod id or name
     pub(crate) fn search(&self, query: &str) -> Vec<usize>
     {
         let lowered: String = query.to_lowercase();
@@ -391,7 +370,6 @@ impl Catalog
             || self.m_mods.get(&entry.m_namespace).is_some_and(|name| name.contains(owner))
     }
 
-    // outputs of crafting recipes the held items cover right now, smelting needs a furnace and is left out
     pub(crate) fn craftable(&self, held: &[(Key, i32)]) -> Vec<Key>
     {
         let mut outputs: Vec<Key> = self
@@ -411,7 +389,6 @@ impl Catalog
     }
 }
 
-// item and block tags holding the item
 fn tags(id: i32) -> BTreeSet<Identifier>
 {
     let Some(item) = nameOf(RegistryKind::Item, id)
@@ -421,7 +398,6 @@ fn tags(id: i32) -> BTreeSet<Identifier>
     };
 
     let mut tags: BTreeSet<Identifier> = tagsOf(RegistryKind::Item, &item).into_iter().collect();
-    // the item form of a block shares its numeric id and its name
     if let Some(block) = nameOf(RegistryKind::Block, id).filter(|block| *block == item)
     {
         tags.extend(tagsOf(RegistryKind::Block, &block));
@@ -430,13 +406,11 @@ fn tags(id: i32) -> BTreeSet<Identifier>
     tags
 }
 
-// tag paths read as words on their own lines so no search word spans two tags
 fn tagWords(id: i32) -> String
 {
     tags(id).iter().map(|tag| format!("\n{}", tag.path().replace(['_', '/'], " "))).collect()
 }
 
-// the shown name of every namespace with listed items, asking the host once per namespace
 fn names(entries: &[Entry]) -> HashMap<String, String>
 {
     let mut names: HashMap<String, String> = HashMap::new();
@@ -462,7 +436,6 @@ fn shown(namespace: &str) -> String
     }
 }
 
-// one tooltip line per item id
 fn origins(entries: &[Entry], names: &HashMap<String, String>) -> HashMap<Key, String>
 {
     entries
@@ -489,7 +462,7 @@ fn members(tag: &Identifier) -> Vec<Key>
     keys
 }
 
-// greedy, exact damages first so a wildcard ingredient never takes the one stack an exact ingredient needs
+// exact damages first and then wildcards
 pub(crate) fn covers(held: &[(Key, i32)], needed: &[Key]) -> bool
 {
     let mut left: Vec<(Key, i32)> = held.to_vec();

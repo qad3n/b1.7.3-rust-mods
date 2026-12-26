@@ -12,7 +12,6 @@ const DYE: &str = "minecraft:dye";
 const WOOL: &str = "minecraft:wool";
 const SHEEP_SAY: &str = "mob.sheep";
 
-// EntitySheep.fleeceColorTable
 const FLEECE: [[f32; 3]; 16] = [
     [1.0, 1.0, 1.0],
     [0.95, 0.7, 0.2],
@@ -34,12 +33,10 @@ const FLEECE: [[f32; 3]; 16] = [
 
 mod puff
 {
-    // a puffed sheepuff floats down and bounds high
     pub const JUMP: f64 = 1.8;
     pub const JUMP_SPREAD: f64 = 0.5;
     pub const MAX_FALL: f64 = -0.05;
     pub const NORMAL_JUMP: f64 = 0.42;
-    // SheepuffAIEatAetherGrass runs one time in a thousand
     pub const EAT_CHANCE: i32 = 1000;
     pub const EAT_TICKS: f32 = 40.0;
     pub const EATS_TO_PUFF: u8 = 2;
@@ -48,7 +45,6 @@ mod puff
     pub const DEATH_WOOL_SPREAD: i32 = 2;
 }
 
-// EntitySheepuff.getRandomFleeceColor: a roll under the bound picks the color, otherwise white or rarely purple
 const COLOR_ROLL: i32 = 100;
 const COLOR_ROLLS: [(i32, u8); 4] = [(5, 3), (10, 9), (15, 5), (18, 6)];
 const PURPLE_ODDS: i32 = 500;
@@ -56,7 +52,6 @@ const PURPLE: u8 = 10;
 const WHITE: u8 = 0;
 const COLORS: u8 = 15;
 
-// ModelSheep head animation while grazing
 mod graze
 {
     pub const LOWER_END: f32 = 4.0;
@@ -67,7 +62,6 @@ mod graze
     pub const HEAD_REST_Y: f32 = 6.0;
     pub const HEAD_DROP: f32 = 9.0;
     pub const JITTER_STEPS: i32 = 1000;
-    // a puffed sheepuff takes two dyes, a plain one takes one
     pub const PUFFED_DYE: i32 = 2;
 }
 
@@ -79,11 +73,9 @@ struct Fleece
     m_sheared: bool,
     m_puffed: bool,
     m_eaten: u8,
-    // ticksExisted when the last grazing started, the head animation runs from it
     m_eatStart: i32,
 }
 
-// EntitySheepuff.getRandomFleeceColor
 fn randomColor(world: World) -> u8
 {
     let roll: i32 = world.random(COLOR_ROLL);
@@ -109,7 +101,6 @@ fn fleece(entity: Entity) -> Fleece
 
 fn ticks(entity: Entity) -> i32 { entity.field(EntityField::TicksExisted) as i32 }
 
-// EntitySheepuff.getHeadRotationPointY and getHeadRotationAngleX for a grazing timer counting down from 40
 fn headPose(timer: f32, pitch: f32) -> (f32, f32)
 {
     let drop: f32 = if timer <= 0.0
@@ -150,7 +141,6 @@ struct Sheepuff;
 #[entity_behavior]
 impl EntityBehavior for Sheepuff
 {
-    // EntitySheepuff.onUpdate and the grazing AI
     fn onLivingUpdate(&self, entity: Entity, info: &EntityInfo)
     {
         let mut state: Fleece = fleece(entity);
@@ -205,7 +195,6 @@ impl EntityBehavior for Sheepuff
         let _ = entity.setSynced(&state);
     }
 
-    // EntitySheepuff.interact, shears take the fleece and dye recolors it
     fn onInteract(&self, entity: Entity, player: Player) -> bool
     {
         let Some(held) = player.held()
@@ -266,7 +255,6 @@ impl EntityBehavior for Sheepuff
         crate::config::spawnRoll(entity, "sheepuff") && onAetherGrass(info)
     }
 
-    // SheepuffRenderer: the shorn body, then the fur layer in the fleece color unless sheared
     fn pose(&self, input: &PoseInput) -> Pose
     {
         let state: Fleece = b173_api::fromBytes(&input.synced).unwrap_or_default();
@@ -303,7 +291,6 @@ impl EntityBehavior for Sheepuff
     }
 }
 
-// the wool colours in damage order, conditions name a fleece by them
 const WOOL_COLORS: [&str; 16] = [
     "white",
     "orange",
@@ -323,7 +310,6 @@ const WOOL_COLORS: [&str; 16] = [
     "black",
 ];
 
-// EntitySheepuff.onDeath: unsheared it drops one or two wool of its fleece's colour
 pub(crate) fn loot(ctx: &mut RegisterCtx) -> Result<()>
 {
     const UNSHEARED: &str = "unsheared";

@@ -1,7 +1,6 @@
 [[download]]
 name = "RoughlyEnoughItems-16.0.799-fabric.jar"
 
-# only the strings the port shows, each rule matches one key
 [[lang]]
 from = "assets/roughlyenoughitems/lang/en_us.json"
 rules = [

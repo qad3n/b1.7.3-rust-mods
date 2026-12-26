@@ -8,19 +8,16 @@ pub(crate) fn new(i: i32, x: i32, y: i32, z: i32, direction: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFDarkTowerBalcony constructor
 pub(crate) fn init(this: &Piece, i: i32, x: i32, y: i32, z: i32, direction: i32)
 {
     tower_wing::init7(this, i, x, y, z, 5, 5, direction);
 }
 
-// ComponentTFDarkTowerBalcony.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, _list: &mut Pieces, _random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
 }
 
-// ComponentTFDarkTowerBalcony.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     this.fillMeta(

@@ -28,8 +28,6 @@ use std::cell::{RefCell, RefMut};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
-// MapGenTFMajorFeature and StructureTFMajorFeatureStart: each feature chunk lays out its pieces once, every chunk the
-// pieces cross builds its share of them while it populates
 struct Start
 {
     m_feature: Feature,
@@ -38,13 +36,11 @@ struct Start
     m_pieces: Pieces,
 }
 
-// MapGenTFHollowTree's starts, registered beside the major features
 const HOLLOW_TREE: &str = "hollow_tree";
 const HOLLOW_TREE_LABEL: &str = "Giant Hollow Oak";
 
 mod range
 {
-    // MapGenBase looks this many chunks around for structure starts
     pub const STARTS: i32 = 8;
     pub const CACHED: usize = 256;
 }
@@ -54,11 +50,9 @@ type StartCache = HashMap<(Family, i64, i32, i32), Option<Rc<Start>>>;
 thread_local!
 {
     static STARTS: RefCell<StartCache> = RefCell::new(HashMap::new());
-    // starts already handed to the loader's structure registry this session, it drops repeats by origin anyway
     static RECORDED: RefCell<HashSet<(Family, i64, i32, i32)>> = RefCell::new(HashSet::new());
 }
 
-// StructureTFMajorFeatureStart.makeFirstComponent
 fn first(world: &GenWorld, feature: Feature, random: &Random, [x, y, z]: [i32; 3]) -> Option<Rc<Piece>>
 {
     let piece: Rc<Piece> = match feature
@@ -112,7 +106,6 @@ fn start(world: &GenWorld, seed: i64, chunkX: i32, chunkZ: i32, random: &Random)
     Some(Rc::new(Start { m_feature: feature, m_chunk: [chunkX, chunkZ], m_box: bounds, m_pieces: pieces }))
 }
 
-// StructureTFMajorFeatureStart.moveToAvgGroundLevel, towers rise with the terrain of their biome
 fn lift(pieces: &Pieces, seed: i64, [x, _, z]: [i32; 3])
 {
     let rise: i32 = super::biomes::surfaceRise(seed, x, z);
@@ -127,7 +120,6 @@ fn lift(pieces: &Pieces, seed: i64, [x, _, z]: [i32; 3])
     }
 }
 
-// the two MapGenBase generators, the major features and the giant twilight oaks, each with its own start cache
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 enum Family
 {
@@ -179,7 +171,6 @@ fn starts(world: &GenWorld, family: Family, seed: i64, chunkX: i32, chunkZ: i32)
     found
 }
 
-// MapGenTFHollowTree.oakSpawnBiomes
 const OAK_BIOMES: [Biome; 10] = [
     Biome::TwilightForest,
     Biome::DenseForest,
@@ -193,7 +184,6 @@ const OAK_BIOMES: [Biome; 10] = [
     Biome::FireSwamp,
 ];
 
-// MapGenTFHollowTree.canSpawnStructureAtCoords and StructureTFHollowTreeStart
 fn hollowStart(world: &GenWorld, seed: i64, chunkX: i32, chunkZ: i32, random: &Random) -> Option<Rc<Start>>
 {
     let (x, z): (i32, i32) = ((chunkX << 4) + 8, (chunkZ << 4) + 8);
@@ -219,7 +209,6 @@ fn hollowStart(world: &GenWorld, seed: i64, chunkX: i32, chunkZ: i32, random: &R
     Some(Rc::new(Start { m_feature: Feature::Nothing, m_chunk: [chunkX, chunkZ], m_box: bounds, m_pieces: pieces }))
 }
 
-// MapGenTFHollowTree.generateStructuresInChunk, the oaks crossing the chunk built into it
 pub(crate) fn hollowTrees(world: &GenWorld, random: &Random, seed: i64, chunkX: i32, chunkZ: i32)
 {
     let (mapX, mapZ): (i32, i32) = ((chunkX << 4) + 8, (chunkZ << 4) + 8);
@@ -245,7 +234,6 @@ pub(crate) fn hollowTrees(world: &GenWorld, random: &Random, seed: i64, chunkX: 
     }
 }
 
-// MapGenStructure.generateStructuresInChunk with the populate random, true when a structure crosses the chunk
 pub(crate) fn generate(world: &GenWorld, random: &Random, seed: i64, chunkX: i32, chunkZ: i32) -> bool
 {
     let clip: StructureBox = StructureBox::populated(chunkX, chunkZ);
@@ -273,7 +261,6 @@ pub(crate) fn generate(world: &GenWorld, random: &Random, seed: i64, chunkX: i32
     built
 }
 
-// the structure kinds this mod builds, the major features can be located before any chunk builds them
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
     let structures: Structures = ctx.structures();
@@ -292,7 +279,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     Ok(())
 }
 
-// hands a start to the loader's structure registry the first time a chunk builds part of it
 fn record(world: &GenWorld, family: Family, seed: i64, start: &Start)
 {
     let [chunkX, chunkZ] = start.m_chunk;
@@ -323,7 +309,6 @@ fn record(world: &GenWorld, family: Family, seed: i64, start: &Start)
     }
 }
 
-// MapGenTFMajorFeature.isBlockProtectedAt and getSBBAt: the box of the protected piece around a block, if any
 pub(crate) fn protectedAt(world: World, x: i32, y: i32, z: i32) -> Option<StructureBox>
 {
     let generation: GenWorld = GenWorld::new(world);
@@ -349,11 +334,8 @@ pub(crate) fn protectedAt(world: World, x: i32, y: i32, z: i32) -> Option<Struct
     found.filter(|(_, protected)| *protected).map(|(bounds, _)| bounds)
 }
 
-// Facing.offsetsForSide, the step from a block toward the face clicked
 pub(crate) fn facing(face: i32) -> [i32; 3] { component::FACING.get(face as usize).copied().unwrap_or([0, 1, 0]) }
 
-// MapGenTFMajorFeature.getSpawnListIndexAt, the feature whose footprint holds the spot and the highest spawn list of
-// its pieces there, -1 outside them
 pub(crate) fn spawnListAt(world: World, x: i32, y: i32, z: i32) -> Option<(Feature, i32)>
 {
     let generation: GenWorld = GenWorld::new(world);

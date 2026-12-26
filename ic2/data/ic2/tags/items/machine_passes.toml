@@ -1,2 +1,2 @@
-# BlockMachine lets a held lever be placed on it instead of opening its screen
+# held items BlockMachine lets through to placement
 values = ["minecraft:lever"]

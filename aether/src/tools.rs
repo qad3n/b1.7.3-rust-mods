@@ -3,20 +3,16 @@ use b173_api::prelude::*;
 
 mod tool
 {
-    // ItemHolystoneTool drops a shard on six rolls in a hundred
     pub const SHARD_ROLL: i32 = 100;
     pub const SHARD_BELOW: i32 = 6;
-    // ItemGravititeTool wears four for every block it lifts
     pub const LIFT_WEAR: i32 = 4;
-    // ItemZaniteTool.level, the speed for each band of wear, the most worn band fastest
+    // from ItemZaniteTool.level with the most worn last
     pub const ZANITE_LEVELS: [f32; 5] = [2.0, 4.0, 6.0, 8.0, 12.0];
     pub const ZANITE_BANDS: [i32; 4] = [50, 110, 200, 239];
-    // ItemZaniteSword.level, its attack for each band of wear, beside the source's iron sword the port registers it as
     pub const SWORD_LEVELS: [i32; 5] = [3, 4, 5, 6, 7];
     pub const IRON_SWORD: i32 = 6;
 }
 
-// ItemHolystoneTool.onBlockDestroyed
 struct Holystone;
 
 #[item_behavior]
@@ -40,7 +36,6 @@ impl ItemBehavior for Holystone
     }
 }
 
-// ItemGravititeTool.onItemUse: a block the tool mines at full speed floats up when there is room above it
 struct Gravitite;
 
 #[item_behavior]
@@ -69,7 +64,6 @@ impl ItemBehavior for Gravitite
     }
 }
 
-// ItemZaniteTool.calculateIncrease: the band of wear a zanite stack is in, the most worn band last
 fn zaniteBand(held: &ItemStack) -> Option<usize>
 {
     let name: Identifier =
@@ -83,7 +77,6 @@ fn zaniteBand(held: &ItemStack) -> Option<usize>
     Some(band)
 }
 
-// ItemZaniteSword.getAttributeModifiers: the more worn the sword, the harder a player's own blow with it lands
 fn zaniteHit(event: &mut Event)
 {
     let EventData::Attack { source: Some(source), .. } = event.data().clone()
@@ -108,7 +101,6 @@ fn zaniteHit(event: &mut Event)
     }
 }
 
-// ItemZaniteTool.calculateIncrease: the more worn the zanite, the faster it digs what it is made for
 fn zaniteSpeed(event: &mut Event)
 {
     let Some(band) = event.player().and_then(Player::held).as_ref().and_then(zaniteBand)
@@ -126,8 +118,6 @@ fn zaniteSpeed(event: &mut Event)
 
 mod reach
 {
-    // PlayerAether gives valkyrie tools an eight block reach and AetherClientEvents lets them and the lance strike
-    // that far, beta reaches four blocks and three entities
     pub const VALKYRIE: f64 = 8.0;
     pub const BLOCK: (&str, f64) = ("minecraft:block_interaction_range", 4.0);
     pub const ENTITY: (&str, f64) = ("minecraft:entity_interaction_range", 3.0);
@@ -135,7 +125,7 @@ mod reach
     pub const LANCE: &str = "valkyrie_lance";
 }
 
-// the block and entity reach each player's modifiers were last set for, every set resends their modifiers
+// every set resends all modifiers of the player
 static REACHING: EntityState<Option<(bool, bool)>> = EntityState::new("reaching");
 
 fn stretch(entity: Entity, (attribute, base): (&str, f64), on: bool)
@@ -155,7 +145,6 @@ fn stretch(entity: Entity, (attribute, base): (&str, f64), on: bool)
     }
 }
 
-// PlayerAether.onUpdate and AetherClientEvents.handleExtendedReach for the held item
 pub(crate) fn valkyrieReach(player: Player)
 {
     let Some(info) = player.info()

@@ -8,7 +8,6 @@ pub(crate) fn new(index: i32, x: i32, y: i32, z: i32, radius: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFHollowTreeLeafDungeon constructor
 pub(crate) fn init(this: &Piece, index: i32, x: i32, y: i32, z: i32, radius: i32)
 {
     this.m_depth.set(index);
@@ -17,13 +16,11 @@ pub(crate) fn init(this: &Piece, index: i32, x: i32, y: i32, z: i32, radius: i32
     this.m_radius.set(radius);
 }
 
-// ComponentTFHollowTreeLeafDungeon.func_74861_a
 pub(crate) fn build(this: &Piece, _structurecomponent: &Piece, _list: &mut Pieces, random: &Random)
 {
     this.setMode(random.nextIntBounded(4));
 }
 
-// ComponentTFHollowTreeLeafDungeon.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     hollow_tree_leaf_dungeon::drawBlockBlob(
@@ -83,7 +80,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFHollowTreeLeafDungeon.drawBlockBlob
 pub(crate) fn drawBlockBlob(
     this: &Piece,
     world: &GenWorld,
@@ -146,7 +142,6 @@ pub(crate) fn drawBlockBlob(
     }
 }
 
-// ComponentTFHollowTreeLeafDungeon.placeLeafBlock
 pub(crate) fn placeLeafBlock(
     this: &Piece,
     world: &GenWorld,

@@ -3,7 +3,6 @@ use b173_api::math::{blockOf, distance, flatLength, floor};
 use b173_api::prelude::*;
 use std::cell::{RefCell, RefMut};
 
-// EntityAITFFlockToSameKind, EntityAITFPanicOnFlockDeath and EntityAILeapAtTarget, the kobold's pack habits
 mod tuning
 {
     pub const FLOCK_CHANCE: i32 = 40;
@@ -11,7 +10,6 @@ mod tuning
     pub const FLOCK_NEAR: f64 = 5.0;
     pub const PANIC_REACH: f64 = 4.0;
     pub const PANIC_TICKS: i64 = 40;
-    // a kobold that died this recently still frightens its pack, EntityLiving.deathTime runs twenty ticks
     pub const DEATH_TICKS: i64 = 20;
     pub const FLEE: i32 = 5;
     pub const SPEED: f32 = 1.0;
@@ -21,7 +19,6 @@ mod tuning
     pub const LEAP_CHANCE: i32 = 5;
     pub const LEAP_PUSH: f64 = 0.4;
     pub const LEAP_LIFT: f64 = 0.3;
-    // the leap keeps a fifth of the mob's own motion
     pub const LEAP_KEEP: f64 = 0.2;
     pub const SPLASHES: i32 = 2;
     pub const SPLASH_SPREAD: f64 = 0.5;
@@ -36,11 +33,9 @@ struct Panic
 
 thread_local!
 {
-    // where and when pack members died, by dimension
     static DEATHS: RefCell<Vec<(i32, [f64; 3], i64)>> = const { RefCell::new(Vec::new()) };
 }
 
-// the time a pack member stops fleeing
 static FLEEING: EntityState<i64> = EntityState::new("fleeing");
 
 fn same(world: World, info: &EntityInfo, reach: f64) -> Vec<EntityInfo>
@@ -91,7 +86,6 @@ fn setPanicked(entity: Entity, panicked: bool)
     }
 }
 
-// EntityAITFPanicOnFlockDeath, a run to a random spot while the pack mourns
 fn panic(entity: Entity, info: &EntityInfo) -> bool
 {
     let world: World = entity.world;
@@ -119,7 +113,6 @@ fn panic(entity: Entity, info: &EntityInfo) -> bool
     true
 }
 
-// EntityAILeapAtTarget
 fn leap(entity: Entity, info: &EntityInfo) -> bool
 {
     let Some(goal) = target(entity)
@@ -146,7 +139,6 @@ fn leap(entity: Entity, info: &EntityInfo) -> bool
     true
 }
 
-// EntityAITFFlockToSameKind, now and then a walk toward the middle of the pack
 fn gather(entity: Entity, info: &EntityInfo)
 {
     let world: World = entity.world;
@@ -169,7 +161,6 @@ fn gather(entity: Entity, info: &EntityInfo)
     entity.walkTo(blockOf(middle), tuning::SPEED);
 }
 
-// EntityTFKobold.onLivingUpdate splashes sweat while it panics
 fn sweat(entity: Entity, info: &EntityInfo)
 {
     let panic: Panic = entity.synced();
@@ -193,7 +184,6 @@ fn sweat(entity: Entity, info: &EntityInfo)
     }
 }
 
-// the sweat is the client's own, the pack habits run where the world is owned
 pub(crate) fn kobold(entity: Entity, info: &EntityInfo)
 {
     if isClient()

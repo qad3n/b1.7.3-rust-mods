@@ -5,19 +5,13 @@ use crate::world::generate::GenWorld;
 use b173_api::prelude::*;
 use b173_api::terrain::Random;
 
-// ChunkProviderTwilightForest.getPossibleCreatures: inside a feature's pieces its own lists, nothing in a conquered
-// feature, the biome's underground monsters below sea level and the biome's own lists elsewhere; beta lacks
-// endermen, witches, blazes, bats and cave spiders, so those entries are left out and cave spiders become spiders
-
 mod depth
 {
-    // TFWorld.SEALEVEL, below it a twilight biome offers its underground monsters
     pub const SEA: i32 = 31;
 }
 
 type Entries = &'static [(&'static str, i32)];
 
-// TFBiomeBase.undergroundMonsterList, TFBiomeHighlands keeps its own
 const UNDERGROUND: Entries = &[
     ("minecraft:spider", 10),
     ("minecraft:zombie", 10),
@@ -29,7 +23,6 @@ const UNDERGROUND: Entries = &[
 const HIGHLANDS_UNDERGROUND: Entries =
     &[("minecraft:skeleton", 10), ("minecraft:creeper", 1), ("minecraft:slime", 10), ("twilightforest:troll", 10)];
 
-// the monster lists a few biomes offer on a one in odds roll of their monsterRNG, every other biome has none
 struct Surface
 {
     m_biomes: &'static [Biome],
@@ -38,7 +31,6 @@ struct Surface
 }
 
 const SURFACE: [Surface; 3] = [
-    // TFBiomeDarkForest, the dark forest center included
     Surface
     {
         m_biomes: &[Biome::DarkForest, Biome::DarkForestCenter],
@@ -52,14 +44,12 @@ const SURFACE: [Surface; 3] = [
             ("twilightforest:kobold", 10),
         ],
     },
-    // TFBiomeSnow
     Surface
     {
         m_biomes: &[Biome::SnowyForest],
         m_odds: 10,
         m_entries: &[("twilightforest:yeti", 20), ("twilightforest:winter_wolf", 5)],
     },
-    // TFBiomeSwamp
     Surface
     {
         m_biomes: &[Biome::Swamp],
@@ -68,15 +58,10 @@ const SURFACE: [Surface; 3] = [
     },
 ];
 
-// TFBiomeBase's creature list beside the twilight animals, which mobs.rs weighs
-// TFBiomeBase's vanilla creatures with their SpawnListEntry group sizes
 const VANILLA_CREATURES: &[(&str, i32, [i32; 2])] = &[("minecraft:chicken", 10, [4, 4]), ("minecraft:wolf", 5, [4, 4])];
-// TFBiomeTwilightLake
 const LAKE_WATER: Entries = &[("minecraft:squid", 10)];
-// TFFeature.waterCreatureList of the dark tower
 const TOWER_WATER: Entries = &[("minecraft:squid", 10)];
 
-// TFFeature.addMonster by feature and list index, with the source's weights
 const FEATURE_MONSTERS: &[(Feature, i32, &str, i32)] = &[
     (Feature::LichTower, 0, "minecraft:zombie", 10),
     (Feature::LichTower, 0, "minecraft:skeleton", 10),
@@ -151,7 +136,6 @@ fn entries(list: impl IntoIterator<Item = (&'static str, i32)>) -> Vec<SpawnEntr
     list.into_iter().filter_map(|(name, weight)| spawnEntry(name, weight).ok()).collect()
 }
 
-// TFFeature.getSpawnableList, creatures never spawn inside a feature's pieces
 fn featureList(feature: Feature, index: i32, kind: CreatureKind) -> Vec<SpawnEntry>
 {
     match kind
@@ -167,8 +151,6 @@ fn featureList(feature: Feature, index: i32, kind: CreatureKind) -> Vec<SpawnEnt
     }
 }
 
-// TFBiomeBase's creature list, the final plateau keeps only ravens, the thornlands and streams have none; the ambient
-// fireflies come along unless only creatures are asked for
 fn creatureOffered(mob: &Mob, biome: Biome, ambient: bool) -> Option<(i32, [i32; 2])>
 {
     let cleared: bool = matches!(biome, Biome::Thornlands | Biome::Stream);
@@ -184,10 +166,8 @@ fn creatureOffered(mob: &Mob, biome: Biome, ambient: bool) -> Option<(i32, [i32;
     }
 }
 
-// the biomes TFBiomeBase's vanilla creatures live in
 fn base(biome: Biome) -> bool { !matches!(biome, Biome::Thornlands | Biome::Stream | Biome::FinalPlateau) }
 
-// a creature list of names with their weights and group sizes
 fn creatureRows(biome: Biome, ambient: bool) -> Vec<(&'static str, i32, [i32; 2])>
 {
     let vanilla: &[(&'static str, i32, [i32; 2])] = if base(biome) { VANILLA_CREATURES } else { &[] };
@@ -207,8 +187,6 @@ fn biomeIds(offered: impl Fn(Biome) -> bool) -> Vec<Identifier>
         .collect()
 }
 
-// the twilight biomes whose creature lists offer a mob, as a registry spawn rule so the loader builds those lists and
-// other mods' spawn changes join them
 pub(crate) fn creatureSpawn(mob: &Mob) -> Option<SpawnSpec>
 {
     let (weight, _): (i32, [i32; 2]) = biomes::BIOMES.iter().find_map(|row| creatureOffered(mob, row.m_biome, true))?;
@@ -228,7 +206,6 @@ fn addSpawns(
     ctx.blocks().modifySpawns(SpawnModifySpec { entity, spawn: SpawnSpec { kind, weight, biomes } })
 }
 
-// the vanilla creatures and lake squid the twilight biomes offer, as registry spawn changes
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
     for (name, weight, _) in VANILLA_CREATURES
@@ -246,14 +223,12 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 
 mod worldgen
 {
-    // TFBiomeBase.getSpawningChance
     pub const CHANCE: f32 = 0.12;
     pub const TRIES: i32 = 4;
     pub const WANDER: i32 = 5;
     pub const AREA: i32 = 16;
 }
 
-// SpawnerAnimals.performWorldGenSpawning, herds of the biome's creatures placed as a chunk is populated
 pub(crate) fn worldgen(world: &GenWorld, random: &Random, biome: Biome, x: i32, z: i32)
 {
     let rows: Vec<(&'static str, i32, [i32; 2])> = creatureRows(biome, false);
@@ -282,7 +257,6 @@ pub(crate) fn worldgen(world: &GenWorld, random: &Random, biome: Biome, x: i32, 
     }
 }
 
-// one herd wanders out from a random column of the area, each animal on the first fitting spot in four tries
 fn herd(world: &GenWorld, random: &Random, name: &str, count: i32, corner: [i32; 2])
 {
     let area: i32 = worldgen::AREA;
@@ -316,7 +290,6 @@ fn herd(world: &GenWorld, random: &Random, name: &str, count: i32, corner: [i32;
     }
 }
 
-// SpawnerAnimals.canCreatureTypeSpawnAtLocation for creatures
 fn standable(world: &GenWorld, x: i32, y: i32, z: i32) -> bool
 {
     let floor: i32 = world.block(x, y - 1, z);
@@ -327,7 +300,7 @@ fn standable(world: &GenWorld, x: i32, y: i32, z: i32) -> bool
         && !world.isOpaque(x, y + 1, z)
 }
 
-// creature rows name vanilla mobs in full and the port's own by their bare registry names
+// only vanilla mobs come with a full name
 fn place(world: &GenWorld, name: &str, at: [f64; 3], yaw: f32)
 {
     let kind: String = if name.contains(':')
@@ -345,11 +318,10 @@ fn place(world: &GenWorld, name: &str, at: [f64; 3], yaw: f32)
         Err(error) => warn(&format!("worldgen spawn {name}: {}", error.0)),
     }
 
-    // a joining entity runs every mod's join handlers and any of them may change blocks
+    // join handlers of any mod may change blocks
     world.reset();
 }
 
-// TFBiomeDarkForest, TFBiomeSnow and TFBiomeSwamp.getSpawnableList
 fn monsters(world: World, biome: Biome) -> Vec<SpawnEntry>
 {
     let Some(surface) = SURFACE.iter().find(|surface| surface.m_biomes.contains(&biome))
@@ -366,7 +338,6 @@ fn monsters(world: World, biome: Biome) -> Vec<SpawnEntry>
     entries(surface.m_entries.iter().copied())
 }
 
-// creatures and water creatures come from the biome spawn lists the loader builds from the registry
 fn biomeList(world: World, biome: Biome, kind: CreatureKind, y: i32) -> Option<Vec<SpawnEntry>>
 {
     let list: Vec<SpawnEntry> = match kind
@@ -390,7 +361,6 @@ fn biomeList(world: World, biome: Biome, kind: CreatureKind, y: i32) -> Option<V
     Some(list)
 }
 
-// the dimension's spawn list handler, every natural spawn attempt in the twilight forest asks it
 pub(crate) fn possible(query: &SpawnQuery) -> Option<Vec<SpawnEntry>>
 {
     let world: World = query.world;

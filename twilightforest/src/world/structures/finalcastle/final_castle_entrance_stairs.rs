@@ -8,20 +8,17 @@ pub(crate) fn new(index: i32, x: i32, y: i32, z: i32, direction: i32) -> Rc<Piec
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleEntranceStairs constructor
 pub(crate) fn init(this: &Piece, _index: i32, x: i32, y: i32, z: i32, direction: i32)
 {
     this.setMode(direction);
     this.m_box.set(boxFor2(x, y, z, 0, -1, -5, 12, 0, 12, direction));
 }
 
-// ComponentTFFinalCastleEntranceStairs.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, _list: &mut Pieces, _random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
 }
 
-// ComponentTFFinalCastleEntranceStairs.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     let size: i32 = 13;
@@ -49,7 +46,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: Structu
     true
 }
 
-// ComponentTFFinalCastleEntranceStairs.placeStairs
 pub(crate) fn placeStairs(this: &Piece, world: &GenWorld, sbb: StructureBox, x: i32, y: i32, z: i32, stairMeta: i32)
 {
     if this.getBlock(world, x, y, z, sbb).isReplaceable(world, x, y, z)

@@ -8,8 +8,6 @@ use b173_api::prelude::*;
 use std::cell::{RefCell, RefMut};
 use std::collections::HashMap;
 
-// ItemTFMagicMap, ItemTFMazeMap and their blank maps: the magic map paints the biome under every chunk and marks
-// features, the maze map draws the blocks of one level, the ore map lights up the ores around it
 const CHANNEL: &str = "twilightforest:map";
 const SIZE: i32 = 128;
 const HALF: i32 = SIZE / 2;
@@ -33,7 +31,7 @@ struct Row
     m_blank: &'static str,
     m_blankLabel: &'static str,
     m_blankTexture: &'static str,
-    // the world's unique id counter and save name prefix, the maze and ore maps share one
+    // id counter shared by maze and ore maps
     m_data: &'static str,
     // log2 of the blocks per pixel
     m_scale: i32,
@@ -88,9 +86,8 @@ fn held(stack: &ItemStack) -> Option<&'static Row> { ROWS.iter().find(|row| stac
 
 mod magic
 {
-    // ItemTFMagicMap.updateMapData draws a circle 512 blocks across
     pub const REACH: i32 = 32;
-    // rivers and streams count three times so thin water shows
+    // thin water would vanish at normal weight
     pub const WATER_WEIGHT: i32 = 3;
     pub const ICON_GRID: u8 = 8;
     pub const ICONS: &str = "twilightforest:gui/mapicons";
@@ -99,15 +96,13 @@ mod magic
 mod maze
 {
     pub const REACH: i32 = 16;
-    // the map only draws while its holder stands within three blocks of its level
     pub const LEVELS: i32 = 3;
-    // the blank maze map centers off the 128 block grid by ten
+    // maze map center offset from the 128 grid
     pub const GRID_SHIFT: i32 = 10;
 }
 
 mod shade
 {
-    // MapItemRenderer shades a color by its two low bits, deeper below, flat, raised above
     pub const BELOW: u8 = 0;
     pub const FLAT: u8 = 1;
     pub const ABOVE: u8 = 2;
@@ -115,7 +110,6 @@ mod shade
     pub const DARK: u32 = 180;
     pub const PLAIN: u32 = 220;
     pub const BRIGHT: u32 = 255;
-    // circles dither their rim over the last two pixels
     pub const RIM: i32 = 2;
 }
 
@@ -127,7 +121,6 @@ mod argb
     pub const RED: u32 = 16;
     pub const GREEN: u32 = 8;
     pub const ALPHA: u32 = 24;
-    // MapItemRenderer's blank checkerboard alpha steps
     pub const CHECKER_BASE: u32 = 16;
     pub const CHECKER_STEP: u32 = 8;
 }
@@ -135,13 +128,12 @@ mod argb
 mod marker
 {
     pub const RANGE: f32 = 63.0;
-    // beta's map pointer, about four pixels to its tip, three back and three wide either side
     pub const ARROW_TIP: f32 = 4.0;
     pub const ARROW_TAIL: f32 = 3.0;
     pub const ARROW_HALF_WIDTH: f32 = 3.0;
     pub const TURN_STEPS: f32 = 16.0;
     pub const FULL_TURN: f32 = 360.0;
-    // the java cast rounds the sixteenth of a turn half up
+    // added before the source's truncating cast
     pub const ROUNDING: f32 = 0.5;
 }
 
@@ -149,7 +141,6 @@ mod panel
 {
     pub const BACKGROUND: &str = "/misc/mapbg.png";
     pub const MARGIN: i32 = 4;
-    // the map background's frame around the picture, as ItemRenderer draws it
     pub const BORDER: i32 = 7;
     pub const ICON: i32 = 8;
     pub const ICON_SHEET: f32 = 64.0;
@@ -157,7 +148,6 @@ mod panel
 
 const BIOME_SLOTS: usize = u8::MAX as usize + 1;
 
-// the 1.7 MapColor rgb ItemTFMazeMap gives each ore on an ore map
 struct OreColor
 {
     m_tag: &'static str,
@@ -173,7 +163,7 @@ const ORE_COLORS: [OreColor; 6] = [
     OreColor { m_tag: "c:ores/diamond", m_rgb: 0x5CDBD5 },
 ];
 
-// TFMagicMapData and TFMazeMapData, a pixel is a palette slot times four plus its shade, slot 0 is blank
+// a pixel is slot times four plus shade
 #[derive(Serialize, Deserialize, Default, Clone)]
 struct Chart
 {
@@ -181,7 +171,7 @@ struct Chart
     m_level: i32,
     m_pixels: Vec<u8>,
     m_palette: Vec<u32>,
-    // feature id with its half pixel offsets from the center
+    // feature id and half pixel offsets
     m_features: Vec<[i8; 3]>,
 }
 
@@ -257,7 +247,6 @@ fn withOpen<T>(data: &str, id: i32, run: impl FnOnce(&mut Open) -> T) -> T
     })
 }
 
-// World.getUniqueDataId
 fn nextId(data: &str) -> i32
 {
     let counter: String = format!("{data}_count");
@@ -280,7 +269,6 @@ fn store(data: &str, id: i32, chart: Chart)
 
 fn round(value: f64, step: i32) -> i32 { (value / f64::from(step)).round() as i32 * step }
 
-// ItemTFEmptyMagicMap and ItemTFEmptyMazeMap.onItemRightClick, only inside the twilight forest
 fn chart(world: World, player: Player, kind: Kind) -> Option<i32>
 {
     let info: EntityInfo = player.info()?;
@@ -355,7 +343,6 @@ struct Filled;
 #[item_behavior]
 impl ItemBehavior for Filled {}
 
-// the biome a magic map pixel shows, most common across its chunk with water weighted up
 fn commonBiome(seed: i64, chunkX: i32, chunkZ: i32) -> u8
 {
     let mut counts: [i32; BIOME_SLOTS] = [0; BIOME_SLOTS];
@@ -379,7 +366,6 @@ fn commonBiome(seed: i64, chunkX: i32, chunkZ: i32) -> u8
     best.0
 }
 
-// TFMagicMapData.addFeatureToMap
 fn addFeature(chart: &mut Chart, feature: Feature, x: i32, z: i32, scale: i32)
 {
     let relative: [i32; 2] = [(x - chart.m_center[0]) >> scale, (z - chart.m_center[1]) >> scale];
@@ -397,7 +383,6 @@ fn addFeature(chart: &mut Chart, feature: Feature, x: i32, z: i32, scale: i32)
     chart.m_features.push([feature as i8, mapX, mapZ]);
 }
 
-// whether a pixel of the circle a map draws around its holder takes a new color, the rim dithers
 fn inCircle(offset: [i32; 2], reach: i32, step: [i32; 2]) -> bool
 {
     let distance: i32 = offset[0] * offset[0] + offset[1] * offset[1];
@@ -428,7 +413,6 @@ fn magicPixel(world: World, chart: &mut Chart, step: [i32; 2], offset: [i32; 2])
     true
 }
 
-// the block an ore map shows under stone, searching three up and down, with its shade
 fn underStone(world: World, x: i32, level: i32, z: i32) -> (i32, u8)
 {
     for dy in -maze::LEVELS..=maze::LEVELS
@@ -480,7 +464,6 @@ fn mazePixel(world: World, chart: &mut Chart, step: [i32; 2], offset: [i32; 2], 
     true
 }
 
-// ItemTFMagicMap and ItemTFMazeMap.updateMapData, one stripe of columns a tick around the holder
 fn update(world: World, info: &EntityInfo, row: &Row, chart: &mut Chart, now: i64) -> bool
 {
     let reach: i32 = if row.m_kind == Kind::Magic
@@ -613,7 +596,6 @@ fn shaded(rgb: u32, pixel: u8) -> u32
     argb::OPAQUE | channel(argb::RED) | channel(argb::GREEN) | channel(0)
 }
 
-// MapItemRenderer leaves blank pixels as a faint checkerboard
 fn blank(index: usize) -> u32
 {
     let (n, row): (u32, u32) = (index as u32, index as u32 / SIZE as u32);
@@ -639,8 +621,6 @@ fn pixels(chart: &Chart) -> Vec<u32>
         .collect()
 }
 
-// MapData.updateVisiblePlayers for the local player: its map pixel and sixteenth of a turn, None off the map or, on
-// a maze map, off the map's level where the source shows a dot beta's icon sheet lacks
 fn marker(chart: &Chart, row: &Row, info: &EntityInfo) -> Option<[i32; 3]>
 {
     let scale: f32 = (1 << row.m_scale) as f32;
@@ -657,7 +637,6 @@ fn marker(chart: &Chart, row: &Row, info: &EntityInfo) -> Option<[i32; 3]>
     Some([floor(f64::from(x)) + HALF, floor(f64::from(z)) + HALF, turn.rem_euclid(marker::TURN_STEPS as i32)])
 }
 
-// the white pointer of beta's map icons drawn into the picture, it points where the player faces
 fn stamp(pixels: &mut [u32], [x, z, turn]: [i32; 3])
 {
     let angle: f32 = (turn as f32 * marker::FULL_TURN / marker::TURN_STEPS).to_radians();
@@ -668,7 +647,6 @@ fn stamp(pixels: &mut [u32], [x, z, turn]: [i32; 3])
     {
         for dx in -reach..=reach
         {
-            // the pixel in the arrow's own frame, along its length and across it
             let along: f32 = dx as f32 * ahead[0] + dz as f32 * ahead[1];
             let across: f32 = (dx as f32 * side[0] + dz as f32 * side[1]).abs();
             let width: f32 =
@@ -683,7 +661,6 @@ fn stamp(pixels: &mut [u32], [x, z, turn]: [i32; 3])
     }
 }
 
-// what the client last sent of a held map, its chart version and the marker drawn in
 struct Shown
 {
     m_version: u32,
@@ -697,7 +674,6 @@ thread_local!
 
 fn textureName(key: &str) -> String { format!("twilightforest:map_{key}") }
 
-// a fresh picture only when the chart or the marker moved since the last one
 fn refresh(name: &str, version: u32, chart: &Chart, at: Option<[i32; 3]>)
 {
     let stale: bool = SHOWN
@@ -724,7 +700,7 @@ fn refresh(name: &str, version: u32, chart: &Chart, at: Option<[i32; 3]>)
     SHOWN.with(|shown| shown.borrow_mut().insert(name.to_owned(), Shown { m_version: version, m_marker: at }));
 }
 
-// beta draws only its own map in the hand, so a held twilight map shows as a panel in the corner of the screen
+// beta only draws its own map in hand
 fn hud(draw: &mut Draw, _partial: f32, width: i32, _height: i32)
 {
     let Some(player) = localPlayer()

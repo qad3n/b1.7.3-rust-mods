@@ -6,23 +6,18 @@ use crate::world::palette::Placed;
 use b173_api::prelude::*;
 use b173_api::terrain::Random;
 
-// the small twilight decorations, TFGenPlantRoots through TFGenCaveStalactite
 const DIRECTIONS: [[i32; 3]; 6] = crate::math::NEIGHBORS;
 
 mod reach
 {
-    // roots and berries hang down to here
     pub const ROOT_FLOOR: i32 = 5;
-    // how far a hanging root wanders from its column
     pub const WANDER: i32 = 4;
-    // the WorldGenerator scatter around a spot
     pub const SPREAD: i32 = 8;
     pub const RISE: i32 = 4;
 }
 
 mod odds
 {
-    // a root keeps growing down five times in six
     pub const ROOT: i32 = 6;
     pub const TROLLBER: i32 = 10;
     pub const THORN_FLOWER: i32 = 3;
@@ -73,14 +68,12 @@ fn lava(world: &GenWorld, x: i32, y: i32, z: i32) -> bool
 
 fn leafy(block: i32) -> bool { blockTagged(block, tags::LEAVES) }
 
-// Material.ground and Material.rock, what TFGenerator.isAreaSuitable lets a ruin stand on
 fn ground(world: &GenWorld, x: i32, y: i32, z: i32) -> bool
 {
     let block: i32 = world.block(x, y, z);
     blockTagged(block, tags::SOIL) || blockTagged(block, tags::STONY)
 }
 
-// TFGenerator.isAreaSuitable, solid ground under the whole footprint and air above it
 pub(crate) fn suitable(world: &GenWorld, x: i32, y: i32, z: i32, size: [i32; 3]) -> bool
 {
     let [width, height, depth] = size;
@@ -102,7 +95,6 @@ pub(crate) fn suitable(world: &GenWorld, x: i32, y: i32, z: i32, size: [i32; 3])
     true
 }
 
-// TFGenPlantRoots, root strands hanging under the dirt
 pub(crate) fn plantRoots(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     let strand: Placed = palette::plain(block::ROOT_STRAND);
@@ -122,7 +114,6 @@ pub(crate) fn plantRoots(world: &GenWorld, random: &Random, x: i32, y: i32, z: i
     }
 }
 
-// TFGenTorchBerries, one torchberry plant under the first root that takes it
 pub(crate) fn torchBerries(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     let berries: Placed = palette::plain(block::TORCHBERRY_PLANT);
@@ -141,7 +132,6 @@ pub(crate) fn torchBerries(world: &GenWorld, random: &Random, x: i32, y: i32, z:
     }
 }
 
-// TFGenTrollRoots, troll roots and the odd unripe trollber under the highland stone
 pub(crate) fn trollRoots(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     let (root, berry): (Placed, Placed) = (palette::plain(block::TROLL_ROOT), palette::plain(block::UNRIPE_TROLLBER));
@@ -165,7 +155,6 @@ pub(crate) fn trollRoots(world: &GenWorld, random: &Random, x: i32, y: i32, z: i
     }
 }
 
-// TFGenWoodRoots, a root line through the stone with an occasional knot of liveroot
 pub(crate) fn woodRoots(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     if !world.is(x, y, z, "minecraft:stone")
@@ -233,7 +222,6 @@ fn woodRoot(world: &GenWorld, random: &Random, origin: [i32; 3], from: [i32; 3],
     }
 }
 
-// TFGenMyceliumBlob, a disc that turns the ground over, beta has no mycelium so it lays dirt
 pub(crate) fn groundBlob(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32, block: Placed, size: i32)
 {
     let range: i32 = random.nextIntBounded(size - 2) + 2;
@@ -260,7 +248,6 @@ pub(crate) fn groundBlob(world: &GenWorld, random: &Random, x: i32, y: i32, z: i
     }
 }
 
-// TFGenTallGrass, plants scattered around the first non leaf block below
 pub(crate) fn plants(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32, plant: &'static str, amount: i32)
 {
     let mut y: i32 = y;
@@ -285,7 +272,6 @@ pub(crate) fn plants(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32, 
     }
 }
 
-// the vanilla WorldGenTallGrass placing one of the twilight plants
 pub(crate) fn plantPatch(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32, plant: &'static str)
 {
     let id: Placed = palette::plain(plant);
@@ -310,7 +296,6 @@ fn holdsLamp(world: &GenWorld, x: i32, y: i32, z: i32) -> bool
     block != 0 && (world.info(block).solid || leafy(block))
 }
 
-// TFGenHangingLamps, a firefly jar on a fence chain under the canopy
 pub(crate) fn hangingLamp(world: &GenWorld, x: i32, y: i32, z: i32)
 {
     let below: i32 = 4;
@@ -336,7 +321,6 @@ pub(crate) fn hangingLamp(world: &GenWorld, x: i32, y: i32, z: i32)
     }
 }
 
-// TFGenLampposts, a fence post on the grass topped with a firefly jar
 pub(crate) fn lamppost(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     if !world.is(x, y - 1, z, "minecraft:grass")
@@ -359,7 +343,6 @@ pub(crate) fn lamppost(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32
     world.set(x, y + height, z, palette::plain(block::FIREFLY_JAR));
 }
 
-// TFGenFireJet, a smoker or fire jet in the grass over a pocket of lava ringed in stone
 pub(crate) fn fireJet(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32, jet: &'static str)
 {
     let (stone, flowing): (Placed, Placed) =
@@ -397,7 +380,6 @@ pub(crate) fn fireJet(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32,
     }
 }
 
-// spawns a mob during decoration facing a random way, TFGenPenguins and TFGenMonolith
 pub(crate) fn critters(world: &GenWorld, random: &Random, x: i32, z: i32, kind: &str, count: i32)
 {
     for _ in 0..count
@@ -411,7 +393,6 @@ pub(crate) fn critters(world: &GenWorld, random: &Random, x: i32, z: i32, kind: 
     }
 }
 
-// TFGenThorns, a thorn bush branching from the ground
 pub(crate) fn thorns(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     let length: i32 = 2 + random.nextIntBounded(4);
@@ -513,7 +494,6 @@ fn thornArm(
     }
 }
 
-// TFGenHugeLilyPad, two by two pads on still water turned by a hash of their spot
 pub(crate) fn lilyPads(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     let pieces: [[i32; 2]; 4] = crate::blocks::PAD_PIECES;
@@ -538,7 +518,6 @@ pub(crate) fn lilyPads(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32
     }
 }
 
-// TFGenHugeWaterLily
 pub(crate) fn waterLilies(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     let lily: Placed = palette::plain(block::HUGE_WATER_LILY);
@@ -553,7 +532,6 @@ pub(crate) fn waterLilies(world: &GenWorld, random: &Random, x: i32, y: i32, z: 
     }
 }
 
-// TFGenBigMushgloom
 pub(crate) fn bigMushgloom(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32) -> bool
 {
     let height: i32 = 3 + random.nextIntBounded(2) + random.nextIntBounded(2);
@@ -595,7 +573,6 @@ pub(crate) fn bigMushgloom(world: &GenWorld, random: &Random, x: i32, y: i32, z:
     true
 }
 
-// one kind of TFGenCaveStalactite
 #[derive(Clone, Copy)]
 pub(crate) struct Spike
 {
@@ -617,7 +594,7 @@ pub(crate) mod spikes
 
     pub(crate) const DIAMOND: Spike = ore("minecraft:diamond_ore", 0.5, 4, 16);
     pub(crate) const LAPIS: Spike = ore("minecraft:lapis_ore", 0.8, 8, 1);
-    // beta has no emerald ore, the emerald spike is a smaller diamond one
+    // smaller diamond spike replaces the missing emerald ore
     pub(crate) const EMERALD: Spike = ore("minecraft:diamond_ore", 0.5, 3, 12);
     pub(crate) const GOLD: Spike = ore("minecraft:gold_ore", 0.6, 6, 1);
     pub(crate) const REDSTONE: Spike = ore("minecraft:redstone_ore", 0.8, 8, 1);
@@ -628,7 +605,6 @@ pub(crate) mod spikes
         Spike { m_block: "minecraft:stone", m_size: 1.0, m_longest: -1, m_gap: -1, m_hang: false };
 }
 
-// TFGenCaveStalactite.makeRandomOreStalactite, richer ores in the bigger hollow hills
 pub(crate) fn randomOre(random: &Random, hill: i32) -> &'static Spike
 {
     if hill >= 3 || hill >= 2 && random.nextIntBounded(5) == 0
@@ -662,10 +638,8 @@ pub(crate) fn randomOre(random: &Random, hill: i32) -> &'static Spike
     }
 }
 
-// Material.ground and Material.rock, grass is neither
 fn earthy(block: i32) -> bool { blockIs(block, "minecraft:dirt") || blockTagged(block, tags::STONY) }
 
-// TFGenCaveStalactite.generate, a spike from the ceiling or floor of the cave around the spot
 pub(crate) fn stalactite(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32, spike: &Spike) -> bool
 {
     let top: i32 = super::terrain::height();
@@ -714,7 +688,6 @@ pub(crate) fn stalactite(world: &GenWorld, random: &Random, x: i32, y: i32, z: i
     true
 }
 
-// TFGenOutsideStalagmite, a stone spike standing on open ground
 pub(crate) fn stalagmite(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32) -> bool
 {
     let length: i32 = random.nextIntBounded(10) + 5;

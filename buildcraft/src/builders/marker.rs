@@ -3,13 +3,11 @@ use crate::core::render::{self, Laser, Scene};
 use crate::core::{dir, stacks, state};
 use b173_api::prelude::*;
 
-// TileMarker: landmarks a block apart on the three axes link into one box, drawn with red lasers
 pub(crate) const NAME: &str = "marker";
 const BLOCK: &str = "buildcraft:marker";
 const MAX_SIZE: i32 = 64;
 const LIGHT: f32 = 0.5;
 
-// TileMarker.Origin, kept by every linked marker so any of them answers for the box
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 pub(crate) struct Origin
 {
@@ -26,7 +24,6 @@ impl Origin
         self.m_origin.into_iter().chain(self.m_axes.iter().flatten().copied()).collect()
     }
 
-    // TileMarker.createLasers' box, each linked axis stretching it toward its marker
     pub(crate) fn area(&self) -> Option<Area>
     {
         let origin: BlockPos = self.m_origin?;
@@ -60,7 +57,6 @@ fn store(world: World, pos: BlockPos, origin: &Origin)
     }
 }
 
-// every marker of the box keeps the same origin
 fn share(world: World, origin: &Origin)
 {
     for member in origin.members()
@@ -69,7 +65,6 @@ fn share(world: World, origin: &Origin)
     }
 }
 
-// TileMarker.linkTo
 fn link(world: World, pos: BlockPos, other: BlockPos, axis: usize) -> bool
 {
     let mine: Origin = origin(world, pos);
@@ -107,7 +102,6 @@ fn link(world: World, pos: BlockPos, other: BlockPos, axis: usize) -> bool
     true
 }
 
-// TileMarker.setVect, the nearest landmark along an axis in either direction
 fn search(world: World, pos: BlockPos, axis: usize)
 {
     for distance in 1..MAX_SIZE
@@ -126,7 +120,6 @@ fn search(world: World, pos: BlockPos, axis: usize)
     }
 }
 
-// TileMarker.tryConnection on a click
 fn connect(world: World, pos: BlockPos)
 {
     for axis in 0..3
@@ -139,7 +132,6 @@ fn connect(world: World, pos: BlockPos)
     }
 }
 
-// TileMarker.destroy: the other markers of a broken landmark's box go back to standing alone
 fn unlink(world: World, pos: BlockPos)
 {
     let current: Origin = origin(world, pos);
@@ -150,7 +142,6 @@ fn unlink(world: World, pos: BlockPos)
     }
 }
 
-// IAreaProvider for the machines: a landmark beside them gives its box, or itself alone
 pub(crate) fn areaNear(world: World, pos: BlockPos) -> Option<(BlockPos, Area)>
 {
     [dir::EAST, dir::WEST, dir::SOUTH, dir::NORTH, dir::UP, dir::DOWN]
@@ -165,7 +156,6 @@ pub(crate) fn areaNear(world: World, pos: BlockPos) -> Option<(BlockPos, Area)>
         })
 }
 
-// TileMarker.removeFromWorld, the machine took the box so its landmarks pop off as items
 pub(crate) fn remove(world: World, pos: BlockPos)
 {
     let current: Origin = origin(world, pos);
@@ -180,7 +170,6 @@ pub(crate) fn remove(world: World, pos: BlockPos)
     }
 }
 
-// TileMarker.switchSignals: a powered landmark shows blue lasers along the axes it can still link on
 fn signals(draw: &mut Scene, world: World, pos: BlockPos, current: &Origin, light: f32)
 {
     if !world.isPowered(pos)
@@ -226,12 +215,10 @@ impl TileBehavior for MarkerTile
         let light: f32 = render::lightAt(world, pos);
         let mut draw: Scene = Scene::new();
 
-        // a lit marker draws at full brightness, as the block renderer does for any light giving block
         let support: i32 = state::face(ctx.stateAt(), super::landmark::SUPPORT).unwrap_or(dir::UP);
         draw.quads(super::landmark::quads(support), 1.0);
         signals(&mut draw, world, pos, &current, light);
 
-        // the origin marker draws the box once for the whole group
         if current.m_origin == Some(pos)
             && let Some(area) = current.area()
         {
@@ -242,7 +229,6 @@ impl TileBehavior for MarkerTile
     }
 }
 
-// BlockMarker keeps the torch's ray trace but none of its placement, flames or ticks
 struct MarkerBlock;
 
 #[block_behavior]

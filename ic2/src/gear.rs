@@ -4,7 +4,6 @@ use crate::items::{armor, wear};
 use crate::keys::{self, Key};
 use b173_api::prelude::*;
 
-// the armor slots of the player's inventory, boots first as InventoryPlayer.armorInventory
 mod slot
 {
     pub const FEET: i32 = 36;
@@ -14,7 +13,6 @@ mod slot
     pub const ALL: [i32; 4] = [FEET, LEGS, CHEST, HEAD];
 }
 
-// one IC2 armor piece: its slot on the body, its layer sheet and its durability or charge
 struct Piece
 {
     m_name: &'static str,
@@ -23,7 +21,6 @@ struct Piece
     m_durability: i32,
 }
 
-// ItemArmorRubBoots, ItemArmorJetpack, ItemArmorBatpack, ItemArmorNanoSuit and ItemArmorQuantumSuit
 const PIECES: [Piece; 12] = [
     Piece { m_name: "rubber_boots", m_slot: 3, m_layer: "rubber", m_durability: 64 },
     Piece { m_name: "jetpack", m_slot: 1, m_layer: "jetpack", m_durability: 18002 },
@@ -67,7 +64,6 @@ fn put(player: Player, slot: i32, stack: Option<ItemStack>)
     }
 }
 
-// ItemArmorRubBoots.multiplyFall: shortens the fall a thing has built up
 pub(crate) fn multiplyFall(entity: Entity, factor: f32)
 {
     let fall: f64 = entity.field(EntityField::FallDistance);
@@ -78,7 +74,6 @@ pub(crate) fn multiplyFall(entity: Entity, factor: f32)
     }
 }
 
-// ItemArmorBatpack.useBatpackOn: tops up a held electric tool from a worn batpack
 pub(crate) fn batpackCharge(player: Player, tool: &mut ItemStack)
 {
     const RATIO: i32 = 2;
@@ -101,11 +96,9 @@ pub(crate) fn batpackCharge(player: Player, tool: &mut ItemStack)
     put(player, slot::CHEST, Some(ItemStack { damage: last - energy / RATIO, ..pack }));
 }
 
-// ItemArmorRubBoots.fallStorage and ItemArmorQuantumSuit.fallStorage per player
 static STORED: EntityState<Option<f32>> = EntityState::new("fall_stored");
-// ItemArmorJetpack.hoverMode and the last hover key state per player, the mode lasts through death
+// hover mode and last key state
 static HOVER: EntityState<(bool, bool)> = EntityState::new("hover").kept();
-// ItemArmorQuantumSuit.speedTicker and jumpCharge per player
 static QUANTUM: EntityState<Option<(i32, f32)>> = EntityState::new("quantum");
 const QUANTUM_START: (i32, f32) = (0, 1.0);
 
@@ -119,8 +112,6 @@ mod fall
     pub const QUANTUM_HARD: i32 = 8;
 }
 
-// ItemArmorRubBoots.absorbFalling and ItemArmorQuantumSuit.absorbFalling: each block of fall goes into a store the
-// boots pay for when the player lands
 fn absorbFall(player: Player, entity: Entity, quantum: bool)
 {
     let mut fallen: f32 = entity.field(EntityField::FallDistance) as f32;
@@ -201,7 +192,6 @@ mod jet
 
 fn hovering(player: Player) -> bool { keys::entityOf(player).is_some_and(|entity| HOVER.get(entity).0) }
 
-// ItemArmorJetpack.toggleHover on the hover key's press
 fn toggleHover(player: Player, world: World)
 {
     let pressed: bool = keys::held(player, Key::Hover);
@@ -242,7 +232,6 @@ fn thrusting(player: Player, entity: Entity, electric: bool) -> bool
     keys::jumping(player) || electric && hovering(player) && falling
 }
 
-// ItemArmorJetpack.useJetpack: the lift, on the player's own client
 fn thrust(player: Player, entity: Entity, info: &EntityInfo, pack: &ItemStack, electric: bool)
 {
     let last: f32 = (maxDamage(&pack.item) - 1) as f32;
@@ -321,7 +310,6 @@ fn thrust(player: Player, entity: Entity, info: &EntityInfo, pack: &ItemStack, e
     }
 }
 
-// the jetpack's fuel or charge, worn down on the server
 fn burnJetpack(player: Player, pack: ItemStack, electric: bool)
 {
     let mut burn: i32 = if hovering(player)
@@ -355,7 +343,6 @@ mod quantum
     pub const JUMP_FADE: f32 = 0.75;
 }
 
-// the movement half of ItemArmorQuantumSuit.performQuantum, on the player's own client
 fn quantumMoves(player: Player, entity: Entity, info: &EntityInfo)
 {
     let suit: bool = keys::held(player, Key::Suit);
@@ -421,7 +408,6 @@ fn quantumMoves(player: Player, entity: Entity, info: &EntityInfo)
     crate::core::store(&QUANTUM, entity, &Some((ticker, jump)));
 }
 
-// the wear half of performQuantum and the rest of mod_IC2.OnTickInGame, on the server
 fn serverArmor(player: Player, ticks: i64)
 {
     let Some(info) = player.info()
@@ -521,8 +507,6 @@ fn localArmor()
     quantumMoves(player, entity, &info);
 }
 
-// ItemArmorNanoSuit.getProperties through EntityPlayer.damageEntity: each special piece in turn may take the hit,
-// wearing every piece; only a reduction of a full 25 points removes it, and plain armor stops counting
 fn absorbHit(event: &mut Event)
 {
     const FULL: f64 = 25.0;

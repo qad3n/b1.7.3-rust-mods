@@ -3,11 +3,9 @@ use crate::core::dir;
 use b173_api::prelude::*;
 use std::f32::consts::{FRAC_PI_2, PI};
 
-// RenderEngine: a base plate, a piston plate riding out, bellows chambers between them and a trunk colored by heat
 const TEXTURE_SIZE: [i32; 2] = [64, 32];
 const PIVOT: [f32; 3] = [8.0, 8.0, 8.0];
 const CHAMBER: &str = "buildcraft:model/engine_chamber";
-// the stroke of a full piston push in pixels, and the gap between chamber plates in blocks
 const STROKE: f32 = 7.99;
 const PIXEL: f32 = 1.0 / 16.0;
 const CHAMBER_STEP: f32 = 0.125;
@@ -52,7 +50,6 @@ pub(crate) fn spec() -> EntityModelSpec
     }
 }
 
-// the part rotation and the push direction for each output face
 fn facing(face: i32) -> ([f32; 3], [f32; 3])
 {
     match face
@@ -68,7 +65,6 @@ fn facing(face: i32) -> ([f32; 3], [f32; 3])
 
 fn scaled(direction: [f32; 3], amount: f32) -> [f32; 3] { direction.map(|value| value * amount) }
 
-// the trunk's heat color
 fn trunk(stage: Stage) -> &'static str
 {
     match stage
@@ -80,7 +76,6 @@ fn trunk(stage: Stage) -> &'static str
     }
 }
 
-// RenderEngine.render for one engine's stage, stroke and output face
 fn ops(row: &EngineRow, view: &View) -> Vec<ModelOp>
 {
     let progress: f32 = view.m_progress;
@@ -131,7 +126,6 @@ pub(crate) fn pose(ctx: &mut BlockCtx) -> Pose
     Pose { pre: Vec::new(), model: ops(row, &view) }
 }
 
-// RenderEngine.inventoryRender: the blue engine at rest, pointing up, for the item in hand and in slots
 pub(crate) fn itemPose(name: &str) -> Pose
 {
     let Some(row) = ENGINES.iter().find(|row| row.m_name == name)

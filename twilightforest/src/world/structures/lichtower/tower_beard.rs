@@ -8,7 +8,6 @@ pub(crate) fn new(i: i32, wing: &Piece) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFTowerBeard constructor
 pub(crate) fn init(this: &Piece, i: i32, wing: &Piece)
 {
     this.m_depth.set(i);
@@ -21,13 +20,11 @@ pub(crate) fn init(this: &Piece, i: i32, wing: &Piece)
     ));
 }
 
-// ComponentTFTowerBeard.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     tower_beard::makePyramidBeard(this, world, random, sbb)
 }
 
-// ComponentTFTowerBeard.makePyramidBeard
 pub(crate) fn makePyramidBeard(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     for y in 0..=this.m_height.get()

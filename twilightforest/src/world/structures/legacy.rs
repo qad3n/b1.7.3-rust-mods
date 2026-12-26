@@ -1,13 +1,10 @@
 use crate::names::block;
 use crate::world::palette::Props;
 
-// a 1.7 block and metadata the structure code names, as the beta or forest state it becomes
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(crate) enum Resolved
 {
-    // a beta block with the metadata beta stores for it, which beta keeps as its only state
     Vanilla(&'static str, i32),
-    // one of the forest's blocks with up to three named properties
     Twilight(&'static str, Props),
 }
 
@@ -20,16 +17,13 @@ const fn tfWith(name: &'static str, property: &'static str, value: &'static str)
     Resolved::Twilight(name, [Some((property, value)), None, None])
 }
 
-// the values numbered and boolean properties take, picked by the 1.7 metadata
 const NUMBERS: [&str; 16] = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15"];
 const FLAGS: [&str; 2] = ["false", "true"];
 
 fn number(data: i32) -> &'static str { NUMBERS[data.rem_euclid(NUMBERS.len() as i32) as usize] }
 
-// a bit of the 1.7 metadata as a boolean property value
 fn flag(data: i32, bit: i32) -> &'static str { FLAGS[usize::from(data & bit != 0)] }
 
-// 1.7 blocks beta has under the same name and metadata
 const SAME: &[&str] = &[
     "air",
     "stone",
@@ -108,7 +102,6 @@ const SAME: &[&str] = &[
     "jukebox",
 ];
 
-// 1.7 and TF names the structures place, with beta stand ins where beta lacks the block
 pub(crate) fn resolve(name: &'static str, data: i32) -> Resolved
 {
     if let Some(field) = name.strip_prefix("tf:")
@@ -173,7 +166,7 @@ pub(crate) fn resolve(name: &'static str, data: i32) -> Resolved
     }
 }
 
-// beta slabs are stone sandstone wood and cobblestone, with no top halves
+// beta has four slabs and no top halves
 fn slab(data: i32) -> i32
 {
     match data & 7
@@ -184,7 +177,7 @@ fn slab(data: i32) -> i32
     }
 }
 
-// beta has no stone bricks, so plain mossy cracked and chiseled fall back to stone mossy cobblestone and cobblestone
+// stone and cobblestone replace the missing stone bricks
 fn stoneBrick(data: i32) -> Resolved
 {
     match data
@@ -195,7 +188,7 @@ fn stoneBrick(data: i32) -> Resolved
     }
 }
 
-// BlockHugeMushroom metadata, ten and fifteen are stem, the rest some cap
+// ten and fifteen are stem in BlockHugeMushroom
 fn mushroom(name: &'static str, data: i32) -> Resolved
 {
     let part: &str = if matches!(data, 10 | 15)
@@ -209,7 +202,6 @@ fn mushroom(name: &'static str, data: i32) -> Resolved
     tfWith(name, "part", part)
 }
 
-// TFBlocks fields by their metadata, the port splits most metadata variants into named blocks or states
 fn twilight(field: &str, data: i32) -> Resolved
 {
     match field
@@ -254,7 +246,7 @@ fn twilight(field: &str, data: i32) -> Resolved
             tfWith(name, "axis", crate::blocks::AXES[thornAxis(data)])
         }
 
-        // the rune brick's inverted bit, spare bit and color in the low bits
+        // inverted bit then spare bit then color
         "castleMagic" => Resolved::Twilight(
             block::CASTLE_RUNE_BRICK,
             [Some(("inverted", flag(data, 8))), Some(("spare", flag(data, 4))), Some(("color", number(data & 3)))],
@@ -305,12 +297,12 @@ fn twilight(field: &str, data: i32) -> Resolved
         "bossSpawner" => tfWith(crate::bosses::SPAWNER, "boss", crate::bosses::KINDS[data.clamp(0, 5) as usize]),
         "trollSteinn" => tf(block::TROLLSTEINN),
         "fluffyCloud" => tf(block::FLUFFY_CLOUD),
-        // a facing past the six faces is the latent shield a trophy pedestal clears
+        // the seventh facing marks a latent shield
         "shield" => tfWith(block::SHIELD, "facing", crate::blocks::SIDES[data.clamp(0, 6) as usize]),
         "auroraBlock" => tfWith(block::AURORA_BRICK, "phase", number(data)),
         "auroraPillar" => tf(block::AURORA_PILLAR),
         "uberousSoil" => tf(block::UBEROUS_SOIL),
-        // the pedestal's latent bit and spare bit over the turn of its faces
+        // latent bit then spare bit then facing
         "trophyPedestal" => Resolved::Twilight(
             block::TROPHY_PEDESTAL,
             [Some(("latent", flag(data, 8))), Some(("spare", flag(data, 4))), Some(("turn", number(data & 3)))],
@@ -321,14 +313,13 @@ fn twilight(field: &str, data: i32) -> Resolved
     }
 }
 
-// BlockTFCritter metadata to the facing it clings by
 fn critterFacing(data: i32) -> &'static str
 {
     let facings: [&str; 7] = crate::blocks::CRITTER_FACINGS;
     facings[data.clamp(0, facings.len() as i32 - 1) as usize]
 }
 
-// BlockTFThorns keeps its axis in the top two bits
+// axis from the top two bits of BlockTFThorns
 fn thornAxis(data: i32) -> usize
 {
     match data & 12
@@ -339,7 +330,6 @@ fn thornAxis(data: i32) -> usize
     }
 }
 
-// BlockTFTowerDevice metadata to the port's device blocks
 fn device(data: i32) -> &'static str
 {
     match data
@@ -361,7 +351,6 @@ fn device(data: i32) -> &'static str
     }
 }
 
-// BlockTFPlant metadata to the port's plants
 fn plant(data: i32) -> &'static str
 {
     match data
@@ -378,7 +367,6 @@ fn plant(data: i32) -> &'static str
     }
 }
 
-// TFCreatures.getSpawnerNameFor and the vanilla names structures give their spawners
 pub(crate) fn mob(name: &str) -> &'static str
 {
     match name
@@ -414,7 +402,7 @@ mod tests
 {
     use super::*;
 
-    // the stored metadata of a state, the last property changing fastest as the loader lays states out
+    // the last property changes fastest
     fn stored(props: Props, table: &[(&str, &[&str])]) -> i32
     {
         table.iter().fold(0, |index, (property, values)|

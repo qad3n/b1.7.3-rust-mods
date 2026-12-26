@@ -15,15 +15,13 @@ mod tree
 {
     pub const TRUNK: i32 = 8;
     pub const DECORATED_CHANCE: i32 = 4;
-    // the snow ring reaches seven blocks out and thins to a circle
     pub const RING: i32 = 7;
     pub const RING_SQUARED: i32 = 29;
-    // one present in this many snowed spots before the tree stands, and again after
     pub const PRESENTS_BEFORE: i32 = 80;
     pub const PRESENTS_AFTER: i32 = 40;
 }
 
-// AetherGenHolidayTree.generate's canopy in its order: x, y and z from the trunk's foot, and whether it is wood
+// offsets from the trunk foot and wood flag
 const CANOPY: [(i32, i32, i32, bool); 216] = [
     (0, 2, 1, LEAF),
     (0, 2, 2, LOG),
@@ -243,7 +241,6 @@ const CANOPY: [(i32, i32, i32, bool); 216] = [
     (-1, 8, 0, LEAF),
 ];
 
-// AetherGenHolidayTree.getBlock
 fn leaf(random: &Random) -> &'static str
 {
     if random.nextIntBounded(tree::DECORATED_CHANCE) == 0
@@ -256,7 +253,6 @@ fn leaf(random: &Random) -> &'static str
     }
 }
 
-// snow settles on the ring around the tree, water under it freezes and a few presents lie on the grass
 fn snow(world: &GenWorld, random: &Random, x: i32, z: i32, presents: i32)
 {
     for spotX in x - tree::RING..x + tree::RING
@@ -270,7 +266,7 @@ fn snow(world: &GenWorld, random: &Random, x: i32, z: i32, presents: i32)
                 continue;
             }
 
-            // the Java draws for a present before it looks at the ground
+            // the draw comes before the ground check
             let gift: bool = random.nextIntBounded(presents) == 0;
             if gift && world.is(spotX, top - 1, spotZ, block::AETHER_GRASS)
             {
@@ -288,7 +284,6 @@ fn snow(world: &GenWorld, random: &Random, x: i32, z: i32, presents: i32)
     }
 }
 
-// AetherGenHolidayTree.generate, only on aether grass
 pub(crate) fn holidayTree(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     if !world.is(x, y - 1, z, block::AETHER_GRASS)

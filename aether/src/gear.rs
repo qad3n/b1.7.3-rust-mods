@@ -6,9 +6,7 @@ use b173_api::prelude::*;
 
 mod reach
 {
-    // ItemBucket traces five blocks ahead of the eyes
     pub const BUCKET: f64 = 5.0;
-    // a milked cow stands within a player's arm of whoever holds the bucket
     pub const MILKING: f64 = 6.0;
 }
 
@@ -38,21 +36,16 @@ enum Bucket
     Milk,
 }
 
-// ItemSkyrootBucket: fills from water, pours it out, and the poison, remedy and milk buckets are drunk
 struct SkyrootBucket
 {
     m_kind: Bucket,
 }
 
-// ItemSkyrootBucket.getMaxItemUseDuration for the buckets that are drunk
 const DRINK_TICKS: i32 = 32;
-// ItemSkyrootBucket.onBucketUsed, the remedy's setCured
 const REMEDY_CURE: i32 = 200;
 
 fn empty() -> Option<ItemStack> { Some(ItemStack::of(SKYROOT_BUCKET, 1)) }
 
-// AetherEventHandler.onEntityInteract: an empty skyroot bucket milks cows and flying cows, one bucket of a stack at
-// a time
 pub(crate) fn milk(world: World, player: Player) -> bool
 {
     let Some(held) = player.held().filter(|held| held.item.is(SKYROOT_BUCKET))
@@ -83,7 +76,6 @@ pub(crate) fn milk(world: World, player: Player) -> bool
     true
 }
 
-// the item hook names no player, the milker is the nearest one holding an empty skyroot bucket
 fn milker(world: World, cow: &EntityInfo) -> Option<Player>
 {
     let reach = |player: &Player| -> Option<f64>
@@ -116,7 +108,6 @@ impl ItemBehavior for SkyrootBucket
             return Use::Pass;
         };
 
-        // ItemSkyrootBucket stacks empties to sixteen, only a single one fills
         match self.m_kind
         {
             Bucket::Empty =>
@@ -156,7 +147,6 @@ impl ItemBehavior for SkyrootBucket
 
                 let at: BlockPos = offset(hit.pos, face);
 
-                // AetherEventHandler.onFillBucket: skyroot water lights a glowstone frame as a water bucket does
                 if crate::portal::trySpawn(world, at)
                 {
                     return Use::Done(empty());
@@ -217,7 +207,6 @@ impl ItemBehavior for SkyrootBucket
         }
     }
 
-    // ItemSkyrootBucket.onBucketUsed: poison inebriates, the remedy cures it and milk clears the vanilla potions
     fn onUseFinish(&self, world: World, player: Player, _stack: ItemStack) -> Use
     {
         let entity: Entity = Entity { world, id: player.id };
@@ -257,11 +246,9 @@ pub(crate) fn bucket(name: &str) -> Option<impl ItemBehavior>
 
 mod chute
 {
-    // EntityParachute keeps its rider falling no faster than this
     pub const FALL: f64 = -0.25;
     pub const ABOVE: f64 = 1.5;
     pub const GOLDEN_USES: i32 = 20;
-    // PlayerAether.onUpdate opens a carried parachute below this fall speed
     pub const PLUMMET: f64 = -2.0;
     pub const TERMINAL: f64 = -4.0;
     pub const PUFFS: i32 = 1;
@@ -275,10 +262,8 @@ struct Chute
     m_golden: bool,
 }
 
-// EntityParachute.ridingPlayer is not saved, so a chute loses its rider on a reload
 static RIDER: Attachment<i32> = Attachment::new("parachute_rider").synced();
 
-// EntityParachute over a player, drawn as the cloud its item is made of
 fn open(world: World, player: Player, info: &EntityInfo, golden: bool)
 {
     let Ok(chute) =
@@ -305,7 +290,6 @@ fn open(world: World, player: Player, info: &EntityInfo, golden: bool)
     }
 }
 
-// what is left of a parachute after one opening, the cold one is used up and the golden one wears
 fn spent(stack: ItemStack, golden: bool) -> Option<ItemStack>
 {
     if golden
@@ -317,7 +301,6 @@ fn spent(stack: ItemStack, golden: bool) -> Option<ItemStack>
     (stack.count > 1).then(|| ItemStack { count: stack.count - 1, ..stack })
 }
 
-// ItemAetherParachute: opens a cloud over a falling player, the cold one is used up, the golden one wears
 struct ParachuteItem
 {
     m_golden: bool,
@@ -348,17 +331,16 @@ impl ItemBehavior for ParachuteItem
     }
 }
 
-// the height each player stood at a tick ago, a server never learns a player's own motion
+// the server never learns a player's own motion
 static LAST_Y: EntityState<Option<f64>> = EntityState::new("last_height");
 
-// PlayerAether.activateParachute: a player falling faster than two blocks a tick opens the first parachute carried
 pub(crate) fn openFalling(player: Player, info: &EntityInfo)
 {
     let entity: Entity = Entity { world: World { dimension: info.world }, id: player.id };
     let before: Option<f64> = LAST_Y.get(entity);
     crate::entities::store(&LAST_Y, entity, &Some(info.pos[1]));
 
-    // a drop past terminal speed is a teleport, never a fall
+    // past terminal speed counts as a teleport
     let plummeting = |before: f64| (chute::TERMINAL..chute::PLUMMET).contains(&(info.pos[1] - before));
     if !before.is_some_and(plummeting)
     {
@@ -382,7 +364,6 @@ pub(crate) fn openFalling(player: Player, info: &EntityInfo)
     let _ = player.setSlot(slot, spent(stack, golden));
 }
 
-// EntityParachute: a cloud hanging over its rider until the rider lands or swims
 struct Parachute;
 
 #[entity_behavior]

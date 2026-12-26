@@ -1,15 +1,12 @@
 use b173_api::prelude::*;
 use std::cell::{Cell, RefCell};
 
-// TextureOilFX and TextureOilFlowFX: the water effects' heat field drawn in near black greys, stepped every client
-// tick and painted onto the oil sprites
 const SIDE: usize = 16;
 const PIXELS: usize = SIDE * SIDE;
 const STILL: &str = "buildcraft:block/oil_still";
 const FLOW: &str = "buildcraft:block/oil_flow";
 const OPAQUE: u32 = 0xFF00_0000;
 
-// one effect's numbers: how its field blurs and cools and how its greys come out
 struct Kind
 {
     m_divisor: f32,
@@ -55,7 +52,6 @@ impl Field
         }
     }
 
-    // onTick: blur along the flow, add heat, cool the sparks, swap, then draw
     fn step(&mut self, kind: &Kind, random: &mut impl FnMut() -> f64) -> Vec<u32>
     {
         self.m_ticks += 1;
@@ -111,7 +107,7 @@ impl Field
 thread_local!
 {
     static FIELDS: RefCell<(Field, Field)> = const { RefCell::new((Field::new(), Field::new())) };
-    // Math.random's stand in, a xorshift the client alone steps
+    // client side xorshift in place of Math.random
     static SEED: Cell<u64> = const { Cell::new(0x9E37_79B9_7F4A_7C15) };
 }
 

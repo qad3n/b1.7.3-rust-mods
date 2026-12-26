@@ -4,21 +4,17 @@ use b173_api::math::{Face, blockOf, distance};
 use b173_api::prelude::*;
 use std::rc::Rc;
 
-// BlockTFSlider: a thin pillar that wakes every four seconds while a player is near its column, sends a copy of itself
-// sliding out along its axis and back, and hurts whatever it hits
 mod slider
 {
     pub const HARDNESS: f32 = 2.0;
     pub const RESISTANCE: f32 = 10.0;
     pub const PERIOD: i64 = 80;
-    // the low two meta bits stagger sliders of one trap by a second each
     pub const OFFSET: i64 = 20;
     pub const RANGE: f64 = 32.0;
     pub const DAMAGE: i32 = 5;
     pub const INSET: f32 = 5.0;
 }
 
-// EntityTFSlideBlock
 mod slide
 {
     pub const NAME: &str = "slide_block";
@@ -34,11 +30,11 @@ mod slide
     pub const HEIGHT: i32 = 128;
 }
 
-// the axis values in BlockRotatedPillar meta order, the stagger fills the low two bits
+// meta order of BlockRotatedPillar
 const AXES: [&str; 3] = ["y", "x", "z"];
 const DELAYS: [&str; 4] = ["0", "1", "2", "3"];
 
-// where the slide may run along each axis, in BlockTFSlider meta order, tried before any open way
+// slide directions in BlockTFSlider meta order
 const WAYS: [[[i32; 3]; 4]; 3] = [
     [[-1, 0, 0], [1, 0, 0], [0, 0, -1], [0, 0, 1]],
     [[0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1]],
@@ -49,7 +45,6 @@ fn axis(state: Option<Rc<StateData>>) -> usize { names::pick(state, "axis", &AXE
 
 fn delay(state: Option<Rc<StateData>>) -> usize { names::pick(state, "delay", &DELAYS).unwrap_or(0) }
 
-// the direction an axis runs, the column of sliders that share a trap lies along it
 fn along(axis: usize) -> [i32; 3]
 {
     match axis
@@ -70,7 +65,6 @@ fn playerNear(world: World, pos: BlockPos) -> bool
         .any(|player| player.info().is_some_and(|info| distance(info.pos, center) <= slider::RANGE))
 }
 
-// BlockTFSlider.isConnectedInRange, a player near this slider or any matching one in a straight run along its axis
 fn awake(world: World, pos: BlockPos, state: Option<Rc<StateData>>) -> bool
 {
     if playerNear(world, pos)
@@ -97,7 +91,6 @@ fn awake(world: World, pos: BlockPos, state: Option<Rc<StateData>>) -> bool
     })
 }
 
-// BlockTFSlider.scheduleBlockUpdate, every slider fires on the same beat shifted by its stagger
 fn schedule(world: World, pos: BlockPos, delay: usize)
 {
     let offset: i64 = delay as i64 * slider::OFFSET;
@@ -135,7 +128,6 @@ impl BlockBehavior for Slider
         }
     }
 
-    // BlockRotatedPillar.onBlockPlaced lays the pillar along the clicked face's axis
     fn onPlaced(&self, ctx: &mut BlockCtx, face: i32)
     {
         if !ctx.isAuthority()
@@ -192,7 +184,7 @@ impl BlockBehavior for Slider
     }
 }
 
-// the slider's named state rides along so a remap while it slides cannot turn it into another block
+// named state survives numeric id remaps
 #[derive(Serialize, Deserialize, Default, Clone)]
 struct Slide
 {
@@ -206,7 +198,6 @@ impl Slide
     fn stopped(&self) -> bool { self.m_way == [0; 3] }
 }
 
-// EntityTFSlideBlock.determineMoveDirection, toward open space away from a wall, else any open way
 fn way(world: World, pos: BlockPos, axis: usize) -> [i32; 3]
 {
     let ways: &[[i32; 3]; 4] = &WAYS[axis];
@@ -229,7 +220,6 @@ fn way(world: World, pos: BlockPos, axis: usize) -> [i32; 3]
     ways.iter().copied().find(|step| open(*step)).unwrap_or([0; 3])
 }
 
-// the slide carries the slider's state, which the moving block entity draws and places back
 fn launch(world: World, pos: BlockPos, axis: usize)
 {
     let carried: Option<StateData> = world.stateAt(pos).map(|state| StateData::clone(&state));
@@ -257,7 +247,6 @@ fn launch(world: World, pos: BlockPos, axis: usize)
     }
 }
 
-// the slide drops as its slider item when it cannot settle
 fn spill(world: World, at: [f64; 3])
 {
     if let Err(error) = world.spawnItem(at, ItemStack::of(format!("twilightforest:{}", block::SLIDER).as_str(), 1))
@@ -266,7 +255,6 @@ fn spill(world: World, at: [f64; 3])
     }
 }
 
-// the leading cell the next move would enter, a solid one stops the slide like Entity.isCollided
 fn blocked(world: World, at: [f64; 3], motion: [f64; 3]) -> bool
 {
     let half: f64 = f64::from(slide::SIZE) / 2.0;
@@ -280,7 +268,6 @@ struct SlideBlock;
 #[entity_behavior]
 impl EntityBehavior for SlideBlock
 {
-    // EntityTFSlideBlock.onUpdate
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
@@ -350,7 +337,6 @@ impl EntityBehavior for SlideBlock
     }
 }
 
-// the slide stops where it is and becomes its slider again, or drops when the spot is taken
 fn settle(world: World, entity: Entity, here: BlockPos, state: &Slide)
 {
     entity.kill();
@@ -363,7 +349,6 @@ fn settle(world: World, entity: Entity, here: BlockPos, state: &Slide)
     }
 }
 
-// EntityTFSlideBlock.damageKnockbackEntities, everything alive inside the slide gets hit by it
 fn strike(world: World, me: i32, at: [f64; 3])
 {
     let reach: f64 = f64::from(slide::SIZE);
@@ -377,7 +362,6 @@ fn strike(world: World, me: i32, at: [f64; 3])
     }
 }
 
-// the pillar for one axis, every delay of that axis shows it
 fn pillar(axis: usize) -> StateCuboid
 {
     let (low, high): (f32, f32) = (slider::INSET, 16.0 - slider::INSET);

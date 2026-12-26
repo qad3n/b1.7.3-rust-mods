@@ -20,7 +20,6 @@ const HURT: &str = "random.hurt";
 
 mod queen
 {
-    // EntityValkyrieQueen
     pub const HEALTH: i32 = 500;
     pub const DAMAGE: i32 = 8;
     pub const SPEED: f64 = 1.2;
@@ -46,7 +45,6 @@ mod queen
     pub const WATCH: f64 = 8.0;
 }
 
-// what clients see: the bar and whether the duel has begun
 #[derive(Serialize, Deserialize, Default, Clone, PartialEq)]
 struct Sync
 {
@@ -66,7 +64,6 @@ struct Mind
 }
 
 static MINDS: EntityState<Mind> = EntityState::new("mind");
-// the SafePos height the Java saves with the queen
 static SAFE_Y: EntityState<f64> = EntityState::new("safe_y").saved();
 static SINAGE: Phases = Phases::new("sinage");
 
@@ -96,7 +93,6 @@ fn sync(entity: Entity) -> Sync
     state
 }
 
-// setDungeon keeps the hall corner nineteen blocks back from the spot the silver dungeon gives
 fn hall(entity: Entity) -> [i32; 3]
 {
     let [x, y, z] = entity.data::<Home>().m_dungeon;
@@ -128,7 +124,6 @@ fn setEntrance(world: World, hall: [i32; 3], k: i32, block: Pick)
     }
 }
 
-// the duel seals all three entrances of the hall, and the last one opens again when it ends
 fn sealEntrances(world: World, hall: [i32; 3])
 {
     for k in queen::ENTRANCES
@@ -139,7 +134,6 @@ fn sealEntrances(world: World, hall: [i32; 3])
 
 fn unlockDoor(world: World, hall: [i32; 3]) { setEntrance(world, hall, queen::ENTRANCES[2], AIR); }
 
-// EntityValkyrieQueen.unlockTreasure: trapdoors over the treasure and every locked angelic stone freed
 fn unlockTreasure(world: World, hall: [i32; 3])
 {
     let [x, y, z] = hall;
@@ -187,7 +181,6 @@ fn jump(entity: Entity, to: [f64; 3])
     entity.setField(EntityField::Jumping, 0.0);
 }
 
-// EntityValkyrieQueen.teleport: a few tries for a standing spot near the target inside the hall
 fn teleport(entity: Entity, info: &EntityInfo, target: [f64; 3], state: &mut Mind)
 {
     let world: World = entity.world;
@@ -227,7 +220,6 @@ fn teleport(entity: Entity, info: &EntityInfo, target: [f64; 3], state: &mut Min
     }
 }
 
-// EntityValkyrieQueen.updateEntityActionState while the duel runs
 fn duel(entity: Entity, info: &EntityInfo, target: &EntityInfo, state: &mut Mind)
 {
     let world: World = entity.world;
@@ -269,7 +261,6 @@ fn duel(entity: Entity, info: &EntityInfo, target: &EntityInfo, state: &mut Mind
     }
 }
 
-// the duel lost its player: open up and wait for a new challenger, at full strength or not
 fn standDown(entity: Entity, sync: &mut Sync, loser: Option<Player>)
 {
     if let Some(player) = loser
@@ -325,7 +316,6 @@ impl EntityBehavior for ValkyrieQueen
 
         if state.m_ready && peaceful(world)
         {
-            // the source keeps the hall sealed with nobody to fight so the door opens until the difficulty rises
             entity.setField(EntityField::TargetId, -1.0);
             unlockDoor(world, hall(entity));
         }
@@ -364,7 +354,6 @@ impl EntityBehavior for ValkyrieQueen
         }
     }
 
-    // EntityValkyrieQueen.interact: talks once the duel is set, otherwise opens the dialogue
     fn onInteract(&self, entity: Entity, player: Player) -> bool
     {
         if !entity.world.isAuthority()
@@ -383,7 +372,6 @@ impl EntityBehavior for ValkyrieQueen
         true
     }
 
-    // EntityValkyrieQueen.attackEntityFrom: only a challenger who brought the medals can hurt her
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
         let world: World = entity.world;
@@ -479,7 +467,6 @@ impl EntityBehavior for ValkyrieQueen
     }
 }
 
-// PacketInitiateValkyrieFight, checked on the server: ten medals in the named slot pay for the duel
 #[derive(Serialize, Deserialize)]
 struct Challenge
 {
@@ -518,7 +505,6 @@ fn localWorld() -> World { World { dimension: localPlayer().and_then(Player::inf
 
 mod dialog
 {
-    // GuiDialogue and DialogueOption
     pub const WRAP: i32 = 300;
     pub const LINE: i32 = 12;
     pub const TEXT_LINE: i32 = 10;
@@ -538,7 +524,6 @@ enum Stage
     Medals,
 }
 
-// GuiValkyrieDialogue: three questions, the fight asks for ten medals from one inventory slot
 struct Dialogue
 {
     m_queen: i32,
@@ -747,7 +732,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             health: Some(queen::HEALTH),
             speed: Some(0.0),
             persistent: true,
-            // EntityValkyrieQueen.dropFewItems
             drops: Some(vec![
                 crate::entities::drop("silver_key", [1, 1]),
                 crate::entities::drop("minecraft:golden_sword", [1, 1]),

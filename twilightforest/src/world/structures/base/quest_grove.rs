@@ -8,7 +8,6 @@ pub(crate) fn new(world: &GenWorld, random: &Random, i: i32, x: i32, y: i32, z: 
     Rc::new(this)
 }
 
-// ComponentTFQuestGrove constructor
 pub(crate) fn init(this: &Piece, _world: &GenWorld, _random: &Random, i: i32, x: i32, y: i32, z: i32)
 {
     this.m_depth.set(i);
@@ -18,7 +17,6 @@ pub(crate) fn init(this: &Piece, _world: &GenWorld, _random: &Random, i: i32, x:
     this.m_box.set(boxFor(x, y, z, -13, 0, -13, 26, 10, 26, 0));
 }
 
-// ComponentTFQuestGrove.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     for i in 0..4
@@ -96,7 +94,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFQuestGrove.makeWallSide
 pub(crate) fn makeWallSide(this: &Piece, world: &GenWorld, _random: &Random, direction: i32, sbb: StructureBox)
 {
     let temp: i32 = this.mode();
@@ -147,7 +144,6 @@ pub(crate) fn makeWallSide(this: &Piece, world: &GenWorld, _random: &Random, dir
     this.setMode(temp);
 }
 
-// ComponentTFQuestGrove.placeOuterArch
 pub(crate) fn placeOuterArch(this: &Piece, world: &GenWorld, ox: i32, oy: i32, sbb: StructureBox)
 {
     for x in 0..5

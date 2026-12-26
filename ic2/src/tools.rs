@@ -6,7 +6,6 @@ use crate::keys::{self, Key};
 use crate::machines::{self, mining, personal, terraformer};
 use b173_api::prelude::*;
 
-// the player's held stack changed by a tool, logged when the inventory refuses it
 fn hold(player: Player, stack: Option<ItemStack>)
 {
     if let Err(error) = player.setHeld(stack)
@@ -26,12 +25,9 @@ mod wrench
     pub const ELECTRIC_USES: i32 = 202;
 }
 
-// what the wrench defuses, ItemToolWrench's list of TNT and IC2's explosives
 const DEFUSABLE: &str = "ic2:defusable";
-// placed sticks give back the dynamite item, every other explosive itself
 const STICKS: &str = "ic2:dynamite_sticks";
 
-// ItemToolWrenchElectric.canTakeDamage: the electric wrench stops short of empty, the plain one wears through
 fn canWear(stack: &ItemStack, amount: i32) -> bool
 {
     !stack.item.is("ic2:electric_wrench") || amount < maxDamage(&stack.item) - stack.damage
@@ -50,8 +46,6 @@ fn wearWrench(player: Player, stack: ItemStack, amount: i32)
     hold(player, worn);
 }
 
-// ItemToolWrench.onItemUseFirst: turn a storage block, pull a terraformer's blueprint, dismantle a machine or
-// defuse an explosive
 fn useWrench(world: World, player: Player, stack: ItemStack, pos: BlockPos, face: i32) -> bool
 {
     let center: [f64; 3] = dir::center(pos);
@@ -92,7 +86,6 @@ fn useWrench(world: World, player: Player, stack: ItemStack, pos: BlockPos, face
     {
         if world.isAuthority()
         {
-            // BlockLuminator.wrench keeps its metadata, the facing, as the item damage
             let facing: i32 = machines::facingAt(world, pos);
             stacks::drop(world, pos, &ItemStack::of("ic2:luminator", 1).withDamage(facing));
             let _ = world.clear(pos);
@@ -133,10 +126,8 @@ fn useWrench(world: World, player: Player, stack: ItemStack, pos: BlockPos, face
     false
 }
 
-// ItemToolMeter.lastMeasuredTileEntity, lastTotalEnergyConducted and lastMeasureTime per player
 static METER: EntityState<Option<(BlockPos, i64, i64)>> = EntityState::new("meter");
 
-// ItemToolMeter.onItemUseFirst: two clicks on one energy block give its average flow between them
 fn useMeter(world: World, player: Player, pos: BlockPos) -> bool
 {
     if tileAt(world, pos).is_none()
@@ -192,7 +183,6 @@ fn onUseFirst(event: &mut Event)
     }
 }
 
-// ItemToolCutter.onItemUse: one rubber from the inventory wraps one layer of insulation around a cable
 struct Cutter;
 
 const CUTTER_USES: i32 = 512;
@@ -225,7 +215,6 @@ impl ItemBehavior for Cutter
     }
 }
 
-// ItemElectricToolDrill, DDrill and Chainsaw: fast on their blocks while charged, a point per block, two per hit
 struct ElectricTool
 {
     m_kind: ToolKind,
@@ -248,7 +237,6 @@ mod speed
     pub const HIT_COST: i32 = 2;
 }
 
-// ItemElectricToolChainsaw.canHarvestBlock: wood material by the axe tag, and leaves
 fn chainsawCuts(block: i32) -> bool
 {
     blockTagged(block, "minecraft:mineable/axe") || blockTagged(block, "minecraft:leaves")
@@ -277,7 +265,6 @@ impl ElectricTool
     }
 }
 
-// ItemElectricTool.use: wears the charge and tops it up from a worn batpack
 fn useCharge(player: Player, mut stack: ItemStack, points: i32)
 {
     crate::gear::batpackCharge(player, &mut stack);
@@ -332,7 +319,6 @@ mod saber
     pub const ARMOR: [i32; 4] = [36, 37, 38, 39];
 }
 
-// ItemNanoSaber.drainSaber: an emptied saber switches itself off
 fn drainSaber(stack: ItemStack, points: i32) -> ItemStack
 {
     let last: i32 = saber::USES - 1;
@@ -351,7 +337,6 @@ fn swingSound(world: World) -> String
     sound(SWINGS[world.random(SWINGS.len() as i32) as usize])
 }
 
-// ItemNanoSaber: switched on by a right click, cuts anything, eats the charge and the target's nano armor
 struct NanoSaber
 {
     m_active: bool,
@@ -443,7 +428,6 @@ impl ItemBehavior for NanoSaber
     }
 }
 
-// ItemNanoSaber.timedLoss: a lit saber burns its charge, faster in the hotbar
 fn saberLoss(ticks: i64)
 {
     if ticks % saber::HOTBAR_EVERY != 0
@@ -473,7 +457,6 @@ fn saberLoss(ticks: i64)
     }
 }
 
-// ItemScanner: the ore density below the player, or with the OV scanner its value
 struct Scanner
 {
     m_advanced: bool,
@@ -578,7 +561,6 @@ impl ItemBehavior for Scanner
     }
 }
 
-// ItemToolMiningLaser: five modes picked with the laser key, each a burst of laser entities
 struct Laser;
 
 #[derive(Clone, Copy)]
@@ -599,7 +581,6 @@ const MODES: [Mode; 5] = [
     Mode { m_name: "Explosive", m_cost: 1000, m_range: 12.0, m_explosive: true, m_scatter: false },
 ];
 
-// ItemToolMiningLaser.setting per player, a mode the player picked that lasts through death
 static LASER_MODE: EntityState<usize> = EntityState::new("laser_mode").kept();
 
 #[item_behavior]
@@ -672,7 +653,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     const SCANNER_USES: i32 = 202;
     const LASER_USES: i32 = 8002;
     const CHAINSAW_DAMAGE: i32 = 10;
-    // ItemElectricTool passes no base damage so a drill hits for its material alone
     const DRILL_DAMAGE: i32 = 2;
     const DIAMOND_DRILL_DAMAGE: i32 = 3;
     const IRON: i32 = 2;

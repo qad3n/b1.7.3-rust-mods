@@ -8,7 +8,6 @@ pub(crate) fn new(world: &GenWorld, random: &Random, i: i32, size: i32, x: i32, 
     Rc::new(this)
 }
 
-// ComponentTFHollowHill constructor
 pub(crate) fn init(this: &Piece, _world: &GenWorld, _random: &Random, i: i32, size: i32, x: i32, y: i32, z: i32)
 {
     this.m_depth.set(i);
@@ -29,10 +28,8 @@ pub(crate) fn init(this: &Piece, _world: &GenWorld, _random: &Random, i: i32, si
     ));
 }
 
-// ComponentTFHollowHill.func_74861_a
 pub(crate) fn build(_this: &Piece, _structurecomponent: &Piece, _list: &mut Pieces, _random: &Random) {}
 
-// ComponentTFHollowHill.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     let sna: Vec<i32> = vec![0, 128, 256, 512];
@@ -76,7 +73,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFHollowHill.generateTreasureChest
 pub(crate) fn generateTreasureChest(this: &Piece, world: &GenWorld, x: i32, y: i32, z: i32, sbb: StructureBox)
 {
     let chestRNG: Random = Random::withSeed(world.seed() + ((x * z) as i64));
@@ -100,7 +96,6 @@ pub(crate) fn generateTreasureChest(this: &Piece, world: &GenWorld, x: i32, y: i
     this.fillDown(world, blk("cobblestone"), 0, x, y - 1, z, sbb);
 }
 
-// ComponentTFHollowHill.generateOreStalactite
 pub(crate) fn generateOreStalactite(this: &Piece, world: &GenWorld, x: i32, y: i32, z: i32, sbb: StructureBox)
 {
     let dx: i32 = this.xAt(x, z);
@@ -114,7 +109,6 @@ pub(crate) fn generateOreStalactite(this: &Piece, world: &GenWorld, x: i32, y: i
     }
 }
 
-// ComponentTFHollowHill.generateBlockStalactite
 pub(crate) fn generateBlockStalactite(
     this: &Piece,
     world: &GenWorld,
@@ -143,7 +137,6 @@ pub(crate) fn generateBlockStalactite(
     }
 }
 
-// ComponentTFHollowHill.isInHill
 pub(crate) fn isInHill(this: &Piece, cx: i32, cz: i32) -> bool
 {
     let dx: i32 = this.m_radius.get() - cx;
@@ -152,13 +145,11 @@ pub(crate) fn isInHill(this: &Piece, cx: i32, cz: i32) -> bool
     dist < this.m_radius.get()
 }
 
-// ComponentTFHollowHill.getCoordsInHill2D
 pub(crate) fn coordsInHill2D(this: &Piece, random: &Random) -> Vec<i32>
 {
     hollow_hill::coordsInHill2D2(this, random, this.m_radius.get())
 }
 
-// ComponentTFHollowHill.getCoordsInHill2D
 pub(crate) fn coordsInHill2D2(this: &Piece, random: &Random, rad: i32) -> Vec<i32>
 {
     let mut rx: i32;
@@ -177,13 +168,11 @@ pub(crate) fn coordsInHill2D2(this: &Piece, random: &Random, rad: i32) -> Vec<i3
     vec![rx, rz]
 }
 
-// ComponentTFHollowHill.getMobID
 pub(crate) fn getMobID(this: &Piece, random: &Random) -> &'static str
 {
     hollow_hill::mobID2(this, random, this.m_hillSize.get())
 }
 
-// ComponentTFHollowHill.getMobID
 pub(crate) fn mobID2(this: &Piece, random: &Random, level: i32) -> &'static str
 {
     let var10000: &'static str = match level
@@ -196,7 +185,6 @@ pub(crate) fn mobID2(this: &Piece, random: &Random, level: i32) -> &'static str
     var10000
 }
 
-// ComponentTFHollowHill.getLevel1Mob
 pub(crate) fn level1Mob(_this: &Piece, random: &Random) -> &'static str
 {
     let var10000: &'static str = match random.nextIntBounded(10)
@@ -211,7 +199,6 @@ pub(crate) fn level1Mob(_this: &Piece, random: &Random) -> &'static str
     var10000
 }
 
-// ComponentTFHollowHill.getLevel2Mob
 pub(crate) fn level2Mob(_this: &Piece, random: &Random) -> &'static str
 {
     let var10000: &'static str = match random.nextIntBounded(10)
@@ -226,7 +213,6 @@ pub(crate) fn level2Mob(_this: &Piece, random: &Random) -> &'static str
     var10000
 }
 
-// ComponentTFHollowHill.getLevel3Mob
 pub(crate) fn level3Mob(_this: &Piece, random: &Random) -> &'static str
 {
     let var10000: &'static str = match random.nextIntBounded(11)

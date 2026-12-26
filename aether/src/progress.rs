@@ -2,7 +2,6 @@ use b173_api::prelude::*;
 use std::cell::{RefCell, RefMut};
 use std::collections::HashMap;
 
-// AchievementsAether, the Aether I page on the loader's mod achievements
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub(crate) enum Award
 {
@@ -25,7 +24,6 @@ struct Row
     m_title: &'static str,
     m_description: &'static str,
     m_icon: &'static str,
-    // AetherMusicHandler.getAchievementSound, played to the player on a first unlock
     m_sound: &'static str,
 }
 
@@ -36,7 +34,7 @@ mod sound
     pub const SILVER: &str = "aether.achievement.achievement_silver";
 }
 
-// rows in Award order, enter_aether is every other row's parent
+// rows in Award order under enter_aether
 const ROWS: [Row; 10] = [
     Row
     {
@@ -137,15 +135,12 @@ const PLAYER_HEIGHT: f64 = 1.8;
 
 thread_local!
 {
-    // TileEntityIncubator.owner, the last player to use an incubator, kept only in memory as in the source
     static OWNERS: RefCell<HashMap<(i32, i32, i32, i32), i32>> = RefCell::new(HashMap::new());
-    // players who opened a book of lore and have not put one inside it yet
     static READERS: RefCell<Vec<i32>> = const { RefCell::new(Vec::new()) };
 }
 
 fn id(award: Award) -> String { format!("aether:{}", ROWS[award as usize].m_name) }
 
-// EntityPlayer.triggerAchievement, a first unlock plays the Aether's own jingle as PacketAchievement does
 pub(crate) fn grant(player: Player, award: Award)
 {
     match player.unlockAchievement(id(award))
@@ -164,7 +159,6 @@ pub(crate) fn grant(player: Player, award: Award)
     }
 }
 
-// getPlayersInDungeon: every player whose box touches the dungeon point grown by reach
 pub(crate) fn grantInside(world: World, center: [i32; 3], reach: [f64; 3], award: Award)
 {
     for player in world.players()
@@ -189,7 +183,6 @@ pub(crate) fn grantInside(world: World, center: [i32; 3], reach: [f64; 3], award
     }
 }
 
-// SlotIncubator.putStack names the player who fed the incubator as its owner
 pub(crate) fn setOwner(world: World, pos: BlockPos, player: Player)
 {
     OWNERS.with(|owners| owners.borrow_mut().insert((world.dimension, pos.x, pos.y, pos.z), player.id));
@@ -212,7 +205,7 @@ pub(crate) fn read(player: Player)
     });
 }
 
-// InventoryLore.setInventorySlotContents, polled since the loader has no slot callback
+// polls for InventoryLore.setInventorySlotContents
 fn checkReaders()
 {
     let readers: Vec<i32> = READERS.with(|readers| readers.borrow().clone());
@@ -235,7 +228,6 @@ fn checkReaders()
     }
 }
 
-// AetherEventHandler.onCrafting
 fn crafted(event: &mut Event)
 {
     let (Some(player), Some(stack), Some(world)) = (event.player(), event.stack(), event.world())

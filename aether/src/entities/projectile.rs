@@ -5,39 +5,30 @@ use b173_api::math::{length, sub};
 use b173_api::prelude::*;
 use b173_api::terrain::Random;
 
-// a shot the Aether fires: how it flies, what it does on a hit and how it looks
 pub(crate) struct Shot
 {
     pub m_name: &'static str,
     pub m_texture: &'static str,
     pub m_gravity: f64,
     pub m_drag: f64,
-    // EntityArrow damage scales with speed, a zero damage shot only pushes
     pub m_damage: f64,
-    // the vanilla damage type closest to the source's DamageSource for this shot
     pub m_kind: &'static str,
     pub m_poison: bool,
     pub m_knockback: Option<(f64, f64)>,
     pub m_lifetime: i32,
     pub m_look: Look,
     pub m_impact: Impact,
-    // ticks of fire set on what it hits
     pub m_burn: f64,
-    // EntityDartBase.getStack and EntityArrow, what a player who shot it picks up once it is stuck
     pub m_pickup: Option<&'static str>,
-    // EntityProjectileBase keeps a player thrower's name through a save, EntityArrow keeps no shooter
     pub m_named: bool,
 }
 
-// what happens where a shot lands besides its damage
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Impact
 {
     Stick,
     Vanish,
-    // EntityLightningKnife.summonLightning on an entity or a solid block
     Lightning,
-    // EntityHammerProjectile.onImpact: a burst of smoke and flame
     Blast,
 }
 
@@ -45,19 +36,15 @@ pub(crate) enum Impact
 pub(crate) enum Look
 {
     Dart,
-    // PhoenixArrowRenderer on the vanilla arrow layout
     Arrow,
     Sprite,
-    // a whole item icon facing the camera
     Icon,
 }
 
 mod arrow
 {
-    // EntityArrow flight in b1.7.3 and 1.7.10
     pub const GRAVITY: f64 = 0.05;
     pub const DRAG: f64 = 0.99;
-    // darts stay this long in a block before vanishing
     pub const STUCK_TICKS: i32 = 1200;
 }
 
@@ -139,7 +126,6 @@ pub(crate) const SHOTS: [Shot; 8] = [
         m_pickup: Some("poison_dart"),
         m_named: false,
     },
-    // EntityZephyrSnowball: no gravity, flings what it hits, gone after 150 ticks
     Shot
     {
         m_name: ZEPHYR_SNOWBALL,
@@ -157,7 +143,6 @@ pub(crate) const SHOTS: [Shot; 8] = [
         m_pickup: None,
         m_named: true,
     },
-    // EntityHammerProjectile: straight and fast, hurts what it hits and knocks it up
     Shot
     {
         m_name: HAMMER,
@@ -175,7 +160,6 @@ pub(crate) const SHOTS: [Shot; 8] = [
         m_pickup: None,
         m_named: true,
     },
-    // EntityLightningKnife: thrown, calls lightning where it lands
     Shot
     {
         m_name: LIGHTNING_KNIFE,
@@ -193,7 +177,6 @@ pub(crate) const SHOTS: [Shot; 8] = [
         m_pickup: None,
         m_named: true,
     },
-    // EntityPhoenixArrow: an arrow that sets what it hits alight
     Shot
     {
         m_name: FLAMING_ARROW,
@@ -215,7 +198,6 @@ pub(crate) const SHOTS: [Shot; 8] = [
 
 mod throwable
 {
-    // EntityThrowable gravity
     pub const GRAVITY: f64 = 0.03;
     pub const HAMMER_DAMAGE: i32 = 5;
     pub const BLAST_PUFFS: i32 = 8;
@@ -224,21 +206,16 @@ mod throwable
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Flight
 {
-    // a player thrower of a shot whose Java class saves its name
     #[serde(rename = "m_ownerUid", default)]
     m_owner: Option<EntityUid>,
     m_stuck: bool,
     m_age: i32,
-    // EntityArrow.canBePickedUp, a player's shot only
     m_pickup: bool,
-    // EntityArrow.arrowShake, a stuck shot quivers before it can be picked up
     m_shake: i32,
 }
 
-// the shooter while the shot is loaded, gone after a reload unless its Java class saved a player's name
 static OWNERS: EntityState<i32> = EntityState::new("owner");
 
-// fires a shot from a point toward a target point with a speed and EntityArrow.setThrowableHeading's spread
 pub(crate) fn fire(
     world: World,
     name: &str,
@@ -295,16 +272,13 @@ struct Projectile
 
 mod hit
 {
-    // EntityArrow.onUpdate plays bowhit where a shot strikes and quivers seven ticks once stuck
     pub const SHAKE: i32 = 7;
     pub const PITCH_LOW: f32 = 0.9;
     pub const PITCH_SPREAD: f32 = 0.2;
     pub const PITCH: f32 = 1.2;
-    // EntityArrow.onUpdate in water: a stronger drag and four bubbles behind
     pub const WATER_DRAG: f64 = 0.8;
     pub const BUBBLES: i32 = 4;
     pub const BUBBLE_BACK: f64 = 0.25;
-    // EntityArrow.onCollideWithPlayer, the player's box against the shot's half block box
     pub const REACH: f64 = 0.55;
     pub const EYES: f64 = 1.62;
     pub const HEIGHT: f64 = 1.8;
@@ -321,13 +295,11 @@ fn bowhit(world: World, at: [f64; 3])
     world.playSound(at, "random.bowhit", 1.0, pitch);
 }
 
-// InventoryPlayer.addItemStackToInventory fits the stack somewhere in the main inventory
 fn room(player: Player, item: &str) -> bool
 {
     (0..hit::MAIN_SLOTS).any(|slot| player.slot(slot).is_none_or(|held| held.item.is(item) && held.count < hit::STACK))
 }
 
-// EntityArrow.onCollideWithPlayer: a stuck shot goes to the shooter's kind of player who touches it and has room
 fn pickUp(shot: &Shot, entity: Entity, info: &EntityInfo, flight: &Flight) -> bool
 {
     let Some(item) = shot.m_pickup.filter(|_| flight.m_pickup && flight.m_shake <= 0)
@@ -368,7 +340,6 @@ fn pickUp(shot: &Shot, entity: Entity, info: &EntityInfo, flight: &Flight) -> bo
 
 mod flame
 {
-    // EntityPhoenixArrow.onUpdate trails two flames a tick in flight and one every fifth tick once stuck
     pub const FLYING: i32 = 2;
     pub const STUCK_EVERY: f64 = 5.0;
     pub const STILL: f64 = 1.0e-3;
@@ -381,7 +352,6 @@ thread_local!
     static GAUSSIAN: Random = Random::withSeed(0);
 }
 
-// burning shots trail flames on the client, as the source's particles are drawn only there
 fn trail(shot: &Shot, entity: Entity, info: &EntityInfo)
 {
     if shot.m_burn <= 0.0
@@ -414,7 +384,6 @@ fn trail(shot: &Shot, entity: Entity, info: &EntityInfo)
     }
 }
 
-// the shot is done: lightning or a blast where it landed, then gone
 fn land(shot: &Shot, entity: Entity, at: [f64; 3])
 {
     let world: World = entity.world;
@@ -444,7 +413,6 @@ fn land(shot: &Shot, entity: Entity, at: [f64; 3])
     entity.kill();
 }
 
-// what the shot does to the entity it hit
 fn strike(shot: &Shot, world: World, target: &EntityInfo, motion: [f64; 3], owner: Option<i32>)
 {
     let victim: Entity = Entity { world, id: target.id };
@@ -479,10 +447,10 @@ fn strike(shot: &Shot, world: World, target: &EntityInfo, motion: [f64; 3], owne
 #[entity_behavior]
 impl EntityBehavior for Projectile
 {
-    // EntityArrow.onUpdate: the loader already moved it, so the hit check runs back over this tick's path
+    // checks hits back over this tick's path
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
-        // a single player world is both the client and the authority
+        // single player is both client and authority
         if isClient()
         {
             trail(self.m_shot, entity, info);
@@ -614,7 +582,6 @@ impl EntityBehavior for Projectile
     }
 }
 
-// the sheet rows a shot's tail and shaft come from and how many shaft fins turn around it
 struct Fins
 {
     m_tail: [f32; 2],
@@ -622,12 +589,9 @@ struct Fins
     m_count: i32,
 }
 
-// DartBaseRenderer.renderDart reads the dart sheet with five fins
 const DART_FINS: Fins = Fins { m_tail: [15.0 / 32.0, 20.0 / 32.0], m_shaft: [10.0 / 32.0, 15.0 / 32.0], m_count: 5 };
-// PhoenixArrowRenderer reads the top rows of the vanilla arrow layout with four fins
 const ARROW_FINS: Fins = Fins { m_tail: [5.0 / 32.0, 10.0 / 32.0], m_shaft: [0.0, 5.0 / 32.0], m_count: 4 };
 
-// an arrow's crossed tail and shaft fins
 fn arrow(program: &mut Program, input: &PoseInput, fins: &Fins)
 {
     const SIZE: f32 = 0.05625;
@@ -665,7 +629,6 @@ fn arrow(program: &mut Program, input: &PoseInput, fins: &Fins)
     }
 }
 
-// a whole icon texture facing the camera, as RenderSnowball draws thrown items
 fn icon(program: &mut Program)
 {
     program.faceCamera().scale(0.5, 0.5, 0.5).normal(0.0, 1.0, 0.0).quad([
@@ -676,7 +639,6 @@ fn icon(program: &mut Program)
     ]);
 }
 
-// RenderSnowball for the zephyr snowball, the vanilla snowball icon from the item sheet
 fn snowball(program: &mut Program)
 {
     const ICON: [f32; 4] = [14.0 / 16.0, 0.0, 15.0 / 16.0, 1.0 / 16.0];

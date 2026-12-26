@@ -4,10 +4,9 @@ use crate::{names, tags};
 use b173_api::prelude::*;
 use b173_api::world::moveStack;
 
-// BlockTFMagicLogSpecial.updateTick, what each running magic tree core does every second
 mod core
 {
-    // the core ticks every twenty ticks and the tree of time speeds that many ticks' worth of blocks
+    // one tick covers this many ticks of work
     pub const INTERVAL: i32 = 20;
     pub const TIME_TICKS: i32 = 24 * INTERVAL;
     pub const TIME_REACH: i32 = 16;
@@ -21,7 +20,6 @@ fn center(pos: BlockPos) -> [f64; 3] { crate::math::center(pos) }
 
 fn spread(world: World, reach: i32) -> i32 { world.random(reach * 2) - reach }
 
-// doTreeOfTimeEffect, random ticks for the blocks around the clock
 fn time(world: World, pos: BlockPos)
 {
     world.playSound(center(pos), "random.click", core::QUIET, 0.5);
@@ -48,7 +46,6 @@ fn time(world: World, pos: BlockPos)
     }
 }
 
-// doTreeOfTransformationEffect, the heart chimes and turns one column within reach to the enchanted forest
 fn transformation(world: World, pos: BlockPos)
 {
     let reach: i32 = 16;
@@ -59,7 +56,7 @@ fn transformation(world: World, pos: BlockPos)
     let (x, z): (i32, i32) = (pos.x + dx, pos.z + dz);
     let inside: bool = f64::from(dx).hypot(f64::from(dz)) < f64::from(reach);
 
-    // a beta overworld column keeps no biome of its own so only the forest's columns can turn
+    // beta overworld columns store no biome
     let turnable: bool = inside && crate::world::isTwilight(world);
     if !turnable || biomes::biomeAt(world, BlockPos::new(x, pos.y, z)) == Biome::EnchantedForest
     {
@@ -73,7 +70,6 @@ fn transformation(world: World, pos: BlockPos)
     }
 }
 
-// doMinersTreeEffect, the miner's core pulls ores toward itself like an ore magnet
 fn mining(world: World, pos: BlockPos)
 {
     let to: [i32; 3] = [pos.x, pos.y, pos.z].map(|axis| axis + spread(world, core::MINE_REACH));
@@ -84,7 +80,6 @@ fn mining(world: World, pos: BlockPos)
     }
 }
 
-// one filled slot of a chest the sorting engine found
 #[derive(Clone)]
 struct Held
 {
@@ -95,8 +90,6 @@ struct Held
 
 fn same(a: &ItemStack, b: &ItemStack) -> bool { a.item.name() == b.item.name() }
 
-// doSortingTreeEffect, one random item moves to the chest holding the most of its kind and gathers its stacks,
-// beta has no creative tabs so its kind is the item itself
 fn sorting(world: World, pos: BlockPos)
 {
     let reach: i32 = core::SORT_REACH;
@@ -182,7 +175,6 @@ fn sorting(world: World, pos: BlockPos)
     gather(world, &items, &sorted, home);
 }
 
-// the second half of doSortingTreeEffect, smaller stacks of the same item fold into the sorted one
 fn gather(world: World, items: &[Held], sorted: &Held, home: (BlockPos, i32))
 {
     let most: i32 = 64;
@@ -191,7 +183,6 @@ fn gather(world: World, items: &[Held], sorted: &Held, home: (BlockPos, i32))
     for held in items
     {
         let elsewhere: bool = (held.m_chest, held.m_slot) != (sorted.m_chest, sorted.m_slot);
-        // ItemStack.isItemEqual, the same item and damage whatever the count
         let alike: bool = same(&held.m_stack, &stack) && held.m_stack.damage == stack.damage;
         if elsewhere && alike && held.m_stack.count <= most - stack.count
         {
@@ -218,11 +209,8 @@ pub(crate) fn coreEffect(world: World, pos: BlockPos, effect: Effect)
     }
 }
 
-// farmland metadata a crop set on uberous soil gets, wet as a hoe and water leave it
 const WET_FARMLAND: i32 = 2;
 
-// BlockTFUberousSoil.onNeighborBlockChange, a plant set on it takes root in the right soil and grows four bone meals
-// at once
 pub(crate) fn uberous(world: World, pos: BlockPos)
 {
     let above: BlockPos = pos.offset(0, 1, 0);
@@ -236,7 +224,6 @@ pub(crate) fn uberous(world: World, pos: BlockPos)
 
     let twilight: bool = crate::blocks::wood::isSapling(plant);
 
-    // what grows on uberous soil, IPlantable.getPlantType Crop then Plains then Cave
     let soil: Option<(&str, i32)> = if blockTagged(plant, tags::CROPS)
     {
         Some(("farmland", WET_FARMLAND))

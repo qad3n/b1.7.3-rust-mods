@@ -4,13 +4,11 @@ use b173_api::prelude::*;
 
 const CHANNEL: &str = "transfer";
 const INVENTORY_SLOTS: i32 = 36;
-// the 2 by 2 inventory grid holds a shapeless recipe of up to four items
 const SMALL_GRID: usize = 2;
 const SMALL_CELLS: usize = SMALL_GRID * SMALL_GRID;
 const LARGE_GRID: usize = 3;
 pub(crate) const MISSING: &str = "Not Enough Materials";
 
-// a crafting recipe laid out in rows as it goes into the top left of a grid
 #[derive(Serialize, Deserialize)]
 pub(crate) struct Pattern
 {
@@ -62,11 +60,9 @@ impl Pattern
 struct Request
 {
     m_pattern: Pattern,
-    // as many sets as the ingredients and their stack size allow instead of one
     m_all: bool,
 }
 
-// the inventory and the first cells of the open grid, the stacks a transfer can draw from
 pub(crate) fn held(player: Player, side: i32) -> Vec<(Key, i32)>
 {
     (0..INVENTORY_SLOTS)
@@ -76,7 +72,6 @@ pub(crate) fn held(player: Player, side: i32) -> Vec<(Key, i32)>
         .collect()
 }
 
-// none when the open window has no grid the recipe fits, else whether the items for one craft are there
 pub(crate) fn ready(pattern: &Pattern) -> Option<bool>
 {
     let player: Player = localPlayer()?;
@@ -103,7 +98,6 @@ fn onTransfer(request: Request, player: Player)
     }
 }
 
-// the grid empties into the inventory first so the ingredients already in it count
 fn fill(request: &Request, player: Player) -> Result<()>
 {
     let pattern: &Pattern = &request.m_pattern;
@@ -127,7 +121,7 @@ fn fill(request: &Request, player: Player) -> Result<()>
         return Err("not enough materials".into());
     }
 
-    // exact damages go first so a wildcard cell never takes the stack an exact cell needs
+    // exact damages before wildcards
     let mut order: Vec<(usize, Key)> =
         pattern.m_cells.iter().enumerate().filter_map(|(cell, key)| key.map(|key| (cell, key))).collect();
     order.sort_by_key(|(_, key)| key.wildcard());
@@ -140,7 +134,6 @@ fn fill(request: &Request, player: Player) -> Result<()>
     Ok(())
 }
 
-// the most sets the inventory covers, capped where one cell's stack would fill
 fn sets(pattern: &Pattern, player: Player, all: bool) -> i32
 {
     let needed: Vec<Key> = pattern.needed();
@@ -157,7 +150,7 @@ fn sets(pattern: &Pattern, player: Player, all: bool) -> i32
     (1..=limit).take_while(|count| catalog::covers(&held, &needed.repeat(*count as usize))).last().unwrap_or(0)
 }
 
-// a wildcard cell keeps to the damage of the first stack it takes so later stacks still join it
+// the first stack sets the wildcard's damage
 fn place(player: Player, key: Key, cell: StackRef, count: i32) -> Result<()>
 {
     let mut wanted: Key = key;

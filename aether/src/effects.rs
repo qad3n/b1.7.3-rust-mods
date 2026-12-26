@@ -1,7 +1,6 @@
 use b173_api::prelude::*;
 use std::rc::Rc;
 
-// the potions the source hands out, on the loader's status effects
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Effect
 {
@@ -10,7 +9,6 @@ pub(crate) enum Effect
     Weakness,
 }
 
-// PotionHealth's pulse, every interval ticks the amount of health
 mod pulse
 {
     pub const INEBRIATION_TICKS: i32 = 50;
@@ -18,11 +16,9 @@ mod pulse
     pub const REGENERATION_TICKS: i32 = 50;
     pub const REGENERATION_HEAL: i32 = 1;
     pub const NONE: i32 = 0;
-    // PotionAttackDamage takes half a point from weakness
     pub const WEAKER: f64 = -0.5;
 }
 
-// the hud colours the source's potions draw with
 mod colour
 {
     pub const INEBRIATION: u32 = 0x51297B;
@@ -43,7 +39,6 @@ struct EffectRow
     m_behavior: Option<fn() -> Rc<dyn EffectBehavior>>,
 }
 
-// PotionInebriation and Potion.regeneration and weakness with their 1.7 colours
 const EFFECTS: [EffectRow; 3] = [
     EffectRow
     {

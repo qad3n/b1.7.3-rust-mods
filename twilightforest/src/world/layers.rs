@@ -1,6 +1,5 @@
 use super::biomes::Biome;
 
-// GenLayer from 1.7, the biome map is a chain of layers each reading the one below it at a larger scale
 mod lcg
 {
     pub const MULTIPLIER: i64 = 6364136223846793005;
@@ -9,7 +8,6 @@ mod lcg
 
 fn step(value: i64) -> i64 { value.wrapping_mul(value.wrapping_mul(lcg::MULTIPLIER).wrapping_add(lcg::INCREMENT)) }
 
-// the seed state every layer keeps, GenLayer.baseSeed worldGenSeed and chunkSeed
 #[derive(Clone, Copy, Default)]
 struct Seeds
 {
@@ -70,7 +68,6 @@ impl Seeds
 
     fn pick(&mut self, choices: &[i32]) -> i32 { choices[self.next(choices.len() as i32) as usize] }
 
-    // GenLayer.selectModeOrRandom
     fn mode(&mut self, a: i32, b: i32, c: i32, d: i32) -> i32
     {
         if b == c && c == d
@@ -98,7 +95,6 @@ impl Seeds
     }
 }
 
-// every kind of layer in the twilight forest chain, GenLayerTF.makeTheWorld
 enum Kind
 {
     Biomes,
@@ -124,13 +120,11 @@ const NONE: i32 = -1;
 
 fn id(biome: Biome) -> i32 { biome as i32 }
 
-// GenLayerTFBiomes1Point7 common and rare biome draws, one rare biome in fifteen
 const COMMON: [Biome; 5] =
     [Biome::TwilightForest, Biome::DenseForest, Biome::Mushrooms, Biome::OakSavanna, Biome::FireflyForest];
 const RARE: [Biome; 4] = [Biome::Lake, Biome::DeepMushrooms, Biome::EnchantedForest, Biome::Clearing];
 const RARE_ODDS: i32 = 15;
 
-// GenLayerTFStream biome pairs that meet without a stream between them
 const NO_STREAM: [(Biome, Biome); 5] = [
     (Biome::Glacier, Biome::SnowyForest),
     (Biome::DeepMushrooms, Biome::Mushrooms),
@@ -159,7 +153,6 @@ fn streamBetween(first: i32, second: i32) -> bool
     let clearing: i32 = id(Biome::Clearing);
     let savanna: i32 = id(Biome::OakSavanna);
     let thorns: i32 = id(Biome::Thornlands);
-    // the source checks clearing and savanna on crossed sides, kept as written
     first != lake
         && second != lake
         && first != clearing
@@ -239,7 +232,6 @@ impl Layer
         output
     }
 
-    // GenLayerTFKeyBiomes, one key biome per 8x8 region quarter at a random spot of its 4x4 cell
     fn keyBiomes(&mut self, x: i32, z: i32, width: i32, depth: i32) -> Vec<i32>
     {
         let source: Vec<i32> = self.parent().ints(x, z, width, depth);
@@ -288,7 +280,6 @@ impl Layer
         id(biome)
     }
 
-    // the layers that read their four neighbours and themselves from a parent read one cell larger on every side
     fn border(&mut self, x: i32, z: i32, width: i32, depth: i32) -> Vec<i32>
     {
         let wide: usize = (width + 2) as usize;
@@ -319,7 +310,7 @@ impl Layer
 
                     Kind::Stream =>
                     {
-                        // GenLayerTFStream names the same cells left right down up
+                        // neighbour names differ in GenLayerTFStream
                         let streams: bool = [right, left, up, down].iter().any(|other| streamBetween(center, *other));
                         if streams { id(Biome::Stream) } else { NONE }
                     }
@@ -348,7 +339,6 @@ impl Layer
         output
     }
 
-    // GenLayerZoom doubles the resolution, picking among neighbours at random
     fn zoom(&mut self, x: i32, z: i32, width: i32, depth: i32) -> Vec<i32>
     {
         let (parentX, parentZ): (i32, i32) = (x >> 1, z >> 1);
@@ -387,7 +377,6 @@ impl Layer
         crop(&zoomed, zoomedWidth, x & 1, z & 1, width, depth)
     }
 
-    // GenLayerSmooth evens out single cells between matching neighbours
     fn smooth(&mut self, x: i32, z: i32, width: i32, depth: i32) -> Vec<i32>
     {
         let wide: usize = (width + 2) as usize;
@@ -423,7 +412,6 @@ impl Layer
         output
     }
 
-    // GenLayerTFRiverMix lays streams over the biome map
     fn riverMix(&mut self, x: i32, z: i32, width: i32, depth: i32) -> Vec<i32>
     {
         let biomes: Vec<i32> = self.parent().ints(x, z, width, depth);
@@ -453,7 +441,6 @@ impl Layer
             .collect()
     }
 
-    // GenLayerVoronoiZoom blows the map up four times with jittered cell borders
     fn voronoi(&mut self, x: i32, z: i32, width: i32, depth: i32) -> Vec<i32>
     {
         let (x, z): (i32, i32) = (x - 2, z - 2);
@@ -547,7 +534,6 @@ fn crop(source: &[i32], sourceWidth: i32, offX: i32, offZ: i32, width: i32, dept
     output
 }
 
-// GenLayerTFCompanionBiomes rings each key biome with its companion
 fn companion(center: i32, around: [i32; 4]) -> i32
 {
     const PAIRS: [(Biome, Biome); 4] = [
@@ -559,7 +545,6 @@ fn companion(center: i32, around: [i32; 4]) -> i32
     PAIRS.iter().find(|(key, _)| center != id(*key) && around.contains(&id(*key))).map_or(center, |(_, ring)| id(*ring))
 }
 
-// GenLayerTFThornBorder fences the final plateau in thornlands
 fn thorns(center: i32, around: [i32; 4], corners: [i32; 4]) -> i32
 {
     let plateau: i32 = id(Biome::FinalPlateau);
@@ -574,7 +559,6 @@ fn thorns(center: i32, around: [i32; 4], corners: [i32; 4]) -> i32
     }
 }
 
-// the two maps the world reads, one cell per four blocks for terrain and one per block for everything else
 pub(crate) struct BiomeMaps
 {
     pub m_coarse: Layer,
@@ -593,7 +577,7 @@ fn zooms(mut parent: Layer, seeds: std::ops::Range<i64>) -> Layer
     parent
 }
 
-// GenLayerTF.makeTheWorld, the stream branch reads its own copy of the zoomed biome chain
+// the stream branch reads its own copy
 fn zoomedChain() -> Layer
 {
     let biomes: Layer = Layer::new(1, Kind::Biomes, None);

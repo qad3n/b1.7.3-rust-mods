@@ -8,7 +8,6 @@ pub(crate) fn new(i: i32, wing: &Piece) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFTowerRoofPointyOverhang constructor
 pub(crate) fn init(this: &Piece, i: i32, wing: &Piece)
 {
     tower_roof_pointy::init(this, i, wing);

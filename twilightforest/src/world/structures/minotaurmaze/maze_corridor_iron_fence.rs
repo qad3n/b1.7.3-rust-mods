@@ -8,13 +8,11 @@ pub(crate) fn new(i: i32, x: i32, y: i32, z: i32, rotation: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFMazeCorridorIronFence constructor
 pub(crate) fn init(this: &Piece, i: i32, x: i32, y: i32, z: i32, rotation: i32)
 {
     maze_corridor::init(this, i, x, y, z, rotation);
 }
 
-// ComponentTFMazeCorridorIronFence.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     this.fillMeta(world, sbb, 1, 4, 2, 4, 4, 3, blk("tf:mazestone"), 3, blk("air"), 0, false);

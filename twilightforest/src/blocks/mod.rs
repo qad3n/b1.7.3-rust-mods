@@ -24,7 +24,6 @@ pub(crate) enum Look
     },
 }
 
-// what a family of blocks is made of, the material, its step sound and the tool that mines it
 #[derive(Clone, Copy)]
 pub(crate) enum Kind
 {
@@ -58,7 +57,6 @@ fn kindRow(kind: Kind) -> &'static KindRow
     KINDS.iter().find(|row| row.m_kind as u8 == kind as u8).expect("every kind has a row")
 }
 
-// a plain full cube, values from the source block constructors
 pub(crate) struct Cube
 {
     pub m_name: &'static str,
@@ -94,7 +92,6 @@ pub(crate) const fn tough(
     }
 }
 
-// model coordinates run in sixteenths of a block
 pub(crate) const PIXELS: f32 = 16.0;
 
 pub(crate) fn texture(name: &str) -> String { format!("twilightforest:block/{name}") }
@@ -138,7 +135,6 @@ pub(crate) fn drop(name: &str, count: Vec<i32>, chance: f32) -> Result<DropSpec>
     Ok(DropSpec { item, count, meta: 0, chance })
 }
 
-// the template every family starts from, before the family adds its own behavior
 pub(crate) fn base(template: &str, label: &str, kind: Kind, hardness: f32) -> BlockSpecBuilder
 {
     let row: &KindRow = kindRow(kind);

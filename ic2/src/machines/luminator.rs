@@ -10,7 +10,6 @@ mod lamp
 {
     pub const HARDNESS: f32 = 0.6;
     pub const RESISTANCE: f32 = 0.5;
-    // TileEntityLuminator ticks its work every 20 ticks and pays for its light every 160
     pub const WORK_EVERY: i32 = 20;
     pub const PAY_EVERY: i32 = 160;
     pub const LOW_COST: i32 = 5;
@@ -25,10 +24,8 @@ mod lamp
     pub const FIRE_MAX: f64 = 100.0;
 }
 
-// TileEntityLuminator as a conductor: no loss, and it bursts on 33 EU
 static LAMP_CONDUCTOR: Conductor = Conductor { m_loss: 0.0, m_absorption: 32, m_breakdown: 33 };
 
-// the hostile mobs, EntityMob and its kinds in beta
 const MOBS: &str = "ic2:monsters";
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -47,7 +44,6 @@ fn poof(world: World, pos: BlockPos)
     net::changed(world);
 }
 
-// the reach of burnMobs on one axis: three blocks toward open air or glass, one block otherwise
 fn reach(world: World, pos: BlockPos, face: i32, crossOpen: bool) -> i32
 {
     let at: BlockPos = dir::step(pos, face);
@@ -62,7 +58,6 @@ fn reach(world: World, pos: BlockPos, face: i32, crossOpen: bool) -> i32
 
 fn open(world: World, pos: BlockPos, face: i32) -> bool { reach(world, pos, face, false) > 0 }
 
-// TileEntityLuminator.burnMobs: monsters in its light catch fire
 fn burnMobs(world: World, pos: BlockPos)
 {
     let side = |faces: [i32; 4]| faces.iter().any(|face| open(world, pos, *face));
@@ -108,7 +103,7 @@ fn tick(world: World, pos: BlockPos, state: &mut Lamp)
 
     if state.m_ticker % lamp::PAY_EVERY == 0
     {
-        // modes one and two both fall through to the 40 EU cost
+        // modes one and two cost the same
         let cost: i32 = if state.m_mode == 0
         {
             lamp::LOW_COST
@@ -170,7 +165,6 @@ impl EnergyTile for Luminator
         left
     }
 
-    // TileEntityLuminator.canCableConnectFrom: only the cable behind the face its facing names
     fn joins(&self, world: World, pos: BlockPos, from: BlockPos) -> bool
     {
         dir::step(pos, dir::reverse(super::facingAt(world, pos))) == from
@@ -207,7 +201,6 @@ struct LampBlock;
 #[block_behavior]
 impl BlockBehavior for LampBlock
 {
-    // TileEntityLuminator.switchStrength
     fn onActivated(&self, ctx: &mut BlockCtx, _player: Player) -> bool
     {
         if ctx.isAuthority()
@@ -239,7 +232,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             .texture(&blockTexture(NAME))
             .opacity(0)
             .tile(Tile::new(LampTile).ticks())
-            // BlockLuminator metadata, the side it faces, which only the item damage sets
             .property(Property::values(super::state::FACING, &dir::NAMES))
             .drops(Vec::new())
             .behavior(LampBlock),

@@ -3,7 +3,6 @@ use crate::core::{dir, sound};
 use b173_api::prelude::*;
 use b173_api::world::moveStack;
 
-// BlockPersonal.setBlockUnbreakable: only the owner's wrench takes these apart
 const UNBREAKABLE: f32 = -1.0;
 
 pub(crate) static MACHINES: [Machine; 2] = [
@@ -71,7 +70,6 @@ pub(crate) struct Owned
 
 fn name(player: Player) -> Option<String> { player.info().and_then(|info| info.player) }
 
-// IPersonalBlock.canAccess: the first player to use it becomes its owner
 pub(crate) fn canAccess(world: World, pos: BlockPos, player: Player) -> bool
 {
     let mut owned: Owned = world.tileData(pos);
@@ -108,7 +106,6 @@ fn same(a: &Option<ItemStack>, b: &Option<ItemStack>) -> bool
     }
 }
 
-// TileEntityTradeOMat.isAccessibleChest: a chest, or a personal safe of the same owner
 fn tradeChest(world: World, pos: BlockPos, owner: &Option<String>) -> Option<BlockPos>
 {
     [dir::UP, dir::DOWN, dir::EAST, dir::WEST, dir::SOUTH, dir::NORTH].iter().map(|face| dir::step(pos, *face)).find(
@@ -121,7 +118,6 @@ fn tradeChest(world: World, pos: BlockPos, owner: &Option<String>) -> Option<Blo
     )
 }
 
-// TileEntityTradeOMat.attemptTrade: the payment goes into an empty chest slot, the offered goods come out
 fn attemptTrade(world: World, pos: BlockPos, chest: BlockPos) -> bool
 {
     let offer: Option<ItemStack> = world.tileSlot(pos, trade::OFFER);
@@ -135,7 +131,6 @@ fn attemptTrade(world: World, pos: BlockPos, chest: BlockPos) -> bool
         return false;
     };
 
-    // the chest's own goods move rather than a copy of the offer so both stacks keep their components
     let tile = |at: BlockPos, slot: i32| StackRef::Tile { world: world.dimension, pos: at, slot };
     let paid: Result<i32> = moveStack(tile(pos, trade::PAID), tile(chest, empty), i32::MAX);
     let sold: Result<i32> = moveStack(tile(chest, goods), tile(pos, trade::GOODS), i32::MAX);
@@ -198,7 +193,6 @@ struct SafeTile;
 #[tile_behavior]
 impl TileBehavior for SafeTile {}
 
-// BlockPersonal.blockActivated: the owner opens the safe or configures the Trade-O-Mat, others only trade
 pub(crate) fn activate(ctx: &mut BlockCtx, player: Player, block: &str) -> bool
 {
     let world: World = ctx.world();
@@ -225,7 +219,6 @@ pub(crate) fn activate(ctx: &mut BlockCtx, player: Player, block: &str) -> bool
     true
 }
 
-// GuiChest for the safe, GuiTradeOMatOpen and GuiTradeOMatClosed
 struct PersonalScreen
 {
     m_screen: &'static str,
@@ -302,7 +295,6 @@ impl Screen for PersonalScreen
 
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
-    // ContainerTradeOMatOpen and ContainerTradeOMatClosed slot positions
     const OPEN: [(i32, [i32; 2]); 4] =
         [(trade::WANT, [24, 17]), (trade::OFFER, [24, 53]), (trade::PAID, [80, 17]), (trade::GOODS, [80, 53])];
     const CLOSED: [(i32, [i32; 2]); 2] = [(trade::PAID, [143, 17]), (trade::GOODS, [143, 53])];

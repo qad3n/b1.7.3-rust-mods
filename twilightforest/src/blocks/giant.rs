@@ -3,13 +3,11 @@ use crate::names::block;
 use b173_api::math::Face;
 use b173_api::prelude::*;
 
-// BlockTFGiantBlock: one item fills a 4x4x4 cell aligned to the grid, breaking any part clears the whole cell
 mod cell
 {
     pub const SIZE: i32 = 4;
 }
 
-// TFEventListener.onCrafting: a giant log is worth four stacks of planks, the grid hands one out and three follow
 mod planks
 {
     pub const ITEM: &str = "minecraft:planks";
@@ -19,7 +17,6 @@ mod planks
 
 struct Giant;
 
-// no other recipe hands out a whole stack of planks at once, so the stack alone tells a giant log was crafted
 fn extraPlanks(event: &mut Event)
 {
     let (Some(player), Some(stack), Some(world)) = (event.player(), event.stack(), event.world())
@@ -123,7 +120,6 @@ struct GiantRow
     m_side: &'static str,
 }
 
-// the vanilla sprites the giant blocks blow up, cobblestone log leaves and obsidian
 const GIANTS: [GiantRow; 4] = [
     GiantRow
     {
@@ -167,7 +163,6 @@ const GIANTS: [GiantRow; 4] = [
     },
 ];
 
-// GiantBlockIcon, a quarter of a quarter of the vanilla face blown up to a whole face, picked by the block's spot
 fn tile(pos: BlockPos, face: i32) -> (i32, i32)
 {
     let last: i32 = cell::SIZE - 1;

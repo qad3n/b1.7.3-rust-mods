@@ -2,10 +2,8 @@ use crate::models::{DEGREES_PER_RADIAN, HALF_PI, Program, WALK_RATE, moa as layo
 use b173_api::prelude::*;
 use b173_api::{PoseInput, math};
 
-// MoaModel and CockatriceModel share their eleven parts and their animation
 mod wing
 {
-    // EntityMoa.updateWingRotation: 1.233 radians a tick, opening over five ticks off the ground
     pub const FLAP: f32 = 1.233;
     pub const OPEN: f32 = 0.2;
     pub const MIN_OPEN: f32 = 0.01;
@@ -24,7 +22,6 @@ struct Wing
 
 static WINGS: EntityState<Wing> = EntityState::new("wing");
 
-// EntityMoa.updateWingRotation and MoaRenderer.getWingRotation, stepped on the client per rendered tick
 pub(crate) fn wingSwing(input: &PoseInput) -> f32
 {
     let entity: Entity = Entity { world: World { dimension: input.entity.world }, id: input.entity.id };
@@ -54,7 +51,6 @@ pub(crate) fn wingSwing(input: &PoseInput) -> f32
     (math::sin(state.m_rotation) + 1.0) * state.m_open
 }
 
-// MoaModel.setRotationAngles and render for the eleven parts starting at base
 pub(crate) fn pose(
     program: &mut Program,
     base: u16,

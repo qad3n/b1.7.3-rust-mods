@@ -8,7 +8,6 @@ pub(crate) fn new(i: i32, random: &Random, x: i32, y: i32, z: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFMazeUpperEntrance constructor
 pub(crate) fn init(this: &Piece, i: i32, random: &Random, x: i32, y: i32, z: i32)
 {
     this.m_depth.set(i);
@@ -17,10 +16,8 @@ pub(crate) fn init(this: &Piece, i: i32, random: &Random, x: i32, y: i32, z: i32
     this.m_box.set(StructureBox::new([x, y, z], [x + 15, y + 4, z + 15]));
 }
 
-// ComponentTFMazeUpperEntrance.func_74861_a
 pub(crate) fn build(_this: &Piece, _structurecomponent: &Piece, _list: &mut Pieces, _random: &Random) {}
 
-// ComponentTFMazeUpperEntrance.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     this.fillRandomly(world, sbb, random, 0.7, 0, 5, 0, 15, 5, 15, blk("tf:mazestone"), blk("air"), true);
@@ -45,7 +42,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFMazeUpperEntrance.getAverageGroundLevel
 pub(crate) fn getAverageGroundLevel(this: &Piece, world: &GenWorld, sbb: StructureBox) -> i32
 {
     let mut var3: i32 = 0;

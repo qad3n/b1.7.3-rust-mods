@@ -12,10 +12,8 @@ use crate::names::item;
 use b173_api::prelude::*;
 pub(crate) use gear::{armorName, armorWorn};
 
-// InventoryPlayer keeps boots, leggings, chestplate and helmet after the 36 main slots
 pub(crate) const ARMOR_FIRST_SLOT: i32 = 36;
 
-// a plain item with an icon and a name, ItemTF and ItemTFMeta
 struct Plain
 {
     m_name: &'static str,
@@ -65,7 +63,7 @@ const KEEPING: [Plain; 2] = [
     plain(item::CHARM_OF_KEEPING_3, "Charm of Keeping III", "charmofkeeping3"),
 ];
 
-// ItemTFFood heal values are hunger points, a beta food heals that many half hearts at once
+// hunger points become half hearts
 struct Food
 {
     m_name: &'static str,
@@ -107,7 +105,7 @@ fn registerPlain(ctx: &mut RegisterCtx, rows: &[Plain], stack: Option<i32>) -> R
     Ok(())
 }
 
-// beta foods heal on the spot and never stack
+// beta foods never stack
 fn registerFood(ctx: &mut RegisterCtx) -> Result<()>
 {
     for row in &FOODS
@@ -125,7 +123,6 @@ fn registerFood(ctx: &mut RegisterCtx) -> Result<()>
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
     registerPlain(ctx, &MATERIALS, None)?;
-    // charms of keeping beyond the first never stack in the source either
     registerPlain(ctx, &KEEPING, Some(1))?;
     registerFood(ctx)?;
     magic::register(ctx)?;
@@ -139,7 +136,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     gear::register(ctx)
 }
 
-// wears the held tool down by this many uses unless it is one of the exempt items
 pub(crate) fn wear(player: Player, uses: i32, exempt: &[&str])
 {
     let Some(stack) = player.held()

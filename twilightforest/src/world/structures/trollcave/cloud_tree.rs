@@ -8,7 +8,6 @@ pub(crate) fn new(index: i32, x: i32, y: i32, z: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFCloudTree constructor
 pub(crate) fn init(this: &Piece, _index: i32, mut x: i32, mut y: i32, mut z: i32)
 {
     this.setMode(0);
@@ -19,7 +18,6 @@ pub(crate) fn init(this: &Piece, _index: i32, mut x: i32, mut y: i32, mut z: i32
     this.m_spawnListIndex.set(1);
 }
 
-// ComponentTFCloudTree.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     this.fillMeta(world, sbb, 0, 12, 0, 19, 19, 19, blk("tf:giantLeaves"), 0, blk("tf:giantLeaves"), 0, false);

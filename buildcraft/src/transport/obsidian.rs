@@ -5,7 +5,6 @@ use crate::core::stacks::Stored;
 use crate::core::{dir, random};
 use b173_api::prelude::*;
 
-// TileObsidianPipe: an obsidian pipe with one open end sucks items and arrows up to four blocks out of it
 const ITEM: &str = "minecraft:item";
 const ARROW: &str = "minecraft:arrow";
 const MINECART: &str = "minecraft:minecart";
@@ -15,7 +14,6 @@ const POP_VOLUME: f32 = 0.2;
 const POP_SPREAD: f32 = 0.7;
 const POP_PITCH: f32 = 2.0;
 
-// getSuckingOrientation: the face opposite the pipe's only connection
 fn suckingFace(world: World, pos: BlockPos) -> i32
 {
     let open: Vec<i32> = dir::all().filter(|face| joins(world, pos, *face)).collect();
@@ -26,7 +24,6 @@ fn suckingFace(world: World, pos: BlockPos) -> i32
     }
 }
 
-// getSuckingBox, a slab one block deep at the distance, widening as it goes
 fn suckingBox(pos: BlockPos, face: i32, distance: i32) -> Option<([f64; 3], [f64; 3])>
 {
     if face == dir::UNKNOWN
@@ -38,7 +35,7 @@ fn suckingBox(pos: BlockPos, face: i32, distance: i32) -> Option<([f64; 3], [f64
     let reach: f64 = f64::from(distance);
     let (mut first, mut second): ([f64; 3], [f64; 3]) = (base, base);
 
-    // the along axis steps out by the distance, the two across axes widen by it on both sides
+    // one axis steps out and two widen
     let along: usize = match face
     {
         dir::WEST | dir::EAST => 0,
@@ -70,7 +67,6 @@ fn suckingBox(pos: BlockPos, face: i32, distance: i32) -> Option<([f64; 3], [f64
 
 fn kind(info: &EntityInfo) -> Option<String> { info.kind.as_ref().map(Identifier::to_string) }
 
-// canSuck: alive, not just dropped by this pipe, and paid for at a unit of energy per block of distance
 fn canSuck(dropped: &[i32], power: &mut Provider, info: &EntityInfo, distance: i32) -> bool
 {
     if !info.alive
@@ -87,7 +83,6 @@ fn canSuck(dropped: &[i32], power: &mut Provider, info: &EntityInfo, distance: i
     }
 }
 
-// pullItemIntoPipe: as much of the stack as the energy pays for goes into the pipe
 fn popSound(world: World, at: [f64; 3])
 {
     let spread: f32 = (random::float(world) - random::float(world)) as f32 * POP_SPREAD;
@@ -115,7 +110,7 @@ fn pull(world: World, pos: BlockPos, state: &mut PipeState, power: &mut Provider
                 return;
             };
 
-            // the part the energy pays for leaves the rest lying and taking all of it removes the entity
+            // taking the whole stack removes the entity
             let used: i32 = power.useEnergy(distance, held.count * distance, true);
             let count: i32 = if distance != 0
             {
@@ -145,7 +140,6 @@ fn pull(world: World, pos: BlockPos, state: &mut PipeState, power: &mut Provider
     }
 }
 
-// a chest minecart one block out gives one item a try, which flies into the pipe as a dropped item would
 fn fromCart(world: World, pos: BlockPos, state: &mut PipeState, power: &mut Provider, info: &EntityInfo) -> bool
 {
     const CHEST_CART: f64 = 1.0;
@@ -184,7 +178,6 @@ fn fromCart(world: World, pos: BlockPos, state: &mut PipeState, power: &mut Prov
     popSound(world, from);
     super::pickup::show(world, from, pos, &stack.stack());
 
-    // pullItemIntoPipe takes the item only when one more unit pays for it, otherwise it stays on the ground
     if power.useEnergy(1, 1, true) < 1
     {
         spill(world, from, &stack);
@@ -195,7 +188,6 @@ fn fromCart(world: World, pos: BlockPos, state: &mut PipeState, power: &mut Prov
     true
 }
 
-// takes items from an item entity or a minecart slot with their components
 fn take(at: StackRef, count: i32) -> Option<Stored>
 {
     if count <= 0
@@ -214,7 +206,6 @@ fn take(at: StackRef, count: i32) -> Option<Stored>
     }
 }
 
-// the EntityItem trySucc makes beside the cart, with the toss a new EntityItem gets
 fn spill(world: World, at: [f64; 3], stack: &Stored)
 {
     const TOSS: f64 = 0.1;
@@ -228,7 +219,6 @@ fn spill(world: World, at: [f64; 3], stack: &Stored)
     }
 }
 
-// trySucc, entities in the slab in the order the world lists them
 fn trySuck(
     world: World,
     pos: BlockPos,
@@ -261,7 +251,6 @@ fn trySuck(
     false
 }
 
-// TileObsidianPipe.doWork, the nearest slab with something to take wins
 pub(crate) fn work(world: World, pos: BlockPos, state: &mut PipeState, power: &mut Provider)
 {
     let dropped: Vec<i32> = pipe::droppedIds(world, pos);
@@ -276,7 +265,6 @@ pub(crate) fn work(world: World, pos: BlockPos, state: &mut PipeState, power: &m
     power.useEnergy(1, 1, true);
 }
 
-// BlockObsidianPipe.onEntityCollidedWithBlock, an item touching the pipe goes in for free
 pub(crate) fn touched(world: World, pos: BlockPos, state: &mut PipeState, entity: Entity)
 {
     let Some(info) = entity.info()

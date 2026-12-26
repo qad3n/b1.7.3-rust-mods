@@ -8,7 +8,6 @@ pub(crate) fn new7(i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, dir
     Rc::new(this)
 }
 
-// ComponentTFTowerWing constructor
 pub(crate) fn init(this: &Piece, i: i32)
 {
     this.m_depth.set(i);
@@ -17,7 +16,6 @@ pub(crate) fn init(this: &Piece, i: i32)
     this.m_highestOpening.set(0);
 }
 
-// ComponentTFTowerWing constructor
 pub(crate) fn init7(this: &Piece, i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, direction: i32)
 {
     this.m_depth.set(i);
@@ -41,7 +39,6 @@ pub(crate) fn init7(this: &Piece, i: i32, x: i32, y: i32, z: i32, pSize: i32, pH
     ));
 }
 
-// ComponentTFTowerWing.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.addOpening(0, 1, this.m_size.get() / 2, 2);
@@ -95,7 +92,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     }
 }
 
-// ComponentTFTowerWing.makeTowerWing
 pub(crate) fn makeTowerWing(
     this: &Piece,
     list: &mut Pieces,
@@ -148,7 +144,6 @@ pub(crate) fn makeTowerWing(
     }
 }
 
-// ComponentTFTowerWing.makeBridge
 pub(crate) fn makeBridge(
     this: &Piece,
     list: &mut Pieces,
@@ -189,7 +184,6 @@ pub(crate) fn makeBridge(
     true
 }
 
-// ComponentTFTowerWing.addOpening
 pub(crate) fn addOpening(this: &Piece, dx: i32, dy: i32, dz: i32, direction: i32)
 {
     this.m_openingTowards.borrow_mut()[(direction) as usize] = true;
@@ -202,7 +196,6 @@ pub(crate) fn addOpening(this: &Piece, dx: i32, dy: i32, dz: i32, direction: i32
     this.m_openings.borrow_mut().push([dx, dy, dz]);
 }
 
-// ComponentTFTowerWing.makeABeard
 pub(crate) fn makeABeard(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     let attached: bool = parent.bounds().m_min[1] < this.m_box.get().m_min[1];
@@ -220,7 +213,6 @@ pub(crate) fn makeABeard(this: &Piece, parent: &Piece, list: &mut Pieces, random
     beard.build(this, list, random);
 }
 
-// ComponentTFTowerWing.makeARoof
 pub(crate) fn makeARoof(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     let attached: bool = parent.bounds().m_max[1] > this.m_box.get().m_max[1];
@@ -234,7 +226,6 @@ pub(crate) fn makeARoof(this: &Piece, parent: &Piece, list: &mut Pieces, random:
     }
 }
 
-// ComponentTFTowerWing.makeAttachedRoof
 pub(crate) fn makeAttachedRoof(this: &Piece, list: &mut Pieces, random: &Random)
 {
     let index: i32 = this.depth();
@@ -262,7 +253,6 @@ pub(crate) fn makeAttachedRoof(this: &Piece, list: &mut Pieces, random: &Random)
     }
 }
 
-// ComponentTFTowerWing.tryToFitRoof
 pub(crate) fn tryToFitRoof(this: &Piece, list: &mut Pieces, random: &Random, roof: &Rc<Piece>)
 {
     if tower_roof::fits(roof, this, list, random)
@@ -273,7 +263,6 @@ pub(crate) fn tryToFitRoof(this: &Piece, list: &mut Pieces, random: &Random, roo
     }
 }
 
-// ComponentTFTowerWing.makeFreestandingRoof
 pub(crate) fn makeFreestandingRoof(this: &Piece, list: &mut Pieces, random: &Random)
 {
     let index: i32 = this.depth();
@@ -309,7 +298,6 @@ pub(crate) fn makeFreestandingRoof(this: &Piece, list: &mut Pieces, random: &Ran
     }
 }
 
-// ComponentTFTowerWing.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     this.fillSelected(
@@ -339,7 +327,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFTowerWing.decorateThisTower
 pub(crate) fn decorateThisTower(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox)
 {
     let decoRNG: Random = Random::withSeed(
@@ -359,7 +346,6 @@ pub(crate) fn decorateThisTower(this: &Piece, world: &GenWorld, _random: &Random
     }
 }
 
-// ComponentTFTowerWing.decorateDeadEnd
 pub(crate) fn decorateDeadEnd(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox)
 {
     let floors: i32 = (this.m_height.get() - 1) / 5;
@@ -409,7 +395,6 @@ pub(crate) fn decorateDeadEnd(this: &Piece, world: &GenWorld, random: &Random, s
     }
 }
 
-// ComponentTFTowerWing.decorateFloor
 pub(crate) fn decorateFloor8(
     this: &Piece,
     world: &GenWorld,
@@ -484,7 +469,6 @@ pub(crate) fn decorateFloor8(
     }
 }
 
-// ComponentTFTowerWing.decorateWell
 pub(crate) fn decorateWell(
     this: &Piece,
     world: &GenWorld,
@@ -529,7 +513,6 @@ pub(crate) fn decorateWell(
     this.placeBlock(world, waterOrLava, 0, cx + 0, cy - 1, cz + 0, sbb);
 }
 
-// ComponentTFTowerWing.decorateSkeletonRoom
 pub(crate) fn decorateSkeletonRoom(
     this: &Piece,
     world: &GenWorld,
@@ -579,7 +562,6 @@ pub(crate) fn decorateSkeletonRoom(
     }
 }
 
-// ComponentTFTowerWing.decorateZombieRoom
 pub(crate) fn decorateZombieRoom(
     this: &Piece,
     world: &GenWorld,
@@ -627,7 +609,6 @@ pub(crate) fn decorateZombieRoom(
     }
 }
 
-// ComponentTFTowerWing.decorateCactusRoom
 pub(crate) fn decorateCactusRoom(
     this: &Piece,
     world: &GenWorld,
@@ -677,7 +658,6 @@ pub(crate) fn decorateCactusRoom(
     }
 }
 
-// ComponentTFTowerWing.decorateTreasureChest
 pub(crate) fn decorateTreasureChest(
     this: &Piece,
     world: &GenWorld,
@@ -739,7 +719,6 @@ pub(crate) fn decorateTreasureChest(
     }
 }
 
-// ComponentTFTowerWing.decorateSpiderWebs
 pub(crate) fn decorateSpiderWebs(
     this: &Piece,
     world: &GenWorld,
@@ -786,7 +765,6 @@ pub(crate) fn decorateSpiderWebs(
     }
 }
 
-// ComponentTFTowerWing.decorateFurniture
 pub(crate) fn decorateFurniture(
     this: &Piece,
     world: &GenWorld,
@@ -863,7 +841,6 @@ pub(crate) fn decorateFurniture(
     }
 }
 
-// ComponentTFTowerWing.decorateSolidRock
 pub(crate) fn decorateSolidRock(
     this: &Piece,
     world: &GenWorld,
@@ -890,7 +867,6 @@ pub(crate) fn decorateSolidRock(
     }
 }
 
-// ComponentTFTowerWing.decorateLibrary
 pub(crate) fn decorateLibrary7(
     this: &Piece,
     world: &GenWorld,
@@ -929,7 +905,6 @@ pub(crate) fn decorateLibrary7(
     }
 }
 
-// ComponentTFTowerWing.decorateLibraryTreasure
 pub(crate) fn decorateLibraryTreasure(
     this: &Piece,
     world: &GenWorld,
@@ -998,7 +973,6 @@ pub(crate) fn decorateLibraryTreasure(
     }
 }
 
-// ComponentTFTowerWing.decorateFullLibrary
 pub(crate) fn decorateFullLibrary(
     this: &Piece,
     world: &GenWorld,
@@ -1038,7 +1012,6 @@ pub(crate) fn decorateFullLibrary(
     }
 }
 
-// ComponentTFTowerWing.isWindowPos
 pub(crate) fn windowPos(this: &Piece, x: i32, z: i32) -> bool
 {
     if (x == 1) && (z == (this.m_size.get() / 2))
@@ -1062,7 +1035,6 @@ pub(crate) fn windowPos(this: &Piece, x: i32, z: i32) -> bool
     }
 }
 
-// ComponentTFTowerWing.isWindowPos
 pub(crate) fn windowPos3(this: &Piece, x: i32, y: i32, z: i32) -> bool
 {
     let mut checkYDir: i32 = -1;
@@ -1097,7 +1069,6 @@ pub(crate) fn windowPos3(this: &Piece, x: i32, y: i32, z: i32) -> bool
     };
 }
 
-// ComponentTFTowerWing.isOpeningPos
 pub(crate) fn openingPos(this: &Piece, x: i32, y: i32, z: i32) -> bool
 {
     for door in this.m_openings.borrow().clone()
@@ -1129,7 +1100,6 @@ pub(crate) fn openingPos(this: &Piece, x: i32, y: i32, z: i32) -> bool
     false
 }
 
-// ComponentTFTowerWing.isLadderPos
 pub(crate) fn ladderPos(this: &Piece, x: i32, z: i32, ladderUpDir: i32, ladderDownDir: i32) -> bool
 {
     if (x == tower_wing::getLadderX(this, ladderUpDir)) && (z == tower_wing::getLadderZ(this, ladderUpDir))
@@ -1142,7 +1112,6 @@ pub(crate) fn ladderPos(this: &Piece, x: i32, z: i32, ladderUpDir: i32, ladderDo
     }
 }
 
-// ComponentTFTowerWing.getLadderX
 pub(crate) fn getLadderX(this: &Piece, ladderDir: i32) -> i32
 {
     let var10000: i32 = match ladderDir
@@ -1156,7 +1125,6 @@ pub(crate) fn getLadderX(this: &Piece, ladderDir: i32) -> i32
     var10000
 }
 
-// ComponentTFTowerWing.getLadderZ
 pub(crate) fn getLadderZ(this: &Piece, ladderDir: i32) -> i32
 {
     let var10000: i32 = match ladderDir
@@ -1170,7 +1138,6 @@ pub(crate) fn getLadderZ(this: &Piece, ladderDir: i32) -> i32
     var10000
 }
 
-// ComponentTFTowerWing.decorateStairTower
 pub(crate) fn decorateStairTower(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox)
 {
     if (this.m_height.get() - this.m_highestOpening.get()) > 8
@@ -1305,7 +1272,6 @@ pub(crate) fn decorateStairTower(this: &Piece, world: &GenWorld, random: &Random
     tower_wing::decorateStairFloor(this, world, random, sbb);
 }
 
-// ComponentTFTowerWing.decorateStairFloor
 pub(crate) fn decorateStairFloor(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox)
 {
     if this.m_size.get() > 5
@@ -1321,7 +1287,6 @@ pub(crate) fn decorateStairFloor(this: &Piece, world: &GenWorld, random: &Random
     }
 }
 
-// ComponentTFTowerWing.decorateChandelier
 pub(crate) fn decorateChandelier(this: &Piece, world: &GenWorld, random: &Random, decoTop: i32, sbb: StructureBox)
 {
     if (decoTop >= 8) && (this.m_size.get() >= 8)
@@ -1347,7 +1312,6 @@ pub(crate) fn decorateChandelier(this: &Piece, world: &GenWorld, random: &Random
     }
 }
 
-// ComponentTFTowerWing.decorateHangingChains
 pub(crate) fn decorateHangingChains(this: &Piece, world: &GenWorld, random: &Random, decoTop: i32, sbb: StructureBox)
 {
     let mut chainList: Vec<[i32; 3]> = Vec::new();
@@ -1370,7 +1334,6 @@ pub(crate) fn decorateHangingChains(this: &Piece, world: &GenWorld, random: &Ran
     }
 }
 
-// ComponentTFTowerWing.chainCollides
 pub(crate) fn chainCollides(_this: &Piece, coords: [i32; 3], list: &[[i32; 3]]) -> bool
 {
     for existing in list
@@ -1388,7 +1351,6 @@ pub(crate) fn chainCollides(_this: &Piece, coords: [i32; 3], list: &[[i32; 3]]) 
     false
 }
 
-// ComponentTFTowerWing.decorateOneChain
 pub(crate) fn decorateOneChain(
     this: &Piece,
     world: &GenWorld,
@@ -1462,7 +1424,6 @@ pub(crate) fn decorateOneChain(
     this.placeBlock(world, ballBlock, ballMeta, dx, (decoTop - length) - 2, dz, sbb);
 }
 
-// ComponentTFTowerWing.decorateFloatingBooks
 pub(crate) fn decorateFloatingBooks(this: &Piece, world: &GenWorld, random: &Random, decoTop: i32, sbb: StructureBox)
 {
     let mut shelfList: Vec<[i32; 3]> = Vec::new();
@@ -1490,7 +1451,6 @@ pub(crate) fn decorateFloatingBooks(this: &Piece, world: &GenWorld, random: &Ran
     }
 }
 
-// ComponentTFTowerWing.decorateFloatingVines
 pub(crate) fn decorateFloatingVines(this: &Piece, world: &GenWorld, random: &Random, decoTop: i32, sbb: StructureBox)
 {
     let mut mossList: Vec<[i32; 3]> = Vec::new();
@@ -1583,7 +1543,6 @@ pub(crate) fn decorateFloatingVines(this: &Piece, world: &GenWorld, random: &Ran
     }
 }
 
-// ComponentTFTowerWing.getVineMeta
 pub(crate) fn vineMeta(this: &Piece, vineDir: i32) -> i32
 {
     let var10000: i32 = match (this.mode() + vineDir) % 4
@@ -1597,7 +1556,6 @@ pub(crate) fn vineMeta(this: &Piece, vineDir: i32) -> i32
     var10000
 }
 
-// ComponentTFTowerWing.decoratePlanter
 pub(crate) fn decoratePlanter(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox)
 {
     let cx: i32 = this.m_size.get() / 2;
@@ -1688,7 +1646,6 @@ pub(crate) fn decoratePlanter(this: &Piece, world: &GenWorld, random: &Random, s
     }
 }
 
-// ComponentTFTowerWing.decorateStairWell
 pub(crate) fn decorateStairWell(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox)
 {
     let cx: i32 = this.m_size.get() / 2;
@@ -1724,10 +1681,8 @@ pub(crate) fn decorateStairWell(this: &Piece, world: &GenWorld, random: &Random,
     this.placeBlock(world, waterOrLava, 0, cx + 0, cy - 1, cz + 0, sbb);
 }
 
-// ComponentTFTowerWing.isDeadEnd
 pub(crate) fn isDeadEnd(this: &Piece) -> bool { return (this.m_openings.borrow().len() as i32) == 1; }
 
-// ComponentTFTowerWing.makeOpenings
 pub(crate) fn makeOpenings(this: &Piece, world: &GenWorld, sbb: StructureBox)
 {
     for door in this.m_openings.borrow().clone()
@@ -1736,7 +1691,6 @@ pub(crate) fn makeOpenings(this: &Piece, world: &GenWorld, sbb: StructureBox)
     }
 }
 
-// ComponentTFTowerWing.makeDoorOpening
 pub(crate) fn makeDoorOpening(this: &Piece, world: &GenWorld, dx: i32, dy: i32, dz: i32, sbb: StructureBox)
 {
     this.placeBlock(world, blk("air"), 0, dx, dy + 0, dz, sbb);
@@ -1772,10 +1726,8 @@ pub(crate) fn makeDoorOpening(this: &Piece, world: &GenWorld, dx: i32, dy: i32, 
     }
 }
 
-// ComponentTFTowerWing.updateLight
 pub(crate) fn updateLight(_this: &Piece, _world: &GenWorld, _dx: i32, _dy: i32, _dz: i32) {}
 
-// ComponentTFTowerWing.getValidOpening
 pub(crate) fn getValidOpening(this: &Piece, random: &Random, direction: i32) -> Vec<i32>
 {
     let mut wLength: i32 = this.m_size.get() - 2;
@@ -1823,7 +1775,6 @@ pub(crate) fn getValidOpening(this: &Piece, random: &Random, direction: i32) -> 
     }
 }
 
-// ComponentTFTowerWing.getYByStairs
 pub(crate) fn getYByStairs(this: &Piece, rx: i32, random: &Random, direction: i32) -> i32
 {
     let mut rise: i32 = 1;
@@ -1928,7 +1879,6 @@ pub(crate) fn getYByStairs(this: &Piece, rx: i32, random: &Random, direction: i3
     }
 }
 
-// ComponentTFTowerWing.makeWindows
 pub(crate) fn makeWindows(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox, real: bool)
 {
     for i in 0..4
@@ -1973,7 +1923,6 @@ pub(crate) fn makeWindows(this: &Piece, world: &GenWorld, _random: &Random, sbb:
     }
 }
 
-// ComponentTFTowerWing.makeWindowBlock
 pub(crate) fn makeWindowBlock(
     this: &Piece,
     world: &GenWorld,
@@ -2002,7 +1951,6 @@ pub(crate) fn makeWindowBlock(
     this.setMode(temp);
 }
 
-// ComponentTFTowerWing.makeWindowBase
 pub(crate) fn makeWindowBase(this: &Piece, world: &GenWorld, x: i32, y: i32, z: i32, rotation: i32, sbb: StructureBox)
 {
     let temp: i32 = this.mode();
@@ -2012,7 +1960,6 @@ pub(crate) fn makeWindowBase(this: &Piece, world: &GenWorld, x: i32, y: i32, z: 
     this.setMode(temp);
 }
 
-// ComponentTFTowerWing.makeStairs
 pub(crate) fn makeStairs(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     if this.m_size.get() == 15
@@ -2040,7 +1987,6 @@ pub(crate) fn makeStairs(this: &Piece, world: &GenWorld, random: &Random, sbb: S
     }
 }
 
-// ComponentTFTowerWing.makeStairs5
 pub(crate) fn makeStairs5(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     let rise: i32 = 1;
@@ -2053,7 +1999,6 @@ pub(crate) fn makeStairs5(this: &Piece, world: &GenWorld, random: &Random, sbb: 
     true
 }
 
-// ComponentTFTowerWing.makeStairs5flight
 pub(crate) fn makeStairs5flight(
     this: &Piece,
     world: &GenWorld,
@@ -2090,7 +2035,6 @@ pub(crate) fn makeStairs5flight(
     this.setMode(temp);
 }
 
-// ComponentTFTowerWing.makeStairs7
 pub(crate) fn makeStairs7(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     this.placeBlock(world, blk("wooden_slab"), 2, 1, 1, 4, sbb);
@@ -2109,7 +2053,6 @@ pub(crate) fn makeStairs7(this: &Piece, world: &GenWorld, random: &Random, sbb: 
     true
 }
 
-// ComponentTFTowerWing.makeStairs7flight
 pub(crate) fn makeStairs7flight(
     this: &Piece,
     world: &GenWorld,
@@ -2148,7 +2091,6 @@ pub(crate) fn makeStairs7flight(
     this.setMode(temp);
 }
 
-// ComponentTFTowerWing.makeStairs9
 pub(crate) fn makeStairs9(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     this.placeBlock(world, blk("wooden_slab"), 2, 1, 1, 6, sbb);
@@ -2167,7 +2109,6 @@ pub(crate) fn makeStairs9(this: &Piece, world: &GenWorld, random: &Random, sbb: 
     true
 }
 
-// ComponentTFTowerWing.makeStairs9flight
 pub(crate) fn makeStairs9flight(
     this: &Piece,
     world: &GenWorld,
@@ -2208,7 +2149,6 @@ pub(crate) fn makeStairs9flight(
     this.setMode(temp);
 }
 
-// ComponentTFTowerWing.makeStairs15
 pub(crate) fn makeStairs15(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     this.placeBlock(world, blk("wooden_slab"), 2, 1, 1, 9, sbb);
@@ -2259,7 +2199,6 @@ pub(crate) fn makeStairs15(this: &Piece, world: &GenWorld, random: &Random, sbb:
     true
 }
 
-// ComponentTFTowerWing.makeStairs15flight
 pub(crate) fn makeStairs15flight(
     this: &Piece,
     world: &GenWorld,
@@ -2337,7 +2276,7 @@ pub(crate) fn makeStairs15flight(
     this.setMode(temp);
 }
 
-// EnumArt sizes in their 1.7 order, the picks draw from the random as the source does
+// sizes in 1.7 EnumArt order
 const ART: [(i32, i32); 26] = [
     (16, 16),
     (16, 16),
@@ -2367,7 +2306,7 @@ const ART: [(i32, i32); 26] = [
     (64, 48),
 ];
 
-// ComponentTFTowerWing.generatePaintingsOnWall, the spots and arts are drawn but the loader cannot hang a painting yet
+// the loader cannot hang paintings yet
 pub(crate) fn generatePaintingsOnWall(
     this: &Piece,
     random: &Random,
@@ -2387,7 +2326,6 @@ pub(crate) fn generatePaintingsOnWall(
     }
 }
 
-// ComponentTFTowerWing.getPaintingOfSize, an index into ART
 pub(crate) fn paintingOfSize(random: &Random, minSize: i32) -> Option<usize>
 {
     let valid: Vec<usize> = (0..ART.len()).filter(|&art| ART[art].0 >= minSize || ART[art].1 >= minSize).collect();
@@ -2401,7 +2339,6 @@ pub(crate) fn paintingOfSize(random: &Random, minSize: i32) -> Option<usize>
     }
 }
 
-// ComponentTFTowerWing.getRandomWallSpot
 pub(crate) fn randomWallSpot(
     this: &Piece,
     random: &Random,
@@ -2486,7 +2423,6 @@ pub(crate) fn randomWallSpot(
     None
 }
 
-// ComponentTFTowerWing.makeGlyphBranches
 pub(crate) fn makeGlyphBranches(this: &Piece, world: &GenWorld, random: &Random, meta: i32, sbb: StructureBox)
 {
     if !((this.m_height.get() == 0) | (this.m_size.get() == 0))

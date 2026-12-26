@@ -11,7 +11,6 @@ mod slot
     pub const DISCHARGE: i32 = 1;
 }
 
-// BlockElectric.setHardness
 const HARDNESS: f32 = 1.5;
 const STORAGE_SLOTS: i32 = 2;
 
@@ -56,7 +55,6 @@ pub(crate) static MACHINES: [Machine; 6] = [
     ),
 ];
 
-// TileEntityElectricBlock's tier, packet size and capacity
 struct Store
 {
     m_name: &'static str,
@@ -72,7 +70,6 @@ static STORES: [Store; 3] = [
     Store { m_name: "mfsu", m_tier: 3, m_output: 512, m_capacity: 10000000, m_titleX: 62 },
 ];
 
-// TileEntityTransformer: the low side, the high side and its buffer
 struct Transformer
 {
     m_name: &'static str,
@@ -94,7 +91,6 @@ pub(crate) struct Charge
     m_redstone: bool,
 }
 
-// TileEntityElectricBlock.updateEntity: charge the top item, drain the bottom one, push a packet out of the front
 fn storeTick(store: &Store, world: World, pos: BlockPos, charge: &mut Charge)
 {
     const REDSTONE: i32 = 500;
@@ -143,7 +139,6 @@ fn storeTick(store: &Store, world: World, pos: BlockPos, charge: &mut Charge)
     }
 }
 
-// TileEntityTransformer.updateEntity: four low packets a tick, or one high packet while powered
 fn transformerTick(transformer: &Transformer, world: World, pos: BlockPos, charge: &mut Charge)
 {
     const LOW_PACKETS: i32 = 4;
@@ -220,7 +215,6 @@ impl EnergyTile for Transformer
 
     fn demands(&self, world: World, pos: BlockPos) -> bool { world.tileData::<Charge>(pos).m_energy < self.m_capacity }
 
-    // TileEntityTransformer.injectEnergy: the low side takes low packets, the high side high ones
     fn inject(&self, world: World, pos: BlockPos, _face: i32, amount: i32) -> i32
     {
         let mut charge: Charge = world.tileData(pos);
@@ -323,7 +317,6 @@ impl TileBehavior for TransformerTile
     }
 }
 
-// BlockElectric.alterFacing through the wrench: false when it already faces there
 pub(crate) fn turn(world: World, pos: BlockPos, face: i32) -> bool
 {
     if facingAt(world, pos) == face
@@ -348,7 +341,6 @@ fn storeAt(world: World, pos: BlockPos) -> Option<&'static Store>
     STORES.iter().find(|row| blockIs(block, row.m_name))
 }
 
-// GuiElectricBlock: the charge arrow and the numbers
 struct StoreScreen
 {
     m_store: &'static Store,
@@ -393,7 +385,6 @@ impl Screen for StoreScreen
 
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
-    // ContainerElectricBlock slot positions
     const CHARGE_AT: [i32; 2] = [56, 17];
     const DISCHARGE_AT: [i32; 2] = [56, 53];
 
@@ -428,7 +419,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     Ok(())
 }
 
-// TileEntityElectrolyzer.lookForMFE: an MFE or MFSU next to it, whose charge it reads and changes directly
 pub(crate) struct Bank
 {
     pub(crate) m_pos: BlockPos,
@@ -441,7 +431,6 @@ pub(crate) fn bankAt(world: World, pos: BlockPos) -> Option<Bank>
     (store.m_tier > 1).then_some(Bank { m_pos: pos, m_capacity: store.m_capacity })
 }
 
-// TileEntityTeleporter.isElectricBlock takes any storage block
 pub(crate) fn anyBankAt(world: World, pos: BlockPos) -> Option<Bank>
 {
     let store: &Store = storeAt(world, pos)?;

@@ -8,7 +8,6 @@ pub(crate) fn new(i: i32, wing: &Piece) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFDarkTowerBeard constructor
 pub(crate) fn init(this: &Piece, i: i32, wing: &Piece)
 {
     this.m_depth.set(i);
@@ -21,7 +20,6 @@ pub(crate) fn init(this: &Piece, i: i32, wing: &Piece)
     ));
 }
 
-// ComponentTFDarkTowerBeard.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     dark_tower_beard::makeDarkBeard(
@@ -38,7 +36,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: Structu
     true
 }
 
-// ComponentTFDarkTowerBeard.makeDarkBeard
 pub(crate) fn makeDarkBeard(
     this: &Piece,
     world: &GenWorld,

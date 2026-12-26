@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# runs every mod's build.sh so each release lands in that mod's out folder
 set -euo pipefail
 cd "$(dirname "$0")"
 

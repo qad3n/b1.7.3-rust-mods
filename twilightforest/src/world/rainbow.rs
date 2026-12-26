@@ -2,7 +2,6 @@ use super::trees::{Builder, Placed, leaves, log};
 use b173_api::prelude::*;
 use b173_api::terrain::{Random, math};
 
-// WorldGenBigTree, drawn in twilight oak with rainbow leaves for TFGenLargeRainboak or in plain beta oak
 const OTHER_AXES: [usize; 6] = [2, 0, 0, 1, 2, 1];
 
 struct BigTree<'a>
@@ -29,7 +28,7 @@ mod shape
 
 impl BigTree<'_>
 {
-    // beta logs have no orientation so a vanilla tree keeps every log upright
+    // beta logs have no orientation
     fn wood(&self, bits: i32) -> Placed
     {
         if self.m_vanilla
@@ -54,7 +53,6 @@ impl BigTree<'_>
         }
     }
 
-    // WorldGenBigTree.checkBlockLine, how far a line runs before something other than air or leaves blocks it
     fn clearRun(&self, from: [i32; 3], to: [i32; 3]) -> i32
     {
         let delta: [i32; 3] = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
@@ -124,7 +122,6 @@ impl BigTree<'_>
         size * 0.5
     }
 
-    // WorldGenBigTree.generateLeafNodeList
     fn nodes(&mut self)
     {
         self.m_height = ((f64::from(self.m_limit) * shape::ATTENUATION) as i32).min(self.m_limit - 1);
@@ -177,7 +174,6 @@ impl BigTree<'_>
         }
     }
 
-    // WorldGenBigTree.genTreeLayer, a disc of leaves at one height
     fn leafLayer(&self, center: [i32; 3], radius: f32, leaf: Placed)
     {
         let reach: i32 = (f64::from(radius) + 0.618) as i32;
@@ -222,7 +218,6 @@ impl BigTree<'_>
         }
     }
 
-    // WorldGenBigTree.placeBlockLine, logs along a line turned to face the way it runs
     fn logLine(&self, from: [i32; 3], to: [i32; 3])
     {
         let delta: [i32; 3] = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];

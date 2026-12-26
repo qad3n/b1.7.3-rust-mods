@@ -5,8 +5,6 @@ use b173_api::prelude::*;
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-// TFFeature.trySpawnHintMonster, a kobold carrying the explorer's notes turns up near a player a guarded feature
-// turns away, at most once a minute per feature, and drops the notes when it dies
 const KOBOLD: &str = "twilightforest:kobold";
 const BOOK_ICON: &str = "minecraft:item/book";
 
@@ -16,7 +14,6 @@ mod tuning
     pub const TRIES: i32 = 20;
     pub const SPREAD: i32 = 16;
     pub const RISE: i32 = 4;
-    // a kobold is a block wide and a little over one tall
     pub const HEADROOM: i32 = 2;
     pub const EYES: f64 = 0.85;
 }
@@ -46,7 +43,6 @@ fn clear(world: World, pos: BlockPos) -> bool
     }) && World::blockInfo(world.block(pos.offset(0, -1, 0))).solid
 }
 
-// didSpawnHintMonster, a clear spot within sixteen blocks that can see the player
 fn spot(world: World, player: &EntityInfo, pos: BlockPos) -> Option<BlockPos>
 {
     let spread = |range: i32| world.random(range) - world.random(range);
@@ -94,8 +90,7 @@ pub(crate) fn trySpawn(world: World, player: Player, feature: Feature, pos: Bloc
     LAST.with(|last| last.borrow_mut().insert(hint.m_feature, now));
 }
 
-// the notes a hint kobold drops on death, every time as its held book
-// beta has no written book screen, the notes read out in chat with the book's light text
+// chat replaces beta's missing written book screen
 struct Book
 {
     m_hint: &'static Hint,
@@ -137,7 +132,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     loot(ctx)
 }
 
-// a kobold that carries a hint book drops it, one loot condition per book so recipe viewers list each
 fn loot(ctx: &mut RegisterCtx) -> Result<()>
 {
     let mut pool: PoolBuilder = PoolBuilder::new(1, 1);

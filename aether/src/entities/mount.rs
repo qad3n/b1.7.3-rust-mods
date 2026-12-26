@@ -4,21 +4,17 @@ use b173_api::prelude::*;
 
 pub(crate) const SADDLE: &str = "minecraft:saddle";
 
-// EntityMountable values every Aether mount shares
 pub(crate) mod ride
 {
-    // getMountJumpStrength times the 0.4 jump power onMountedJump gives
     pub(crate) const FLAP: f32 = 5.0 * 0.4;
     pub(crate) const SPEED: f32 = 0.3;
-    // EntityPhyg.fall and EntityFlyingCow.fall slow every falling tick
     pub(crate) const GLIDE: f32 = 0.6;
-    // getMountedYOffset of the phyg, the flying cow and the moa
     pub(crate) const PHYG_SEAT: f64 = 0.65;
     pub(crate) const COW_SEAT: f64 = 1.15;
     pub(crate) const MOA_SEAT: f64 = 1.25;
 }
 
-// the loader keeps a seat height per side, so each side sets it as the mount ticks
+// seat height is per side
 pub(crate) fn seat(entity: Entity, height: f64) { entity.setField(EntityField::Seat, height); }
 
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
@@ -27,7 +23,6 @@ pub(crate) struct Saddle
     pub m_saddled: bool,
 }
 
-// EntitySaddleMount.interact: a saddle goes on, a saddled mount takes the player
 pub(crate) fn saddleInteract(entity: Entity, player: Player) -> bool
 {
     let mut saddle: Saddle = entity.synced();
@@ -66,7 +61,6 @@ pub(crate) fn saddleInteract(entity: Entity, player: Player) -> bool
     true
 }
 
-// EntityPhyg and EntityFlyingCow.onDeath: a saddled mount drops its saddle
 pub(crate) fn loot(ctx: &mut RegisterCtx, mounts: &[&str]) -> Result<()>
 {
     const SADDLED: &str = "saddled";
@@ -85,35 +79,27 @@ pub(crate) fn loot(ctx: &mut RegisterCtx, mounts: &[&str]) -> Result<()>
     Ok(())
 }
 
-// EntityLiving.moveEntityWithHeading and EntityMountable values the flight model reuses
 mod physics
 {
     pub const GROUND_ACCELERATION: f32 = 0.16277136;
     pub const GRAVITY: f64 = 0.08;
     pub const AIR_DRAG: f64 = 0.98;
-    // a mount turns its speed into air control at six tenths
     pub const AIR_CONTROL: f32 = 0.6;
-    // backing up is a quarter as fast as going forward
     pub const REVERSE: f32 = 0.25;
     pub const STEP_HEIGHT: f64 = 1.0;
 }
 
-// how a player ridden mount walks, jumps and glides
 #[derive(Clone, Copy)]
 pub(crate) struct Steering
 {
     pub m_speed: f32,
     pub m_jump: f32,
-    // jumps allowed before landing again and the upward speed each gives
     pub m_airJumps: i32,
     pub m_airJump: f32,
-    // air jumps only start while the mount already falls
     pub m_airJumpFalling: bool,
-    // falling speed is multiplied by this every tick while the rider is not sneaking
     pub m_glide: f32,
 }
 
-// the phyg and flying cow flap once in the air and glide down
 pub(crate) const WINGED: Steering = Steering
 {
     m_speed: ride::SPEED,
@@ -131,13 +117,11 @@ struct Flight
     m_wasJumping: bool,
 }
 
-// the Java saves the jumps left as Remaining and remainingJumps
 static FLIGHTS: EntityState<Flight> = EntityState::new("flight").saved();
 
-// EntityMoa.getRemainingJumps for the jump bar
 pub(crate) fn jumpsLeft(mount: Entity) -> i32 { FLIGHTS.get(mount).m_jumpsLeft }
 
-// EntityMountable.moveEntityWithHeading for a player ridden mount, false leaves the move to the template
+// false leaves the move to the template
 pub(crate) fn travel(mount: Entity, steering: Steering) -> bool
 {
     let Some(rider) = mount.rider().map(|id| Entity { world: mount.world, id })
@@ -225,7 +209,6 @@ pub(crate) fn travel(mount: Entity, steering: Steering) -> bool
     true
 }
 
-// a fresh jump press lifts the mount from the ground or spends an air jump, the motion it leaves
 fn jump(mount: Entity, steering: Steering, onGround: bool, jumping: bool, motionY: f64) -> f64
 {
     let mut flight: Flight = FLIGHTS.get(mount);
@@ -258,12 +241,10 @@ fn jump(mount: Entity, steering: Steering, onGround: bool, jumping: bool, motion
 
 mod flap
 {
-    // the wing angle runs a sine with this period in ticks
     pub const PERIOD: f32 = 31.830988;
     pub const FOLDED: f32 = 0.1;
     pub const SPREAD: f32 = 1.0;
     pub const EASE: f32 = 5.0;
-    // wing span in model units and the outer wing's reach past the inner one
     pub const SPAN: f32 = 32.0 / 4.0;
     pub const OUTER: f32 = 3.0;
     pub const SHOULDER: f32 = 4.0;
@@ -281,7 +262,6 @@ struct Wings
 
 static WINGS: EntityState<Wings> = EntityState::new("wings");
 
-// EntityPhyg.onUpdate wing state, stepped on the client once per tick it renders
 fn wings(input: &PoseInput) -> (f32, f32)
 {
     let entity: Entity = Entity { world: World { dimension: input.entity.world }, id: input.entity.id };
@@ -313,7 +293,7 @@ fn wings(input: &PoseInput) -> (f32, f32)
     (state.m_fold, state.m_angle)
 }
 
-// PhygWingModel.render and FlyingCowWingModel.render for an adult, parts are left inner, left outer, right inner, right outer
+// parts go left inner and outer then right
 pub(crate) fn wingPose(program: &mut Program, base: u16, rotations: &[[f32; 3]], input: &PoseInput)
 {
     let (fold, angle) = wings(input);

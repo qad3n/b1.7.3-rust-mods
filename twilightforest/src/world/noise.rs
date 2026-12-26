@@ -1,6 +1,5 @@
 use b173_api::terrain::Random;
 
-// NoiseGeneratorSimplex from 1.7, two dimensional simplex noise over a shuffled permutation
 const GRADIENTS: [[i32; 2]; 12] =
     [[1, 1], [-1, 1], [1, -1], [-1, -1], [1, 0], [-1, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [0, 1], [0, -1]];
 
@@ -70,7 +69,7 @@ impl Simplex
         squared * squared * (f64::from(gx) * x + f64::from(gy) * y)
     }
 
-    // NoiseGeneratorSimplex.func_151605_a
+    // from NoiseGeneratorSimplex.func_151605_a
     pub(crate) fn value(&self, x: f64, y: f64) -> f64
     {
         let (skewIn, skewOut): (f64, f64) = skew();
@@ -94,7 +93,7 @@ impl Simplex
         simplex::SCALE * (Self::corner(g0, x0, y0) + Self::corner(g1, x1, y1) + Self::corner(g2, x2, y2))
     }
 
-    // NoiseGeneratorSimplex.func_151606_a adds a scaled grid of noise into the buffer
+    // from NoiseGeneratorSimplex.func_151606_a
     pub(crate) fn add(
         &self,
         buffer: &mut [f64],
@@ -122,7 +121,6 @@ impl Simplex
     }
 }
 
-// NoiseGeneratorPerlin from 1.7, octaves of simplex noise
 pub(crate) struct Octaves
 {
     m_levels: Vec<Simplex>,
@@ -135,7 +133,7 @@ impl Octaves
         Self { m_levels: (0..levels).map(|_| Simplex::new(random)).collect() }
     }
 
-    // NoiseGeneratorPerlin.func_151601_a
+    // from NoiseGeneratorPerlin.func_151601_a
     pub(crate) fn value(&self, x: f64, z: f64) -> f64
     {
         let mut total: f64 = 0.0;
@@ -150,7 +148,7 @@ impl Octaves
         total
     }
 
-    // NoiseGeneratorPerlin.func_151599_a with the default half persistence
+    // from NoiseGeneratorPerlin.func_151599_a
     pub(crate) fn region(
         &self,
         x: f64,
@@ -180,7 +178,6 @@ impl Octaves
 
 thread_local!
 {
-    // BiomeGenBase.plantNoise, seeded with 2345 and one octave
     static PLANT: Octaves = Octaves::new(&Random::withSeed(2345), 1);
 }
 

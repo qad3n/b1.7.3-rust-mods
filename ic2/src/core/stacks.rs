@@ -4,15 +4,12 @@ use b173_api::world::takeWhole;
 
 mod toss
 {
-    // BlockMultiID.dropStack puts the item somewhere in the middle 70 percent of the block
     pub const SPREAD: f64 = 0.7;
-    // EntityItem's constructor throws it up and a little to a random side
     pub const SIDEWAYS: f64 = 0.2;
     pub const UP: f64 = 0.2;
     pub const PICKUP_DELAY: i32 = 10;
 }
 
-// BlockMultiID.dropStack and every IC2 drop that copies it
 pub(crate) fn drop(world: World, pos: BlockPos, stack: &ItemStack)
 {
     let (at, motion): ([f64; 3], [f64; 3]) = throw(world, pos);
@@ -22,7 +19,6 @@ pub(crate) fn drop(world: World, pos: BlockPos, stack: &ItemStack)
     }
 }
 
-// empties a machine slot onto the ground with its components and answers whether it held anything
 pub(crate) fn dropSlot(world: World, pos: BlockPos, slot: i32) -> bool
 {
     let whole: WholeStack = match takeWhole(StackRef::Tile { world: world.dimension, pos, slot }, i32::MAX, false)
@@ -55,14 +51,13 @@ fn throw(world: World, pos: BlockPos) -> ([f64; 3], [f64; 3])
     (at, motion)
 }
 
-// the stack less one item, None once it runs out
 pub(crate) fn less(stack: ItemStack, count: i32) -> Option<ItemStack>
 {
     let left: i32 = stack.count - count;
     (left > 0).then_some(ItemStack { count: left, ..stack })
 }
 
-// two stacks read from the world carry the same kind of handle, so only mixed ones compare by name
+// only mixed handles compare by name
 pub(crate) fn same(a: &ItemStack, b: &ItemStack) -> bool
 {
     let item: bool = match (&a.item, &b.item)
@@ -80,7 +75,6 @@ pub(crate) fn maxStack(stack: &ItemStack) -> i32
     stack.info().map_or(DEFAULT, |info| info.max_stack)
 }
 
-// whether an output slot takes the result as SlotFurnace output, isItemEqual and the max stack size
 pub(crate) fn fits(slot: &Option<ItemStack>, result: &ItemStack) -> bool
 {
     match slot
@@ -90,7 +84,7 @@ pub(crate) fn fits(slot: &Option<ItemStack>, result: &ItemStack) -> bool
     }
 }
 
-// adds a result into an output slot that fits it
+// assumes the slot already fits it
 pub(crate) fn merged(slot: Option<ItemStack>, result: &ItemStack) -> ItemStack
 {
     match slot
@@ -100,7 +94,6 @@ pub(crate) fn merged(slot: Option<ItemStack>, result: &ItemStack) -> ItemStack
     }
 }
 
-// a machine input used up, an item with a container leaves it behind as Item.getContainerItem
 pub(crate) fn consume(stack: ItemStack) -> Option<ItemStack>
 {
     match containerItem(&stack)

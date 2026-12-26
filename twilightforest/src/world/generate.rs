@@ -7,19 +7,16 @@ use std::collections::HashMap;
 mod cache
 {
     pub const CHUNK: i32 = 16;
-    // a populate step owns its chunk and the three loaded neighbours toward positive x and z
     pub const WIDTH: i32 = CHUNK * 2;
     pub const EDGE: i32 = 8;
     pub const ACROSS: i32 = WIDTH / EDGE;
     pub const CELLS: usize = (EDGE * EDGE * EDGE) as usize;
-    // single reads a cube takes before it is read whole in one box
+    // single reads before a cube is read whole
     pub const FILL: u32 = 8;
-    // beta's log removal flags leaves this far for decay and every other add or remove reaches one block
     pub const DECAY: i32 = 4;
     pub const NEAR: i32 = 1;
 }
 
-// one cube of the area as a box read it, cells a write may have changed read live again
 #[derive(Default)]
 struct Cube
 {
@@ -28,7 +25,7 @@ struct Cube
     m_reads: u32,
 }
 
-// the loaded area of one populate step read in cubes, every cube inside one chunk a single read already loaded
+// every cube stays inside one loaded chunk
 struct Area
 {
     m_x: i32,
@@ -59,7 +56,7 @@ impl Area
         (self.m_x..self.m_x + cache::WIDTH).contains(&x) && (self.m_z..self.m_z + cache::WIDTH).contains(&z)
     }
 
-    // the cube holding a cell and the cell's place in it, in the box order of x then z then y
+    // box order is x then z then y
     fn find(&self, pos: BlockPos) -> Option<(usize, usize)>
     {
         if !self.inside(pos.x, pos.z) || !(0..crate::world::WORLD_HEIGHT).contains(&pos.y)
@@ -73,7 +70,6 @@ impl Area
         Some((cube as usize, cell as usize))
     }
 
-    // marks the read cells within reach of a write for a live read, a cube at a time so an unread cube costs nothing
     fn stale(&mut self, pos: BlockPos, reach: i32)
     {
         let low: [i32; 3] =
@@ -88,7 +84,6 @@ impl Area
             return;
         }
 
-        // the part of the marked box inside one cube along an axis, in the cube's own cells
         let inside = |axis: usize, cube: i32|
         {
             let start: i32 = cube * cache::EDGE;
@@ -126,7 +121,6 @@ impl Area
     fn reset(&mut self) { self.m_cubes.iter_mut().for_each(|cube| *cube = Cube::default()); }
 }
 
-// the world a generator writes into, with block properties cached for one populate call
 pub(crate) struct GenWorld
 {
     pub m_world: World,
@@ -141,7 +135,7 @@ impl GenWorld
         Self { m_world: world, m_info: RefCell::new(HashMap::new()), m_area: None }
     }
 
-    // a populate step reading its loaded area through box reads, kept true across its own writes
+    // stays valid across its own writes only
     pub(crate) fn withArea(world: World, chunkX: i32, chunkZ: i32) -> Self
     {
         Self { m_area: Some(RefCell::new(Area::new(chunkX, chunkZ))), ..Self::new(world) }
@@ -159,7 +153,6 @@ impl GenWorld
 
     pub(crate) fn isAir(&self, x: i32, y: i32, z: i32) -> bool { self.block(x, y, z) == 0 }
 
-    // world generation places blocks without neighbour updates, as WorldGenerator.setBlockAndNotifyAdequately
     pub(crate) fn set(&self, x: i32, y: i32, z: i32, placed: Placed)
     {
         if !(0..crate::world::WORLD_HEIGHT).contains(&y)
@@ -175,12 +168,11 @@ impl GenWorld
 
     pub(crate) fn clear(&self, x: i32, y: i32, z: i32) { self.set(x, y, z, palette::AIR); }
 
-    // a sapling growing into a tree notifies its neighbours as World.setBlock does
     pub(crate) fn setNotify(&self, x: i32, y: i32, z: i32, placed: Placed)
     {
         let _ = self.m_world.setBlock(BlockPos::new(x, y, z), placed.0, placed.1);
 
-        // neighbour updates can pop plants and move blocks well away from the cell
+        // neighbour updates can move distant blocks
         self.reset();
     }
 
@@ -193,7 +185,7 @@ impl GenWorld
         result
     }
 
-    // a feature writes through its own world so nothing read before it stays
+    // the feature writes through its own world
     pub(crate) fn feature(&self, name: &str, pos: BlockPos, random: &Random) -> bool
     {
         let placed: bool = self.m_world.placeFeature(name, pos, random);
@@ -201,7 +193,6 @@ impl GenWorld
         placed
     }
 
-    // World.getHeightValue, the first air above the topmost light blocking block
     pub(crate) fn height(&self, x: i32, z: i32) -> i32
     {
         let height: i32 = self.m_world.height(x, z);
@@ -209,7 +200,6 @@ impl GenWorld
         height
     }
 
-    // World.getTopSolidOrLiquidBlock
     pub(crate) fn topSolid(&self, x: i32, z: i32) -> i32
     {
         let mut y: i32 = self.height(x, z).min(crate::world::WORLD_HEIGHT - 1);
@@ -247,7 +237,7 @@ impl GenWorld
         block == 0 || self.info(block).replaceable
     }
 
-    // drops every cached cell after something this world cannot follow changed blocks
+    // call after changes this world cannot follow
     pub(crate) fn reset(&self)
     {
         if let Some(area) = &self.m_area
@@ -270,7 +260,6 @@ impl GenWorld
         value
     }
 
-    // a cached cell, or none after counting one more single read toward reading its cube whole
     fn cached(&self, pos: BlockPos, read: fn(&BlockBox, BlockPos) -> i32) -> Option<i32>
     {
         let mut guard: RefMut<Area> = self.m_area.as_ref()?.borrow_mut();
@@ -318,7 +307,6 @@ impl GenWorld
         }
     }
 
-    // how far a write's add and remove effects can change other cells, from the block it replaces
     fn reach(&self, pos: BlockPos) -> i32
     {
         let old: Option<i32> = self.m_area.as_ref().and_then(|area|
@@ -337,7 +325,6 @@ impl GenWorld
         }
     }
 
-    // marks every cached cell a write may have changed for a live read
     fn forget(&self, pos: BlockPos, reach: i32)
     {
         if let Some(area) = &self.m_area
@@ -348,7 +335,7 @@ impl GenWorld
         self.touch(pos);
     }
 
-    // the first access to a chunk past the area may generate it and populate a neighbour that writes into the area
+    // a new chunk may populate into the area
     fn touch(&self, pos: BlockPos)
     {
         let Some(area) = &self.m_area

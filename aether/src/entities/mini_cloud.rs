@@ -9,7 +9,6 @@ const TEXTURE: &str = "aether:entity/mini_cloud/mini_cloud";
 
 mod cloud
 {
-    // EntityMiniCloud
     pub const LIFESPAN: f64 = 3600.0;
     pub const SHOULDER: f64 = 1.05;
     pub const LIFT: f64 = 1.1;
@@ -24,17 +23,14 @@ mod cloud
     pub const WOBBLE: f64 = 0.2;
 }
 
-// which shoulder a cloud keeps to
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Bond
 {
     m_left: bool,
 }
 
-// the player a cloud keeps to, EntityMiniCloud.owner is not saved so a cloud loses it on a reload
 static OWNERS: EntityState<i32> = EntityState::new("owner");
 
-// the Java saves it as ShotTimer
 static RELOADS: EntityState<i32> = EntityState::new("reload").saved();
 
 fn target(owner: &EntityInfo, cloud: &EntityInfo, left: bool) -> [f64; 3]
@@ -53,7 +49,6 @@ fn target(owner: &EntityInfo, cloud: &EntityInfo, left: bool) -> [f64; 3]
     ]
 }
 
-// EntityMiniCloud.onEntityUpdate: drifts to its owner's shoulder and fires a cloud crystal each time the owner swings
 struct MiniCloud;
 
 #[entity_behavior]
@@ -123,7 +118,6 @@ impl EntityBehavior for MiniCloud
         store(&RELOADS, entity, &reload);
     }
 
-    // its owner's own clouds and walls never hurt it
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
         (source.is_some() && source != OWNERS.find(entity)).then_some(amount)
@@ -142,7 +136,6 @@ impl EntityBehavior for MiniCloud
     }
 }
 
-// ItemCloudStaff: two clouds, one each side, while the player has none; sneaking dismisses them
 struct CloudStaff;
 
 #[item_behavior]
@@ -204,7 +197,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             template: Identifier::parse("minecraft:ghast").ok(),
             texture: Some(TEXTURE.to_owned()),
             size: Some([0.5, 0.45]),
-            // 1.7 max health default, the class sets none
             health: Some(20),
             drops: Some(Vec::new()),
             sounds: super::sounds("", "", ""),

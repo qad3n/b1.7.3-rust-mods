@@ -8,13 +8,11 @@ pub(crate) fn new(i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, dire
     Rc::new(this)
 }
 
-// ComponentTFDarkTowerBossBridge constructor
 pub(crate) fn init(this: &Piece, i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, direction: i32)
 {
     dark_tower_bridge::init(this, i, x, y, z, pSize, pHeight, direction);
 }
 
-// ComponentTFDarkTowerBossBridge.makeTowerWing
 pub(crate) fn makeTowerWing(
     this: &Piece,
     list: &mut Pieces,

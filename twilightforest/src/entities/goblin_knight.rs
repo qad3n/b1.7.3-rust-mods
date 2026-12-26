@@ -8,27 +8,23 @@ use b173_api::math::{distance, flatLength};
 use b173_api::prelude::*;
 use std::f32::consts::{PI, TAU};
 
-// EntityTFGoblinKnightLower carries EntityTFGoblinKnightUpper, the rider's shield guards their backs, both wear
-// armor that a blow from the front breaks, and the rider stops to bring its spear down in a heavy attack
 const UPPER: &str = "twilightforest:goblin_knight_upper";
 const BREAK_SOUND: &str = "random.break";
 
 mod tuning
 {
     pub const SHIELD_HITS: i32 = 3;
-    // takeHitOnShield only dents the shield for a hit over this
     pub const SHIELD_DENT: i32 = 10;
     pub const SHIELD_FROM: f32 = 150.0;
     pub const SHIELD_TO: f32 = 230.0;
     pub const FRONT: f32 = 60.0;
     pub const YAW_OFFSET: f32 = 90.0;
     pub const FULL_TURN: f32 = 360.0;
-    // getTotalArmorValue, 1.7 armor takes four percent a point
     pub const ARMOR_SCALE: i32 = 25;
     pub const UPPER_ARMOR: i32 = 20;
     pub const LOWER_ARMOR: i32 = 17;
     pub const SPEAR_TICKS: i64 = 60;
-    // heavySpearTimer counts down from 60 and lands at 25, the mount holds still between 50 and 0
+    // ticks of heavySpearTimer counted up from zero
     pub const SPEAR_LANDS: i64 = 35;
     pub const SPEAR_HOLDS: i64 = 10;
     pub const SPEAR_REACH: f64 = 2.5;
@@ -46,7 +42,6 @@ mod tuning
 
 mod pose
 {
-    // ModelTFGoblinKnightUpper.setRotationAngles
     pub const ARM_SWING: f32 = 2.0 * 0.5;
     pub const SHIELD_SWING: f32 = 0.2;
     pub const RIDING_ARMS: f32 = std::f32::consts::PI / 5.0;
@@ -64,13 +59,12 @@ struct Gear
     m_ready: bool,
     m_armor: bool,
     m_shield: bool,
-    // world time the heavy spear attack began, 0 while none runs
+    // world time or 0 while none runs
     m_spear: i64,
 }
 
 static SHIELD_HITS: EntityState<i32> = EntityState::new("shield_hits");
 static LOOSE: EntityState<i32> = EntityState::new("loose");
-// heavySpearTimer is not saved so a spear the knight was saved in ends with the reload
 static SPEARING: EntityState<bool> = EntityState::new("spearing");
 
 fn setGear(entity: Entity, gear: Gear)
@@ -105,7 +99,6 @@ fn breakSound(entity: Entity, info: &EntityInfo)
     entity.world.playSound(info.pos, BREAK_SOUND, 1.0, pitch);
 }
 
-// EntityLivingBase.attackEntityFrom's facing test, the attacker's angle against the knight's body
 fn facing(info: &EntityInfo, attacker: &EntityInfo) -> f32
 {
     let (dx, dz): (f64, f64) = (info.pos[0] - attacker.pos[0], info.pos[2] - attacker.pos[2]);
@@ -119,7 +112,6 @@ fn behind(difference: f32) -> bool { difference > tuning::SHIELD_FROM && differe
 
 fn armored(amount: i32, armor: i32) -> i32 { amount * (tuning::ARMOR_SCALE - armor) / tuning::ARMOR_SCALE }
 
-// damageShield, the third dent breaks it
 fn dent(upper: Entity, info: &EntityInfo)
 {
     let hits: i32 = SHIELD_HITS.get(upper) + 1;
@@ -133,7 +125,6 @@ fn dent(upper: Entity, info: &EntityInfo)
     }
 }
 
-// takeHitOnShield, the blow is turned and the pair is pushed back from the attacker
 fn shieldHit(upper: Entity, info: &EntityInfo, attacker: &EntityInfo, amount: i32)
 {
     if amount > tuning::SHIELD_DENT
@@ -161,12 +152,11 @@ fn attackerOf(entity: Entity, source: Option<i32>) -> Option<EntityInfo>
     Entity { world: entity.world, id: source? }.info()
 }
 
-// EntityTFGoblinKnightUpper.attackEntityFrom
 pub(crate) fn upperHurt(entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
 {
     let info: EntityInfo = entity.info()?;
 
-    // a rider stuck in its mount's block does not suffocate
+    // a rider never suffocates in its mount's block
     if entity.riding().is_some() && crate::combat::hurtBy(crate::combat::kind::IN_WALL)
     {
         return None;
@@ -210,7 +200,6 @@ pub(crate) fn upperHurt(entity: Entity, source: Option<i32>, amount: i32) -> Opt
     )
 }
 
-// EntityTFGoblinKnightLower.attackEntityFrom, the rider's shield covers the mount's back too
 pub(crate) fn lowerHurt(entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
 {
     let info: EntityInfo = entity.info()?;
@@ -276,7 +265,6 @@ fn spearTime(gear: Gear, now: i64) -> Option<i64>
     (gear.m_spear > 0).then_some(now - gear.m_spear).filter(|elapsed| *elapsed < tuning::SPEAR_TICKS)
 }
 
-// landHeavySpearAttack, smoke and a blow on everything in front but its mount
 fn landSpear(entity: Entity, info: &EntityInfo)
 {
     let world: World = entity.world;
@@ -358,7 +346,6 @@ pub(crate) fn upperTick(entity: Entity, info: &EntityInfo)
         LOOSE.get(entity) + 1
     };
     super::store(&LOOSE, entity, &loose);
-    // a pair reloaded from disk gets a moment to remount before the shield falls
     if loose > tuning::REMOUNT_GRACE && current.m_shield
     {
         breakSound(entity, info);
@@ -366,7 +353,7 @@ pub(crate) fn upperTick(entity: Entity, info: &EntityInfo)
     }
 }
 
-// beta keeps no mount in saved chunks, so a reloaded pair finds each other again
+// beta does not save mounts in chunks
 fn remount(entity: Entity, info: &EntityInfo)
 {
     let world: World = entity.world;
@@ -387,7 +374,6 @@ fn remount(entity: Entity, info: &EntityInfo)
     }
 }
 
-// EntityTFGoblinKnightLower.onSpawnWithEgg seats a fresh rider, EntityAITFRiderSpearAttack holds still for its blow
 pub(crate) fn lowerTick(entity: Entity, info: &EntityInfo)
 {
     let world: World = entity.world;
@@ -430,12 +416,11 @@ pub(crate) fn lowerTick(entity: Entity, info: &EntityInfo)
 pub(crate) fn upperModel() -> EntityModelSpec
 {
     let mut model: EntityModelSpec = tf_goblin_knight_upper::model();
-    // the loader always draws a child with its parent, the shield comes off the arm so it can be left out
+    // the loader always draws children with their parent
     model.parts[tf_goblin_knight_upper::SHIELD as usize].parent = None;
     model
 }
 
-// getArmRotationDuringSwing, degrees by tick of the heavy attack
 fn spearSwing(elapsed: f32) -> f32
 {
     match elapsed
@@ -449,7 +434,6 @@ fn spearSwing(elapsed: f32) -> f32
     }
 }
 
-// ModelTFGoblinKnightUpper.setRotationAngles and render
 pub(crate) fn upperPose(input: &PoseInput) -> Pose
 {
     let gear: Gear = b173_api::fromBytes(&input.synced).unwrap_or_default();
@@ -524,7 +508,6 @@ pub(crate) fn upperPose(input: &PoseInput) -> Pose
     Pose { pre: Vec::new(), model: body.take() }
 }
 
-// ModelTFGoblinKnightLower, a plain biped with its tunic while it keeps its armor
 pub(crate) fn lowerPose(input: &PoseInput) -> Pose
 {
     let gear: Gear = b173_api::fromBytes(&input.synced).unwrap_or_default();

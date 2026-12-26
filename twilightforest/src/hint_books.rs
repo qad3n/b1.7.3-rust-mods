@@ -1,6 +1,5 @@
 use crate::world::features::Feature;
 
-// TFFeature.createHintBook, the explorer's notes a hint kobold carries, one per feature that guards its pieces
 pub(crate) struct Hint
 {
     pub m_feature: Option<Feature>,

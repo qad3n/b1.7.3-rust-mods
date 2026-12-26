@@ -6,10 +6,9 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 const SAVE_KEY: &str = "on_transmitters";
 
-// nodes sort by x then y then z as RedstoneEtherNode.compareTo does
+// node order from RedstoneEtherNode.compareTo
 type Key = (i32, i32, i32);
 
-// the on transmitter tiles by frequency so a receiver keeps its state across a reload while its transmitter stays unloaded
 type Saved = BTreeMap<i32, BTreeSet<Key>>;
 
 #[derive(Default)]
@@ -18,7 +17,6 @@ struct Frequency
     m_transmitters: BTreeMap<Key, bool>,
     m_receivers: BTreeSet<Key>,
     m_state: bool,
-    // the transmitter tiles whose state the save keeps while clockers and remote pulses stay out
     m_kept: BTreeSet<Key>,
 }
 
@@ -33,7 +31,6 @@ impl Frequency
 struct Dimension
 {
     m_frequencies: HashMap<i32, Frequency>,
-    // the frequency each placed node joined, so a tile tick sees a changed or missing registration
     m_joined: HashMap<Key, i32>,
 }
 
@@ -92,7 +89,7 @@ fn with<R>(world: World, action: impl FnOnce(&mut Dimension) -> R) -> R
 {
     let known: bool = ETHER.with(|ether| ether.borrow().contains_key(&world.dimension));
 
-    // reading the save is a host call so it runs before the borrow
+    // this host call must run before the borrow
     if !known
     {
         let dimension: Dimension = Dimension::load(world);
@@ -102,7 +99,6 @@ fn with<R>(world: World, action: impl FnOnce(&mut Dimension) -> R) -> R
     ETHER.with(|ether| action(ether.borrow_mut().entry(world.dimension).or_default()))
 }
 
-// written only when a transmitter tile turns on or off or an on one leaves
 fn save(world: World)
 {
     let saved: Saved = with(world, |dimension| dimension.saved());
@@ -117,7 +113,7 @@ fn dropEmpty(dimension: &mut Dimension, freq: i32)
     }
 }
 
-// receivers to update after a frequency changed state, collected so no borrow is held while they run
+// collected before any receiver runs
 fn receivers(world: World, freq: i32) -> Vec<Key>
 {
     with(world, |dimension|
@@ -146,7 +142,7 @@ pub(crate) fn addTransmitter(world: World, pos: BlockPos, freq: i32, kept: bool)
     {
         let frequency: &mut Frequency = dimension.m_frequencies.entry(freq).or_default();
 
-        // a transmitter loaded from the save keeps its state until its tile reports
+        // loaded transmitters count until their tile reports
         frequency.m_transmitters.entry(key(pos)).or_insert(false);
 
         if kept
@@ -273,7 +269,7 @@ pub(crate) fn activeFrequencies(world: World) -> Vec<u16>
     })
 }
 
-// the source kept the first node's distance while replacing the position, so it never found the closest one
+// fixes the source keeping the first node's distance
 pub(crate) fn closestActive(world: World, x: i32, z: i32, freq: i32) -> Option<[i32; 2]>
 {
     with(world, |dimension|
@@ -298,7 +294,7 @@ pub(crate) fn closestActive(world: World, x: i32, z: i32, freq: i32) -> Option<[
 
 fn inChunk(key: Key, chunkX: i32, chunkZ: i32) -> bool { key.0 >> 4 == chunkX && key.2 >> 4 == chunkZ }
 
-// receivers of an unloaded chunk leave so updates never load it, their tiles join again when it loads
+// receivers join again when their chunk loads
 pub(crate) fn unloadChunk(world: World, chunkX: i32, chunkZ: i32)
 {
     with(world, |dimension|

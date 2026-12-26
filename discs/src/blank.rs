@@ -5,7 +5,6 @@ use std::cell::Cell;
 const BLANK: &str = "blank_disc";
 const BURNED: &str = "burned_disc";
 const BURNED_SPRITE: &str = "discs:item/burned_disc";
-// recipe stack damage that takes every damage value of an item
 const ANY_DAMAGE: i32 = -1;
 const SCREEN: &str = "burn";
 const BURN: &str = "burn";
@@ -53,7 +52,6 @@ mod layout
     pub const BUTTON_WIDTH: i32 = 96;
     pub const BUTTON_HEIGHT: i32 = 20;
     pub const CANCEL_X: i32 = 114;
-    // the caret blinks on and off every six ticks as in vanilla text fields
     pub const BLINK_TICKS: i32 = 6;
 }
 
@@ -72,7 +70,6 @@ mod button
     pub const CANCEL: i32 = 1;
 }
 
-// what a burned disc holds, kept as a component on its stack
 #[derive(Serialize, Deserialize, Default)]
 struct Burned
 {
@@ -89,7 +86,6 @@ struct Started
     song: Song,
 }
 
-// the one import a server runs at a time, the player it is for and how long it has run
 #[derive(Clone, Copy)]
 struct Burn
 {
@@ -119,7 +115,6 @@ impl ItemBehavior for BlankDisc
         Use::Pass
     }
 
-    // the disc being burned counts the seconds in its name so the player sees the burn still runs
     fn name(&self, _stack: ItemStack) -> Option<String>
     {
         let seconds: Option<i64> = stackComponent(StackRef::Hooked, PROGRESS);
@@ -135,7 +130,6 @@ struct BurnedDisc;
 #[item_behavior]
 impl ItemBehavior for BurnedDisc
 {
-    // as ItemRecord.onItemUse the disc goes into an empty jukebox and every player near it hears the song from its start
     fn onUseOnBlock(&self, world: World, player: Player, _stack: ItemStack, pos: BlockPos, _face: i32) -> Use
     {
         let empty: bool = world.is(pos, JUKEBOX) && world.meta(pos) == EMPTY_JUKEBOX;
@@ -166,7 +160,7 @@ impl ItemBehavior for BurnedDisc
         Use::Done(None)
     }
 
-    // damage one to nine picks a record look and discs burned before that keep damage zero and their own look
+    // damage zero is a disc from older saves
     fn icon(&self, damage: i32) -> i32
     {
         let sprite: String =
@@ -178,7 +172,6 @@ impl ItemBehavior for BurnedDisc
         itemSlot(&sprite).unwrap_or(0)
     }
 
-    // the song title names the disc and a disc without one keeps the item name
     fn name(&self, _stack: ItemStack) -> Option<String>
     {
         let burned: Burned = stackComponent(StackRef::Hooked, SONG);
@@ -186,7 +179,6 @@ impl ItemBehavior for BurnedDisc
     }
 }
 
-// the same song always gets the same record look
 fn look(hash: &str) -> i32
 {
     const STEP: u32 = 31;
@@ -205,7 +197,6 @@ struct BurnScreen
 
 impl BurnScreen
 {
-    // the end of a long link stays in view as it is typed
     fn shown(&self) -> &str
     {
         let room: i32 = layout::FIELD_WIDTH - layout::TEXT_INSET * 2;
@@ -257,7 +248,7 @@ impl Screen for BurnScreen
     {
         draw.panel(0, 0, layout::WIDTH, layout::HEIGHT);
 
-        // centered always draws a shadow and container titles draw flat
+        // the centered helper always draws a shadow
         let title: String = translate("gui.discs.burn.title");
         draw.text((layout::WIDTH - textWidth(&title)) / 2, layout::TITLE_Y, &title, color::TITLE);
 
@@ -335,7 +326,6 @@ fn blankSlot(player: Player) -> Option<i32>
     (0..INVENTORY_SLOTS).find(|slot| player.slot(*slot).is_some_and(|stack| stack.item.is(BLANK)))
 }
 
-// the blank disc that shows the burn in its name
 fn marked(player: Player) -> Option<i32>
 {
     (0..INVENTORY_SLOTS).find(|slot| {
@@ -353,7 +343,7 @@ fn mark(at: StackRef, seconds: i64)
     }
 }
 
-// a component cannot be taken off a stack so a disc left marked goes back to a fresh blank
+// components cannot be taken off a stack
 fn clear(player: Player)
 {
     while let Some(slot) = marked(player)
@@ -366,7 +356,6 @@ fn clear(player: Player)
     }
 }
 
-// the disc in hand when it is blank as the burn screen opens from it and otherwise the first blank
 fn chosen(player: Player, slot: i32) -> StackRef
 {
     if player.held().is_some_and(|stack| stack.item.is(BLANK))
@@ -379,7 +368,6 @@ fn chosen(player: Player, slot: i32) -> StackRef
     }
 }
 
-// a player asked to burn a link, the server downloads it once nothing else is burning
 fn requested(link: String, player: Player)
 {
     let link: &str = link.trim();
@@ -450,7 +438,6 @@ fn tick()
     BURNING.set(None);
 }
 
-// the marked disc counts up once a second wherever the player moved it
 fn count(player: Player, ticks: i64)
 {
     if ticks % TICKS_PER_SECOND != 0
@@ -464,7 +451,6 @@ fn count(player: Player, ticks: i64)
     }
 }
 
-// the marked disc becomes the burned one or the first blank when the player let that one go
 fn finish(player: Player, info: MediaInfo)
 {
     let Some(slot) = marked(player).or_else(|| blankSlot(player))
@@ -488,7 +474,6 @@ fn finish(player: Player, info: MediaInfo)
     }
 }
 
-// a burn that ended while its player was away left the disc marked
 fn login(event: &mut Event)
 {
     let Some(player) = event.player()
@@ -520,7 +505,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             .label("Largest Song (MB)"),
     ])?;
 
-    // synced so a multiplayer client can name the disc by its song
     ctx.components().register(SONG, true)?;
     ctx.components().register(PROGRESS, true)?;
 
@@ -537,7 +521,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         .key('C', "minecraft:coal")
         .key('F', "minecraft:flint")
         .build()?;
-    // a burned disc of any look wipes back to blank
     ctx.recipes().shapeless(
         "wipe_disc",
         ItemStack::of(BLANK, 1),

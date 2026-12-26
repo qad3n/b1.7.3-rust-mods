@@ -11,7 +11,6 @@ const TEXTURE: &str = "aether:entity/aechor_plant/aechor_plant";
 
 mod plant
 {
-    // EntityAechorPlant
     pub const MIN_SIZE: i32 = 1;
     pub const SIZE_SPREAD: i32 = 4;
     pub const BASE_WIDTH: f32 = 0.75;
@@ -28,14 +27,12 @@ mod plant
     pub const PETALS: u16 = 10;
     pub const STAMENS: u16 = 3;
     pub const THORNS: u16 = 4;
-    // EntityAechorPlant.poisonRemaining starts at two to five
     pub const POISON_MIN: i32 = 2;
     pub const POISON_SPREAD: i32 = 4;
 }
 
 mod sway
 {
-    // the sinage the plant sways by, faster when hurt or hunting
     pub const HURT: f32 = 0.9;
     pub const HUNTING: f32 = 0.3;
     pub const IDLE: f32 = 0.1;
@@ -84,7 +81,6 @@ struct AechorPlant;
 #[entity_behavior]
 impl EntityBehavior for AechorPlant
 {
-    // EntityAechorPlant.onLivingUpdate: rooted in aether grass, spits needles at players in reach
     fn onAi(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
@@ -113,7 +109,6 @@ impl EntityBehavior for AechorPlant
 
                 if reload == plant::READY && seen
                 {
-                    // the plant still reloads on peaceful but its needle never leaves
                     if !peaceful(world)
                     {
                         let [dx, dz] = [player.pos[0] - info.pos[0], player.pos[2] - info.pos[2]];
@@ -156,7 +151,6 @@ impl EntityBehavior for AechorPlant
         store(&RELOADS, entity, &reload);
     }
 
-    // EntityAechorPlant.interact: an empty skyroot bucket draws poison while the plant has some left
     fn onInteract(&self, entity: Entity, player: Player) -> bool
     {
         let Some(held) = player.held().filter(|held| held.item.is("skyroot_bucket") && entity.world.isAuthority())
@@ -200,7 +194,6 @@ impl EntityBehavior for AechorPlant
         crate::config::spawnRoll(entity, "aechor_plant") && onAetherGrass(info)
     }
 
-    // AechorPlantRenderer.preRenderCallback picks the sway and size, AechorPlantModel opens petals and leaves with it
     fn pose(&self, input: &PoseInput) -> Pose
     {
         let state: PlantState = b173_api::fromBytes(&input.synced).unwrap_or_default();
@@ -298,7 +291,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             size: Some([plant::BASE_WIDTH + plant::WIDTH_PER_SIZE, plant::BASE_HEIGHT + plant::HEIGHT_PER_SIZE]),
             health: Some(20),
             spawn: creature(20).map(|spawn| SpawnSpec { kind: CreatureKind::Monster, ..spawn }),
-            // EntityAechorPlant.dropFewItems
             drops: Some(vec![super::drop(item::AECHOR_PETAL, [2, 2])]),
             model: Some(EntityModelSpec { shadow: 0.3, ..model::model() }),
             ..EntitySpec::default()

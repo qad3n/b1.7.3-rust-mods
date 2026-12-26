@@ -8,7 +8,6 @@ pub(crate) fn new(random: &Random, i: i32, x: i32, y: i32, z: i32, direction: i3
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleDungeonRoom31 constructor
 pub(crate) fn init(this: &Piece, _random: &Random, i: i32, x: i32, y: i32, z: i32, direction: i32, level: i32)
 {
     tower_wing::init(this, i);
@@ -31,7 +30,6 @@ pub(crate) fn init(this: &Piece, _random: &Random, i: i32, x: i32, y: i32, z: i3
     ));
 }
 
-// ComponentTFFinalCastleDungeonRoom31.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
@@ -68,7 +66,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     }
 }
 
-// ComponentTFFinalCastleDungeonRoom31.isExitBuildForLevel
 pub(crate) fn exitBuildForLevel(_this: &Piece, parent: &Piece) -> bool
 {
     if matches!(parent.m_kind, Kind::FinalCastleDungeonEntrance)
@@ -81,7 +78,6 @@ pub(crate) fn exitBuildForLevel(_this: &Piece, parent: &Piece) -> bool
     }
 }
 
-// ComponentTFFinalCastleDungeonRoom31.setExitBuiltForLevel
 pub(crate) fn setExitBuiltForLevel(_this: &Piece, parent: &Piece, exit: bool)
 {
     if matches!(parent.m_kind, Kind::FinalCastleDungeonEntrance)
@@ -90,7 +86,6 @@ pub(crate) fn setExitBuiltForLevel(_this: &Piece, parent: &Piece, exit: bool)
     }
 }
 
-// ComponentTFFinalCastleDungeonRoom31.addDungeonRoom
 pub(crate) fn addDungeonRoom(
     this: &Piece,
     parent: &Piece,
@@ -124,7 +119,6 @@ pub(crate) fn addDungeonRoom(
     }
 }
 
-// ComponentTFFinalCastleDungeonRoom31.addDungeonExit
 pub(crate) fn addDungeonExit(
     this: &Piece,
     _parent: &Piece,
@@ -158,7 +152,6 @@ pub(crate) fn addDungeonExit(
     }
 }
 
-// ComponentTFFinalCastleDungeonRoom31.getNewRoomCoords
 pub(crate) fn newRoomCoords(this: &Piece, random: &Random, rotation: i32) -> [i32; 3]
 {
     let mut offset: i32 = random.nextIntBounded(15) - 9;
@@ -178,7 +171,6 @@ pub(crate) fn newRoomCoords(this: &Piece, random: &Random, rotation: i32) -> [i3
     var10000
 }
 
-// ComponentTFFinalCastleDungeonRoom31.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     if final_castle_dungeon_room31::boundingBoxOutOfPlateau(this, world, sbb)
@@ -243,7 +235,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: Structu
     true
 }
 
-// ComponentTFFinalCastleDungeonRoom31.isBoundingBoxOutOfPlateau
 pub(crate) fn boundingBoxOutOfPlateau(this: &Piece, world: &GenWorld, _sbb: StructureBox) -> bool
 {
     let minX: i32 = this.m_box.get().m_min[0] - 1;
@@ -265,8 +256,6 @@ pub(crate) fn boundingBoxOutOfPlateau(this: &Piece, world: &GenWorld, _sbb: Stru
     false
 }
 
-// ComponentTFFinalCastleDungeonRoom31.getRuneMeta
 pub(crate) fn getRuneMeta(_this: &Piece, forceFieldMeta: i32) -> i32 { if forceFieldMeta == 4 { 1 } else { 2 } }
 
-// ComponentTFFinalCastleDungeonRoom31.getForceFieldMeta
 pub(crate) fn getForceFieldMeta(_this: &Piece, decoRNG: &Random) -> i32 { decoRNG.nextIntBounded(2) + 3 }

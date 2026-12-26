@@ -8,7 +8,6 @@ pub(crate) fn new(i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, dire
     Rc::new(this)
 }
 
-// ComponentTFIceTowerWing constructor
 pub(crate) fn init(this: &Piece, i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, direction: i32)
 {
     tower_wing::init7(this, i, x, y, z, pSize, pHeight, direction);
@@ -16,7 +15,6 @@ pub(crate) fn init(this: &Piece, i: i32, x: i32, y: i32, z: i32, pSize: i32, pHe
     this.m_treasureFloor.set(-1);
 }
 
-// ComponentTFIceTowerWing.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
@@ -70,16 +68,13 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     }
 }
 
-// ComponentTFIceTowerWing.shouldHaveBase
 pub(crate) fn shouldHaveBase(this: &Piece, random: &Random) -> bool { (this.depth() == 0) || random.nextBoolean() }
 
-// ComponentTFIceTowerWing.isOutOfRange
 pub(crate) fn isOutOfRange(_this: &Piece, parent: &Piece, nx: i32, _ny: i32, nz: i32, range: i32) -> bool
 {
     ((nx - parent.bounds().centerX()).abs() > range) || ((nz - parent.bounds().centerZ()).abs() > range)
 }
 
-// ComponentTFIceTowerWing.makeTowerWing
 pub(crate) fn makeTowerWing(
     this: &Piece,
     list: &mut Pieces,
@@ -112,7 +107,6 @@ pub(crate) fn makeTowerWing(
     true
 }
 
-// ComponentTFIceTowerWing.makeBossTowerWing
 pub(crate) fn makeBossTowerWing(
     this: &Piece,
     list: &mut Pieces,
@@ -141,14 +135,12 @@ pub(crate) fn makeBossTowerWing(
     true
 }
 
-// ComponentTFIceTowerWing.getYByStairs
 pub(crate) fn getYByStairs(this: &Piece, _rx: i32, random: &Random, _direction: i32) -> i32
 {
     let floors: i32 = this.m_height.get() / 10;
     11 + (random.nextIntBounded(floors - 1) * 10)
 }
 
-// ComponentTFIceTowerWing.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     let decoRNG: Random = Random::withSeed(
@@ -187,7 +179,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFIceTowerWing.makeFloorsForTower
 pub(crate) fn makeFloorsForTower(this: &Piece, world: &GenWorld, decoRNG: &Random, sbb: StructureBox)
 {
     let floors: i32 = this.m_height.get() / 10;
@@ -233,7 +224,6 @@ pub(crate) fn makeFloorsForTower(this: &Piece, world: &GenWorld, decoRNG: &Rando
     );
 }
 
-// ComponentTFIceTowerWing.placeFloor
 pub(crate) fn placeFloor5(
     this: &Piece,
     world: &GenWorld,
@@ -260,7 +250,6 @@ pub(crate) fn placeFloor5(
     }
 }
 
-// ComponentTFIceTowerWing.makeDoorOpening
 pub(crate) fn makeDoorOpening(this: &Piece, world: &GenWorld, dx: i32, dy: i32, dz: i32, sbb: StructureBox)
 {
     tower_wing::makeDoorOpening(this, world, dx, dy, dz, sbb);
@@ -271,7 +260,6 @@ pub(crate) fn makeDoorOpening(this: &Piece, world: &GenWorld, dx: i32, dy: i32, 
     }
 }
 
-// ComponentTFIceTowerWing.decorateFloor
 pub(crate) fn decorateFloor8(
     this: &Piece,
     world: &GenWorld,
@@ -429,7 +417,6 @@ pub(crate) fn decorateFloor8(
     }
 }
 
-// ComponentTFIceTowerWing.isNoDoorAreaRotated
 pub(crate) fn noDoorAreaRotated(
     this: &Piece,
     minX: i32,
@@ -472,7 +459,6 @@ pub(crate) fn noDoorAreaRotated(
     isClear
 }
 
-// ComponentTFIceTowerWing.decorateTopFloor
 pub(crate) fn decorateTopFloor(
     this: &Piece,
     world: &GenWorld,
@@ -500,7 +486,6 @@ pub(crate) fn decorateTopFloor(
     }
 }
 
-// ComponentTFIceTowerWing.decorateTopFloorTreasure
 pub(crate) fn decorateTopFloorTreasure(
     this: &Piece,
     world: &GenWorld,
@@ -527,7 +512,6 @@ pub(crate) fn decorateTopFloorTreasure(
     this.placeTreasure(world, random, 5, bottom + 5, 5, Table::AuroraRoom, sbb);
 }
 
-// ComponentTFIceTowerWing.decoratePillars
 pub(crate) fn decoratePillars(
     this: &Piece,
     world: &GenWorld,
@@ -592,7 +576,6 @@ pub(crate) fn decoratePillars(
     );
 }
 
-// beams across the floor at bottom plus five, turned to face the wing's mode
 pub(crate) fn crossBeams(this: &Piece, world: &GenWorld, bottom: i32, rotation: i32, sbb: StructureBox)
 {
     let beamMetaNS: i32 = if ((this.m_mode.get() + rotation) % 2) == 0
@@ -658,7 +641,6 @@ pub(crate) fn crossBeams(this: &Piece, world: &GenWorld, bottom: i32, rotation: 
     );
 }
 
-// ComponentTFIceTowerWing.decoratePillarsGrid
 pub(crate) fn decoratePillarsGrid(
     this: &Piece,
     world: &GenWorld,
@@ -673,7 +655,6 @@ pub(crate) fn decoratePillarsGrid(
     ice_tower_wing::decoratePillars(this, world, random, bottom, top, rotation, sbb);
 }
 
-// ComponentTFIceTowerWing.decoratePillarsCorners
 pub(crate) fn decoratePillarsCorners(
     this: &Piece,
     world: &GenWorld,
@@ -689,7 +670,6 @@ pub(crate) fn decoratePillarsCorners(
     ice_tower_wing::decoratePillars(this, world, random, bottom, top, rotation, sbb);
 }
 
-// ComponentTFIceTowerWing.decorateFarWallSteps
 pub(crate) fn decorateFarWallSteps(
     this: &Piece,
     world: &GenWorld,
@@ -824,7 +804,6 @@ pub(crate) fn decorateFarWallSteps(
     }
 }
 
-// ComponentTFIceTowerWing.decorateWraparoundWallSteps
 pub(crate) fn decorateWraparoundWallSteps(
     this: &Piece,
     world: &GenWorld,
@@ -918,7 +897,6 @@ pub(crate) fn decorateWraparoundWallSteps(
     }
 }
 
-// ComponentTFIceTowerWing.decorateWraparoundWallStepsPillars
 pub(crate) fn decorateWraparoundWallStepsPillars(
     this: &Piece,
     world: &GenWorld,
@@ -1091,7 +1069,6 @@ pub(crate) fn decorateWraparoundWallStepsPillars(
     }
 }
 
-// ComponentTFIceTowerWing.decoratePlatform
 pub(crate) fn decoratePlatform(
     this: &Piece,
     world: &GenWorld,
@@ -1213,7 +1190,6 @@ pub(crate) fn decoratePlatform(
     }
 }
 
-// ComponentTFIceTowerWing.decorateQuadPillarStairs
 pub(crate) fn decorateQuadPillarStairs(
     this: &Piece,
     world: &GenWorld,
@@ -1302,7 +1278,6 @@ pub(crate) fn decorateQuadPillarStairs(
     }
 }
 
-// ComponentTFIceTowerWing.decoratePillarPlatforms
 pub(crate) fn decoratePillarPlatforms(
     this: &Piece,
     world: &GenWorld,
@@ -1345,7 +1320,6 @@ pub(crate) fn decoratePillarPlatforms(
     }
 }
 
-// ComponentTFIceTowerWing.decoratePillarPlatformsOutside
 pub(crate) fn decoratePillarPlatformsOutside(
     this: &Piece,
     world: &GenWorld,
@@ -1465,7 +1439,6 @@ pub(crate) fn decoratePillarPlatformsOutside(
     }
 }
 
-// ComponentTFIceTowerWing.decoratePillarParkour
 pub(crate) fn decoratePillarParkour(
     this: &Piece,
     world: &GenWorld,
@@ -1694,14 +1667,12 @@ pub(crate) fn decoratePillarParkour(
     }
 }
 
-// ComponentTFIceTowerWing.makeARoof
 pub(crate) fn makeARoof(this: &Piece, _parent: &Piece, list: &mut Pieces, random: &Random)
 {
     let index: i32 = this.depth();
     tower_wing::tryToFitRoof(this, list, random, &ice_tower_roof::new(index + 1, this));
 }
 
-// ComponentTFIceTowerWing.makeABeard
 pub(crate) fn makeABeard(this: &Piece, _parent: &Piece, list: &mut Pieces, random: &Random)
 {
     let index: i32 = this.depth();

@@ -8,13 +8,11 @@ pub(crate) fn new(random: &Random, i: i32, x: i32, y: i32, z: i32, direction: i3
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleDungeonExit constructor
 pub(crate) fn init(this: &Piece, random: &Random, i: i32, x: i32, y: i32, z: i32, direction: i32, level: i32)
 {
     final_castle_dungeon_room31::init(this, random, i, x, y, z, direction, level);
 }
 
-// ComponentTFFinalCastleDungeonExit.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
@@ -42,7 +40,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     }
 }
 
-// ComponentTFFinalCastleDungeonExit.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     final_castle_dungeon_room31::add(this, world, random, sbb);
@@ -65,7 +62,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFFinalCastleDungeonExit.findStairDirectionTowards
 pub(crate) fn findStairDirectionTowards(this: &Piece, x: i32, z: i32) -> i32
 {
     let cx: i32 = this.m_box.get().centerX();
@@ -84,8 +80,6 @@ pub(crate) fn findStairDirectionTowards(this: &Piece, x: i32, z: i32) -> i32
     absoluteDir
 }
 
-// ComponentTFFinalCastleDungeonExit.getForceFieldMeta
 pub(crate) fn getForceFieldMeta(_this: &Piece, _decoRNG: &Random) -> i32 { 1 }
 
-// ComponentTFFinalCastleDungeonExit.getRuneMeta
 pub(crate) fn getRuneMeta(_this: &Piece, _fieldMeta: i32) -> i32 { 0 }

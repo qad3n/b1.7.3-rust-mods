@@ -15,26 +15,22 @@ pub(crate) fn new7b(i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, di
     Rc::new(this)
 }
 
-// ComponentTFMushroomTowerMain constructor
 pub(crate) fn init(this: &Piece, world: &GenWorld, random: &Random, index: i32, x: i32, y: i32, z: i32)
 {
     init7(this, world, random, index, x + 15, y + 4, z + 15, 2);
 }
 
-// ComponentTFMushroomTowerMain constructor
 pub(crate) fn init7(this: &Piece, _world: &GenWorld, random: &Random, index: i32, x: i32, y: i32, z: i32, rotation: i32)
 {
     mushroom_tower_wing::init(this, index, x, y, z, 15, 8 + (random.nextIntBounded(3) * 4), rotation);
     this.m_deco.set(Deco::mushroom_tower());
 }
 
-// ComponentTFMushroomTowerMain constructor
 pub(crate) fn init7b(this: &Piece, i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, direction: i32)
 {
     mushroom_tower_wing::init(this, i, x, y, z, pSize, pHeight, direction);
 }
 
-// ComponentTFMushroomTowerMain.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
@@ -80,7 +76,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     }
 }
 
-// ComponentTFMushroomTowerMain.makeAscenderTower
 pub(crate) fn makeAscenderTower(this: &Piece, list: &mut Pieces, random: &Random) -> i32
 {
     let mainDir: i32 = random.nextIntBounded(4);
@@ -103,7 +98,6 @@ pub(crate) fn makeAscenderTower(this: &Piece, list: &mut Pieces, random: &Random
     if madeIt { mainDir } else { -1 }
 }
 
-// ComponentTFMushroomTowerMain.makeARoof
 pub(crate) fn makeARoof(this: &Piece, _parent: &Piece, list: &mut Pieces, random: &Random)
 {
     let roof: Rc<Piece> = tower_roof_mushroom::new(this.depth() + 1, this, 1.6);
@@ -111,7 +105,6 @@ pub(crate) fn makeARoof(this: &Piece, _parent: &Piece, list: &mut Pieces, random
     roof.build(this, list, random);
 }
 
-// ComponentTFMushroomTowerMain.makeDoorOpening
 pub(crate) fn makeDoorOpening(this: &Piece, world: &GenWorld, dx: i32, dy: i32, dz: i32, sbb: StructureBox)
 {
     mushroom_tower_wing::makeDoorOpening(this, world, dx, dy, dz, sbb);

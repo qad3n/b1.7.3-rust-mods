@@ -8,13 +8,11 @@ pub(crate) fn new(random: &Random, i: i32, x: i32, y: i32, z: i32, direction: i3
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleDamagedTower constructor
 pub(crate) fn init(this: &Piece, random: &Random, i: i32, x: i32, y: i32, z: i32, direction: i32)
 {
     final_castle_maze_tower13::init(this, random, i, x, y, z, 2, direction);
 }
 
-// ComponentTFFinalCastleDamagedTower.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
@@ -29,13 +27,11 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     final_castle_maze_tower13::buildNonCriticalTowers(this, parent, list, random);
 }
 
-// ComponentTFFinalCastleDamagedTower.makeNewDamagedTower
 pub(crate) fn makeNewDamagedTower(this: &Piece, random: &Random, direction: i32, tc: [i32; 3]) -> Rc<Piece>
 {
     final_castle_wrecked_tower::new(random, this.depth() + 1, tc[0], tc[1], tc[2], direction)
 }
 
-// ComponentTFFinalCastleDamagedTower.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     final_castle_maze_tower13::add(this, world, random, sbb);
@@ -48,7 +44,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFFinalCastleDamagedTower.destroyTower
 pub(crate) fn destroyTower(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox)
 {
     let mut areas: Vec<Option<DestroyArea>> = this.makeInitialDestroyList(random);
@@ -98,7 +93,6 @@ pub(crate) fn destroyTower(this: &Piece, world: &GenWorld, random: &Random, sbb:
     }
 }
 
-// ComponentTFFinalCastleDamagedTower.makeInitialDestroyList
 pub(crate) fn makeInitialDestroyList(this: &Piece, random: &Random) -> Vec<Option<DestroyArea>>
 {
     let mut areas: Vec<Option<DestroyArea>> = Vec::new();
@@ -116,7 +110,6 @@ pub(crate) fn makeInitialDestroyList(this: &Piece, random: &Random) -> Vec<Optio
     areas
 }
 
-// ComponentTFFinalCastleDamagedTower.determineBlockDestroyed
 pub(crate) fn determineBlockDestroyed(
     _this: &Piece,
     world: &GenWorld,

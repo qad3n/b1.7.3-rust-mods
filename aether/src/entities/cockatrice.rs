@@ -9,13 +9,11 @@ const TEXTURE: &str = "aether:entity/cockatrice/cockatrice";
 
 mod aim
 {
-    // EntityCockatrice.onUpdate: the shot timer climbs two a tick to twenty, then waits sixty after a shot
     pub const READY: i32 = 20;
     pub const CLIMB: i32 = 2;
     pub const RELOAD: i32 = -60;
     pub const SPEED: f64 = 1.0;
     pub const SPREAD: f64 = 1.0;
-    // EntityLiving.getEyeHeight of a two block tall mob
     pub const EYE: f64 = 1.7;
     pub const SLOW_FALL: f64 = 0.6;
 }
@@ -31,7 +29,6 @@ impl EntityBehavior for Cockatrice
 {
     fn canSpawn(&self, entity: Entity, _info: &EntityInfo) -> bool { crate::config::spawnRoll(entity, "cockatrice") }
 
-    // EntityCockatrice.onUpdate and onLivingUpdate
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         entity.setField(EntityField::FallDistance, 0.0);

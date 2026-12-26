@@ -3,16 +3,12 @@ use crate::math::{gaussian, look};
 use b173_api::math::distance;
 use b173_api::prelude::*;
 
-// EntityAITFBreathAttack with IBreathAttacker: a winter wolf breathes frost and a fire beetle breathes fire at what
-// it hunts within five blocks, the beetle's flames burn what they reach
 #[derive(PartialEq)]
 pub(crate) struct Breath
 {
     pub m_particle: &'static str,
     pub m_puffs: i32,
-    // how far ahead of the head and how high above the feet the breath leaves
     pub m_mouth: [f64; 2],
-    // the puffs' base speed, each adds up to another fifteen hundredths
     pub m_speed: f64,
     pub m_burns: bool,
 }
@@ -27,7 +23,6 @@ mod tuning
     pub const RANGE: f64 = 5.0;
     pub const TICKS: i32 = 30;
     pub const CHANCE: f32 = 0.1;
-    // the breath only bites once it has run five ticks
     pub const WARMUP: i32 = 5;
     pub const REACH: f64 = 30.0;
     pub const HIT_RADIUS: f64 = 1.0;
@@ -46,7 +41,6 @@ struct Breathing
     m_on: bool,
 }
 
-// whether a breather's synced state says it breathes, for drawing on the client
 pub(crate) fn breathing(synced: &[u8]) -> bool
 {
     b173_api::fromBytes::<Breathing>(synced).is_ok_and(|state| state.m_on)
@@ -76,7 +70,6 @@ fn inReach(entity: Entity, info: &EntityInfo, goal: &EntityInfo) -> bool
     seen && distance(goal.pos, info.pos) <= tuning::RANGE
 }
 
-// the IBreathAttacker.doBreathAttack of the fire beetle, whatever its head points at catches fire
 fn scorch(entity: Entity, info: &EntityInfo)
 {
     let world: World = entity.world;
@@ -102,7 +95,6 @@ fn scorch(entity: Entity, info: &EntityInfo)
     }
 }
 
-// the server side, EntityAITFBreathAttack's start, continue and update
 pub(crate) fn tick(entity: Entity, info: &EntityInfo, breath: &Breath)
 {
     let left: i32 = LEFT.get(entity);
@@ -130,7 +122,6 @@ pub(crate) fn tick(entity: Entity, info: &EntityInfo, breath: &Breath)
     }
 }
 
-// onLivingUpdate on the client, puffs from the mouth and the hiss of the breath
 pub(crate) fn puff(entity: Entity, info: &EntityInfo, breath: &Breath)
 {
     let world: World = entity.world;

@@ -7,9 +7,6 @@ use b173_api::math::{blockOf, distance, length, sub};
 use b173_api::prelude::*;
 use std::rc::Rc;
 
-// ItemTFChainBlock with EntityTFChainBlock and ItemTFCubeOfAnnihilation with EntityTFCubeOfAnnihilation: a spiked
-// block on a chain that smashes what it hits and swings back, and a cube that eats through blocks where the player
-// looks while they hold it
 const CHAIN_BALL: &str = "chain_block_ball";
 const CUBE: &str = "cube_of_annihilation_cube";
 
@@ -23,7 +20,7 @@ mod chain
     pub const DAMAGE: i32 = 10;
     pub const MAX_SMASH: i32 = 12;
     pub const BOUNCE: f64 = 0.6;
-    // EntityTFChainBlock.affectBlocksInAABB smashes blocks under 7 blast resistance, beta's hardness times five
+    // blast resistance 7 in beta hardness
     pub const BREAKABLE: f32 = 1.4;
     pub const RETURN_RATE: f32 = 0.03;
     pub const HIT_RADIUS: f64 = 0.6;
@@ -36,14 +33,13 @@ mod cube
     pub const SLOW: f64 = 0.5;
     pub const CATCH: f64 = 1.5;
     pub const DAMAGE: i32 = 10;
-    // EntityTFCubeOfAnnihilation.canAnnihilate keeps to blocks under 8 blast resistance, besides the castle's own
+    // blast resistance 8 in beta hardness
     pub const BREAKABLE: f32 = 1.6;
 }
 
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Flight
 {
-    // EntityThrowable saves its player thrower's name
     #[serde(rename = "m_ownerUid", default)]
     m_owner: Option<EntityUid>,
     m_velocity: [f64; 3],
@@ -53,7 +49,6 @@ struct Flight
     m_blocked: bool,
 }
 
-// ItemTFChainBlock.launchedBlocksMap and the cube's thrown flag, the ball or cube each player has out
 static BALL_OUT: EntityState<Option<i32>> = EntityState::new("chain_ball_out");
 static CUBE_OUT: EntityState<Option<i32>> = EntityState::new("cube_out");
 
@@ -135,7 +130,6 @@ struct ChainBall;
 #[entity_behavior]
 impl EntityBehavior for ChainBall
 {
-    // EntityTFChainBlock.onUpdate and onImpact
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
@@ -146,7 +140,6 @@ impl EntityBehavior for ChainBall
 
         let mut state: Flight = entity.data();
         state.m_age += 1;
-        // only a player throws the ball, one summoned without a thrower falls apart
         let id: Option<i32> = crate::entities::thrower(entity, state.m_owner);
         let thrower: Option<Player> = world.players().into_iter().find(|player| Some(player.id) == id);
         let Some(owner) = thrower.and_then(Player::info)
@@ -236,7 +229,6 @@ impl EntityBehavior for ChainBall
     }
 }
 
-// EntityTFCubeOfAnnihilation.canAnnihilate, the castle's deadrock, bricks, force fields and thorns always go
 fn annihilable(world: World, pos: BlockPos) -> bool
 {
     let block: i32 = world.block(pos);
@@ -256,7 +248,6 @@ struct Cube;
 #[entity_behavior]
 impl EntityBehavior for Cube
 {
-    // EntityTFCubeOfAnnihilation.onUpdate, it chases the spot 16 blocks along the owner's gaze while they use it
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
@@ -275,7 +266,6 @@ impl EntityBehavior for Cube
             return;
         };
 
-        // EntityTFCubeOfAnnihilation.isReturning, it comes back once the owner lets go of the use key
         let using: bool = player.itemInUse() > 0;
         let returning: bool = state.m_blocked || !using;
         if returning && distance(owner.pos, info.pos) < cube::CATCH
@@ -361,7 +351,6 @@ struct ChainBlock;
 #[item_behavior]
 impl ItemBehavior for ChainBlock
 {
-    // ItemTFChainBlock.onItemRightClick, the block flies out and the chain stays raised while the use key is held
     fn onRightClick(&self, world: World, player: Player, _stack: ItemStack) -> Use
     {
         if world.isAuthority() && launch(world, player, CHAIN_BALL, chain::SPEED)
@@ -382,7 +371,6 @@ struct CubeOfAnnihilation;
 #[item_behavior]
 impl ItemBehavior for CubeOfAnnihilation
 {
-    // ItemTFCubeOfAnnihilation.onItemRightClick, the cube flies out and works while the use key is held
     fn onRightClick(&self, world: World, player: Player, _stack: ItemStack) -> Use
     {
         if world.isAuthority()

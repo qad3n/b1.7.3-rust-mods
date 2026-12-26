@@ -27,7 +27,6 @@ pub(crate) enum Kind
     Clocker,
 }
 
-// TileEntityRedstoneWireless and the clocker's extra fields, synced for the screens and labels
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq)]
 pub(crate) struct Tile
 {
@@ -99,7 +98,7 @@ pub(crate) fn kindAt(world: World, pos: BlockPos) -> Option<Kind>
     ROWS.iter().find(|row| world.is(pos, row.m_name)).map(|row| row.m_kind)
 }
 
-// setBlockMetadataWithNotify redraws and syncs only blocks that notify themselves, so the source marked it after
+// only self notifying blocks redraw and sync themselves
 fn setPowered(world: World, pos: BlockPos, on: bool)
 {
     let Some(state) = world.blockState(pos)
@@ -117,7 +116,6 @@ fn setPowered(world: World, pos: BlockPos, on: bool)
     world.markBlockForRender(pos);
 }
 
-// BlockRedstoneWirelessR.notifyNeighbors, every block around and the receiver itself
 pub(crate) fn notifyAround(world: World, pos: BlockPos)
 {
     let offsets: [[i32; 3]; 7] = [[0, 0, 0], [-1, 0, 0], [1, 0, 0], [0, -1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1]];
@@ -133,7 +131,6 @@ pub(crate) fn notifyAround(world: World, pos: BlockPos)
     }
 }
 
-// BlockRedstoneWirelessR.updateTick, follows its frequency's state
 pub(crate) fn updateReceiver(world: World, pos: BlockPos)
 {
     if kindAt(world, pos) != Some(Kind::Receiver)
@@ -163,7 +160,6 @@ fn setTransmitter(world: World, pos: BlockPos, freq: i32, on: bool)
     }
 }
 
-// the source's changeFreq run from updateEntity, joins the ether again whenever the frequency moved
 pub(crate) fn join(world: World, pos: BlockPos, kind: Kind)
 {
     let freq: i32 = world.tileData::<Tile>(pos).m_freq;
@@ -219,7 +215,6 @@ fn leave(ctx: &BlockCtx, kind: Kind)
     }
 }
 
-// onNeighborBlockChange of the transmitter and clocker: on when a real block powers it, off once unpowered
 fn input(ctx: &BlockCtx, real: bool) -> Option<bool>
 {
     let powered: bool = ctx.world().isPowered(ctx.pos());
@@ -266,7 +261,7 @@ fn neighborChanged(ctx: &BlockCtx, kind: Kind, real: bool)
     }
 }
 
-// ThreadWirelessClocker ran every 10 ms over a global millisecond counter, a tick is 50 ms of it
+// from ThreadWirelessClocker with 50 ms per tick
 fn clockTick(ctx: &BlockCtx)
 {
     let tile: Tile = ctx.tileData();
@@ -333,7 +328,7 @@ impl BlockBehavior for WirelessBlock
             notify(ctx);
         }
 
-        // the source passes redstone wire as the changed neighbour, a real block
+        // redstone wire counts as a real neighbour
         neighborChanged(ctx, self.m_kind, true);
     }
 

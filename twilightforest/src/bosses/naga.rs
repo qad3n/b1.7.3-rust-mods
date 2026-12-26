@@ -9,8 +9,6 @@ use b173_api::prelude::*;
 use std::f64::consts::PI;
 use std::rc::Rc;
 
-// EntityTFNaga, a serpent whose body shortens as it is hurt, circling, charging and crushing the ground under a
-// player who climbs out of reach, kept to its courtyard
 pub(crate) const NAME: &str = "naga";
 const SEGMENT: &str = "naga_segment";
 const LABEL: &str = "Naga";
@@ -18,7 +16,6 @@ const LABEL: &str = "Naga";
 mod naga
 {
     pub const MAX_SEGMENTS: usize = 12;
-    // the naga's health is split over ten segments, two more stay while it lives
     pub const HEALTH_PARTS: f64 = 10.0;
     pub const EXTRA_SEGMENTS: i32 = 2;
     pub const HEAL_AFTER: i32 = 600;
@@ -36,7 +33,7 @@ mod naga
     pub const NORMAL: f64 = 0.6;
     pub const FAST: f64 = 1.0;
     pub const SLOW: f64 = 0.1;
-    // the walking speed a land movement factor reaches against ground friction, per unit of speed
+    // land movement speed against ground friction
     pub const STRIDE: f64 = 0.6;
     pub const JUMP: f64 = 0.42;
     pub const ARRIVE: f64 = 7.0;
@@ -44,7 +41,6 @@ mod naga
     pub const DIE_PUFFS: i32 = 20;
     pub const KNOCKBACK: f64 = 1.0;
     pub const KNOCK_UP: f64 = 0.1;
-    // EntityTFNaga.getMaxHealthPerDifficulty, peaceful takes the normal health
     pub const HEALTH: [i32; crate::combat::difficulty::LEVELS] = [200, 120, 200, 250];
 }
 
@@ -65,9 +61,7 @@ struct Brain
 }
 
 static BRAINS: EntityState<Brain> = EntityState::new("brain");
-// whether its health was set from the difficulty, saved so a reload keeps the health it spawned with
 static SCALED: EntityState<bool> = EntityState::new("scaled").saved();
-// not saved so a segment that outlives a reload finds no naga and removes itself
 static OWNERS: EntityState<Owner> = EntityState::new("owner");
 
 fn inHome(home: Option<[i32; 3]>, at: [f64; 3]) -> bool
@@ -81,7 +75,6 @@ fn inHome(home: Option<[i32; 3]>, at: [f64; 3]) -> bool
     (0..3).all(|axis| (center[axis] - floor(at[axis])).abs() <= naga::LEASH[axis])
 }
 
-// EntityTFNaga.findCirclePoint
 fn circlePoint(info: &EntityInfo, target: &EntityInfo, radius: f64, turn: f64, clockwise: bool) -> [f64; 3]
 {
     let angle: f64 =
@@ -89,7 +82,6 @@ fn circlePoint(info: &EntityInfo, target: &EntityInfo, radius: f64, turn: f64, c
     [target.pos[0] + angle.cos() * radius, info.pos[1].min(target.pos[1]), target.pos[2] + angle.sin() * radius]
 }
 
-// EntityTFNaga.breakBlock, dropping what was there
 fn breakBlock(world: World, pos: BlockPos)
 {
     let (block, meta): (i32, i32) = (world.block(pos), world.meta(pos));
@@ -105,7 +97,6 @@ fn breakBlock(world: World, pos: BlockPos)
 
 impl Brain
 {
-    // EntityTFNaga.acquireNewPath, the next step of the circle, charge, intimidate and crumble cycle
     fn plan(&mut self, entity: Entity, info: &EntityInfo, target: Option<&EntityInfo>)
     {
         let world: World = entity.world;
@@ -203,7 +194,6 @@ impl Brain
     }
 }
 
-// EntityTFNaga.crumbleBelowTarget, the blocks under a player above the naga give way
 fn crumbleBelow(world: World, info: &EntityInfo, target: &EntityInfo, range: i32)
 {
     let floor: i32 = info.pos[1] as i32;
@@ -235,7 +225,6 @@ fn findTarget(entity: Entity, info: &EntityInfo) -> Option<EntityInfo>
     (seen && inHome(home(entity), player.pos)).then_some(player)
 }
 
-// EntityTFNaga.setSegmentsPerHealth and spawnBodySegments
 fn keepSegments(entity: Entity, info: &EntityInfo, brain: &mut Brain)
 {
     let world: World = entity.world;
@@ -286,7 +275,6 @@ fn keepSegments(entity: Entity, info: &EntityInfo, brain: &mut Brain)
     }
 }
 
-// EntityTFNaga.moveSegments, each segment trails the one before it two blocks back
 fn moveSegments(entity: Entity, info: &EntityInfo, brain: &Brain)
 {
     let world: World = entity.world;
@@ -324,7 +312,6 @@ fn moveSegments(entity: Entity, info: &EntityInfo, brain: &Brain)
     }
 }
 
-// EntityTFNagaSegment.collideWithEntity, the body bites what it rolls over
 fn segmentBites(entity: Entity, brain: &mut Brain)
 {
     let world: World = entity.world;
@@ -362,7 +349,6 @@ fn segmentBites(entity: Entity, brain: &mut Brain)
     }
 }
 
-// steering in place of the path the naga follows, it runs at its goal and hops over steps
 fn steer(entity: Entity, info: &EntityInfo, brain: &mut Brain)
 {
     let Some(goal) = brain.m_goal
@@ -388,7 +374,6 @@ fn steer(entity: Entity, info: &EntityInfo, brain: &mut Brain)
     face(entity, info.pos, goal);
 }
 
-// EntityTFNaga.breakNearbyBlocks when it runs into a wall while hunting
 fn smash(entity: Entity, info: &EntityInfo)
 {
     let world: World = entity.world;
@@ -440,7 +425,6 @@ impl EntityBehavior for Naga
         sync(entity, Synced { m_bar: bar(entity, LABEL, info), m_shown: () });
     }
 
-    // EntityTFNaga.attackEntityFrom, nothing from outside the courtyard hurts it
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
         let attacker: Option<EntityInfo> = source.and_then(|id| Entity { world: entity.world, id }.info());
@@ -464,7 +448,6 @@ impl EntityBehavior for Naga
         Some(amount)
     }
 
-    // EntityTFNaga.dropFewItems and onDeath
     fn onDeath(&self, entity: Entity, source: Option<i32>)
     {
         let world: World = entity.world;
@@ -493,7 +476,6 @@ impl EntityBehavior for Naga
         }
     }
 
-    // RenderTFNaga, the head at twice the model scale
     fn pose(&self, _input: &PoseInput) -> Pose
     {
         let mut body: Program = Program::new();
@@ -502,7 +484,6 @@ impl EntityBehavior for Naga
     }
 }
 
-// EntityTFNaga.despawnIfInvalid puts its spawner back at home and goes without drops or a death
 fn leave(entity: Entity)
 {
     let world: World = entity.world;
@@ -524,7 +505,6 @@ fn leave(entity: Entity)
     entity.kill();
 }
 
-// EntityTFNaga.getMaxHealthPerDifficulty, once when it first thinks so a full naga stays full
 fn scale(entity: Entity)
 {
     let max: f64 = f64::from(naga::HEALTH[crate::combat::difficulty(entity.world)]);
@@ -599,7 +579,6 @@ fn think(entity: Entity, info: &EntityInfo, brain: &mut Brain)
     segmentBites(entity, brain);
 }
 
-// EntityTFNaga.attackEntity, a bite in reach that throws the target when the naga charges
 fn bite(entity: Entity, info: &EntityInfo, target: &EntityInfo, brain: &mut Brain)
 {
     let height: f64 = entity.field(EntityField::Height);
@@ -625,7 +604,6 @@ fn bite(entity: Entity, info: &EntityInfo, target: &EntityInfo, brain: &mut Brai
     }
 }
 
-// which naga a segment belongs to
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Owner
 {
@@ -637,7 +615,7 @@ struct Segment;
 #[entity_behavior]
 impl EntityBehavior for Segment
 {
-    // the naga moves its segments, they have no mind of their own and vanish without it
+    // the naga moves its segments
     fn onAi(&self, entity: Entity, _info: &EntityInfo)
     {
         if !entity.world.isAuthority()
@@ -655,10 +633,9 @@ impl EntityBehavior for Segment
         }
     }
 
-    // EntityTFNagaSegment is no living thing so it never walks falls or slides on its own
+    // the source's EntityTFNagaSegment is no living entity
     fn onTravel(&self, _entity: Entity, _info: &EntityInfo, _strafe: f32, _forward: f32) -> bool { true }
 
-    // EntityTFNagaSegment.attackEntityFrom, two thirds of the hit goes to the naga and blasts and fire pass by
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>
     {
         let shrugged: bool = crate::combat::hurtBy(crate::combat::kind::EXPLOSION) || crate::combat::burning();
@@ -672,7 +649,6 @@ impl EntityBehavior for Segment
         None
     }
 
-    // RenderTFNagaSegment, the body piece turned to the segment's pitch at twice the model scale
     fn pose(&self, input: &PoseInput) -> Pose
     {
         let mut body: Program = Program::new();
@@ -681,7 +657,6 @@ impl EntityBehavior for Segment
     }
 }
 
-// EntityTFNaga.getLivingSound, a hiss two times in three and a rattle otherwise, at about the living sound's pace
 fn voice(world: World, info: &EntityInfo)
 {
     const TALK_ODDS: i32 = 100;
@@ -719,7 +694,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             name: Some(LABEL.to_owned()),
             sounds: Some(EntitySounds
             {
-                // EntityTFNaga.getLivingSound mixes in a rattle, voiced from onAi
+                // voiced from onAi
                 living: None,
                 hurt: Some("twilightforest.mob.naga.hurt".to_owned()),
                 death: Some("twilightforest.mob.naga.hurt".to_owned()),
@@ -740,7 +715,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         SEGMENT,
         EntitySpec
         {
-            // a plain entity in the source that only goes with its naga
             template: Identifier::parse("minecraft:lasting_monster").ok(),
             texture: Some("twilightforest:model/nagasegment".to_owned()),
             size: Some([1.8, 1.8]),
@@ -748,7 +722,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             name: Some(LABEL.to_owned()),
             model: Some(model),
             persistent: true,
-            // the naga places every segment each tick so the client gets each place at once and no push or motion
             immovable: true,
             update_frequency: Some(1),
             send_velocity: Some(false),

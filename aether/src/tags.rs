@@ -1,20 +1,12 @@
 use b173_api::prelude::*;
 
-// blocks Aether plants, saplings and trees take root in, BlockAetherFlower.canThisPlantGrowOnThisBlock
 pub(crate) const SOIL: &str = "aether:soil";
-// BlockAetherLog.harvestBlock: axes strong enough to chip golden amber out of golden oak
 pub(crate) const AMBER_AXES: &str = "aether:amber_axes";
-// the Gravitite tools achievement
 pub(crate) const GRAVITITE_TOOLS: &str = "aether:gravitite_tools";
-// ItemValkyrieTool reaches further than a plain tool
 pub(crate) const VALKYRIE_TOOLS: &str = "aether:valkyrie_tools";
-// EntityLiving.isEntityUndead in b1.7.3, what the holy sword smites
 pub(crate) const UNDEAD: &str = "minecraft:undead";
-// BlockDungeonBase, the stone the slider never breaks
 pub(crate) const DUNGEON_STONE: &str = "aether:dungeon_stone";
-// items whose getRarity is ItemsAether.aether_loot, the lore book shows their names green
 pub(crate) const DUNGEON_LOOT: &str = "aether:dungeon_loot";
-// ItemPigSlayer: anything pig like, the Java matched pig, phyg and taegore in the entity name
 pub(crate) const PIGS: &str = "aether:pigs";
 
 struct TagRow
@@ -85,7 +77,6 @@ const SAPLINGS: &[&str] = &["skyroot_sapling", "golden_oak_sapling"];
 const FLOWERS: &[&str] = &["white_flower", "purple_flower"];
 const ORES: &[&str] = &["ambrosium_ore", "zanite_ore", "gravitite_ore"];
 
-// logs and leaves blocks join minecraft:logs and minecraft:leaves through their block specs
 const TAGS: [TagRow; 30] = [
     TagRow { m_registry: RegistryKind::Item, m_tag: DUNGEON_LOOT, m_members: LOOT },
     TagRow { m_registry: RegistryKind::Block, m_tag: SOIL, m_members: SOILS },
@@ -145,14 +136,12 @@ const TAGS: [TagRow; 30] = [
         m_tag: VALKYRIE_TOOLS,
         m_members: &["valkyrie_pickaxe", "valkyrie_axe", "valkyrie_shovel"],
     },
-    // calm whirlwinds still lift whoever they touch and one in ten hunts players
     TagRow
     {
         m_registry: RegistryKind::Entity,
         m_tag: "c:hostile",
         m_members: &["aechor_plant", "cockatrice", "fire_minion", "mimic", "sentry", "swet", "whirlwind", "zephyr"],
     },
-    // valkyries fight only when hit and the slider and sun spirit only once a player wakes or talks to them
     TagRow
     {
         m_registry: RegistryKind::Entity,

@@ -8,16 +8,13 @@ pub(crate) fn new(world: &GenWorld, random: &Random, i: i32, x: i32, y: i32, z: 
     Rc::new(this)
 }
 
-// ComponentTFHydraLair constructor
 pub(crate) fn init(this: &Piece, world: &GenWorld, random: &Random, i: i32, x: i32, y: i32, z: i32)
 {
     hollow_hill::init(this, world, random, i, 2, x, y + 2, z);
 }
 
-// ComponentTFHydraLair.func_74861_a
 pub(crate) fn build(_this: &Piece, _structurecomponent: &Piece, _list: &mut Pieces, _random: &Random) {}
 
-// ComponentTFHydraLair.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     let stalacts: i32 = 64;

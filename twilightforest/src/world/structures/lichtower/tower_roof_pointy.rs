@@ -1,7 +1,6 @@
 // draft from ComponentTFTowerRoofPointy.java by tools/structgen.py
 use crate::world::structures::prelude::*;
 
-// ComponentTFTowerRoofPointy constructor
 pub(crate) fn init(this: &Piece, i: i32, wing: &Piece)
 {
     tower_roof::init(this, i, wing);
@@ -11,7 +10,6 @@ pub(crate) fn init(this: &Piece, i: i32, wing: &Piece)
     tower_roof::makeCapBB(this, wing);
 }
 
-// ComponentTFTowerRoofPointy.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     let slabMeta: i32 = 2;
@@ -58,7 +56,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: Structu
     true
 }
 
-// ComponentTFTowerRoofPointy.slopeChangeForSize
 pub(crate) fn slopeChangeForSize(this: &Piece, _pSize: i32) -> i32
 {
     if this.m_size.get() > 10

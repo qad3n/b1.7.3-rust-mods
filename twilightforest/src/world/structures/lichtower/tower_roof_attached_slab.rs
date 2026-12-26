@@ -8,10 +8,8 @@ pub(crate) fn new(i: i32, wing: &Piece) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFTowerRoofAttachedSlab constructor
 pub(crate) fn init(this: &Piece, i: i32, wing: &Piece) { tower_roof_slab::init(this, i, wing); }
 
-// ComponentTFTowerRoofAttachedSlab.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     let slabMeta: i32 = 2;

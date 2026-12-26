@@ -8,10 +8,8 @@ pub(crate) fn new(i: i32, wing: &Piece) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFDarkTowerRoofFourPost constructor
 pub(crate) fn init(this: &Piece, i: i32, wing: &Piece) { dark_tower_roof::init(this, i, wing); }
 
-// ComponentTFDarkTowerRoofFourPost.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     dark_tower_roof::add(this, world, random, sbb);
@@ -22,7 +20,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFDarkTowerRoofFourPost.makeSmallAntenna
 pub(crate) fn makeSmallAntenna(this: &Piece, world: &GenWorld, sbb: StructureBox, height: i32, x: i32, z: i32)
 {
     for y in 1..height

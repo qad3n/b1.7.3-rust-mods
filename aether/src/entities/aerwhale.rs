@@ -8,7 +8,6 @@ const TEXTURE: &str = "aether:entity/aerwhale/aerwhale";
 
 mod course
 {
-    // AerwhaleAITravelCourse looks this far ahead along each heading
     pub const SIGHT: f64 = 50.0;
     pub const TURN: f64 = 5.0;
     pub const BOUNCE_TURN: f64 = 10.0;
@@ -22,10 +21,9 @@ mod course
     pub const THRUST: f64 = 0.005;
     pub const DRAG: f64 = 0.98;
     pub const SIDE: f32 = 45.0;
-    // AerwhaleAIUnstuck nudges the whale off blocks around it
     pub const NUDGE: f64 = 0.002;
     pub const DESPAWN_Y: f64 = -64.0;
-    // the Java's float degrees to radians factor, kept for the same headings
+    // the source's rounded degrees to radians factor
     pub const RADIANS: f32 = 0.01745329;
     pub const JITTER_STEPS: i32 = 1000000;
 }
@@ -39,7 +37,6 @@ struct Heading
 
 static HEADINGS: EntityState<Heading> = EntityState::new("heading");
 
-// AerwhaleAITravelCourse.checkForTravelableCourse: distance to the first block along a heading, or the full sight
 fn openDistance(world: World, info: &EntityInfo, yawOffset: f32, pitchOffset: f32) -> f64
 {
     let yaw: f32 = info.yaw + yawOffset;
@@ -72,7 +69,6 @@ fn anyBlock(world: World, from: [f64; 3], to: [f64; 3]) -> bool
     })
 }
 
-// AerwhaleAIUnstuck: a push away from every side that touches blocks
 fn unstuck(world: World, info: &EntityInfo, motion: &mut [f64; 3])
 {
     let [x, y, z] = info.pos;
@@ -114,7 +110,7 @@ impl EntityBehavior for Aerwhale
         }
     }
 
-    // AerwhaleAIUnstuck and AerwhaleAITravelCourse, the ghast template's own AI never runs
+    // replaces the ghast template's own AI
     fn onAi(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;
@@ -236,7 +232,6 @@ impl EntityBehavior for Aerwhale
         crate::config::spawnRoll(entity, "aerwhale") && onAetherGrass(info)
     }
 
-    // AerwhaleRenderer.preRenderCallback lifts, turns and doubles the model, which draws at rest
     fn pose(&self, _input: &PoseInput) -> Pose
     {
         let mut pre: Program = Program::new();

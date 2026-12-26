@@ -8,7 +8,6 @@ pub(crate) fn new(random: &Random, i: i32, x: i32, y: i32, z: i32, direction: i3
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleDungeonForgeRoom constructor
 pub(crate) fn init(this: &Piece, _random: &Random, i: i32, x: i32, y: i32, z: i32, direction: i32)
 {
     this.m_depth.set(i);
@@ -17,7 +16,6 @@ pub(crate) fn init(this: &Piece, _random: &Random, i: i32, x: i32, y: i32, z: i3
     this.m_box.set(boxFor2(x, y, z, -15, 0, -15, 50, 30, 50, direction));
 }
 
-// ComponentTFFinalCastleDungeonForgeRoom.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     this.fillAir(world, sbb, 0, 0, 0, 50, 30, 50);

@@ -8,7 +8,6 @@ pub(crate) fn new(index: i32, x: i32, y: i32, z: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFCloudCastle constructor
 pub(crate) fn init(this: &Piece, index: i32, mut x: i32, mut y: i32, mut z: i32)
 {
     this.m_depth.set(index);
@@ -22,7 +21,6 @@ pub(crate) fn init(this: &Piece, index: i32, mut x: i32, mut y: i32, mut z: i32)
     this.m_box.set(boxFor(x, y, z, -8, 0, -8, 16, 16, 16, 0));
 }
 
-// ComponentTFCloudCastle.func_74861_a
 pub(crate) fn build(this: &Piece, _parent: &Piece, list: &mut Pieces, random: &Random)
 {
     let mut plus: bool = random.nextBoolean();
@@ -47,7 +45,6 @@ pub(crate) fn build(this: &Piece, _parent: &Piece, list: &mut Pieces, random: &R
     treeZ.build(this, list, random);
 }
 
-// ComponentTFCloudCastle.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     this.fillMeta(world, sbb, 0, -4, 0, 15, -1, 15, blk("tf:fluffyCloud"), 0, blk("tf:fluffyCloud"), 0, false);

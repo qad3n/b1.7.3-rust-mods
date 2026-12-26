@@ -2,7 +2,6 @@ use b173_api::prelude::*;
 
 pub(crate) const WRENCH: &str = "buildcraft:wrench";
 
-// the shared tags BuildCraft's gears join, recipes take any mod's gear of the tier
 pub(crate) mod gear
 {
     pub const WOOD: &str = "c:gears/wood";
@@ -12,7 +11,6 @@ pub(crate) mod gear
     pub const DIAMOND: &str = "c:gears/diamond";
 }
 
-// the vanilla materials recipes take by tag, so other mods' equivalents work too
 pub(crate) mod material
 {
     pub const PLANKS: &str = "minecraft:planks";
@@ -33,12 +31,10 @@ struct Gear
 {
     m_name: &'static str,
     m_tag: &'static str,
-    // the ring around the previous gear, a stick cross for the wooden one
     m_ring: &'static str,
     m_core: Option<&'static str>,
 }
 
-// BuildCraftCore.initializeGears in crafting order
 const GEARS: [Gear; 5] = [
     Gear { m_name: "wooden_gear", m_tag: gear::WOOD, m_ring: material::STICK, m_core: None },
     Gear { m_name: "stone_gear", m_tag: gear::STONE, m_ring: material::COBBLESTONE, m_core: Some(gear::WOOD) },
@@ -47,7 +43,6 @@ const GEARS: [Gear; 5] = [
     Gear { m_name: "diamond_gear", m_tag: gear::DIAMOND, m_ring: material::DIAMOND, m_core: Some(gear::GOLD) },
 ];
 
-// any mod's wrench in the shared tag turns machines, as BuildCraft's own does
 const WRENCHES: &str = "c:tools/wrench";
 
 pub(crate) fn holdsWrench(player: Player) -> bool { player.held().is_some_and(|stack| stack.item.tagged(WRENCHES)) }

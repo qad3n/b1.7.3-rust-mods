@@ -8,7 +8,6 @@ pub(crate) fn new(i: i32, wing: &Piece) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFTowerRoofGableForwards constructor
 pub(crate) fn init(this: &Piece, i: i32, wing: &Piece)
 {
     tower_roof::init(this, i, wing);
@@ -18,7 +17,6 @@ pub(crate) fn init(this: &Piece, i: i32, wing: &Piece)
     tower_roof::makeAttachedOverhangBB(this, wing);
 }
 
-// ComponentTFTowerRoofGableForwards.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     let slabMeta: i32 = 2;
@@ -67,7 +65,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: Structu
     true
 }
 
-// ComponentTFTowerRoofGableForwards.slopeChangeForSize
 pub(crate) fn slopeChangeForSize(this: &Piece, _pSize: i32) -> i32
 {
     if this.m_size.get() > 10

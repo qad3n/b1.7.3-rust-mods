@@ -1,7 +1,7 @@
 use crate::core::{itemTexture, own, sprites};
 use b173_api::prelude::*;
 
-// IChargeableItem: an item that stores EU in its damage, 1 is full and the last point empty
+// damage 1 is full and the last empty
 pub(crate) struct Chargeable
 {
     pub(crate) m_name: &'static str,
@@ -16,7 +16,7 @@ const fn charge(name: &'static str, tier: i32, ratio: i32, transfer: i32) -> Cha
     Chargeable { m_name: name, m_tier: tier, m_ratio: ratio, m_transfer: transfer, m_rechargeable: true }
 }
 
-// every IC2 item that takes a charge, batteries first
+// batteries come first
 pub(crate) const CHARGEABLE: [Chargeable; 21] = [
     charge("re_battery", 1, 1, 100),
     charge("energy_crystal", 2, 10, 250),
@@ -41,10 +41,8 @@ pub(crate) const CHARGEABLE: [Chargeable; 21] = [
     charge("quantum_boots", 3, 1000, 1000),
 ];
 
-// the batteries machines draw from, ItemBattery
 const BATTERIES: usize = 3;
 const FULL: i32 = 1;
-// ItemBattery.setMaxDamage and the emptied damage it checks for
 const BATTERY_DAMAGE: i32 = 10002;
 const BATTERY_EMPTY: i32 = BATTERY_DAMAGE - FULL;
 const DISCHARGED: &str = "re_battery_empty";
@@ -53,7 +51,6 @@ const ELECTRIC_WRENCH: &str = "electric_wrench";
 
 mod wrench
 {
-    // ItemToolWrenchElectric.giveEnergyTo: 50 EU a point, five points at most per charge
     pub const PER_POINT: i32 = 50;
     pub const MAX_GAIN: i32 = 5;
 }
@@ -73,7 +70,6 @@ pub(crate) fn chargeable(stack: &ItemStack) -> bool
     row(stack).is_some() || stack.item.is(&own(DISCHARGED)) || stack.item.is(&own(ELECTRIC_WRENCH))
 }
 
-// ElectricItem.giveEnergyTo and its copies: the offer cut to the transfer rate and the room left, in whole points
 fn fill(row: &Chargeable, stack: &mut ItemStack, offer: i32, tier: i32) -> i32
 {
     if !row.m_rechargeable || tier < row.m_tier || stack.damage == FULL
@@ -96,7 +92,6 @@ fn fill(row: &Chargeable, stack: &mut ItemStack, offer: i32, tier: i32) -> i32
     given
 }
 
-// IChargeableItem.giveEnergyTo for any IC2 item, the stack may change into its charged form; the EU it took
 pub(crate) fn give(stack: &mut ItemStack, offer: i32, tier: i32) -> i32
 {
     if stack.item.is(&own(ELECTRIC_WRENCH))
@@ -104,7 +99,6 @@ pub(crate) fn give(stack: &mut ItemStack, offer: i32, tier: i32) -> i32
         return giveWrench(stack, offer, tier);
     }
 
-    // ItemBatteryDischarged turns into an empty RE-Battery that takes the charge, one at a time
     if stack.item.is(&own(DISCHARGED))
     {
         if offer <= 0 || stack.count != 1
@@ -130,7 +124,6 @@ fn giveWrench(stack: &mut ItemStack, offer: i32, tier: i32) -> i32
     gain * wrench::PER_POINT
 }
 
-// ItemBattery.getEnergyFrom: a battery gives up to its transfer rate, an emptied RE-Battery turns discharged
 pub(crate) fn take(stack: &mut ItemStack, tier: i32) -> i32
 {
     let Some(row) = CHARGEABLE[..BATTERIES].iter().find(|row| stack.item.is(&own(row.m_name)))
@@ -162,7 +155,6 @@ pub(crate) fn take(stack: &mut ItemStack, tier: i32) -> i32
     energy
 }
 
-// ElectricItem.use and ItemElectricTool.use: wears the charge, false when it runs dry
 pub(crate) fn use_(stack: &mut ItemStack, points: i32) -> bool
 {
     let max: i32 = maxDamage(&stack.item);
@@ -178,7 +170,6 @@ pub(crate) fn use_(stack: &mut ItemStack, points: i32) -> bool
 
 pub(crate) fn charged(stack: &ItemStack) -> bool { stack.damage < maxDamage(&stack.item) - FULL }
 
-// ItemBattery.getIconFromDamage: five pictures from empty to full
 struct BatteryIcon
 {
     m_name: &'static str,
@@ -191,7 +182,6 @@ mod icon
 
 thread_local!
 {
-    // ItemBattery.soundTicker, the hum while an RE-Battery is held down
     static HUM: std::cell::Cell<i32> = const { std::cell::Cell::new(0) };
 }
 
@@ -204,7 +194,6 @@ impl ItemBehavior for BatteryIcon
         sprites::item(&itemTexture(&format!("{}_{level}", self.m_name)))
     }
 
-    // ItemBattery.onItemRightClick: an RE-Battery held down tops up the electric things in the hotbar
     fn onRightClick(&self, world: World, player: Player, stack: ItemStack) -> Use
     {
         const HOTBAR: i32 = 9;
@@ -220,7 +209,6 @@ impl ItemBehavior for BatteryIcon
             hum.set(hum.get() + 1);
             hum.get()
         });
-        // the server's sound reaches the holder too so a mirroring client stays quiet
         let hum: bool = ticks % HUM_EVERY == 0 && world.isAuthority();
         if hum && let Some(info) = player.info()
         {
@@ -238,7 +226,6 @@ impl ItemBehavior for BatteryIcon
                 continue;
             };
 
-            // the battery in hand never charges itself
             let itself: bool = !skipped && other == stack;
             skipped |= itself;
             if itself || !chargeable(&other)
@@ -295,7 +282,6 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     ctx.screens().tooltip(tooltip)
 }
 
-// the charge and tier lines later IC2 versions show under every electric item's name
 fn tooltip(stack: &ItemStack, lines: &mut Vec<String>)
 {
     let (tier, ratio, max): (i32, i32, i32) = if stack.item.is(&own(DISCHARGED))
@@ -315,7 +301,7 @@ fn tooltip(stack: &ItemStack, lines: &mut Vec<String>)
         return;
     };
 
-    // damage 1 is full and the last point empty so a discharged battery sits on that last point
+    // a discharged battery sits on the last point
     let damage: i32 = if stack.item.is(&own(DISCHARGED))
     {
         BATTERY_EMPTY

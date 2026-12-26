@@ -6,7 +6,7 @@ use b173_api::screen::Draw;
 use b173_api::world::moveStack;
 use b173_api::{JobBuilder, JobMatch, JobOutput, machineFuel, matchJob};
 
-// one AetherEnchantment or AetherFreezable row, a None output gives back the input fully repaired
+// no output repairs the input
 struct Recipe
 {
     m_input: &'static str,
@@ -21,7 +21,6 @@ const fn turn(input: &'static str, output: &'static str, ticks: i32) -> Recipe
     Recipe { m_input: input, m_output: Some(output), m_ticks: ticks }
 }
 
-// AetherRegistries.initializeEnchantments rows whose items exist in b1.7.3 and this port
 const ENCHANTING: [Recipe; 77] = [
     repair("skyroot_pickaxe", 225),
     repair("skyroot_axe", 225),
@@ -102,7 +101,6 @@ const ENCHANTING: [Recipe; 77] = [
     repair("minecraft:diamond_boots", 10000),
 ];
 
-// AetherRegistries.initializeFreezables rows whose items exist in b1.7.3 and this port
 const FREEZING: [Recipe; 11] = [
     turn(block::COLD_AERCLOUD, block::BLUE_AERCLOUD, 100),
     turn(block::SKYROOT_LEAVES, block::CRYSTAL_LEAVES, 150),
@@ -130,7 +128,6 @@ mod slot
     pub const FUEL: i32 = 1;
     pub const OUTPUT: i32 = 2;
     pub const MACHINE: i32 = 3;
-    // TileEntityIncubator keeps the torch first and the egg second
     pub const TORCH: i32 = 0;
     pub const EGG: i32 = 1;
     pub const MAX_STACK: i32 = 64;
@@ -138,9 +135,7 @@ mod slot
 
 mod lit
 {
-    // BlockAetherContainer.setState as a named state
     pub const PROPERTY: &str = "lit";
-    // randomDisplayTick puffs rise up to six pixels above the top face
     pub const PUFF_SPREAD: f64 = 6.0 / 16.0;
     pub const CENTER: f64 = 0.5;
     pub const TOP: f64 = 1.0;
@@ -152,7 +147,7 @@ mod machine
     pub const HARVEST_LEVEL: i32 = 0;
     pub const STEP: i32 = 1;
     pub const FUEL_TICKS: i32 = 500;
-    // (int)(progress + 2.5F) in TileEntityEnchanter adds two
+    // boost from TileEntityEnchanter progress rounding
     pub const ENCHANTER_BOOST: i32 = 2;
     pub const HATCH_TICKS: i32 = 5700;
     pub const TORCH_TICKS: i32 = 1000;
@@ -167,7 +162,6 @@ mod gui
     pub const TEXT: u32 = 4210752;
     pub const INVENTORY: [i32; 2] = [8, 84];
     pub const INVENTORY_LABEL_Y: i32 = 72;
-    // GuiEnchanter and GuiFreezer on altar.png
     pub const INPUT: [i32; 2] = [56, 17];
     pub const FUEL: [i32; 2] = [56, 53];
     pub const OUTPUT: [i32; 2] = [116, 35];
@@ -177,7 +171,6 @@ mod gui
     pub const ARROW: [i32; 4] = [79, 34, 176, 14];
     pub const ARROW_LENGTH: i32 = 24;
     pub const ARROW_HEIGHT: i32 = 16;
-    // GuiIncubator on incubator.png
     pub const EGG: [i32; 2] = [73, 17];
     pub const TORCH: [i32; 2] = [73, 53];
     pub const TORCH_FLAME: [i32; 4] = [74, 47, 176, 12];
@@ -186,7 +179,6 @@ mod gui
     pub const BAR_LENGTH: i32 = 54;
 }
 
-// the furnace style machines, TileEntityEnchanter and TileEntityFreezer share every line but their tables
 struct Machine
 {
     m_name: &'static str,
@@ -209,7 +201,7 @@ const ENCHANTER: Machine = Machine
     m_particle: "flame",
 };
 
-// TileEntityFreezer checks for icestone at its own position, which never holds, so it has no booster
+// the source's icestone booster check never holds
 const FREEZER: Machine = Machine
 {
     m_name: "freezer",
@@ -237,10 +229,8 @@ struct Hatch
     m_power: i32,
 }
 
-// the machine's job for what sits in one slot, from every mod's jobs in the machine registry
 fn jobFor(machine: &str, stack: &ItemStack) -> Option<JobMatch> { matchJob(machine, &[Some(stack.clone())], &[]) }
 
-// a job's one output, or the input itself handed back mended
 fn output(job: &JobMatch, input: &ItemStack) -> Option<ItemStack>
 {
     let made: &JobOutput = job.outputs.first()?;
@@ -251,7 +241,6 @@ fn output(job: &JobMatch, input: &ItemStack) -> Option<ItemStack>
     }
 }
 
-// repaired tools never stack, so they only go into an empty output slot
 fn fits(job: &JobMatch, result: &ItemStack, current: &Option<ItemStack>) -> bool
 {
     let returned: bool = job.outputs.first().is_some_and(|made| made.from_input.is_some());
@@ -299,12 +288,11 @@ fn finish(world: World, pos: BlockPos, job: &JobMatch, input: &ItemStack)
         None => result,
     };
     let _ = world.setTileSlot(pos, slot::OUTPUT, Some(merged));
-    // Item.getContainerItem: a bucket going in leaves its empty bucket behind
     let left: Option<ItemStack> = containerItem(input).or_else(|| takeOne(input.clone()));
     let _ = world.setTileSlot(pos, slot::INPUT, left);
 }
 
-// the tool moves into the output with its components and then takes its new damage in place
+// move first then damage in place
 fn repaired(world: World, pos: BlockPos, result: ItemStack)
 {
     let from: StackRef = StackRef::Tile { world: world.dimension, pos, slot: slot::INPUT };
@@ -350,7 +338,6 @@ fn refuel(machine: &Machine, world: World, pos: BlockPos, state: &mut Work)
     }
 }
 
-// TileEntityEnchanter.updateEntity and TileEntityFreezer.updateEntity
 fn work(machine: &Machine, ctx: &mut BlockCtx)
 {
     if !ctx.isAuthority()
@@ -453,7 +440,6 @@ fn hatchEgg(world: World, pos: BlockPos, egg: ItemStack)
     let _ = world.setTileSlot(pos, slot::EGG, takeOne(egg));
 }
 
-// TileEntityIncubator.updateEntity
 fn incubate(ctx: &mut BlockCtx)
 {
     if !ctx.isAuthority()
@@ -477,7 +463,7 @@ fn incubate(ctx: &mut BlockCtx)
         }
     }
 
-    // onSlotChanged resets the progress when the egg slot changes, an emptied slot is what the loader shows of that
+    // only an emptied slot is visible here
     match egg
     {
         None => state.m_progress = 0,
@@ -541,7 +527,6 @@ impl TileBehavior for IncubatorTile
     fn onTick(&self, ctx: &mut BlockCtx) { incubate(ctx); }
 }
 
-// BlockAetherContainer subclasses: open the screen, puff smoke and the machine's particle while lit
 struct ContainerBlock
 {
     m_screen: &'static str,
@@ -592,7 +577,6 @@ fn tileState<T: serde::de::DeserializeOwned + Default>(pos: Option<BlockPos>) ->
     Some(World { dimension: local.world }.tileData(pos))
 }
 
-// ItemBlockEnchanter and GuiEnchanter: the enchanter goes by Altar unless the legacy name is chosen
 fn title(machine: &Machine) -> String
 {
     if machine.m_name != ENCHANTER.m_name
@@ -627,7 +611,6 @@ fn labels(draw: &mut Draw, title: &str)
     draw.text(gui::INVENTORY[0], gui::INVENTORY_LABEL_Y, "Inventory", gui::TEXT);
 }
 
-// GuiEnchanter and GuiFreezer: fuel flame and progress arrow from the synced tile
 struct MachineScreen
 {
     m_machine: &'static Machine,
@@ -664,7 +647,6 @@ impl Screen for MachineScreen
     }
 }
 
-// GuiIncubator: torch flame and the rising hatch bar
 struct IncubatorScreen
 {
     m_pos: Option<BlockPos>,
@@ -686,7 +668,6 @@ impl Screen for IncubatorScreen
 
         if state.m_power > 0
         {
-            // getPowerTimeRemainingScaled divides by 500 while a torch gives 1000, the flame is capped at full
             let [x, y, u, v] = gui::TORCH_FLAME;
             let flame: i32 = (state.m_power * v / machine::FUEL_TICKS).min(v);
             draw.texture(INCUBATOR_SHEET, x, y - flame, u, v - flame, gui::FLAME_WIDTH, flame + gui::FLAME_PAD);
@@ -740,7 +721,6 @@ fn containerScreen(title: &str) -> ScreenBuilder
     ScreenBuilder::new(title, gui::WIDTH, gui::HEIGHT).playerInventory(gui::INVENTORY[0], gui::INVENTORY[1])
 }
 
-// every row as a job of the machine registry, which runs it and shows it to recipe viewers
 fn registerJobs(ctx: &mut RegisterCtx, machine: &Machine) -> Result<()>
 {
     ctx.machines().register(machine.m_name, Some(&title(machine)), &[machine.m_name])?;

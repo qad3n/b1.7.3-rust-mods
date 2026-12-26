@@ -1,7 +1,6 @@
 // draft from StructureTFStrongholdComponent.java by tools/structgen.py
 use crate::world::structures::prelude::*;
 
-// StructureTFStrongholdComponent constructor
 pub(crate) fn init(this: &Piece, i: i32, facing: i32, x: i32, y: i32, z: i32)
 {
     this.m_depth.set(i);
@@ -15,13 +14,11 @@ pub(crate) fn init(this: &Piece, i: i32, facing: i32, x: i32, y: i32, z: i32)
     this.setMode(facing);
 }
 
-// StructureTFStrongholdComponent.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, _list: &mut Pieces, _random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
 }
 
-// StructureTFStrongholdComponent.addNewComponent
 pub(crate) fn addNewComponent(
     this: &Piece,
     entrance: &Piece,
@@ -60,7 +57,6 @@ pub(crate) fn addNewComponent(
     }
 }
 
-// StructureTFStrongholdComponent.findBreakInComponent
 pub(crate) fn findBreakInComponent(_this: &Piece, list: &mut Pieces, x: i32, y: i32, z: i32) -> Option<Rc<Piece>>
 {
     for component in list.clone()
@@ -74,7 +70,6 @@ pub(crate) fn findBreakInComponent(_this: &Piece, list: &mut Pieces, x: i32, y: 
     None
 }
 
-// StructureTFStrongholdComponent.addNewUpperComponent
 pub(crate) fn addNewUpperComponent(
     this: &Piece,
     parent: &Piece,
@@ -110,13 +105,11 @@ pub(crate) fn addNewUpperComponent(
     }
 }
 
-// StructureTFStrongholdComponent.isOutOfRange
 pub(crate) fn isOutOfRange(_this: &Piece, parent: &Piece, nx: i32, _ny: i32, nz: i32, range: i32) -> bool
 {
     ((nx - parent.bounds().m_min[0]).abs() > range) || ((nz - parent.bounds().m_min[2]).abs() > range)
 }
 
-// StructureTFStrongholdComponent.placeDoorwayAt
 pub(crate) fn placeDoorwayAt(
     this: &Piece,
     world: &GenWorld,
@@ -167,7 +160,6 @@ pub(crate) fn placeDoorwayAt(
     }
 }
 
-// StructureTFStrongholdComponent.getXSize
 pub(crate) fn getXSize(this: &Piece) -> i32
 {
     let var10000: i32 = match this.mode()
@@ -178,7 +170,6 @@ pub(crate) fn getXSize(this: &Piece) -> i32
     var10000
 }
 
-// StructureTFStrongholdComponent.placeSmallDoorwayAt
 pub(crate) fn placeSmallDoorwayAt(
     this: &Piece,
     world: &GenWorld,
@@ -202,7 +193,6 @@ pub(crate) fn placeSmallDoorwayAt(
     }
 }
 
-// StructureTFStrongholdComponent.placeCornerStatue
 pub(crate) fn placeCornerStatue(this: &Piece, world: &GenWorld, x: i32, y: i32, z: i32, facing: i32, sbb: StructureBox)
 {
     let mut ox: i32 = 1;
@@ -256,7 +246,6 @@ pub(crate) fn placeCornerStatue(this: &Piece, world: &GenWorld, x: i32, y: i32, 
     this.placeBlock(world, this.m_deco.get().m_stairID, this.stairMeta(smx), x + ox, y + 0, z + 0, sbb);
 }
 
-// StructureTFStrongholdComponent.placeWallStatue
 pub(crate) fn placeWallStatue(this: &Piece, world: &GenWorld, x: i32, y: i32, z: i32, facing: i32, sbb: StructureBox)
 {
     let mut ox: i32 = 1;
@@ -317,7 +306,6 @@ pub(crate) fn placeWallStatue(this: &Piece, world: &GenWorld, x: i32, y: i32, z:
     }
 }
 
-// StructureTFStrongholdComponent.attemptToBreakIn
 pub(crate) fn attemptToBreakIn(this: &Piece, wx: i32, wy: i32, wz: i32) -> bool
 {
     if !this.isValidBreakInPoint(wx, wy, wz)
@@ -332,7 +320,6 @@ pub(crate) fn attemptToBreakIn(this: &Piece, wx: i32, wy: i32, wz: i32) -> bool
     true
 }
 
-// StructureTFStrongholdComponent.addDoorwayTo
 pub(crate) fn addDoorwayTo(this: &Piece, dx: i32, dy: i32, dz: i32, facing: i32)
 {
     match facing
@@ -362,10 +349,8 @@ pub(crate) fn addDoorwayTo(this: &Piece, dx: i32, dy: i32, dz: i32, facing: i32)
     }
 }
 
-// StructureTFStrongholdComponent.addDoor
 pub(crate) fn addDoor(this: &Piece, dx: i32, dy: i32, dz: i32) { this.m_doors.borrow_mut().push([dx, dy, dz]); }
 
-// StructureTFStrongholdComponent.isValidBreakInPoint
 pub(crate) fn isValidBreakInPoint(this: &Piece, wx: i32, wy: i32, wz: i32) -> bool
 {
     if (wy < this.m_box.get().m_min[1]) || (wy > this.m_box.get().m_max[1])
@@ -389,7 +374,6 @@ pub(crate) fn isValidBreakInPoint(this: &Piece, wx: i32, wy: i32, wz: i32) -> bo
     }
 }
 
-// StructureTFStrongholdComponent.getRelativeX
 pub(crate) fn relativeX(this: &Piece, x: i32, z: i32) -> i32
 {
     let var10000: i32 = match this.mode()
@@ -403,10 +387,8 @@ pub(crate) fn relativeX(this: &Piece, x: i32, z: i32) -> i32
     var10000
 }
 
-// StructureTFStrongholdComponent.getRelativeY
 pub(crate) fn relativeY(this: &Piece, par1: i32) -> i32 { par1 - this.m_box.get().m_min[1] }
 
-// StructureTFStrongholdComponent.getRelativeZ
 pub(crate) fn relativeZ(this: &Piece, x: i32, z: i32) -> i32
 {
     let var10000: i32 = match this.mode()
@@ -420,7 +402,6 @@ pub(crate) fn relativeZ(this: &Piece, x: i32, z: i32) -> i32
     var10000
 }
 
-// StructureTFStrongholdComponent.placeDoors
 pub(crate) fn placeDoors(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox)
 {
     for doorCoords in this.m_doors.borrow().clone()
@@ -429,7 +410,6 @@ pub(crate) fn placeDoors(this: &Piece, world: &GenWorld, random: &Random, sbb: S
     }
 }
 
-// StructureTFStrongholdComponent.placeStrongholdWalls
 pub(crate) fn placeStrongholdWalls(
     this: &Piece,
     world: &GenWorld,
@@ -475,7 +455,6 @@ pub(crate) fn placeStrongholdWalls(
     }
 }
 
-// StructureTFStrongholdComponent.placeUpperStrongholdWalls
 pub(crate) fn placeUpperStrongholdWalls(
     this: &Piece,
     world: &GenWorld,

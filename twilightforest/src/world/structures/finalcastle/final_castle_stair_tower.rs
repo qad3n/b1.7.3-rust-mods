@@ -8,7 +8,6 @@ pub(crate) fn new(random: &Random, i: i32, x: i32, y: i32, z: i32, rotation: i32
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleStairTower constructor
 pub(crate) fn init(this: &Piece, _random: &Random, i: i32, x: i32, y: i32, z: i32, rotation: i32)
 {
     tower_wing::init(this, i);
@@ -18,7 +17,6 @@ pub(crate) fn init(this: &Piece, _random: &Random, i: i32, x: i32, y: i32, z: i3
     this.m_box.set(boxFor(x, y, z, -4, 0, -4, 8, 50, 8, 0));
 }
 
-// ComponentTFFinalCastleStairTower.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
@@ -28,7 +26,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     roof.build(this, list, random);
 }
 
-// ComponentTFFinalCastleStairTower.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     let decoRNG: Random = Random::withSeed(
@@ -308,5 +305,4 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFFinalCastleStairTower.getGlyphMeta
 pub(crate) fn getGlyphMeta(_this: &Piece) -> i32 { 1 }

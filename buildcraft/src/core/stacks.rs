@@ -2,19 +2,17 @@ use crate::core::{AIR, dir, random};
 use b173_api::prelude::*;
 use std::collections::BTreeMap;
 
-// a stack kept in tile data by name, numeric ids move when a world remaps them
+// stored by name across numeric id remaps
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub(crate) struct Stored
 {
     pub(crate) m_item: Identifier,
     pub(crate) m_count: i32,
     pub(crate) m_damage: i32,
-    // pipe data saved before stacks kept their components reads as stacks without any
     #[serde(default)]
     pub(crate) m_components: BTreeMap<String, Vec<u8>>,
 }
 
-// the SDK caches item info per content epoch, pipes ask every frame
 pub(crate) fn isBlock(stack: &ItemStack) -> bool { stack.info().is_some_and(|info| info.block) }
 
 impl Stored
@@ -44,13 +42,11 @@ impl Stored
     }
 }
 
-// a fresh stack has no components so its whole form only names the item
 pub(crate) fn whole(stack: &ItemStack) -> Option<WholeStack>
 {
     Some(WholeStack { item: stack.item.name()?, count: stack.count, damage: stack.damage, components: BTreeMap::new() })
 }
 
-// a dropped stack the way Utils.dropItems throws it, a random spot inside the block
 pub(crate) fn drop(world: World, pos: BlockPos, stack: ItemStack)
 {
     const SPREAD: f64 = 0.7;
@@ -65,7 +61,6 @@ pub(crate) fn drop(world: World, pos: BlockPos, stack: ItemStack)
     }
 }
 
-// a machine's output thrown up out of its top when nothing next to it takes it, as the quarry and mining well do
 fn eject(world: World, pos: BlockPos, whole: WholeStack)
 {
     const SPREAD: f64 = 0.8;
@@ -86,8 +81,6 @@ fn eject(world: World, pos: BlockPos, whole: WholeStack)
     }
 }
 
-// StackUtil.addToRandomInventory: a random neighbour inventory with room takes what it can, and what is left goes on
-// from that inventory to its own neighbours, as BuildCraft recurses from the inventory it filled
 fn toInventories(world: World, pos: BlockPos, mut whole: WholeStack, from: i32) -> WholeStack
 {
     let mut at: BlockPos = pos;
@@ -117,8 +110,7 @@ fn toInventories(world: World, pos: BlockPos, mut whole: WholeStack, from: i32) 
     }
 }
 
-// the two ways addToRandomInventory lists a neighbour, so a special inventory that also joins counts twice: as a
-// special inventory asked from the unknown side, and as any joined inventory with room
+// a special inventory that also joins counts twice
 fn takers(world: World, at: BlockPos, face: i32, whole: &WholeStack) -> [bool; 2]
 {
     let target: BlockPos = dir::step(at, face);
@@ -136,7 +128,6 @@ fn takers(world: World, at: BlockPos, face: i32, whole: &WholeStack) -> [bool; 2
     [special, joined]
 }
 
-// a machine's product: inventories next to it first, then a pipe, then thrown out of the top
 pub(crate) fn output(world: World, pos: BlockPos, stack: ItemStack)
 {
     let Some(whole) = whole(&stack)
@@ -160,7 +151,6 @@ pub(crate) fn output(world: World, pos: BlockPos, stack: ItemStack)
     eject(world, pos, left);
 }
 
-// Utils.breakBlock: the block drops what it would when mined, then turns to air
 pub(crate) fn breakBlock(world: World, pos: BlockPos)
 {
     if !world.is(pos, AIR)
@@ -175,7 +165,6 @@ pub(crate) fn breakBlock(world: World, pos: BlockPos)
     }
 }
 
-// the slots BuildCraft reaches in a two or three slot inventory from a face, a furnace's layout; None for any other
 fn smallSlots(size: i32, face: i32, inserting: bool) -> Option<Vec<i32>>
 {
     let vertical: bool = face == dir::UP || face == dir::DOWN;
@@ -204,8 +193,6 @@ pub(crate) fn plain(world: World, pos: BlockPos, face: i32) -> bool
     world.capabilities(pos, face) & capability::HANDLER == 0
 }
 
-// Utils.getInventory: a chest joined with the last neighbouring chest found west, east, north then south, its own
-// slots first whichever side the other half is on
 pub(crate) fn slotsOf(world: World, pos: BlockPos) -> Vec<(BlockPos, i32)>
 {
     const CHEST: &str = "minecraft:chest";
@@ -223,7 +210,6 @@ pub(crate) fn slotsOf(world: World, pos: BlockPos) -> Vec<(BlockPos, i32)>
     slots
 }
 
-// the slots BuildCraft reaches through a face of a plain inventory
 fn reach(world: World, pos: BlockPos, face: i32, inserting: bool) -> Vec<(BlockPos, i32)>
 {
     match smallSlots(world.inventorySize(pos), face, inserting)
@@ -233,9 +219,6 @@ fn reach(world: World, pos: BlockPos, face: i32, inserting: bool) -> Vec<(BlockP
     }
 }
 
-// StackUtil.checkAvailableSlot: a special inventory answers itself, a plain one takes the stack an item at a time,
-// joining the first equal stack with room before the first empty slot
-// the whole calls put a stack with its components and join it only onto the same item with the same components
 pub(crate) fn insert(world: World, pos: BlockPos, face: i32, whole: &WholeStack, simulate: bool) -> i32
 {
     if !plain(world, pos, face)
@@ -260,7 +243,7 @@ pub(crate) fn insert(world: World, pos: BlockPos, face: i32, whole: &WholeStack,
                 Some(held) => joining && same(&held, &view),
                 None => !joining,
             };
-            // the face rule picks the slots and the slot's own rule and the output rule drop some of them
+            // slot and output rules apply after the face
             if !open || !world.slotAccepts(at, slot, &view)
             {
                 continue;
@@ -274,7 +257,6 @@ pub(crate) fn insert(world: World, pos: BlockPos, face: i32, whole: &WholeStack,
     left
 }
 
-// what an insert left over, all of it when the call failed
 fn over(result: Result<i32>, offered: i32, pos: BlockPos) -> i32
 {
     result.unwrap_or_else(|error|
@@ -289,13 +271,11 @@ fn same(first: &ItemStack, second: &ItemStack) -> bool
     first.item.id().ok() == second.item.id().ok() && first.damage == second.damage
 }
 
-// TileWoodenPipe.checkExtract: a special inventory gives what it gives, a plain one its first filled slot BuildCraft
-// reaches; pay sizes the take from what the slot holds
 pub(crate) fn extract(world: World, pos: BlockPos, face: i32, mut pay: impl FnMut(i32) -> i32) -> Option<WholeStack>
 {
     if !plain(world, pos, face)
     {
-        // only BuildCraft's own blocks were an ISpecialInventory that gave for free so another mod's handler pays
+        // another mod's handler always pays
         if crate::core::ours(world, pos)
         {
             return taken(world.extractWhole(pos, face, None, i32::MAX, false), pos);
@@ -313,7 +293,6 @@ pub(crate) fn extract(world: World, pos: BlockPos, face: i32, mut pay: impl FnMu
 
     let small: bool = smallSlots(world.inventorySize(pos), face, false).is_some();
     let slots: Vec<(BlockPos, i32)> = reach(world, pos, face, false);
-    // a small inventory looks only at its one slot, a large one at its first filled slot
     let (at, slot, held): (BlockPos, i32, ItemStack) = if small
     {
         let (at, slot): (BlockPos, i32) = *slots.first()?;
@@ -336,7 +315,6 @@ pub(crate) fn extract(world: World, pos: BlockPos, face: i32, mut pay: impl FnMu
     taken(takeWhole(StackRef::Tile { world: world.dimension, pos: at, slot }, count, false), at)
 }
 
-// what a take answered, nothing when the call failed
 fn taken(result: Result<Option<WholeStack>>, pos: BlockPos) -> Option<WholeStack>
 {
     result.unwrap_or_else(|error|

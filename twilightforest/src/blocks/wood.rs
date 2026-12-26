@@ -7,7 +7,7 @@ use b173_api::prelude::*;
 
 mod fire
 {
-    // TFBlocks fire info, encouragement then flammability
+    // encouragement and flammability from TFBlocks
     pub const LOG: (i32, i32) = (5, 5);
     pub const LEAVES: (i32, i32) = (30, 60);
 }
@@ -15,7 +15,6 @@ mod fire
 mod leaves
 {
     pub const HARDNESS: f32 = 0.2;
-    // fancy oak leaves
     pub const TEXTURE: &str = "oak_leaves";
     pub const SAPLING_CHANCE: f32 = 1.0 / 40.0;
     pub const MANGROVE_SAPLING_CHANCE: f32 = 1.0 / 20.0;
@@ -25,12 +24,10 @@ mod leaves
 
 const LOG_HARDNESS: f32 = 2.0;
 const PLANK_HARDNESS: f32 = 2.0;
-// a root block splits into three or four sticks
 const ROOT_STICKS: [i32; 2] = [3, 4];
 const DARK_LEAVES_HARDNESS: f32 = 2.0;
 const DARK_LEAVES_RESISTANCE: f32 = 10.0;
 const CORE_LIGHT: f32 = 1.0;
-// a magic core runs its effect every second
 const CORE_INTERVAL: i32 = 20;
 
 struct Wood
@@ -132,7 +129,7 @@ const LEAVES: [Leaf; 8] = [
     {
         m_name: block::MINE_LEAVES,
         m_label: "Miner's Leaves",
-        // the source draws miner's leaves with the time texture
+        // the source uses the time texture here
         m_tint: Tint::Mining,
         m_texture: Some("time_leaves"),
         m_sapling: "mining_sapling",
@@ -224,7 +221,6 @@ const SAPLINGS: [Sapling; 10] = [
     },
 ];
 
-// the four magic cores, BlockTFMagicLogSpecial, each with the face it shows lit and dark
 struct Core
 {
     m_name: &'static str,
@@ -283,7 +279,7 @@ const CORES: [Core; 4] = [
     },
 ];
 
-// the source rolls one of five faces and never the top
+// the source never rolls the top face
 const RUNE_FACES: [[i32; 3]; 5] = [[0, -1, 0], [0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0]];
 
 struct LeafTint
@@ -295,7 +291,6 @@ struct LeafTint
 #[block_behavior]
 impl BlockBehavior for LeafTint
 {
-    // BlockTFMagicLeaves.sparkleRunes, transformation leaves shed a rune past one random open face
     fn onRandomDisplayTick(&self, ctx: &mut BlockCtx)
     {
         if !self.m_runes
@@ -317,7 +312,6 @@ impl BlockBehavior for LeafTint
     fn colorMultiplier(&self, ctx: &mut BlockCtx) -> u32 { colors::tint(self.m_tint, ctx.world(), ctx.pos()) }
 }
 
-// BlockTFHedge: thorny to anything but spiders and items, hurts a player punching it
 struct Hedge;
 
 const HEDGE_DAMAGE: i32 = 3;
@@ -382,7 +376,6 @@ struct SaplingGrowth
     m_tree: Tree,
 }
 
-// BlockTFSapling: a sapling under light 9 or more grows one time in seven
 const SAPLING_LIGHT: i32 = 9;
 const SAPLING_ODDS: i32 = 7;
 
@@ -412,7 +405,6 @@ impl BlockBehavior for SaplingGrowth
 
 pub(crate) fn isSapling(block: i32) -> bool { SAPLINGS.iter().any(|row| blockIs(block, row.m_name)) }
 
-// TFEventListener.bonemealUsed, bone meal grows a twilight sapling at once
 pub(crate) fn fertilize(world: World, pos: BlockPos) -> bool
 {
     let here: i32 = world.block(pos);
@@ -517,8 +509,7 @@ impl BlockBehavior for MagicCore
     }
 }
 
-// the forest's leaves name BlockLeaves' metadata bits, check decay then persistent then the kind in the low bits,
-// so the engine's decay ticks read the same metadata the states store
+// values must match the metadata bits of BlockLeaves
 const LEAF_KINDS: [&str; 4] = ["0", "1", "2", "3"];
 
 pub(crate) fn leafStates(spec: BlockSpecBuilder) -> BlockSpecBuilder
@@ -596,7 +587,7 @@ fn leafSpec(row: &Leaf) -> Result<BlockSpecBuilder>
         .behavior(LeafTint { m_tint: row.m_tint, m_runes: row.m_name == block::TRANS_LEAVES }))
 }
 
-// BlockTFMagicLeaves.func_150124_c, each magic tree hides a different treasure in its leaves
+// from BlockTFMagicLeaves.func_150124_c
 fn magicTreasure(name: &str) -> Result<Vec<DropSpec>>
 {
     let chance: f32 = leaves::MAGIC_TREASURE_CHANCE;

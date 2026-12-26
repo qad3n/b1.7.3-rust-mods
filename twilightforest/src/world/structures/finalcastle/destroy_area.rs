@@ -1,6 +1,5 @@
 use crate::world::structures::prelude::*;
 
-// DestroyArea, a column of the damaged castle towers knocked out from a height down
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub(crate) struct DestroyArea
 {
@@ -27,7 +26,7 @@ impl DestroyArea
 
     pub(crate) fn vecInside(&self, x: i32, y: i32, z: i32) -> bool { self.m_box.contains(x, y, z) }
 
-    // DestroyArea.intersectsWith, which tests the other area's max x as its max z
+    // the source compares max x with max z
     fn intersectsWith(&self, other: &Self) -> bool
     {
         let bounds: StructureBox = other.m_box;
@@ -35,7 +34,6 @@ impl DestroyArea
     }
 }
 
-// DestroyArea.createNonIntersecting, nothing when every try overlaps the areas already chosen
 pub(crate) fn createNonIntersecting(
     tower: StructureBox,
     random: &Random,

@@ -8,16 +8,13 @@ pub(crate) fn new(i: i32, sx: i32, sy: i32, sz: i32, length: f64, angle: f64, ti
     Rc::new(this)
 }
 
-// ComponentTFHollowTreeSmallBranch constructor
 pub(crate) fn init(this: &Piece, i: i32, sx: i32, sy: i32, sz: i32, length: f64, angle: f64, tilt: f64, leafy: bool)
 {
     hollow_tree_med_branch::init(this, i, sx, sy, sz, length, angle, tilt, leafy);
 }
 
-// ComponentTFHollowTreeSmallBranch.func_74861_a
 pub(crate) fn build(_this: &Piece, _structurecomponent: &Piece, _list: &mut Pieces, _random: &Random) {}
 
-// ComponentTFHollowTreeSmallBranch.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     let rSrc: [i32; 3] = [

@@ -8,7 +8,6 @@ pub(crate) fn new(i: i32, wing: &Piece) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFIceTowerBeard constructor
 pub(crate) fn init(this: &Piece, i: i32, wing: &Piece)
 {
     this.m_depth.set(i);
@@ -22,7 +21,6 @@ pub(crate) fn init(this: &Piece, i: i32, wing: &Piece)
     ));
 }
 
-// ComponentTFIceTowerBeard.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     for x in 0..this.m_size.get()

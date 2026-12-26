@@ -8,19 +8,16 @@ pub(crate) fn new(i: i32, facing: i32, x: i32, y: i32, z: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFStrongholdAccessChamber constructor
 pub(crate) fn init(this: &Piece, i: i32, facing: i32, x: i32, y: i32, z: i32)
 {
     stronghold_component::init(this, i, facing, x, y, z);
 }
 
-// ComponentTFStrongholdAccessChamber.generateBoundingBox
 pub(crate) fn generateBoundingBox(_this: &Piece, facing: i32, x: i32, y: i32, z: i32) -> Option<StructureBox>
 {
     Some(vanillaBox(x, y, z, -4, 1, 0, 9, 5, 9, facing))
 }
 
-// ComponentTFStrongholdAccessChamber.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     stronghold_component::build(this, parent, list, random);
@@ -30,7 +27,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     stronghold_component::addNewUpperComponent(this, parent, list, random, 3, 9, 1, 4);
 }
 
-// ComponentTFStrongholdAccessChamber.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     this.fillSelected(world, sbb, 0, 0, 0, 8, 4, 8, true, random, this.m_deco.get().m_randomBlocks);
@@ -50,5 +46,4 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFStrongholdAccessChamber.isComponentProtected
 pub(crate) fn isComponentProtected(_this: &Piece) -> bool { false }

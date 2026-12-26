@@ -7,7 +7,6 @@ use crate::world::palette;
 use b173_api::prelude::*;
 use b173_api::terrain::Random;
 
-// the small ruins TFBiomeDecorator picks from, with their weights
 #[derive(Clone, Copy)]
 enum Ruin
 {
@@ -36,7 +35,6 @@ const RUINS: [(Ruin, i32); 10] = [
     (Ruin::SmallLog, 10),
 ];
 
-// WeightedRandom.getRandomItem
 fn pick(random: &Random) -> Ruin
 {
     let total: i32 = RUINS.iter().map(|(_, weight)| weight).sum();
@@ -54,7 +52,6 @@ fn pick(random: &Random) -> Ruin
     Ruin::StoneCircle
 }
 
-// one random ruin at the spot
 pub(crate) fn generate(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     let builder: super::trees::Builder = super::trees::Builder { m_world: world, m_notify: false };
@@ -86,7 +83,6 @@ pub(crate) fn generate(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32
 
 fn mossy() -> Placed { palette::plain("minecraft:mossy_cobblestone") }
 
-// TFGenerator.randStone, mossy one time in n
 fn randStone(random: &Random, odds: i32) -> Placed
 {
     if random.nextIntBounded(odds) >= 1
@@ -99,7 +95,6 @@ fn randStone(random: &Random, odds: i32) -> Placed
     }
 }
 
-// TFGenStoneCircle
 fn stoneCircle(world: &GenWorld, x: i32, y: i32, z: i32)
 {
     if !suitable(world, x - 3, y, z - 3, [6, 4, 6])
@@ -118,10 +113,8 @@ fn stoneCircle(world: &GenWorld, x: i32, y: i32, z: i32)
     }
 }
 
-// beta keeps the wooden slab as metadata two of the stone slab
 const WOODEN: i32 = 2;
 
-// TFGenWell, a three or four wide well whose shaft drops through the ground
 fn well(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     let wide: i32 = if random.nextIntBounded(4) == 0 { 4 } else { 3 };
@@ -168,7 +161,6 @@ fn well(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
     }
 }
 
-// the well shaft fills with water down through dirt and stone, the small well may hide a basement
 fn shaft(world: &GenWorld, random: &Random, top: [i32; 3], treasure: bool)
 {
     let [x, y, z] = top;
@@ -341,7 +333,6 @@ const HUT: [(i32, i32, i32, Hut); 127] = [
     (1, 0, 3, Hut::Fire),
 ];
 
-// TFGenWitchHut, a tiny stone hut with a slab roof, a chimney and a skeleton druid spawner
 fn witchHut(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     if !suitable(world, x, y, z, [5, 7, 6])
@@ -376,7 +367,6 @@ fn witchHut(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
     }
 }
 
-// TFGenFoundation, the stone outline of a lost house over a cellar that sometimes holds a chest
 fn foundation(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     let width: i32 = 5 + random.nextIntBounded(5);
@@ -430,7 +420,6 @@ fn foundation(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
     treasure::place(world, random, Table::Basement, x + cx, y - 4, z + cz);
 }
 
-// TFGenMonolith, four obsidian columns of falling heights topped with lapis, with ravens about
 fn monolith(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     let tallest: i32 = random.nextIntBounded(10) + 10;
@@ -459,7 +448,7 @@ fn monolith(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
     super::scatter::critters(world, random, x, z, crate::entities::RAVEN, 2);
 }
 
-// beta has no stone bricks, mossy stone bricks become mossy cobblestone and chiseled ones plain stone
+// cobblestone and stone replace the missing stone bricks
 fn groveRuins(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     let (moss, chiseled): (Placed, Placed) = (mossy(), palette::plain("minecraft:stone"));
@@ -539,7 +528,6 @@ fn groveRuins(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
     put(&[[0, 4, 8]], chiseled);
 }
 
-// TFGenFallenHollowLog, a fallen hollow log in twilight oak with moss and leaves on it
 fn hollowLog(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     let alongZ: bool = random.nextBoolean();
@@ -549,7 +537,6 @@ fn hollowLog(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
         return;
     }
 
-    // the source draws the z log in x z order and the x log with the axes swapped, one routine covers both
     let at = |across: i32, dy: i32, along: i32|
     {
         if alongZ
@@ -639,7 +626,7 @@ fn hollowLog(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
             set(at(if plus { 4 } else { -1 }, 2, along + offset), leaf);
         }
     }
-    // the firefly clings to the side of the upper log like a torch
+    // torch side metadata of the firefly
     let side: i32 = if plus { 0 } else { 3 };
 
     let facing: i32 = match (alongZ, plus)
@@ -653,13 +640,12 @@ fn hollowLog(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
     set(at(side, 2, random.nextIntBounded(4) + 3), palette::with(block::FIREFLY, "facing", facing));
 }
 
-// TFGenFallenSmallLog, a short fallen log of a random wood with a side branch
 fn smallLog(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     let alongX: bool = random.nextBoolean();
     let length: i32 = random.nextIntBounded(4) + 3;
 
-    // the source swaps height and depth for a log along z
+    // the source swaps height and depth along z
     let size: [i32; 3] = if alongX
     {
         [length, 3, 2]
@@ -676,7 +662,7 @@ fn smallLog(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 
     let kind: i32 = random.nextIntBounded(7);
 
-    // beta logs have no orientation, its spruce and birch lie upright and jungle becomes oak
+    // beta logs have no orientation or jungle wood
     let wood = |bits: i32| -> Placed
     {
         match kind

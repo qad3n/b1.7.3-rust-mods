@@ -6,7 +6,6 @@ use b173_api::math;
 use b173_api::prelude::*;
 use std::rc::Rc;
 
-// EntityTFQuestRam, fed one wool of every color it pays out blocks and a crumble horn, it eats loose wool it finds
 const NAME: &str = "quest_ram";
 const WOOL: &str = "minecraft:wool";
 const COLORS: usize = 16;
@@ -15,13 +14,11 @@ const SOUND: &str = "mob.sheep";
 
 mod tuning
 {
-    // EntityAITFFindLoose and EntityAITempt reach
     pub const LOOSE_REACH: f64 = 16.0;
     pub const TEMPT_REACH: f64 = 10.0;
     pub const EAT_REACH: f64 = 1.5;
     pub const SEARCH_CHANCE: i32 = 20;
     pub const SPEED: f32 = 1.0;
-    // EntityTFQuestRam keeps to thirteen blocks of its grove
     pub const HOME_RANGE: f64 = 13.0;
     pub const HOME_CHANCE: i32 = 95;
     pub const REWARD_REACH: f64 = 16.0;
@@ -35,7 +32,6 @@ mod tuning
 
 mod body
 {
-    // ModelTFQuestRam.setLivingAnimations pushes the rear half back two pixels per color
     pub const REAR_BASE: f32 = 2.0;
     pub const LEGS_BASE: f32 = 11.0;
     pub const SEGMENT_BASE: f32 = 2.0;
@@ -45,14 +41,12 @@ mod body
 
 const SIZE: [f32; 2] = [1.25, 2.9];
 const HEALTH: i32 = 70;
-// beta's pig walks at 0.7 for the 1.7 attribute's 0.25, the ram's 0.23 scaled the same
+// 1.7 attribute scaled by beta's pig speed
 const SPEED: f32 = 0.23 * 0.7 / 0.25;
 const SHADOW: f32 = 1.0;
 
-// ModelTFQuestRam.colorOrder, the order the colored bands stack along the body
 const ORDER: [usize; COLORS] = [0, 8, 7, 15, 14, 1, 4, 5, 13, 3, 9, 11, 10, 2, 6, 12];
 
-// EntitySheep.fleeceColorTable
 const FLEECE: [[f32; 3]; COLORS] = [
     [1.0, 1.0, 1.0],
     [0.95, 0.7, 0.2],
@@ -72,7 +66,7 @@ const FLEECE: [[f32; 3]; COLORS] = [
     [0.1, 0.1, 0.1],
 ];
 
-// EntityTFQuestRam.rewardQuest, beta has no emerald block so a second diamond block stands in
+// second diamond block replaces the missing emerald block
 const REWARDS: [&str; 6] = [
     "minecraft:diamond_block",
     "minecraft:iron_block",
@@ -82,7 +76,6 @@ const REWARDS: [&str; 6] = [
     item::CRUMBLE_HORN,
 ];
 
-// the data watcher's color flags and rewarded byte, mirrored for the bands
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
 struct Fleece
 {
@@ -120,7 +113,6 @@ fn bleat(world: World, info: &EntityInfo)
     world.playSound(info.pos, SOUND, tuning::VOLUME, pitch);
 }
 
-// EntityTFQuestRam.setColorPresent with animateAddColor
 fn feed(entity: Entity, info: &EntityInfo, color: usize) -> bool
 {
     let mut fleece: Fleece = entity.synced();
@@ -170,7 +162,6 @@ fn woolColor(stack: &ItemStack) -> Option<usize>
     stack.item.is(WOOL).then_some(stack.damage.clamp(0, COLORS as i32 - 1) as usize)
 }
 
-// EntityAITFFindLoose and EntityAITFEatLoose, walks to a dropped wool of a missing color and eats it
 fn eatLoose(entity: Entity, info: &EntityInfo, fleece: Fleece) -> bool
 {
     let world: World = entity.world;
@@ -204,7 +195,6 @@ fn eatLoose(entity: Entity, info: &EntityInfo, fleece: Fleece) -> bool
     true
 }
 
-// EntityAITempt, it follows a player holding wool
 fn tempted(entity: Entity, info: &EntityInfo) -> bool
 {
     let tempter: Option<EntityInfo> = entity.world.players().into_iter().find_map(|player|
@@ -223,7 +213,6 @@ fn tempted(entity: Entity, info: &EntityInfo) -> bool
     true
 }
 
-// EntityTFQuestRam.updateAITasks keeps it near its grove
 fn goHome(entity: Entity, info: &EntityInfo)
 {
     let Home { m_home: Some([x, y, z]) } = entity.data()
@@ -250,7 +239,6 @@ impl EntityBehavior for Ram
         let fleece: Fleece = entity.synced();
         let done: bool = fleece.m_colors == ALL_COLORS && !fleece.m_rewarded;
 
-        // checkAndAnimateColors runs on the client, the reward on the server
         if done && isClient()
         {
             sparkle(world, info, world.random(COLORS as i32) as usize, tuning::DONE_SPARKS);
@@ -284,7 +272,6 @@ impl EntityBehavior for Ram
         }
     }
 
-    // EntityTFQuestRam.interact takes one wool of a color it lacks
     fn onInteract(&self, entity: Entity, player: Player) -> bool
     {
         let (Some(stack), Some(info)) = (player.held(), entity.info())
@@ -311,7 +298,6 @@ impl EntityBehavior for Ram
         true
     }
 
-    // ModelTFQuestRam.setLivingAnimations and setRotationAngles, the bands of the colors fed stack along the back
     fn pose(&self, input: &PoseInput) -> Pose
     {
         let fleece: Fleece = b173_api::fromBytes(&input.synced).unwrap_or_default();

@@ -1,9 +1,7 @@
 use crate::catalog::{Catalog, Key};
 use b173_api::prelude::*;
 
-// drops on one loot page, two columns of five rows
 pub(crate) const LOOT_PAGE: usize = 10;
-// members on one tag page, eight columns of five rows
 pub(crate) const TAG_PAGE: usize = 40;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -15,7 +13,6 @@ pub(crate) enum Category
     Blocks,
     Chests,
     Tags,
-    // a mod machine by its index in the catalog, its tabs sit between smelting and the drops
     Machine(usize),
 }
 
@@ -23,12 +20,11 @@ pub(crate) struct CategoryRow
 {
     pub m_category: Category,
     pub m_icon: &'static str,
-    // a REI lang key, or the text itself where REI has no category
+    // a REI lang key or plain text
     pub m_label: &'static str,
     pub m_lang: bool,
 }
 
-// the vertical tabs of a recipe page in order
 pub(crate) const CATEGORIES: [CategoryRow; 6] = [
     CategoryRow
     {
@@ -71,7 +67,6 @@ impl CategoryRow
     }
 }
 
-// one page of a tab, a long drop table or tag spans several
 #[derive(Clone)]
 pub(crate) enum Display
 {
@@ -102,7 +97,6 @@ pub(crate) struct Tab
 
 impl Tab
 {
-    // a machine tab shows its first workstation and title
     pub(crate) fn icon(&self, catalog: &Catalog) -> ItemStack
     {
         match self.m_category
@@ -132,7 +126,6 @@ fn row(category: Category) -> &'static CategoryRow
     CATEGORIES.iter().find(|row| row.m_category == category).unwrap_or(&CATEGORIES[0])
 }
 
-// tab order: crafting and smelting, every machine as registered, then drops and tags
 fn order(catalog: &Catalog) -> Vec<Category>
 {
     let (recipes, rest): (Vec<&CategoryRow>, Vec<&CategoryRow>) =
@@ -151,7 +144,6 @@ fn recipeCategory(recipe: &RecipeView) -> Category
     }
 }
 
-// how to get the item, or with usages what it makes, drops or holds, one tab per category with anything to show
 pub(crate) fn tabs(catalog: &Catalog, key: Key, usages: bool) -> Vec<Tab>
 {
     let recipes: Vec<usize> = if usages
@@ -188,7 +180,6 @@ pub(crate) fn tabs(catalog: &Catalog, key: Key, usages: bool) -> Vec<Tab>
         displays.push((recipeCategory(&catalog.m_recipes[index]), Display::Recipe(index)));
     }
 
-    // a workstation of crafting or smelting lists every recipe it runs
     if usages
     {
         for category in catalog.vanillaStations(key)

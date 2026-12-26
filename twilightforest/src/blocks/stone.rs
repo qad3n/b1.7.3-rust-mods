@@ -8,7 +8,6 @@ mod maze
 {
     pub const HARDNESS: f32 = 100.0;
     pub const RESISTANCE: f32 = 5.0;
-    // mining these with an ordinary tool wears it sixteen times over
     pub const WEAR: i32 = 16;
 }
 
@@ -46,7 +45,6 @@ mod aurora
 {
     pub const HARDNESS: f32 = 2.0;
     pub const RESISTANCE: f32 = 10.0;
-    // the brick picks one of sixteen phases from its column, sixteen phases show eight textures there and back
     pub const PHASES: i32 = 16;
     pub const TEXTURES: i32 = 8;
 }
@@ -231,7 +229,6 @@ const PLAIN: [Cube; 12] = [
     ),
 ];
 
-// BlockTFMazestone.harvestBlock and BlockTFCastleBlock.harvestBlock wear the tool out quickly
 struct Wearing;
 
 #[block_behavior]
@@ -248,7 +245,6 @@ impl BlockBehavior for Wearing
     }
 }
 
-// the aurora blocks sparkle through colors by column, BlockTFAuroraBrick and BlockTFAuroraPillar
 struct AuroraTint
 {
     m_pale: bool,
@@ -335,12 +331,10 @@ fn registerAurora(ctx: &mut RegisterCtx) -> Result<()>
     )
 }
 
-// BlockTFShield: unbreakable, the face it was placed against shows the inside
-// the six facings, then the latent shield the stronghold access chamber lays, outside on every face
+// from BlockTFShield with none as latent shield
 pub(crate) const SIDES: [&str; 7] = ["down", "up", "north", "south", "west", "east", "none"];
 pub(crate) const SHIELD_LATENT: &str = SIDES[6];
 
-// BlockTFShield, only the inside face can be dug, as fast as the player digs stone and a third slower
 struct Shield;
 
 mod shield
@@ -348,7 +342,6 @@ mod shield
     pub const REACH: f64 = 6.0;
     pub const SLOWER: f32 = 1.5;
     pub const SCALE: f32 = 100.0;
-    // BlockPistonBase.determineOrientation, a player this close looks up or down at it instead of across
     pub const NEAR: f64 = 2.0;
     pub const ABOVE: f64 = 2.0;
     pub const EYE_RISE: f64 = 0.2;
@@ -357,7 +350,6 @@ mod shield
 #[block_behavior]
 impl BlockBehavior for Shield
 {
-    // BlockTFShield.onBlockPlacedBy, the inside faces the player that set it
     fn onPlacedBy(&self, ctx: &mut BlockCtx, entity: Entity)
     {
         if !ctx.isAuthority()
@@ -455,7 +447,7 @@ mod knightmetal
 
     pub const DAMAGE: i32 = 4;
 
-    // the collision box sits a pixel inside the block so touching it counts as standing in it
+    // box one pixel inside to detect contact
     pub fn shell() -> Cuboid
     {
         let inset: f32 = 1.0;
@@ -463,7 +455,6 @@ mod knightmetal
         Cuboid { from: [inset; 3], to: [far; 3], ..Cuboid::default() }
     }
 
-    // RenderBlockTFKnightMetal, a core with a spike on every corner, edge and face, each pulled in by a hair
     pub fn spikes() -> Vec<Cuboid>
     {
         let (step, size, hair): (f32, f32, f32) = (6.0, 4.0, 1.0 / 64.0);
@@ -486,7 +477,6 @@ mod knightmetal
     }
 }
 
-// BlockTFKnightmetalBlock pricks anything touching it like a cactus
 struct Knightmetal;
 
 #[block_behavior]
@@ -501,14 +491,12 @@ impl BlockBehavior for Knightmetal
     }
 }
 
-// BlockTFTrollSteinn glints red on every face that looks into the dark
 struct Trollsteinn;
 
 const STEINN_DARK: i32 = 7;
 const STEINN_GLOW: [f64; 3] = [0.25, -1.0, 0.5];
 const STEINN_LIT: &str = "twilightforest:block/trollsteinn_light";
 
-// BlockTFTrollSteinn.isBlockLit, an open neighbor brighter than the dark threshold
 fn steinnLit(world: World, at: BlockPos) -> bool
 {
     !World::blockInfo(world.block(at)).opaque && world.light(at) > STEINN_DARK
@@ -531,7 +519,6 @@ impl BlockBehavior for Trollsteinn
         });
     }
 
-    // BlockTFTrollSteinn.getIcon, a face looking into light shows the lit stone
     fn faceTexture(&self, ctx: &mut BlockCtx, face: i32) -> Option<i32>
     {
         let face: Face = Face::fromIndex(face)?;
@@ -541,7 +528,7 @@ impl BlockBehavior for Trollsteinn
 
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
-    // no block spec names the lit face, asking for its slot now gives it room in the atlas
+    // reserves an atlas slot no block spec names
     let _ = b173_api::world::terrainSlot(STEINN_LIT);
 
     for row in &MAZE

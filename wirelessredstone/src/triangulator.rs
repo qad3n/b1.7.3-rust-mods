@@ -3,17 +3,14 @@ use crate::{items, net};
 use b173_api::prelude::*;
 use std::cell::{Cell, RefCell};
 
-// main inventory slots searched after the held stack
 const INVENTORY: i32 = 36;
 const SPRITE: &str = "wirelessredstone:item/triangulator";
 
-// TextureTriangulatorFX, a compass needle on a 16 pixel grid that swings toward the closest active transmitter
 mod needle
 {
     pub const GRID: i32 = 16;
     pub const CENTER: [f64; 2] = [8.5, 7.5];
     pub const STEP: f64 = 0.3;
-    // the needle lies on the icon seen at a slant, half as tall as wide
     pub const SLANT: f64 = 0.5;
     pub const CROSS: i32 = 4;
     pub const BACK: i32 = 8;
@@ -42,7 +39,6 @@ thread_local!
 
 pub(crate) fn located(pos: Option<[i32; 2]>) { CLOSEST.with(|closest| closest.set(pos)); }
 
-// the held triangulator, else the first one carried, sets the frequency the needle follows
 fn carried(player: Player) -> Option<i32>
 {
     if player.held().is_some_and(|stack| stack.item.is(items::TRIANGULATOR))
@@ -55,7 +51,6 @@ fn carried(player: Player) -> Option<i32>
     Some(stackComponent::<i32>(StackRef::Inventory { player: player.id, slot }, items::FREQ))
 }
 
-// one needle pixel on the 16 grid, as a block of pixels on a bigger texture pack sprite
 fn plot(pixels: &mut [u32], size: u32, at: [f64; 2], color: u32)
 {
     let scale: u32 = (size / needle::GRID as u32).max(1);
@@ -77,7 +72,6 @@ fn plot(pixels: &mut [u32], size: u32, at: [f64; 2], color: u32)
     }
 }
 
-// the swing toward a target angle, kept between frames as the compass keeps it
 fn swing(target: f64) -> f64
 {
     SWING.with(|swing|
@@ -120,10 +114,9 @@ fn draw(info: &EntityInfo, target: [i32; 2], size: u32, pixels: &mut [u32])
     }
 }
 
-// the source repainted the plain icon and left the needle out while no transmitter on the frequency was on
 fn paint(player: Player)
 {
-    // read every time so a texture pack change shows at once
+    // reads the current texture pack every time
     let Some((size, mut pixels)) = spritePixels(SPRITE)
     else
     {

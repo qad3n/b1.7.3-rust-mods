@@ -8,7 +8,6 @@ pub(crate) fn new(i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, dire
     Rc::new(this)
 }
 
-// ComponentTFMushroomTowerWing constructor
 pub(crate) fn init(this: &Piece, i: i32, x: i32, y: i32, z: i32, pSize: i32, pHeight: i32, direction: i32)
 {
     tower_wing::init7(this, i, x, y, z, pSize, pHeight, direction);
@@ -16,7 +15,6 @@ pub(crate) fn init(this: &Piece, i: i32, x: i32, y: i32, z: i32, pSize: i32, pHe
     this.m_isAscender.set(false);
 }
 
-// ComponentTFMushroomTowerWing.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
@@ -74,13 +72,11 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     }
 }
 
-// ComponentTFMushroomTowerWing.isOutOfRange
 pub(crate) fn isOutOfRange(_this: &Piece, parent: &Piece, nx: i32, _ny: i32, nz: i32, range: i32) -> bool
 {
     ((nx - parent.bounds().centerX()).abs() > range) || ((nz - parent.bounds().centerZ()).abs() > range)
 }
 
-// ComponentTFMushroomTowerWing.makeTowerWing
 pub(crate) fn makeTowerWing(
     this: &Piece,
     list: &mut Pieces,
@@ -125,7 +121,6 @@ pub(crate) fn makeTowerWing(
     true
 }
 
-// ComponentTFMushroomTowerWing.adjustCoordinates
 pub(crate) fn adjustCoordinates(
     _this: &Piece,
     x: i32,
@@ -213,7 +208,6 @@ pub(crate) fn adjustCoordinates(
     vec![x, y, z]
 }
 
-// ComponentTFMushroomTowerWing.isHighest
 pub(crate) fn isHighest(this: &Piece, boundingBox: StructureBox, size: i32, list: &mut Pieces) -> bool
 {
     let mut boxAbove: StructureBox = boundingBox;
@@ -273,7 +267,6 @@ pub(crate) fn isHighest(this: &Piece, boundingBox: StructureBox, size: i32, list
     true
 }
 
-// ComponentTFMushroomTowerWing.makeARoof
 pub(crate) fn makeARoof(this: &Piece, _parent: &Piece, list: &mut Pieces, random: &Random)
 {
     let mut roof: Rc<Piece> = tower_roof_mushroom::new(this.depth() + 1, this, 1.6);
@@ -301,7 +294,6 @@ pub(crate) fn makeARoof(this: &Piece, _parent: &Piece, list: &mut Pieces, random
     }
 }
 
-// ComponentTFMushroomTowerWing.makeBridge
 pub(crate) fn makeBridge(
     this: &Piece,
     list: &mut Pieces,
@@ -318,7 +310,6 @@ pub(crate) fn makeBridge(
     mushroom_tower_wing::makeBridge10(this, list, random, index, x, y, z, wingSize, wingHeight, rotation, false)
 }
 
-// ComponentTFMushroomTowerWing.makeBridge
 pub(crate) fn makeBridge10(
     this: &Piece,
     list: &mut Pieces,
@@ -362,7 +353,6 @@ pub(crate) fn makeBridge10(
     true
 }
 
-// ComponentTFMushroomTowerWing.makeMainBridge
 pub(crate) fn makeMainBridge(
     this: &Piece,
     list: &mut Pieces,
@@ -386,7 +376,6 @@ pub(crate) fn makeMainBridge(
     true
 }
 
-// ComponentTFMushroomTowerWing.getValidOpening
 pub(crate) fn getValidOpening(this: &Piece, random: &Random, direction: i32) -> Vec<i32>
 {
     let wLength: i32 = (this.m_size.get() / 3).min(3);
@@ -428,14 +417,12 @@ pub(crate) fn getValidOpening(this: &Piece, random: &Random, direction: i32) -> 
     }
 }
 
-// ComponentTFMushroomTowerWing.getYByStairs
 pub(crate) fn getYByStairs(this: &Piece, _rx: i32, random: &Random, _direction: i32) -> i32
 {
     let floors: i32 = this.m_height.get() / 4;
     5 + (random.nextIntBounded(floors - 1) * 4)
 }
 
-// ComponentTFMushroomTowerWing.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     let decoRNG: Random = Random::withSeed(
@@ -449,7 +436,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: Structu
     true
 }
 
-// ComponentTFMushroomTowerWing.makeTrunk
 pub(crate) fn makeTrunk(this: &Piece, world: &GenWorld, sbb: StructureBox)
 {
     let diameter: i32 = this.m_size.get() / 2;
@@ -525,7 +511,6 @@ pub(crate) fn makeTrunk(this: &Piece, world: &GenWorld, sbb: StructureBox)
     }
 }
 
-// ComponentTFMushroomTowerWing.makeFloorsForTower
 pub(crate) fn makeFloorsForTower(this: &Piece, world: &GenWorld, _decoRNG: &Random, sbb: StructureBox)
 {
     let floors: i32 = this.m_height.get() / 4;
@@ -544,7 +529,6 @@ pub(crate) fn makeFloorsForTower(this: &Piece, world: &GenWorld, _decoRNG: &Rand
     }
 }
 
-// ComponentTFMushroomTowerWing.placeFloor
 pub(crate) fn placeFloor(this: &Piece, world: &GenWorld, dy: i32, sbb: StructureBox)
 {
     let diameter: i32 = this.m_size.get() / 2;
@@ -582,7 +566,6 @@ pub(crate) fn placeFloor(this: &Piece, world: &GenWorld, dy: i32, sbb: Structure
     }
 }
 
-// ComponentTFMushroomTowerWing.makeDoorOpening
 pub(crate) fn makeDoorOpening(this: &Piece, world: &GenWorld, dx: i32, dy: i32, dz: i32, sbb: StructureBox)
 {
     tower_wing::makeDoorOpening(this, world, dx, dy, dz, sbb);
@@ -593,7 +576,6 @@ pub(crate) fn makeDoorOpening(this: &Piece, world: &GenWorld, dx: i32, dy: i32, 
     }
 }
 
-// ComponentTFMushroomTowerWing.decorateFloor
 pub(crate) fn decorateFloor8(
     _this: &Piece,
     _world: &GenWorld,

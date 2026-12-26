@@ -8,7 +8,6 @@ pub(crate) fn new(world: &GenWorld, random: &Random, i: i32, x: i32, y: i32, z: 
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleMain constructor
 pub(crate) fn init(this: &Piece, _world: &GenWorld, _random: &Random, _i: i32, mut x: i32, y: i32, mut z: i32)
 {
     this.setMode(0);
@@ -23,7 +22,6 @@ pub(crate) fn init(this: &Piece, _world: &GenWorld, _random: &Random, _i: i32, m
     this.m_deco.set(Deco::decorator_castle());
 }
 
-// ComponentTFFinalCastleMain.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     let foundation: Rc<Piece> = final_castle_foundation48::new(random, 4, this);
@@ -115,7 +113,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     ComponentTFFinalCastleMural1.build(this, list, random);
 }
 
-// ComponentTFFinalCastleMain.buildTowerMaze
 pub(crate) fn buildTowerMaze(
     this: &Piece,
     list: &mut Pieces,
@@ -129,7 +126,7 @@ pub(crate) fn buildTowerMaze(
     dest: [i32; 3],
 )
 {
-    // the source retries by recursion, a loop keeps the wasm stack small
+    // a loop replaces the source's deep recursion
     loop
     {
         let before: Pieces = list.clone();
@@ -151,7 +148,6 @@ pub(crate) fn buildTowerMaze(
     }
 }
 
-// ComponentTFFinalCastleMain.isMazeComplete
 pub(crate) fn mazeComplete(_this: &Piece, list: &mut Pieces, r#type: i32) -> bool
 {
     for structurecomponent in list.clone()
@@ -166,7 +162,6 @@ pub(crate) fn mazeComplete(_this: &Piece, list: &mut Pieces, r#type: i32) -> boo
     false
 }
 
-// ComponentTFFinalCastleMain.offsetTowerCCoords
 pub(crate) fn offsetTowerCCoords(this: &Piece, x: i32, y: i32, z: i32, howFar: i32, direction: i32) -> [i32; 3]
 {
     let mut dx: i32 = this.xAt(x, z);
@@ -202,7 +197,6 @@ pub(crate) fn offsetTowerCCoords(this: &Piece, x: i32, y: i32, z: i32, howFar: i
     [dx, dy, dz]
 }
 
-// ComponentTFFinalCastleMain.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: StructureBox) -> bool
 {
     this.fillSelected(world, sbb, 0, 0, 0, 48, 40, 48, false, random, this.m_deco.get().m_randomBlocks);
@@ -357,7 +351,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, random: &Random, sbb: Structur
     true
 }
 
-// ComponentTFFinalCastleMain.makeSmallTowerStairs
 pub(crate) fn makeSmallTowerStairs(this: &Piece, world: &GenWorld, sbb: StructureBox, rotation: i32)
 {
     for y in 1..4
@@ -392,7 +385,6 @@ pub(crate) fn makeSmallTowerStairs(this: &Piece, world: &GenWorld, sbb: Structur
     }
 }
 
-// ComponentTFFinalCastleMain.makeComponentTFFinalCastleLargeTowerStairs
 pub(crate) fn makeComponentTFFinalCastleLargeTowerStairs(
     this: &Piece,
     world: &GenWorld,
@@ -432,7 +424,6 @@ pub(crate) fn makeComponentTFFinalCastleLargeTowerStairs(
     }
 }
 
-// ComponentTFFinalCastleMain.makeMezzTopStairs
 pub(crate) fn makeMezzTopStairs(this: &Piece, world: &GenWorld, sbb: StructureBox, y: i32, z: i32, stairMeta: i32)
 {
     this.fillMeta(
@@ -468,7 +459,6 @@ pub(crate) fn makeMezzTopStairs(this: &Piece, world: &GenWorld, sbb: StructureBo
     this.fillAir(world, sbb, 38, y + 1, z, 46, y + 3, z);
 }
 
-// ComponentTFFinalCastleMain.makeHalfPillarBase
 pub(crate) fn makeHalfPillarBase(
     this: &Piece,
     world: &GenWorld,
@@ -514,7 +504,6 @@ pub(crate) fn makeHalfPillarBase(
     );
 }
 
-// ComponentTFFinalCastleMain.makePillarBase
 pub(crate) fn makePillarBase(this: &Piece, world: &GenWorld, sbb: StructureBox, x: i32, z: i32, y: i32, metaBit: i32)
 {
     this.fillMeta(

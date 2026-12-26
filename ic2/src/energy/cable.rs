@@ -3,14 +3,12 @@ use crate::core::{blockTexture, dir, own, sound, stacks};
 use crate::items::COLORS;
 use b173_api::prelude::*;
 
-// TileEntityCable by cable type: the block, its thickness in sixteenths, its numbers and whether paint holds on it
 struct Cable
 {
     m_name: &'static str,
     m_thickness: f32,
     m_conductor: Conductor,
     m_paintable: bool,
-    // the cable the insulation cutter leaves behind and the one rubber turns it into
     m_stripped: Option<&'static str>,
     m_insulated: Option<&'static str>,
 }
@@ -36,7 +34,6 @@ const fn cable(
     }
 }
 
-// TileEntityCable.getInsulationBreakdownEnergy is 9001 for all, and removeInsulation does nothing
 static CABLES: [Cable; 11] = [
     cable("copper_cable", 6.0, (0.2, 32, 33), true, Some("uninsulated_copper_cable"), None),
     cable("uninsulated_copper_cable", 4.0, (0.3, 8, 33), false, None, Some("copper_cable")),
@@ -60,11 +57,9 @@ static CABLES: [Cable; 11] = [
 
 const HARDNESS: f32 = 0.4;
 const SIXTEENTHS: f32 = 16.0;
-// TileEntityCable.color as a block state, the painter's colors with black standing for unpainted
 const COLOR: &str = "color";
 const UNPAINTED: &str = "none";
 
-// one cached name read, then the row by its name
 fn cableAt(world: World, pos: BlockPos) -> Option<&'static Cable>
 {
     nameWith(RegistryKind::Block, world.block(pos), |name|
@@ -74,7 +69,7 @@ fn cableAt(world: World, pos: BlockPos) -> Option<&'static Cable>
     })
 }
 
-// the color state values in painter order, so a painter's color index is its value's index
+// values in painter colour order
 fn colorName(color: usize) -> &'static str
 {
     match color
@@ -86,7 +81,6 @@ fn colorName(color: usize) -> &'static str
 
 fn painted(state: &StateData) -> Option<&str> { state.get(COLOR).filter(|color| *color != UNPAINTED) }
 
-// TileEntityCable.canInteractWithCable: unpainted cables join anything, painted ones only their own color
 fn sameColor(world: World, a: BlockPos, b: BlockPos) -> bool
 {
     let (Some(first), Some(second)) = (world.stateAt(a), world.stateAt(b))
@@ -123,7 +117,6 @@ impl EnergyTile for Cable
     }
 }
 
-// TileEntityCable.changeColor through the painter, true when the color took
 pub(crate) fn paint(world: World, pos: BlockPos, color: usize) -> bool
 {
     let (Some(cable), Some(state)) = (cableAt(world, pos), world.stateAt(pos))
@@ -143,7 +136,6 @@ pub(crate) fn paint(world: World, pos: BlockPos, color: usize) -> bool
     true
 }
 
-// swaps a cable for another of its line keeping the paint, as the insulation cutter sets cableType
 fn swap(world: World, pos: BlockPos, name: &str) -> bool
 {
     let (Some(state), Ok(block)) = (world.stateAt(pos), Identifier::parse(&own(name)))
@@ -157,7 +149,6 @@ fn swap(world: World, pos: BlockPos, name: &str) -> bool
     swapped
 }
 
-// ItemToolCutter.cutInsulationFrom, a left click strips one layer and drops its rubber
 pub(crate) fn strip(world: World, pos: BlockPos) -> bool
 {
     let Some(stripped) = cableAt(world, pos).and_then(|cable| cable.m_stripped)
@@ -176,7 +167,6 @@ pub(crate) fn strip(world: World, pos: BlockPos) -> bool
     true
 }
 
-// ItemToolCutter.onItemUse, a right click wraps one layer of rubber around the cable
 pub(crate) fn insulate(world: World, pos: BlockPos) -> bool
 {
     match cableAt(world, pos).and_then(|cable| cable.m_insulated)
@@ -217,7 +207,6 @@ impl BlockBehavior for CableBlock
 
     fn onRemoved(&self, ctx: &mut BlockCtx) { net::changed(ctx.world()); }
 
-    // BlockCable.onBlockClicked with the insulation cutter
     fn onClicked(&self, ctx: &mut BlockCtx, player: Player)
     {
         let world: World = ctx.world();
@@ -240,7 +229,6 @@ impl BlockBehavior for CableBlock
     }
 }
 
-// BlockCable.getBlockTexture, a column of the cable sheet per paint color
 fn colorStates(spec: BlockSpecBuilder, name: &str) -> BlockSpecBuilder
 {
     let colors: Vec<&str> = (0..COLORS.len()).map(colorName).collect();
@@ -253,7 +241,6 @@ fn colorStates(spec: BlockSpecBuilder, name: &str) -> BlockSpecBuilder
     spec
 }
 
-// RenderBlockCable: the core box and an arm toward each joined face
 fn model(thickness: f32) -> BlockModelSpec
 {
     let low: f32 = (SIXTEENTHS - thickness) / 2.0;

@@ -9,15 +9,11 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
 const ITEM_CHANNEL: &str = "pipe_item";
-// TilePipe sends an item's place at most once a second and its liquid levels every 50 ticks
 const ITEM_SYNC: i64 = 20;
 const LIQUID_SYNC: i64 = 50;
-// TileObsidianPipe remembers the last 32 items it dropped so it never sucks them back in
 const DROPPED_MEMORY: usize = 32;
-// TileWoodenPipe only pulls another bucket of liquid while less than one is waiting
 const BUCKET: i32 = 1000;
 
-// a pipe's tile, saved on the server; a multiplayer client keeps its own copy fed by the server's item packets
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 pub(crate) struct PipeState
 {
@@ -39,16 +35,12 @@ struct ItemPacket
     m_item: Traveler,
 }
 
-// what a pipe carries of liquid, kept by the loader on the pipe's tile for the clients near it
 static LIQUID: Attachment<Liquid> = Attachment::new("pipe_liquid").synced();
-// the item entities a pipe dropped lately, TileObsidianPipe does not save them so a reload forgets them
 static DROPPED: Attachment<Vec<i32>> = Attachment::new("pipe_dropped");
 
 thread_local!
 {
-    // a multiplayer client's pipes, filled by item packets and moved by its own ticks between them
     static CLIENT: RefCell<HashMap<(i32, BlockPos), PipeState>> = RefCell::new(HashMap::new());
-    // EntityPassiveItem ids, unique on this side for the session
     static NEXT_ID: Cell<u32> = const { Cell::new(1) };
 }
 
@@ -78,7 +70,6 @@ fn save(world: World, pos: BlockPos, state: &PipeState)
 
 fn nextId() -> u32 { NEXT_ID.with(|next| next.replace(next.get().wrapping_add(1))) }
 
-// TileWoodenPipe and TileObsidianPipe configure their providers in their constructors
 const WOODEN_POWER: Setup = Setup
 {
     m_latency: 50,
@@ -118,12 +109,10 @@ fn started(kind: Kind, world: World, pos: BlockPos, state: &mut PipeState)
     state.m_started = true;
     state.m_liquid = Liquid::new();
     state.m_power = provider(kind);
-    // TileWoodenPipe.initialize looks for a source, TileIronPipe.initialize remembers the power it started with
     state.m_neighborChange = kind == Kind::Wooden;
     state.m_lastPower = world.isPowered(pos);
 }
 
-// TilePipe.entityEntering, with the server telling clients so they draw the item moving
 fn enter(kind: Kind, world: World, pos: BlockPos, state: &mut PipeState, mut item: Traveler, face: i32)
 {
     item.m_speed = travel::adjustSpeed(kind, world, pos, item.m_speed);
@@ -134,13 +123,12 @@ fn enter(kind: Kind, world: World, pos: BlockPos, state: &mut PipeState, mut ite
         item.m_pos[1] = pos.y as f64 + travel::FLOOR;
     }
 
-    // ids restart with the session so the server renumbers an item that meets a saved one with its id
+    // ids restart with the session
     while world.isAuthority() && state.m_items.iter().any(|held| held.m_id == item.m_id)
     {
         item.m_id = nextId();
     }
 
-    // TilePipe.entityEntering, createItemPacket stirs the item's numbers each time it is sent
     if travel::dedicated(world) && item.m_sync.due(world.time(), ITEM_SYNC)
     {
         item.m_spin += world.random(dir::COUNT);
@@ -149,7 +137,6 @@ fn enter(kind: Kind, world: World, pos: BlockPos, state: &mut PipeState, mut ite
 
     match state.m_items.iter_mut().find(|held| held.m_id == item.m_id)
     {
-        // a pipe already carrying the entity keeps its way, a new one heads it to the center as TilePipe.EntityData
         Some(held) => *held = Traveler { m_dir: held.m_dir, m_toCenter: held.m_toCenter, ..item },
         None => state.m_items.push(Traveler { m_toCenter: true, ..item }),
     }
@@ -167,7 +154,6 @@ fn broadcast(world: World, pos: BlockPos, item: &Traveler)
 
 fn channel(name: &str) -> String { format!("buildcraft:{name}") }
 
-// an item handed to the pipe at pos from outside it, by another pipe or a machine
 pub(crate) fn receive(world: World, pos: BlockPos, item: Traveler, face: i32)
 {
     let Some(kind) = kindAt(world, pos)
@@ -182,7 +168,6 @@ pub(crate) fn receive(world: World, pos: BlockPos, item: Traveler, face: i32)
     save(world, pos, &state);
 }
 
-// a stack entering from a face, placed at that face's edge the way Utils.addToRandomPipeEntry and the wooden pipe do
 fn traveler(pos: BlockPos, face: i32, stack: Stored) -> Traveler
 {
     const TO_EDGE: f64 = 0.5;
@@ -201,7 +186,6 @@ fn traveler(pos: BlockPos, face: i32, stack: Stored) -> Traveler
     }
 }
 
-// Utils.addToRandomPipeEntry: a random neighbouring pipe takes the whole stack
 pub(crate) fn toRandomPipe(world: World, pos: BlockPos, from: i32, whole: &WholeStack) -> bool
 {
     let pipes: Vec<i32> = dir::all()
@@ -218,7 +202,6 @@ pub(crate) fn toRandomPipe(world: World, pos: BlockPos, from: i32, whole: &Whole
     world.insertWhole(target, dir::reverse(face), whole.clone(), false).is_ok_and(|left| left == 0)
 }
 
-// what happens to an item at the end of a pipe: the next pipe, an inventory, or the floor
 fn deliver(world: World, pos: BlockPos, item: Traveler)
 {
     let target: BlockPos = dir::step(pos, item.m_dir);
@@ -267,7 +250,6 @@ fn dropped(world: World, pos: BlockPos, entity: Option<i32>)
     }
 }
 
-// TilePipe.moveSolids
 fn moveItems(kind: Kind, world: World, pos: BlockPos, state: &mut PipeState)
 {
     let mut kept: Vec<Traveler> = Vec::new();
@@ -304,12 +286,11 @@ fn moveItems(kind: Kind, world: World, pos: BlockPos, state: &mut PipeState)
         kept.push(item);
     }
 
-    // items handed in while this pipe moved its own keep their place after them
     kept.append(&mut state.m_items);
     state.m_items = kept;
 }
 
-// the config names blocks by full name, by path in any namespace, or by tag as #namespace:path
+// full name or bare path or tag
 fn excluded(world: World, pos: BlockPos) -> bool
 {
     let list: String = configValue(EXCLUSION);
@@ -323,10 +304,8 @@ fn excluded(world: World, pos: BlockPos) -> bool
     })
 }
 
-// the face a wooden pipe pulls from, None while it has no source
 fn source(world: World, pos: BlockPos) -> Option<i32> { state::faceAt(world, pos, property::SOURCE) }
 
-// TileWoodenPipe.doWork: pull a stack the stored energy pays for, or a bucket of liquid
 fn woodenWork(world: World, pos: BlockPos, state: &mut PipeState, power: &mut Provider)
 {
     if power.m_stored <= 0
@@ -370,7 +349,6 @@ fn woodenWork(world: World, pos: BlockPos, state: &mut PipeState, power: &mut Pr
     enter(Kind::Wooden, world, pos, state, item, face);
 }
 
-// TileWoodenPipe.updateEntity: the liquid it paid for comes in a flow rate at a time
 fn woodenLiquid(world: World, pos: BlockPos, state: &mut PipeState)
 {
     if state.m_liquidToExtract <= 0
@@ -401,14 +379,11 @@ fn woodenLiquid(world: World, pos: BlockPos, state: &mut PipeState)
     state.m_liquidToExtract -= taken;
 }
 
-// instanceof IInventory without pipes: BuildCraft let a wooden pipe pick a diamond pipe's filter slots as its source
-// and then pull nothing, so pipes never count
 fn inventory(world: World, pos: BlockPos, face: i32) -> bool
 {
     kindAt(world, pos).is_none() && world.capabilities(pos, face) & capability::ITEMS != 0
 }
 
-// TileWoodenPipe.switchSource, the next face after the current one with an inventory or tank that is no pipe
 pub(crate) fn switchSource(world: World, pos: BlockPos)
 {
     let current: Option<i32> = source(world, pos);
@@ -429,7 +404,6 @@ pub(crate) fn switchSource(world: World, pos: BlockPos)
     world.markBlockForRender(pos);
 }
 
-// TileIronPipe.switchPosition, the next face with a pipe that is not wooden or an inventory
 pub(crate) fn switchOutput(world: World, pos: BlockPos)
 {
     let current: i32 = super::output(world, pos).unwrap_or(dir::DOWN);
@@ -459,7 +433,6 @@ fn neighborChange(kind: Kind, world: World, pos: BlockPos, state: &mut PipeState
         return;
     }
 
-    // TileWoodenPipe.neighborChange keeps a source that is still an inventory
     let kept: bool = source(world, pos).is_some_and(|face| inventory(world, dir::step(pos, face), dir::reverse(face)));
     if !kept
     {
@@ -539,7 +512,6 @@ impl TileBehavior for PipeTile
 {
     fn onTick(&self, ctx: &mut BlockCtx) { tick(self.m_kind, ctx); }
 
-    // TilePipe.destroy throws out every item still travelling
     fn onRemoved(&self, ctx: &mut BlockCtx)
     {
         let world: World = ctx.world();
@@ -555,7 +527,6 @@ impl TileBehavior for PipeTile
 
     fn pose(&self, ctx: &mut BlockCtx, _partial: f32, _ticks: i32) -> Pose { super::render::pose(ctx) }
 
-    // IPipeEntry for every mod: a pipe takes any stack offered from any face and carries its components along
     fn insertWhole(&self, ctx: &mut BlockCtx, face: i32, whole: WholeStack, simulate: bool) -> i32
     {
         if simulate
@@ -614,7 +585,6 @@ impl TileBehavior for PipeTile
     }
 }
 
-// BlockWoodenPipe and BlockIronPipe turn with a wrench, the diamond pipe opens its filters
 pub(crate) fn activated(kind: Kind, ctx: &mut BlockCtx, player: Player) -> bool
 {
     let world: World = ctx.world();
@@ -653,7 +623,6 @@ pub(crate) fn activated(kind: Kind, ctx: &mut BlockCtx, player: Player) -> bool
     }
 }
 
-// BlockIronPipe.onBlockPlaced points up first, then at the first neighbour that takes items
 pub(crate) fn placed(kind: Kind, ctx: &mut BlockCtx)
 {
     if !ctx.isAuthority() || kind != Kind::Iron
@@ -665,7 +634,6 @@ pub(crate) fn placed(kind: Kind, ctx: &mut BlockCtx)
     switchOutput(ctx.world(), ctx.pos());
 }
 
-// BlockPipe.onNeighborBlockChange schedules a check, the iron pipe turns on a redstone edge, the gold pipe shows power
 pub(crate) fn neighborChanged(kind: Kind, ctx: &mut BlockCtx)
 {
     let world: World = ctx.world();

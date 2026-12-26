@@ -8,7 +8,6 @@ pub(crate) fn new(i: i32, random: &Random, x: i32, y: i32, z: i32) -> Rc<Piece>
     Rc::new(this)
 }
 
-// ComponentTFMazeMound constructor
 pub(crate) fn init(this: &Piece, i: i32, random: &Random, x: i32, y: i32, z: i32)
 {
     this.m_depth.set(i);
@@ -17,7 +16,6 @@ pub(crate) fn init(this: &Piece, i: i32, random: &Random, x: i32, y: i32, z: i32
     this.m_box.set(StructureBox::new([x, y, z], [x + 35, y + 8, z + 35]));
 }
 
-// ComponentTFMazeMound.func_74861_a
 pub(crate) fn build(this: &Piece, _structurecomponent: &Piece, list: &mut Pieces, random: &Random)
 {
     *this.m_mazeAbove.borrow_mut() = Some(maze_upper_entrance::new(
@@ -31,7 +29,6 @@ pub(crate) fn build(this: &Piece, _structurecomponent: &Piece, list: &mut Pieces
     this.m_mazeAbove.borrow().piece().clone().build(this, list, random);
 }
 
-// ComponentTFMazeMound.func_74875_a
 pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: StructureBox) -> bool
 {
     if this.m_averageGroundLevel.get() < 0
@@ -83,7 +80,6 @@ pub(crate) fn add(this: &Piece, world: &GenWorld, _random: &Random, sbb: Structu
     true
 }
 
-// ComponentTFMazeMound.getAverageGroundLevel
 pub(crate) fn getAverageGroundLevel(this: &Piece, world: &GenWorld, sbb: StructureBox) -> i32
 {
     let mut totalHeight: i32 = 0;

@@ -1,4 +1,3 @@
-// AetherNameGen word lists, boss names are one first part, two or three middles and one last part
 pub(crate) const FIRST: [&str; 150] = [
     "Del", "Ros", "Per", "Cyn", "Flar", "Ba", "Lab", "Az", "Ob", "Al", "Pas", "Nun", "Ur", "Ter", "Jar", "Est", "Car",
     "Houl", "In", "Kop", "Shot", "Vast", "Ael", "Skal", "Geld", "Er", "Sald", "Sar", "Binthe", "Haur", "Syn", "Kren",

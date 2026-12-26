@@ -8,13 +8,11 @@ pub(crate) fn new(random: &Random, i: i32, x: i32, y: i32, z: i32, direction: i3
     Rc::new(this)
 }
 
-// ComponentTFFinalCastleEntranceTower constructor
 pub(crate) fn init(this: &Piece, random: &Random, i: i32, x: i32, y: i32, z: i32, direction: i32)
 {
     final_castle_maze_tower13::init9(this, random, i, x, y, z, 3, 2, 0, direction);
 }
 
-// ComponentTFFinalCastleEntranceTower.func_74861_a
 pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Random)
 {
     this.m_deco.set((parent).m_deco.get());
@@ -65,7 +63,6 @@ pub(crate) fn build(this: &Piece, parent: &Piece, list: &mut Pieces, random: &Ra
     bridge.build(this, list, random);
 }
 
-// ComponentTFFinalCastleEntranceTower.buildSideTower
 pub(crate) fn buildSideTower(
     this: &Piece,
     list: &mut Pieces,
@@ -116,7 +113,6 @@ pub(crate) fn buildSideTower(
     }
 }
 
-// ComponentTFFinalCastleEntranceTower.getValidOpeningCC
 pub(crate) fn getValidOpeningCC(_this: &Piece, _random: &Random, direction: i32) -> [i32; 3]
 {
     if (direction == 0) || (direction == 2)

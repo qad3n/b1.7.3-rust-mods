@@ -1,6 +1,5 @@
 use b173_api::prelude::*;
 
-// a machine's PowerProvider.configure and configurePowerPerdition numbers, one row per machine
 pub(crate) struct Setup
 {
     pub(crate) m_latency: i32,
@@ -30,7 +29,7 @@ impl Setup
     }
 }
 
-// BuildCraft's minecraft joule, worth ten of the loader's shared base units so other mods' energy converts to it
+// one minecraft joule is ten base units
 pub(crate) const MJ: &str = "buildcraft:mj";
 const MJ_NAME: &str = "mj";
 const MJ_WORTH: i64 = 10;
@@ -40,7 +39,6 @@ pub(crate) const CONTINUOUS: &str = "current.continuous";
 pub(crate) const PNEUMATIC: &str = "pneumatic";
 pub(crate) const REDSTONE: &str = "redstone";
 
-// PowerProvider's own perdition before a machine sets one
 const DEFAULT_LOSS: i32 = 1;
 const DEFAULT_LOSS_REGULARITY: i32 = 100;
 
@@ -48,7 +46,6 @@ pub(crate) fn kind() -> Identifier { Identifier::parse(MJ).expect("the mj kind i
 
 pub(crate) fn redstone() -> bool { configValue(FRAMEWORK) == REDSTONE }
 
-// SafeTimeTracker, a mark in world time that fires once the delay has passed
 #[derive(Serialize, Deserialize, Clone, Copy, Default, PartialEq, Debug)]
 pub(crate) struct Tracker
 {
@@ -77,8 +74,6 @@ impl Tracker
     pub(crate) fn mark(&mut self, now: i64) { self.m_last = now; }
 }
 
-// buildcraft.api.PowerProvider with its two frameworks: pneumatic takes energy from engines, redstone works on a
-// redstone pulse instead
 #[derive(Serialize, Deserialize, Clone, Copy, Default, PartialEq, Debug)]
 pub(crate) struct Provider
 {
@@ -98,7 +93,6 @@ pub(crate) struct Provider
 
 impl Provider
 {
-    // PowerProvider.configure, as the frameworks override it
     pub(crate) fn new(latency: i32, minReceived: i32, maxReceived: i32, minActivation: i32, maxStored: i32) -> Self
     {
         let mut provider: Provider = Provider
@@ -145,7 +139,7 @@ impl Provider
         }
     }
 
-    // PowerProvider.configurePowerPerdition, which the redstone framework ignores
+    // the redstone framework ignores perdition
     pub(crate) fn perdition(mut self, loss: i32, regularity: i32) -> Self
     {
         if !self.m_redstone
@@ -157,7 +151,6 @@ impl Provider
         self
     }
 
-    // RedstonePowerProvider.preConditions, a rising edge or any power in the continuous model
     fn ready(&mut self, world: World, pos: BlockPos) -> bool
     {
         if !self.m_redstone
@@ -180,7 +173,6 @@ impl Provider
         powered
     }
 
-    // PowerProvider.update up to doWork, true when the machine does its work this tick
     pub(crate) fn update(&mut self, world: World, pos: BlockPos) -> bool
     {
         if !self.ready(world, pos)
@@ -192,8 +184,6 @@ impl Provider
             && (self.m_latency == 0 || self.m_work.due(world.time(), i64::from(self.m_latency)))
     }
 
-    // the rest of PowerProvider.update, after doWork spent what it needed
-    // only pneumatic providers lose power so failed redstone preconditions never reach this
     pub(crate) fn decay(&mut self, world: World)
     {
         if self.m_loss > 0 && self.m_lossTracker.due(world.time(), i64::from(self.m_lossRegularity))
@@ -225,7 +215,6 @@ impl Provider
 
     pub(crate) fn receive(&mut self, amount: i32) { self.m_stored = (self.m_stored + amount).min(self.m_maxStored); }
 
-    // what an engine reads before it pushes, only pneumatic machines take engine power
     pub(crate) fn demand(&self) -> Option<EnergyDemand>
     {
         if self.m_redstone
@@ -236,7 +225,6 @@ impl Provider
         Some(EnergyDemand { kind: kind(), min: i64::from(self.m_minReceived), max: i64::from(self.m_maxReceived) })
     }
 
-    // the loader's receiveEnergy for a provider, only what fits so another mod's sender keeps the rest
     pub(crate) fn take(&mut self, amount: i64, simulate: bool) -> i64
     {
         if self.m_redstone || amount <= 0
