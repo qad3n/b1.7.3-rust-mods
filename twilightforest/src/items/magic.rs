@@ -557,7 +557,7 @@ impl MagicBeans
 #[item_behavior]
 impl ItemBehavior for MagicBeans
 {
-    fn onUseOnBlock(&self, world: World, _player: Player, _stack: ItemStack, pos: BlockPos, _face: i32) -> Use
+    fn onUseOnBlock(&self, world: World, _player: Player, stack: ItemStack, pos: BlockPos, _face: i32) -> Use
     {
         let top: i32 = crate::world::terrain::height();
         let high: i32 = (pos.y + stalk::CLIMB).max(stalk::CLOUDS + stalk::ABOVE_CLOUDS).min(top);
@@ -571,7 +571,8 @@ impl ItemBehavior for MagicBeans
             Self::grow(world, pos.x, pos.z, pos.y + 1, high);
         }
 
-        Use::Done(None)
+        // the source mod never uses the beans up
+        Use::Done(Some(stack))
     }
 }
 
