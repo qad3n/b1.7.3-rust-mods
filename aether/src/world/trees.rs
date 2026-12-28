@@ -78,7 +78,7 @@ pub(crate) fn skyrootTree(world: &GenWorld, random: &Random, x: i32, y: i32, z: 
             for leafZ in z - radius..=z + radius
             {
                 let corner: bool = (leafX - x).abs() == radius && (leafZ - z).abs() == radius;
-                // only corners draw from the random
+                // only corners draw from random
                 let keep: bool = !corner || random.nextIntBounded(2) != 0 && fromTop != 0;
                 if keep && !world.isOpaque(leafX, leafY, leafZ)
                 {
@@ -106,7 +106,7 @@ fn branch(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32, slant: i32)
     let (mut x, mut y, mut z): (i32, i32, i32) = (x, y, z);
     let (mut mirrorX, mut mirrorZ): (i32, i32) = (x, z);
     let mut n: i32 = 0;
-    // every bound check draws a fresh random
+    // every bound check draw fresh random
     while n < random.nextIntBounded(2)
     {
         x += directionX;

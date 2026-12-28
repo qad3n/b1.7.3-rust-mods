@@ -154,7 +154,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             "icebow_standby",
             Bow { m_arrow: ICE, m_speed: bow::SPEED, m_triple: false, m_pulls: pulls!("icebow") },
         ),
-        // the hurt listener does the swap
+        // hurt listener do swap
         (
             item::ENDER_BOW,
             "Ender Bow",
@@ -165,7 +165,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 
     for (name, label, look, behavior) in rows
     {
-        // reserves item sheet slots no spec names
+        // item slots missing from specs
         for pull in behavior.m_pulls
         {
             let _ = b173_api::world::itemSlot(pull);

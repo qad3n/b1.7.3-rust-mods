@@ -36,7 +36,6 @@ pub mod aechor_plant
     pub const THORN_1: u16 = 29;
     pub const THORN_2: u16 = 30;
     pub const THORN_3: u16 = 31;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 32] = [
         [0.0, 1.0, 0.0],
         [0.0, 1.0, 0.0],
@@ -455,7 +454,6 @@ pub mod aerbunny
     pub const E2: u16 = 9;
     pub const FF1: u16 = 10;
     pub const FF2: u16 = 11;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 12] = [
         [0.0, 15.0, -4.0],
         [0.0, 15.0, -4.0],
@@ -633,7 +631,6 @@ pub mod aerwhale
     pub const BACK_BODY: u16 = 8;
     pub const BACKFIN_LEFT: u16 = 9;
     pub const MIDDLEBODY: u16 = 10;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 11] = [
         [2.0, 6.0, 38.0],
         [-10.0, 4.0, 10.0],
@@ -799,7 +796,6 @@ pub mod cockatrice
     pub const FEATHER1: u16 = 8;
     pub const FEATHER2: u16 = 9;
     pub const FEATHER3: u16 = 10;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 11] = [
         [0.0, 8.0, -4.0],
         [0.0, 8.0, -4.0],
@@ -957,7 +953,6 @@ pub mod crystal
     pub const HEAD_0: u16 = 0;
     pub const HEAD_1: u16 = 1;
     pub const HEAD_2: u16 = 2;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 3] = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 3] = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
 
@@ -1017,7 +1012,6 @@ pub mod flying_cow
     pub const HORN1: u16 = 6;
     pub const HORN2: u16 = 7;
     pub const UDDERS: u16 = 8;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 9] = [
         [0.0, 4.0, -8.0],
         [0.0, 5.0, 2.0],
@@ -1152,7 +1146,6 @@ pub mod flying_cow_wing
     pub const LEFT_WING_OUTER: u16 = 1;
     pub const RIGHT_WING_INNER: u16 = 2;
     pub const RIGHT_WING_OUTER: u16 = 3;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 4] = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 4] =
         [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 3.141592653589793, 0.0]];
@@ -1218,7 +1211,6 @@ pub mod mimic
     pub const BOX_LID: u16 = 1;
     pub const LEFT_LEG: u16 = 2;
     pub const RIGHT_LEG: u16 = 3;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 4] = [[0.0, -24.0, 0.0], [-8.0, -24.0, 8.0], [-4.0, -15.0, 0.0], [4.0, -15.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 4] = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
 
@@ -1284,7 +1276,6 @@ pub mod mini_cloud
     pub const HEAD_2: u16 = 2;
     pub const HEAD_3: u16 = 3;
     pub const HEAD_4: u16 = 4;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 5] =
         [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 5] =
@@ -1368,7 +1359,6 @@ pub mod moa
     pub const FEATHER1: u16 = 8;
     pub const FEATHER2: u16 = 9;
     pub const FEATHER3: u16 = 10;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 11] = [
         [0.0, 8.0, -4.0],
         [0.0, 8.0, -4.0],
@@ -1530,7 +1520,6 @@ pub mod old_aerwhale
     pub const BACKFIN_LEFT: u16 = 4;
     pub const RIGHT_FIN: u16 = 5;
     pub const LEFT_FIN: u16 = 6;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 7] = [
         [0.0, -1.0, 14.0],
         [0.0, 0.0, 0.0],
@@ -1638,7 +1627,6 @@ pub mod old_zephyr
     use b173_api::EntityModelSpec;
 
     pub const ZEPHYR: u16 = 0;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 1] = [[0.0, 0.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 1] = [[0.0, 0.0, 0.0]];
 
@@ -1671,7 +1659,6 @@ pub mod phyg_wing
     pub const LEFT_WING_OUTER: u16 = 1;
     pub const RIGHT_WING_INNER: u16 = 2;
     pub const RIGHT_WING_OUTER: u16 = 3;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 4] = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 4] =
         [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 3.141592653589793, 0.0]];
@@ -1739,7 +1726,6 @@ pub mod sheepuffed
     pub const LEG2: u16 = 3;
     pub const LEG3: u16 = 4;
     pub const LEG4: u16 = 5;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 6] =
         [[0.0, 6.0, -8.0], [0.0, 5.0, 2.0], [-3.0, 12.0, 7.0], [3.0, 12.0, 7.0], [-3.0, 12.0, -5.0], [3.0, 12.0, -5.0]];
     pub const ROTATIONS: [[f32; 3]; 6] =
@@ -1828,7 +1814,6 @@ pub mod sheepuff
     pub const LEG2: u16 = 3;
     pub const LEG3: u16 = 4;
     pub const LEG4: u16 = 5;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 6] =
         [[0.0, 6.0, -8.0], [0.0, 5.0, 2.0], [-3.0, 12.0, 7.0], [3.0, 12.0, 7.0], [-3.0, 12.0, -5.0], [3.0, 12.0, -5.0]];
     pub const ROTATIONS: [[f32; 3]; 6] =
@@ -1917,7 +1902,6 @@ pub mod sheepuff_wool
     pub const LEG2: u16 = 3;
     pub const LEG3: u16 = 4;
     pub const LEG4: u16 = 5;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 6] =
         [[0.0, 6.0, -8.0], [0.0, 5.0, 2.0], [-3.0, 12.0, 7.0], [3.0, 12.0, 7.0], [-3.0, 12.0, -5.0], [3.0, 12.0, -5.0]];
     pub const ROTATIONS: [[f32; 3]; 6] =
@@ -2001,7 +1985,6 @@ pub mod slider
     use b173_api::EntityModelSpec;
 
     pub const HEAD: u16 = 0;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 1] = [[0.0, 0.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 1] = [[0.0, 0.0, 0.0]];
 
@@ -2044,7 +2027,6 @@ pub mod sun_spirit
     pub const BIPED_RIGHT_ARM3: u16 = 11;
     pub const BIPED_LEFT_ARM2: u16 = 12;
     pub const BIPED_LEFT_ARM3: u16 = 13;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 14] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -2284,7 +2266,6 @@ pub mod valkyrie
     pub const HALO_1: u16 = 46;
     pub const HALO_2: u16 = 47;
     pub const HALO_3: u16 = 48;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 49] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -2907,7 +2888,6 @@ pub mod zephyr
     pub const BODY_LEFT_SIDE2: u16 = 9;
     pub const BODY: u16 = 10;
     pub const BODY_RIGHT_SIDE1: u16 = 11;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 12] = [
         [0.0, 0.0, 12.4],
         [0.0, 0.0, 6.0],
@@ -3083,7 +3063,6 @@ pub mod flying_cow_saddle
     pub const HORN1: u16 = 6;
     pub const HORN2: u16 = 7;
     pub const UDDERS: u16 = 8;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 9] = [
         [0.0, 4.0, -8.0],
         [0.0, 5.0, 2.0],
@@ -3225,7 +3204,6 @@ pub mod moa_saddle
     pub const FEATHER1: u16 = 8;
     pub const FEATHER2: u16 = 9;
     pub const FEATHER3: u16 = 10;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 11] = [
         [0.0, 8.0, -4.0],
         [0.0, 8.0, -4.0],
@@ -3386,7 +3364,6 @@ pub mod pig
     pub const LEG2: u16 = 3;
     pub const LEG3: u16 = 4;
     pub const LEG4: u16 = 5;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 6] = [
         [0.0, 12.0, -6.0],
         [0.0, 11.0, 2.0],
@@ -3484,7 +3461,6 @@ pub mod pig_saddle
     pub const LEG2: u16 = 3;
     pub const LEG3: u16 = 4;
     pub const LEG4: u16 = 5;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 6] = [
         [0.0, 12.0, -6.0],
         [0.0, 11.0, 2.0],
@@ -3580,7 +3556,6 @@ pub mod slime_inner
     pub const SLIME_RIGHT_EYE: u16 = 1;
     pub const SLIME_LEFT_EYE: u16 = 2;
     pub const SLIME_MOUTH: u16 = 3;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 4] = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 4] = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
 
@@ -3642,7 +3617,6 @@ pub mod slime_outer
     use b173_api::EntityModelSpec;
 
     pub const SLIME_BODIES: u16 = 0;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 1] = [[0.0, 0.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 1] = [[0.0, 0.0, 0.0]];
 

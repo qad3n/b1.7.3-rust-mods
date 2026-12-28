@@ -6,7 +6,7 @@ mod tool
     pub const SHARD_ROLL: i32 = 100;
     pub const SHARD_BELOW: i32 = 6;
     pub const LIFT_WEAR: i32 = 4;
-    // from ItemZaniteTool.level with the most worn last
+    // from ItemZaniteTool.level with most worn last
     pub const ZANITE_LEVELS: [f32; 5] = [2.0, 4.0, 6.0, 8.0, 12.0];
     pub const ZANITE_BANDS: [i32; 4] = [50, 110, 200, 239];
     pub const SWORD_LEVELS: [i32; 5] = [3, 4, 5, 6, 7];
@@ -125,7 +125,7 @@ mod reach
     pub const LANCE: &str = "valkyrie_lance";
 }
 
-// every set resends all modifiers of the player
+// every set resend all modifiers of player
 static REACHING: EntityState<Option<(bool, bool)>> = EntityState::new("reaching");
 
 fn stretch(entity: Entity, (attribute, base): (&str, f64), on: bool)

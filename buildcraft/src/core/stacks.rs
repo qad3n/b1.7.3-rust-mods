@@ -2,7 +2,7 @@ use crate::core::{AIR, dir, random};
 use b173_api::prelude::*;
 use std::collections::BTreeMap;
 
-// stored by name across numeric id remaps
+// stored by name across numeric id remap
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug)]
 pub(crate) struct Stored
 {
@@ -110,7 +110,7 @@ fn toInventories(world: World, pos: BlockPos, mut whole: WholeStack, from: i32) 
     }
 }
 
-// a special inventory that also joins counts twice
+// special inventory also join count twice
 fn takers(world: World, at: BlockPos, face: i32, whole: &WholeStack) -> [bool; 2]
 {
     let target: BlockPos = dir::step(at, face);
@@ -243,7 +243,7 @@ pub(crate) fn insert(world: World, pos: BlockPos, face: i32, whole: &WholeStack,
                 Some(held) => joining && same(&held, &view),
                 None => !joining,
             };
-            // slot and output rules apply after the face
+            // slot and output rules apply after face
             if !open || !world.slotAccepts(at, slot, &view)
             {
                 continue;
@@ -275,7 +275,7 @@ pub(crate) fn extract(world: World, pos: BlockPos, face: i32, mut pay: impl FnMu
 {
     if !plain(world, pos, face)
     {
-        // another mod's handler always pays
+        // another mod handler always pay
         if crate::core::ours(world, pos)
         {
             return taken(world.extractWhole(pos, face, None, i32::MAX, false), pos);

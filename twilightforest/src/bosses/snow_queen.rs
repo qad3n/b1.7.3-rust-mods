@@ -123,7 +123,7 @@ impl Brain
 
 fn sees(world: World, from: [f64; 3], to: [f64; 3]) -> bool { world.rayTrace(from, to, false).is_none() }
 
-// the source keeps only blocked spots in sight
+// source keep only blocked spots in sight
 fn hoverSpot(world: World, own: [f64; 3], target: &EntityInfo, height: f64, radius: f32) -> [f64; 3]
 {
     let mut spot: [f64; 3] = target.pos;
@@ -307,7 +307,7 @@ fn act(entity: Entity, info: &EntityInfo, target: &EntityInfo, brain: &mut Brain
                 brain.m_seek = 0;
             }
         }
-        // the beam deals no damage in 2.4.3
+        // beam deal no damage in 2.4.3
         Phase::Beam =>
         {
             let mut spot: [f64; 3] = *brain
@@ -455,7 +455,7 @@ fn think(entity: Entity, info: &EntityInfo, brain: &mut Brain)
 
 fn sparkle(entity: Entity, info: &EntityInfo)
 {
-    // the loader echoes server particles to clients
+    // loader echo server particles to clients
     if !isClient()
     {
         return;

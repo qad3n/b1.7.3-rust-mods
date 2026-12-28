@@ -4,7 +4,7 @@ use b173_api::prelude::*;
 pub(crate) const SPRITE: &str = "buildcraft:block/marker";
 const INVISIBLE: &str = "buildcraft:block/laser_transparent";
 
-// states in the metadata order of BlockMarker
+// state in metadata order of BlockMarker
 pub(crate) const SUPPORT: &str = "support";
 const SUPPORTS: [&str; 6] = ["up", "west", "east", "north", "south", "down"];
 const ADDED_ORDER: [i32; 6] = [dir::WEST, dir::EAST, dir::NORTH, dir::SOUTH, dir::DOWN, dir::UP];

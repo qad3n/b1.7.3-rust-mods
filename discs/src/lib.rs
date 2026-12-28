@@ -7,7 +7,7 @@ pub(crate) const DISC_TAG: &str = "c:music_discs";
 const SKELETON_KILL: &str = "killed_by_skeleton";
 const GUNPOWDER: &str = "minecraft:gunpowder";
 
-// also the sound names in resources/streaming
+// also sound names in resources/streaming
 const DISCS: [&str; 9] = ["blocks", "chirp", "far", "mall", "mellohi", "stal", "strad", "ward", "11"];
 const BETA_DISCS: [&str; 2] = ["minecraft:record_13", "minecraft:record_cat"];
 

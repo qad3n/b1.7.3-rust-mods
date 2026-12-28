@@ -73,7 +73,7 @@ impl TileBehavior for Smoker
             return;
         }
 
-        // paced by the world clock without tile writes
+        // paced by world clock without tile write
         let ticks: i64 = ctx.world().time();
         if ticks % i64::from(smoke::EVERY) == 0
         {
@@ -432,7 +432,7 @@ struct Reverter
     m_quiet: i32,
 }
 
-// ids are only valid for one content generation
+// ids only valid for one content generation
 struct Snapshot
 {
     m_generation: i32,
@@ -498,7 +498,7 @@ fn unrevertable(world: World, there: i32, wanted: i32) -> bool
         || blockIs(wanted, "minecraft:tnt")
 }
 
-// true while the change is still pending
+// true while change still pending
 fn revert(world: World, pos: BlockPos, there: i32, wanted: (i32, i32)) -> bool
 {
     if there == 0 && !World::blockInfo(wanted.0).solid
@@ -731,7 +731,7 @@ impl TileBehavior for TrapTile
         let pos: BlockPos = ctx.pos();
         let charge: Charge = ctx.tileData();
         let level: i32 = charge.m_charges.min(trap::CHARGES);
-        // paced by the world clock without tile writes
+        // paced by world clock without tile write
         let ticks: i64 = world.time();
         let top: [f64; 3] = [f64::from(pos.x) + 0.5, f64::from(pos.y) + 1.5, f64::from(pos.z) + 0.5];
 
@@ -927,7 +927,7 @@ impl TileBehavior for TrapActiveTile
     {
         let world: World = ctx.world();
         let pos: BlockPos = ctx.pos();
-        // a mirroring client never writes the tile
+        // mirroring client never write tile
         let ticks: i32 = if ctx.isAuthority()
         {
             bump(ctx)

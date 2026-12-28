@@ -40,7 +40,7 @@ pub(crate) struct Mob
     pub m_texture: &'static str,
     pub m_size: [f32; 2],
     pub m_health: i32,
-    // 1.7 speed attribute before beta's scale
+    // 1.7 speed attribute before beta scale
     pub m_speed: f32,
     pub m_attack: i32,
     pub m_drops: &'static [(&'static str, [i32; 2])],
@@ -56,7 +56,7 @@ pub(crate) struct Mob
     pub m_rare: Option<&'static str>,
     pub m_variants: &'static [&'static str],
     pub m_held: Option<&'static str>,
-    // biped parts the Java model's render leaves out
+    // biped parts Java model leave out
     pub m_hidden: &'static [u16],
     pub m_headed: &'static [u16],
     pub m_armor: &'static [Worn],
@@ -98,7 +98,7 @@ mod aura
 
 mod speed
 {
-    // beta walk speed over the 1.7 attribute
+    // beta walk speed over 1.7 attribute
     pub const MONSTER: f32 = 0.5 / 0.23;
     pub const ANIMAL: f32 = 0.7 / 0.25;
 }
@@ -208,7 +208,7 @@ const SAPPER_BOOTS: &[Worn] = &[Worn { m_piece: Piece::Boots, m_sheet: "twilight
 
 const REDCAP_EARS: &[u16] = &[models::tf_redcap::GOBLIN_RIGHT_EAR, models::tf_redcap::GOBLIN_LEFT_EAR];
 
-// from RenderTFBunny where two types are dutch
+// RenderTFBunny with two dutch types
 const BUNNIES: [&str; 4] = ["bunnydutch", "bunnydutch", "bunnywhite", "bunnybrown"];
 const BIRDS: [&str; 4] = ["tinybirdbrown", "tinybirdblue", "tinybirdred", "tinybirdgold"];
 
@@ -923,13 +923,13 @@ pub(crate) static MOBS: [Mob; 44] = [
                     [0.9, 1.4],
                     20,
                     0.28,
-                    // the block does the hurting
+                    // block do hurting
                     0,
                     (super::goblin::model, &models::tf_block_goblin::PIVOTS, &models::tf_block_goblin::ROTATIONS),
                     Look::Biped,
                     Spawning::Monster,
                 ),
-                // 1.7 never calls getDropItemId
+                // 1.7 never call getDropItemId
                 &[],
             ),
             Some(REDCAP_SOUNDS[0]),
@@ -1417,7 +1417,7 @@ impl EntityBehavior for Posed
             Glow::Breathing => super::breath::breathing(&input.synced),
         };
 
-        // full white draws like a 1.7 full light
+        // full white draw like 1.7 full light
         if bright
         {
             body.color(1.0, 1.0, 1.0, 1.0);
@@ -1515,7 +1515,7 @@ fn fitParts(body: &mut Program, mob: &Mob, input: &PoseInput)
     }
 }
 
-// armor layers come after the mob's own parts
+// armor layers come after mob parts
 fn wornModel(mob: &Mob) -> EntityModelSpec
 {
     if mob.m_armor.is_empty()
@@ -1568,7 +1568,7 @@ fn registerMob(ctx: &mut RegisterCtx, mob: &'static Mob) -> Result<()>
             sounds,
             model: Some(EntityModelSpec { shadow: mob.m_shadow, ..wornModel(mob) }),
             spawn: super::spawns::creatureSpawn(mob),
-            // the client's dust reads the velocity
+            // client dust read velocity
             send_velocity: matches!(mob.m_aura, Aura::Golem).then_some(true),
             ..EntitySpec::default()
         },

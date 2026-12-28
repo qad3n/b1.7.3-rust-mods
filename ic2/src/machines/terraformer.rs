@@ -253,7 +253,7 @@ fn spreadGrass(world: World, x: i32, y: i32, z: i32) -> bool
     false
 }
 
-// logs and leaves share the wood metadata
+// logs and leaves share wood metadata
 fn leaves(world: World, pos: BlockPos, wood: &str)
 {
     if world.isAir(pos)

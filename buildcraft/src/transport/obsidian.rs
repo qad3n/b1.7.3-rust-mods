@@ -35,7 +35,7 @@ fn suckingBox(pos: BlockPos, face: i32, distance: i32) -> Option<([f64; 3], [f64
     let reach: f64 = f64::from(distance);
     let (mut first, mut second): ([f64; 3], [f64; 3]) = (base, base);
 
-    // one axis steps out and two widen
+    // one axis step out and two widen
     let along: usize = match face
     {
         dir::WEST | dir::EAST => 0,
@@ -110,7 +110,7 @@ fn pull(world: World, pos: BlockPos, state: &mut PipeState, power: &mut Provider
                 return;
             };
 
-            // taking the whole stack removes the entity
+            // taking whole stack remove entity
             let used: i32 = power.useEnergy(distance, held.count * distance, true);
             let count: i32 = if distance != 0
             {

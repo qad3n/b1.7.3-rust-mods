@@ -96,7 +96,7 @@ mod electrolyzer
     pub const HUM_EVERY: i32 = 32;
     pub const RATE: i32 = 10;
     pub const SLOTS: i32 = 2;
-    // splitting costs 15000 EU and joining returns 13500
+    // split cost 15000 EU and join return 13500
     pub const NAME: &str = "electrolyzer";
     pub const SPLIT: i32 = 15000;
     pub const JOIN: i32 = 13500;
@@ -144,7 +144,7 @@ fn electrolyze(world: World, pos: BlockPos, state: &mut State)
     let fill: f64 = f64::from(bankEnergy(world, &bank)) / f64::from(bank.m_capacity);
     let mut working: bool = false;
 
-    // split energy is a total cost
+    // split energy total cost
     let split: Option<(ItemStack, i64)> = input.clone().and_then(|cell| cellJob(cell, |job| job.energy_in.as_ref()));
     if fill >= electrolyzer::DRAIN_ABOVE
         && let Some((made, cost)) = split.filter(|(made, _)| stacks::fits(&output, made))
@@ -161,7 +161,7 @@ fn electrolyze(world: World, pos: BlockPos, state: &mut State)
         working = true;
     }
 
-    // joined energy is a total gain
+    // joined energy total gain
     let input: Option<ItemStack> = world.tileSlot(pos, electrolyzer::IN);
     let output: Option<ItemStack> = world.tileSlot(pos, electrolyzer::OUT);
     let join: Option<(ItemStack, i64)> = output.clone().and_then(|cell| cellJob(cell, |job| job.energy_out.as_ref()));
@@ -228,7 +228,7 @@ fn smeltLine(world: World, pos: BlockPos, line: (i32, i32))
     }
 }
 
-// from the GretoxTweaks change in this build
+// from GretoxTweaks change in build
 fn deposit(world: World, pos: BlockPos)
 {
     for dx in -1..=1
@@ -344,7 +344,7 @@ fn fabricate(world: World, pos: BlockPos, state: &mut State)
         world.playSound(dir::center(pos), &sound("machineMatterLoop"), 1.0, 1.0);
     }
 
-    // amplifier value is the fabricator's fuel entry
+    // amplifier value = fabricator fuel entry
     if state.m_heat < matter::SCRAP_BELOW
         && let Some(scrap) = world.tileSlot(pos, matter::AMPLIFIER)
     {

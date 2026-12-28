@@ -21,7 +21,7 @@ mod tree
     pub const PRESENTS_AFTER: i32 = 40;
 }
 
-// offsets from the trunk foot and wood flag
+// offsets from trunk foot and wood flag
 const CANOPY: [(i32, i32, i32, bool); 216] = [
     (0, 2, 1, LEAF),
     (0, 2, 2, LOG),
@@ -266,7 +266,7 @@ fn snow(world: &GenWorld, random: &Random, x: i32, z: i32, presents: i32)
                 continue;
             }
 
-            // the draw comes before the ground check
+            // draw come before ground check
             let gift: bool = random.nextIntBounded(presents) == 0;
             if gift && world.is(spotX, top - 1, spotZ, block::AETHER_GRASS)
             {

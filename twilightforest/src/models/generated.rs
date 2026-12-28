@@ -13,7 +13,6 @@ pub mod tf_adherent
     pub const LEFT_LEG: u16 = 6;
     pub const LEFT_SLEEVE: u16 = 7;
     pub const RIGHT_SLEEVE: u16 = 8;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 9] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -129,7 +128,6 @@ pub mod tf_arctic_armor
     pub const LEFT_HOOD: u16 = 8;
     pub const TOP_HOOD: u16 = 9;
     pub const BOTTOM_HOOD: u16 = 10;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 11] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -291,7 +289,6 @@ pub mod tf_bighorn_fur
     pub const FIELD_78146_D: u16 = 3;
     pub const FIELD_78147_E: u16 = 4;
     pub const FIELD_78144_F: u16 = 5;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 6] =
         [[0.0, 6.0, -8.0], [0.0, 5.0, 2.0], [-3.0, 12.0, 7.0], [3.0, 12.0, 7.0], [-3.0, 12.0, -5.0], [3.0, 12.0, -5.0]];
     pub const ROTATIONS: [[f32; 3]; 6] =
@@ -381,7 +378,6 @@ pub mod tf_bighorn
     pub const FIELD_78146_D: u16 = 3;
     pub const FIELD_78147_E: u16 = 4;
     pub const FIELD_78144_F: u16 = 5;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 6] =
         [[0.0, 6.0, -8.0], [0.0, 5.0, 2.0], [-3.0, 12.0, 7.0], [3.0, 12.0, 7.0], [-3.0, 12.0, -5.0], [3.0, 12.0, -5.0]];
     pub const ROTATIONS: [[f32; 3]; 6] =
@@ -513,7 +509,6 @@ pub mod tf_block_goblin
     pub const SPIKES_24: u16 = 33;
     pub const SPIKES_25: u16 = 34;
     pub const SPIKES_26: u16 = 35;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 36] = [
         [0.0, 11.0, 0.0],
         [0.0, 11.0, 0.0],
@@ -975,7 +970,6 @@ pub mod tf_boar
     pub const LEG2: u16 = 3;
     pub const LEG3: u16 = 4;
     pub const LEG4: u16 = 5;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 6] = [
         [0.0, 12.0, -6.0],
         [0.0, 11.0, 2.0],
@@ -1077,7 +1071,6 @@ pub mod tf_bunny
     pub const LEG3: u16 = 4;
     pub const LEG4: u16 = 5;
     pub const HEAD: u16 = 6;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 7] = [
         [0.0, 20.0, 3.0],
         [0.0, 21.0, 0.0],
@@ -1195,7 +1188,6 @@ pub mod tf_cicada
     pub const EYE1: u16 = 3;
     pub const EYE2: u16 = 4;
     pub const WINGS: u16 = 5;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 6] =
         [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 6] =
@@ -1283,7 +1275,6 @@ pub mod tf_cube_of_annihilation
     pub const BOX_X: u16 = 1;
     pub const BOX_Y: u16 = 2;
     pub const BOX_Z: u16 = 3;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 4] = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 4] = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
 
@@ -1358,7 +1349,6 @@ pub mod tf_death_tome
     pub const LOOSE_PAGE2: u16 = 10;
     pub const LOOSE_PAGE3: u16 = 11;
     pub const LOOSE_PAGE4: u16 = 12;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 13] = [
         [0.0, 0.0, -1.0],
         [0.0, 0.0, 1.0],
@@ -1545,7 +1535,6 @@ pub mod tf_deer
     pub const LEG3: u16 = 4;
     pub const LEG4: u16 = 5;
     pub const NECK: u16 = 6;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 7] = [
         [0.0, 4.0, -7.0],
         [1.0, 5.0, 2.0],
@@ -1686,7 +1675,6 @@ pub mod tf_fiery_armor
     pub const LEFT_ARM: u16 = 4;
     pub const RIGHT_LEG: u16 = 5;
     pub const LEFT_LEG: u16 = 6;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 7] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -1813,7 +1801,6 @@ pub mod tf_fire_beetle
     pub const ANTENNA2: u16 = 16;
     pub const EYE1: u16 = 17;
     pub const EYE2: u16 = 18;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 19] = [
         [0.0, 18.0, -4.5],
         [0.0, 18.0, -3.0],
@@ -2069,7 +2056,6 @@ pub mod tf_firefly
     pub const FATBODY: u16 = 1;
     pub const SKINNYBODY: u16 = 2;
     pub const GLOW: u16 = 3;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 4] = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 4] = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
 
@@ -2132,7 +2118,6 @@ pub mod tf_ghast
     use b173_api::EntityModelSpec;
 
     pub const BODY: u16 = 0;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 1] = [[0.0, 8.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 1] = [[0.0, 0.0, 0.0]];
 
@@ -2163,7 +2148,6 @@ pub mod tf_goblin_chain
     use b173_api::EntityModelSpec;
 
     pub const CHAIN: u16 = 0;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 1] = [[0.0, 0.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 1] = [[0.0, 0.0, 0.0]];
 
@@ -2203,7 +2187,6 @@ pub mod tf_goblin_knight_lower
     pub const FIELD_78122_K: u16 = 7;
     pub const FIELD_78121_J: u16 = 8;
     pub const TUNIC: u16 = 9;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 10] = [
         [0.0, 10.0, 1.0],
         [0.0, 0.0, 0.0],
@@ -2364,7 +2347,6 @@ pub mod tf_goblin_knight_upper
     pub const SHIELD: u16 = 14;
     pub const SPEAR: u16 = 15;
     pub const BREASTPLATE: u16 = 16;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 17] = [
         [0.0, 12.0, 0.0],
         [0.0, 12.0, 0.0],
@@ -2614,7 +2596,6 @@ pub mod tf_helmet_crab
     pub const CLAWBOTTOM: u16 = 15;
     pub const RIGHTEYE: u16 = 16;
     pub const LEFTEYE: u16 = 17;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 18] = [
         [0.0, 19.0, 0.0],
         [0.0, 18.0, 0.0],
@@ -2857,7 +2838,6 @@ pub mod tf_hydra_head
     pub const HEAD: u16 = 0;
     pub const JAW: u16 = 1;
     pub const FRILL: u16 = 2;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 3] = [[0.0, 0.0, 0.0], [0.0, 10.0, -20.0], [0.0, 0.0, -14.0]];
     pub const ROTATIONS: [[f32; 3]; 3] = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [-0.5235987755982988, 0.0, 0.0]];
 
@@ -2954,7 +2934,6 @@ pub mod tf_hydra
     pub const HEAD3: u16 = 25;
     pub const JAW3: u16 = 26;
     pub const FRILL3: u16 = 27;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 28] = [
         [0.0, -12.0, 0.0],
         [48.0, -24.0, 0.0],
@@ -3385,7 +3364,6 @@ pub mod tf_hydra_mortar
     use b173_api::EntityModelSpec;
 
     pub const BOX: u16 = 0;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 1] = [[0.0, 0.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 1] = [[0.0, 0.0, 0.0]];
 
@@ -3416,7 +3394,6 @@ pub mod tf_hydra_neck
     use b173_api::EntityModelSpec;
 
     pub const NECK: u16 = 0;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 1] = [[0.0, 0.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 1] = [[0.0, 0.0, 0.0]];
 
@@ -3466,7 +3443,6 @@ pub mod tf_ice_crystal
     pub const SPIKES_13: u16 = 14;
     pub const SPIKES_14: u16 = 15;
     pub const SPIKES_15: u16 = 16;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 17] = [
         [0.0, 8.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -3735,7 +3711,6 @@ pub mod tf_ice_exploder
     pub const SPIKES_13: u16 = 21;
     pub const SPIKES_14: u16 = 22;
     pub const SPIKES_15: u16 = 23;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 24] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -4034,7 +4009,6 @@ pub mod tf_ice_shooter
     pub const SPIKES_13: u16 = 21;
     pub const SPIKES_14: u16 = 22;
     pub const SPIKES_15: u16 = 23;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 24] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -4324,7 +4298,6 @@ pub mod tf_knightly_armor
     pub const SHOULDER_SPIKE2: u16 = 12;
     pub const SHOE_SPIKE1: u16 = 13;
     pub const SHOE_SPIKE2: u16 = 14;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 15] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -4535,7 +4508,6 @@ pub mod tf_knight_phantom2
     pub const LEFT_ARM: u16 = 4;
     pub const RIGHT_LEG: u16 = 5;
     pub const LEFT_LEG: u16 = 6;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 7] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -4657,7 +4629,6 @@ pub mod tf_knight_phantom
     pub const RIGHTHORN2: u16 = 11;
     pub const LEFTHORN1: u16 = 12;
     pub const LEFTHORN2: u16 = 13;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 14] = [
         [0.0, -10.0, 0.0],
         [0.0, -10.0, 0.0],
@@ -4863,7 +4834,6 @@ pub mod tf_kobold
     pub const LEFTEAR: u16 = 8;
     pub const SNOUT: u16 = 9;
     pub const JAW: u16 = 10;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 11] = [
         [0.0, 13.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -5030,7 +5000,6 @@ pub mod tf_lich
     pub const COLLAR: u16 = 8;
     pub const CLOAK: u16 = 9;
     pub const SHIELD_BELT: u16 = 10;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 11] = [
         [0.0, -4.0, 0.0],
         [0.0, -4.0, 0.0],
@@ -5175,7 +5144,6 @@ pub mod tf_lich_minion
     pub const LEFT_ARM: u16 = 4;
     pub const RIGHT_LEG: u16 = 5;
     pub const LEFT_LEG: u16 = 6;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 7] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -5290,7 +5258,6 @@ pub mod tf_loyal_zombie
     pub const LEFT_ARM: u16 = 4;
     pub const RIGHT_LEG: u16 = 5;
     pub const LEFT_LEG: u16 = 6;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 7] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -5416,7 +5383,6 @@ pub mod tf_minoshroom
     pub const LEFTHORN1: u16 = 15;
     pub const LEFTHORN2: u16 = 16;
     pub const SNOUT: u16 = 17;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 18] = [
         [0.0, -6.0, -9.0],
         [0.0, 0.0, 0.0],
@@ -5659,7 +5625,6 @@ pub mod tf_minotaur
     pub const LEFTHORN1: u16 = 9;
     pub const LEFTHORN2: u16 = 10;
     pub const SNOUT: u16 = 11;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 12] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -5822,7 +5787,6 @@ pub mod tf_moonworm
     pub const SHAPE2: u16 = 1;
     pub const SHAPE3: u16 = 2;
     pub const HEAD: u16 = 3;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 4] = [[-1.0, 7.0, 3.0], [3.0, 7.0, 0.0], [2.0, 7.0, -2.0], [-3.0, 7.0, 2.0]];
     pub const ROTATIONS: [[f32; 3]; 4] = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
 
@@ -5892,7 +5856,6 @@ pub mod tf_mosquito_swarm
     pub const NODE4: u16 = 5;
     pub const NODE5: u16 = 6;
     pub const NODE6: u16 = 7;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 8] = [
         [0.0, 0.0, 0.0],
         [0.0, -4.0, 0.0],
@@ -6005,7 +5968,6 @@ pub mod tf_naga
 
     pub const HEAD: u16 = 0;
     pub const BODY: u16 = 1;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 2] = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 2] = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0]];
 
@@ -6054,7 +6016,6 @@ pub mod tf_penguin
     pub const LEFTLEG: u16 = 4;
     pub const HEAD: u16 = 5;
     pub const BEAK: u16 = 6;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 7] = [
         [0.0, 14.0, 0.0],
         [-4.0, 15.0, 0.0],
@@ -6177,7 +6138,6 @@ pub mod tf_phantom_armor
     pub const SHOULDER_SPIKE2: u16 = 12;
     pub const SHOE_SPIKE1: u16 = 13;
     pub const SHOE_SPIKE2: u16 = 14;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 15] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -6406,7 +6366,6 @@ pub mod tf_pinch_beetle
     pub const TOOTH2A: u16 = 22;
     pub const TOOTH2B: u16 = 23;
     pub const TOOTH2C: u16 = 24;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 25] = [
         [0.0, 18.0, -4.5],
         [0.0, 18.0, -3.0],
@@ -6731,7 +6690,6 @@ pub mod tf_protection_box
     use b173_api::EntityModelSpec;
 
     pub const BOX: u16 = 0;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 1] = [[0.0, 0.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 1] = [[0.0, 0.0, 0.0]];
 
@@ -6790,7 +6748,6 @@ pub mod tf_quest_ram
     pub const SEGMENTS_13: u16 = 26;
     pub const SEGMENTS_14: u16 = 27;
     pub const SEGMENTS_15: u16 = 28;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 29] = [
         [0.0, -1.0, 2.0],
         [0.0, -1.0, 4.0],
@@ -7189,7 +7146,6 @@ pub mod tf_raven
     pub const LEFTLEG: u16 = 8;
     pub const LEFTFOOT: u16 = 9;
     pub const TAIL: u16 = 10;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 11] = [
         [0.0, 18.0, 0.0],
         [0.0, 0.0, -2.5],
@@ -7354,7 +7310,6 @@ pub mod tf_redcap
     pub const LEFT_LEG: u16 = 6;
     pub const GOBLIN_RIGHT_EAR: u16 = 7;
     pub const GOBLIN_LEFT_EAR: u16 = 8;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 9] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -7494,7 +7449,6 @@ pub mod tf_skeleton_druid
     pub const RIGHT_LEG: u16 = 5;
     pub const LEFT_LEG: u16 = 6;
     pub const DRESS: u16 = 7;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 8] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -7632,7 +7586,6 @@ pub mod tf_slime_beetle
     pub const TAIL2: u16 = 15;
     pub const SLIME_CUBE: u16 = 16;
     pub const SLIME_CENTER: u16 = 17;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 18] = [
         [0.0, 19.0, -4.0],
         [0.0, 18.0, 7.0],
@@ -7879,7 +7832,6 @@ pub mod tf_snow_guardian
     pub const LEFT_ARM: u16 = 4;
     pub const RIGHT_LEG: u16 = 5;
     pub const LEFT_LEG: u16 = 6;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 7] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -8015,7 +7967,6 @@ pub mod tf_snow_queen
     pub const MAKE_SIDE_CROWN_4_SPIKE4: u16 = 25;
     pub const MAKE_SIDE_CROWN_4_SPIKE3L: u16 = 26;
     pub const MAKE_SIDE_CROWN_4_SPIKE3R: u16 = 27;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 28] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -8349,7 +8300,6 @@ pub mod tf_spike_block
     pub const SPIKES_24: u16 = 25;
     pub const SPIKES_25: u16 = 26;
     pub const SPIKES_26: u16 = 27;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 28] = [
         [0.0, 0.0, 0.0],
         [0.0, -9.0, 0.0],
@@ -8719,7 +8669,6 @@ pub mod tf_squirrel
     pub const FLUFF1: u16 = 7;
     pub const FLUFF2: u16 = 8;
     pub const FLUFF3: u16 = 9;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 10] = [
         [0.0, 21.0, 0.0],
         [-2.0, 23.0, 2.0],
@@ -8878,7 +8827,6 @@ pub mod tf_swarm_spider
     pub const SPIDER_LEG6: u16 = 8;
     pub const SPIDER_LEG7: u16 = 9;
     pub const SPIDER_LEG8: u16 = 10;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 11] = [
         [0.0, 15.0, -3.0],
         [0.0, 15.0, 0.0],
@@ -9042,7 +8990,6 @@ pub mod tf_tiny_bird
     pub const RIGHTLEG: u16 = 5;
     pub const LEFTLEG: u16 = 6;
     pub const TAIL: u16 = 7;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 8] = [
         [0.0, 20.5, -0.5],
         [0.0, 0.5, -2.0],
@@ -9163,7 +9110,6 @@ pub mod tf_tiny_firefly
     use b173_api::EntityModelSpec;
 
     pub const GLOW1: u16 = 0;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 1] = [[0.0, 0.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 1] = [[0.0, 0.0, 0.0]];
 
@@ -9202,7 +9148,6 @@ pub mod tf_tower_golem
     pub const SPINE: u16 = 6;
     pub const LEFTLEG: u16 = 7;
     pub const RIGHTLEG: u16 = 8;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 9] = [
         [0.0, -11.0, -2.0],
         [0.0, -13.0, 0.0],
@@ -9365,7 +9310,6 @@ pub mod tf_troll
     pub const RIGHT_LEG: u16 = 5;
     pub const LEFT_LEG: u16 = 6;
     pub const NOSE: u16 = 7;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 8] = [
         [0.0, -9.0, -6.0],
         [0.0, 0.0, 0.0],
@@ -9493,7 +9437,6 @@ pub mod tf_wraith
     pub const RIGHT_LEG: u16 = 5;
     pub const LEFT_LEG: u16 = 6;
     pub const DRESS: u16 = 7;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 8] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -9627,7 +9570,6 @@ pub mod tf_yeti_alpha
     pub const MOUTH: u16 = 11;
     pub const RIGHT_EYE: u16 = 12;
     pub const LEFT_EYE: u16 = 13;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 14] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -9799,7 +9741,6 @@ pub mod tf_yeti_armor
     pub const RIGHT_TOE: u16 = 13;
     pub const LEFT_TOE: u16 = 14;
     pub const BIPED_LEG_BODY: u16 = 15;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 16] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -9991,7 +9932,6 @@ pub mod tf_yeti
     pub const LEFT_EYE: u16 = 9;
     pub const ANGRY_RIGHT_EYE: u16 = 10;
     pub const ANGRY_LEFT_EYE: u16 = 11;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 12] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, 0.0],
@@ -10165,7 +10105,6 @@ pub mod tf_apocalypse_cube
     pub const LEG2: u16 = 3;
     pub const LEG3: u16 = 4;
     pub const LEG4: u16 = 5;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 6] = [
         [0.0, 0.0, 0.0],
         [0.0, 0.0, -2.0],
@@ -10257,7 +10196,6 @@ pub mod spider
     pub const SPIDER_LEG6: u16 = 8;
     pub const SPIDER_LEG7: u16 = 9;
     pub const SPIDER_LEG8: u16 = 10;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 11] = [
         [0.0, 15.0, -3.0],
         [0.0, 15.0, 0.0],
@@ -10424,7 +10362,6 @@ pub mod wolf
     pub const WOLF_RIGHT_EAR: u16 = 8;
     pub const WOLF_LEFT_EAR: u16 = 9;
     pub const WOLF_SNOUT: u16 = 10;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 11] = [
         [-1.0, 13.5, -7.0],
         [0.0, 14.0, 2.0],
@@ -10581,7 +10518,6 @@ pub mod slime
     use b173_api::EntityModelSpec;
 
     pub const SLIME_BODIES: u16 = 0;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 1] = [[0.0, 0.0, 0.0]];
     pub const ROTATIONS: [[f32; 3]; 1] = [[0.0, 0.0, 0.0]];
 
@@ -10618,7 +10554,6 @@ pub mod book
     pub const FIELD_78099_E: u16 = 4;
     pub const FIELD_78096_F: u16 = 5;
     pub const FIELD_78097_G: u16 = 6;
-    // rest pivots and rotations by part, what a setRotationAngles body starts from
     pub const PIVOTS: [[f32; 3]; 7] = [
         [0.0, 0.0, -1.0],
         [0.0, 0.0, 1.0],

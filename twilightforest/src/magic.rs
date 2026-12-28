@@ -6,7 +6,7 @@ use b173_api::world::moveStack;
 
 mod core
 {
-    // one tick covers this many ticks of work
+    // one tick cover many ticks of work
     pub const INTERVAL: i32 = 20;
     pub const TIME_TICKS: i32 = 24 * INTERVAL;
     pub const TIME_REACH: i32 = 16;

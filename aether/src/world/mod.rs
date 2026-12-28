@@ -55,7 +55,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             portal_frame: None,
             biome: own(BIOME),
             generator: None,
-            // beta keeps the spawn point in the overworld
+            // beta keep spawn point in overworld
             beds: true,
             music: Some(MusicSpec { sound: MUSIC.to_owned(), delay: MUSIC_DELAY }),
         },

@@ -234,7 +234,7 @@ fn result(world: World, pos: BlockPos, state: &Uncraft) -> (Option<ItemStack>, b
     (made, recraft)
 }
 
-// pay before the result moves
+// pay before result move
 fn pay(ctx: &mut BlockCtx, count: i32) -> bool
 {
     let (world, pos): (World, BlockPos) = (ctx.world(), ctx.pos());
@@ -263,7 +263,7 @@ fn pay(ctx: &mut BlockCtx, count: i32) -> bool
     true
 }
 
-// a result pulled by a pipe pays late
+// result pulled by pipe pay late
 fn consume(world: World, pos: BlockPos, state: &mut Uncraft)
 {
     let taken: bool = state.m_result.is_some() && raw(&world.tileSlot(pos, table::RESULT)) != state.m_result;
@@ -395,7 +395,7 @@ fn leave(message: Leave, player: Player)
         return;
     }
 
-    // pay for a taken result first
+    // pay for taken result first
     let mut state: Uncraft = world.tileData(pos);
     consume(world, pos, &mut state);
     if let Err(error) = world.setTileData(pos, &state)
@@ -465,10 +465,10 @@ fn localTile<T: serde::de::DeserializeOwned + Default>(pos: Option<BlockPos>) ->
     Some(World { dimension: local.world }.tileData(pos))
 }
 
-// the loader draws the screen title
+// loader draw screen title
 fn labels(draw: &mut Draw) { draw.text(gui::INVENTORY[0], gui::INVENTORY_LABEL_Y, "Inventory", gui::TEXT); }
 
-// beta has no experience cost to show
+// beta have no experience cost to show
 struct TableScreen
 {
     m_pos: Option<BlockPos>,
@@ -598,7 +598,7 @@ const WOODEN_TOOLS: [&str; 5] = [
     "minecraft:wooden_hoe",
 ];
 
-// the fuel registry cannot name the wooden slab
+// fuel registry cannot name wooden slab
 fn burnTime(stack: &ItemStack) -> i32
 {
     let slab: bool = stack.item.is("minecraft:stone_slab") && stack.damage == furnace::WOODEN_SLAB;
@@ -801,7 +801,7 @@ impl TileBehavior for FurnaceTile
     fn onTick(&self, ctx: &mut BlockCtx) { furnaceTick(ctx); }
 }
 
-// beta keeps light per block id
+// beta keep light per block id
 struct FurnaceBlock
 {
     m_lit: bool,

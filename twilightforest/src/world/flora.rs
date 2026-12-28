@@ -23,7 +23,7 @@ pub(crate) struct Decor
 }
 
 pub(crate) const CANOPY: f32 = 1.7;
-// the source disables decorations with this count
+// source disable decorations with count
 const NONE: i32 = -999;
 const NO_CANOPY: f32 = -999.0;
 
@@ -103,13 +103,13 @@ pub(crate) enum Grow
     Oak,
     Birch,
     BigOak,
-    // beta oak bush for the jungle shrub
+    // beta oak bush for jungle shrub
     Shrub,
-    // plain oak without the vines beta lacks
+    // plain oak without vines
     Swamp,
     Taiga1,
     Taiga2,
-    // tall taiga spruce for the mega pine
+    // tall taiga spruce for mega pine
     MegaPine,
     LargeWinter,
     SmallRainbow,
@@ -396,7 +396,7 @@ pub(crate) fn flower(biome: Biome, random: &Random, x: i32, z: i32) -> Flower
             let field: f64 =
                 ((1.0 + super::noise::plant(f64::from(x) / scale, f64::from(z) / scale)) / 2.0).clamp(0.0, 0.9999);
             let kind: usize = (field * KINDS.len() as f64) as usize;
-            // the source skips the blue orchid
+            // source skip blue orchid
             KINDS[if kind == 1 { 0 } else { kind }]
         }
 

@@ -89,7 +89,7 @@ fn with<R>(world: World, action: impl FnOnce(&mut Dimension) -> R) -> R
 {
     let known: bool = ETHER.with(|ether| ether.borrow().contains_key(&world.dimension));
 
-    // this host call must run before the borrow
+    // host call must run before borrow
     if !known
     {
         let dimension: Dimension = Dimension::load(world);
@@ -113,7 +113,7 @@ fn dropEmpty(dimension: &mut Dimension, freq: i32)
     }
 }
 
-// collected before any receiver runs
+// collected before any receiver run
 fn receivers(world: World, freq: i32) -> Vec<Key>
 {
     with(world, |dimension|
@@ -142,7 +142,7 @@ pub(crate) fn addTransmitter(world: World, pos: BlockPos, freq: i32, kept: bool)
     {
         let frequency: &mut Frequency = dimension.m_frequencies.entry(freq).or_default();
 
-        // loaded transmitters count until their tile reports
+        // loaded transmitters count until tile report
         frequency.m_transmitters.entry(key(pos)).or_insert(false);
 
         if kept
@@ -269,7 +269,7 @@ pub(crate) fn activeFrequencies(world: World) -> Vec<u16>
     })
 }
 
-// fixes the source keeping the first node's distance
+// fix source keeping first node distance
 pub(crate) fn closestActive(world: World, x: i32, z: i32, freq: i32) -> Option<[i32; 2]>
 {
     with(world, |dimension|
@@ -294,7 +294,7 @@ pub(crate) fn closestActive(world: World, x: i32, z: i32, freq: i32) -> Option<[
 
 fn inChunk(key: Key, chunkX: i32, chunkZ: i32) -> bool { key.0 >> 4 == chunkX && key.2 >> 4 == chunkZ }
 
-// receivers join again when their chunk loads
+// receivers join again when chunk load
 pub(crate) fn unloadChunk(world: World, chunkX: i32, chunkZ: i32)
 {
     with(world, |dimension|

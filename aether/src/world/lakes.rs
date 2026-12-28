@@ -61,7 +61,7 @@ fn blobs(random: &Random) -> Vec<bool>
     shape
 }
 
-// grass and lava passes of WorldGenLakes never fire
+// WorldGenLakes grass and lava passes never fire
 pub(crate) fn waterLake(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32) -> bool
 {
     let x: i32 = x - lake::WIDTH / 2;

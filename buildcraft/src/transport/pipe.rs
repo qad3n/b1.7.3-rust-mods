@@ -123,7 +123,7 @@ fn enter(kind: Kind, world: World, pos: BlockPos, state: &mut PipeState, mut ite
         item.m_pos[1] = pos.y as f64 + travel::FLOOR;
     }
 
-    // ids restart with the session
+    // ids restart with session
     while world.isAuthority() && state.m_items.iter().any(|held| held.m_id == item.m_id)
     {
         item.m_id = nextId();

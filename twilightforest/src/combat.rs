@@ -28,7 +28,7 @@ mod aura
     pub const CHILL_BASE_TICKS: i32 = 5;
 }
 
-// vanilla damage types closest to the source's DamageSources
+// vanilla damage types closest to source DamageSources
 pub(crate) mod kind
 {
     pub(crate) const MOB: &str = "minecraft:mob";
@@ -218,7 +218,7 @@ pub(crate) fn monster(world: World, info: &EntityInfo) -> bool
     entity.field(EntityField::AttackStrength) > 0.0 || crate::tags::entityTagged(info, crate::tags::HOSTILE)
 }
 
-// client particles collide without an entity
+// client particles collide without entity
 pub(crate) fn touch(victim: Entity, amount: i32) -> bool
 {
     if victim.info().is_none_or(|info| !info.alive)
@@ -238,7 +238,7 @@ pub(crate) fn forward(victim: Entity, amount: i32, source: Option<i32>) -> bool
     }
 }
 
-// only valid inside an onHurt call
+// only valid inside onHurt call
 pub(crate) fn hurtBy(kind: &str) -> bool { damageType().is_some_and(|current| current.to_string() == kind) }
 
 pub(crate) fn burning() -> bool { [kind::IN_FIRE, kind::ON_FIRE, kind::LAVA, kind::FIREBALL].into_iter().any(hurtBy) }

@@ -72,7 +72,7 @@ const FOODS: [(&str, &str, i32); 8] = [
     (item::WHITE_APPLE, "food/white_apple", 0),
     ("blue_gummy_swet", "food/blue_gummy_swet", 20),
     ("golden_gummy_swet", "food/golden_gummy_swet", 20),
-    // heals through its regeneration
+    // heal through regeneration
     (HEALING_STONE, "food/healing_stone", 0),
     ("candy_cane", "food/candycane", 2),
     ("gingerbread_man", "food/gingerbread_man", 2),
@@ -281,7 +281,7 @@ fn registerArmor(ctx: &mut RegisterCtx) -> Result<()>
     Ok(())
 }
 
-// index 0 is boots and 3 is helmet
+// index 0 boots and 3 helmet
 pub(crate) fn armorUses(set: &str, index: usize) -> Option<i32>
 {
     let row: &ArmorSet = ARMOR.iter().find(|row| row.m_name == set)?;

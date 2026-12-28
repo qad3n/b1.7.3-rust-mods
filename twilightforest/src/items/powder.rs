@@ -91,7 +91,7 @@ impl ItemBehavior for Powder
             return;
         };
 
-        // item use runs on both sides
+        // item use run on both sides
         let bursts: i32 = if isClient() { 30 } else { 0 };
         for _ in 0..bursts
         {

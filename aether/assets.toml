@@ -41,7 +41,7 @@ to = "textures/tile/"
 from = "assets/aether_legacy/sounds/"
 to = "sounds/"
 
-# chest lid stacked over the base per face
+# chest lid stacked over base per face
 [[compose]]
 from = "assets/aether_legacy/textures/tile_entities/treasure_chest.png"
 to = "textures/block/treasure_chest_front.png"
@@ -81,7 +81,7 @@ parts = [
     { rect = [0, 198, 18, 18], at = [0, 0] },
 ]
 
-# first rule a key matches wins
+# first matching key rule win
 [[lang]]
 from = "assets/aether_legacy/lang/en_US.lang"
 rules = [

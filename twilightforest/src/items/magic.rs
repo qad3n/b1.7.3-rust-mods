@@ -33,7 +33,7 @@ mod odds
 fn eyeBox(info: &EntityInfo) -> ([i32; 3], [i32; 3])
 {
     let aim: [f64; 3] = look(info.yaw, info.pitch);
-    // a beta player's position is at its eyes
+    // beta player position at eyes
     let center: [f64; 3] = [0, 1, 2].map(|axis| info.pos[axis] + aim[axis] * reach::AHEAD);
     (center.map(|axis| floor(axis - reach::RADIUS)), center.map(|axis| floor(axis + reach::RADIUS)))
 }
@@ -424,7 +424,7 @@ struct MagicBeans;
 mod stalk
 {
     pub const CLIMB: i32 = 100;
-    // cloud height lowered under the beta ceiling
+    // cloud height lowered under beta ceiling
     pub const CLOUDS: i32 = 120;
     pub const ABOVE_CLOUDS: i32 = 25;
     pub const THICKNESS: f32 = 2.5;
@@ -551,7 +551,7 @@ impl ItemBehavior for MagicBeans
             Self::grow(world, pos.x, pos.z, pos.y + 1, high);
         }
 
-        // the source mod never uses the beans up
+        // source mod never use beans up
         Use::Done(Some(stack))
     }
 }
@@ -736,14 +736,14 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         ItemSpecBuilder::new().name(label).texture(&texture(look)).maxStack(1).maxDamage(durability)
     };
 
-    // the 2.4.3 meter never shows its counts
+    // 2.4.3 meter never show count
     put(
         ctx,
         item::ORE_METER,
         ItemSpecBuilder::new().name("Ore Meter [WIP]").texture(&texture("oremeter")).maxStack(1),
     )?;
 
-    // reserves item sheet slots no spec names
+    // item slots missing from specs
     for glow in [magnet::GLOW, magnet::BRIGHT]
     {
         let _ = b173_api::world::itemSlot(glow);

@@ -89,7 +89,7 @@ const SHAPES: [Shape; 16] =
 
 const DIRECTIONS: [[i32; 3]; 6] = [[0, 0, -1], [0, 0, 1], [-1, 0, 0], [1, 0, 0], [0, -1, 0], [0, 1, 0]];
 
-// metas count from the item's source meta
+// metas count from item source meta
 pub(crate) fn sourceHead(meta: i32) -> i32 { (meta + naga::HEAD_ITEM) % naga::HEADS }
 
 pub(crate) fn sourceBody(meta: i32) -> i32
@@ -132,7 +132,7 @@ fn setSource(ctx: &BlockCtx, source: i32)
 
     let (_, property, value): (&str, &str, &str) = sourceState(source);
 
-    // beta notifies neighbours for unchanged states too
+    // beta notify neighbours for unchanged states too
     if ctx.stateAt().is_some_and(|state| state.get(property) == Some(value))
     {
         return;
@@ -283,7 +283,7 @@ fn faceTexture(source: usize, face: i32) -> String
 
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
-    // reserves atlas slots for the hook sprites
+    // atlas slots for hook sprites
     for name in SPRITES
     {
         let _ = b173_api::world::terrainSlot(&texture(name));

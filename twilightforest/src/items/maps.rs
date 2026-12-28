@@ -33,7 +33,7 @@ struct Row
     m_blankTexture: &'static str,
     // id counter shared by maze and ore maps
     m_data: &'static str,
-    // log2 of the blocks per pixel
+    // log2 of blocks per pixel
     m_scale: i32,
     m_gate: Gate,
 }
@@ -97,7 +97,7 @@ mod maze
 {
     pub const REACH: i32 = 16;
     pub const LEVELS: i32 = 3;
-    // maze map center offset from the 128 grid
+    // maze map center offset from 128 grid
     pub const GRID_SHIFT: i32 = 10;
 }
 
@@ -133,7 +133,7 @@ mod marker
     pub const ARROW_HALF_WIDTH: f32 = 3.0;
     pub const TURN_STEPS: f32 = 16.0;
     pub const FULL_TURN: f32 = 360.0;
-    // added before the source's truncating cast
+    // added before source truncating cast
     pub const ROUNDING: f32 = 0.5;
 }
 
@@ -163,7 +163,7 @@ const ORE_COLORS: [OreColor; 6] = [
     OreColor { m_tag: "c:ores/diamond", m_rgb: 0x5CDBD5 },
 ];
 
-// a pixel is slot times four plus shade
+// pixel slot times four plus shade
 #[derive(Serialize, Deserialize, Default, Clone)]
 struct Chart
 {
@@ -700,7 +700,7 @@ fn refresh(name: &str, version: u32, chart: &Chart, at: Option<[i32; 3]>)
     SHOWN.with(|shown| shown.borrow_mut().insert(name.to_owned(), Shown { m_version: version, m_marker: at }));
 }
 
-// beta only draws its own map in hand
+// beta only draw own map in hand
 fn hud(draw: &mut Draw, _partial: f32, width: i32, _height: i32)
 {
     let Some(player) = localPlayer()

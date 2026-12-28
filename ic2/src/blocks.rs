@@ -113,7 +113,7 @@ pub(crate) enum Sap
     Dry,
 }
 
-// state order with the placed log default first
+// state order with placed log default first
 const RESINS: [(Sap, &str); 4] = [(Sap::Placed, "placed"), (Sap::Plain, "plain"), (Sap::Wet, "wet"), (Sap::Dry, "dry")];
 
 fn resinName(resin: Sap) -> &'static str
@@ -759,7 +759,7 @@ mod door
     pub const FULL_TURN: f64 = 360.0;
     pub const ROUND: f64 = 0.5;
     pub const BUILD_LIMIT: i32 = 127;
-    // state index equals the door template metadata
+    // state index equals door template metadata
     pub const HALF: &str = "half";
     pub const HALVES: [&str; 2] = ["lower", "upper"];
     pub const OPEN: &str = "open";
@@ -820,7 +820,7 @@ impl ItemBehavior for DoorItem
             world.is(at.offset(-dx, 0, -dz), door::NAME) || world.is(at.offset(-dx, 1, -dz), door::NAME);
         let doorRight: bool = world.is(at.offset(dx, 0, dz), door::NAME) || world.is(at.offset(dx, 1, dz), door::NAME);
 
-        // mirrored doors turn back a quarter and open
+        // mirrored doors turn back quarter and open
         let mirrored: bool = doorLeft && !doorRight || right > left;
         let facing: usize = if mirrored
         {

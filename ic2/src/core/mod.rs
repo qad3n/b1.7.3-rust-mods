@@ -6,7 +6,7 @@ pub(crate) mod stacks;
 
 use b173_api::{Entity, EntityState, warn};
 
-// false comes first as the default
+// false first as default
 pub(crate) const FLAG: [&str; 2] = ["false", "true"];
 
 pub(crate) const NAMESPACE: &str = "ic2";

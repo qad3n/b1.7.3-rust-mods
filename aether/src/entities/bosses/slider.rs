@@ -414,7 +414,7 @@ fn crushEntities(entity: Entity, info: &EntityInfo, state: &mut Sync, motion: &m
             continue;
         }
 
-        // the source passes motionY and motionZ this way
+        // source pass motionY and motionZ way
         let [x, y, z] = other.motion;
         let _ = hit.setMotion([x + y, y + slide::BOUNCE, z + z]);
 

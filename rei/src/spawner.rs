@@ -20,7 +20,7 @@ pub(crate) fn humanize(path: &str) -> String
     words.join(" ")
 }
 
-// the damage holds the entity id
+// damage hold entity id
 pub(crate) fn stacks() -> Vec<(ItemStack, String, Identifier)>
 {
     if spawner().is_err()
@@ -54,7 +54,7 @@ fn mob(damage: i32) -> Option<Identifier>
     mobList().contains(&mob).then_some(mob)
 }
 
-// must run before vanilla places a pig spawner
+// must run before vanilla place pig spawner
 fn place(event: &mut Event)
 {
     let EventData::Block { block: placed, .. } = *event.data()

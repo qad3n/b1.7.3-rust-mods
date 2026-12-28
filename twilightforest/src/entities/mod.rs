@@ -23,7 +23,7 @@ pub(crate) const SWARM_SPIDER: &str = "twilightforest:swarm_spider";
 pub(crate) const UR_GHAST: &str = "twilightforest:ur_ghast";
 
 static ARMED: EntityState<bool> = EntityState::new("armed");
-// only a player's name survives a reload
+// only player name survive reload
 static THROWERS: EntityState<i32> = EntityState::new("thrower");
 
 pub(crate) fn store<T>(state: &EntityState<T>, entity: Entity, value: &T)
@@ -35,7 +35,7 @@ where T: Serialize + serde::de::DeserializeOwned + Default
     }
 }
 
-// must run before the entity leaves its world
+// must run before entity leave world
 pub(crate) fn clear<T>(state: &EntityState<T>, entity: Entity)
 where T: Serialize + serde::de::DeserializeOwned + Default
 {

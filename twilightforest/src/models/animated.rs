@@ -17,7 +17,7 @@ fn walk(input: &PoseInput, phase: f32, swing: f32) -> f32
     math::cos(input.walk * WALK_RATE + phase) * swing * input.walk_speed
 }
 
-// children must come before their parents
+// children must come before parents
 fn finish(body: &mut Program, posed: &[(u16, [f32; 3], [f32; 3])], parts: usize) -> Pose
 {
     for (part, rotation, pivot) in posed
@@ -440,7 +440,7 @@ pub(crate) fn deathTomePose(input: &PoseInput) -> Pose
 
 const SPIKES: usize = 16;
 
-// the converter kept one cube for all spikes
+// converter keep one cube for all spikes
 fn spikeCubes(mut model: EntityModelSpec, cube: usize, height: impl Fn(usize) -> f32) -> EntityModelSpec
 {
     let mut template: ModelPart = model.parts[cube].clone();
@@ -504,7 +504,7 @@ pub(crate) fn iceExploderPose(input: &PoseInput) -> Pose
     for (spike, part) in spikeParts(tf_ice_exploder::SPIKES_0)
     {
         let i: f32 = spike as f32;
-        // the source divides by zero for spike 0
+        // source divide by zero for spike 0
         let orbit: f32 = if spike == 0 { 0.0 } else { t / i };
 
         let cube: u16 = if spike == SPIKES - 1

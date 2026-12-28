@@ -6,7 +6,7 @@ use b173_api::screen::Draw;
 use b173_api::world::moveStack;
 use b173_api::{JobBuilder, JobMatch, JobOutput, machineFuel, matchJob};
 
-// no output repairs the input
+// repair input without output
 struct Recipe
 {
     m_input: &'static str,
@@ -201,7 +201,7 @@ const ENCHANTER: Machine = Machine
     m_particle: "flame",
 };
 
-// the source's icestone booster check never holds
+// source icestone booster check never hold
 const FREEZER: Machine = Machine
 {
     m_name: "freezer",
@@ -463,7 +463,7 @@ fn incubate(ctx: &mut BlockCtx)
         }
     }
 
-    // only an emptied slot is visible here
+    // only emptied slot visible here
     match egg
     {
         None => state.m_progress = 0,

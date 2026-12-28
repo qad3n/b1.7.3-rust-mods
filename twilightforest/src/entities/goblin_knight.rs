@@ -24,7 +24,7 @@ mod tuning
     pub const UPPER_ARMOR: i32 = 20;
     pub const LOWER_ARMOR: i32 = 17;
     pub const SPEAR_TICKS: i64 = 60;
-    // ticks of heavySpearTimer counted up from zero
+    // tick of heavySpearTimer counted up from zero
     pub const SPEAR_LANDS: i64 = 35;
     pub const SPEAR_HOLDS: i64 = 10;
     pub const SPEAR_REACH: f64 = 2.5;
@@ -59,7 +59,7 @@ struct Gear
     m_ready: bool,
     m_armor: bool,
     m_shield: bool,
-    // world time or 0 while none runs
+    // world time or 0 while idle
     m_spear: i64,
 }
 
@@ -156,7 +156,7 @@ pub(crate) fn upperHurt(entity: Entity, source: Option<i32>, amount: i32) -> Opt
 {
     let info: EntityInfo = entity.info()?;
 
-    // a rider never suffocates in its mount's block
+    // rider never suffocate in mount block
     if entity.riding().is_some() && crate::combat::hurtBy(crate::combat::kind::IN_WALL)
     {
         return None;
@@ -353,7 +353,7 @@ pub(crate) fn upperTick(entity: Entity, info: &EntityInfo)
     }
 }
 
-// beta does not save mounts in chunks
+// beta do not save mounts in chunks
 fn remount(entity: Entity, info: &EntityInfo)
 {
     let world: World = entity.world;
@@ -378,7 +378,7 @@ pub(crate) fn lowerTick(entity: Entity, info: &EntityInfo)
 {
     let world: World = entity.world;
     let fresh: bool = !entity.synced::<Gear>().m_ready;
-    // the first look also arms a fresh knight
+    // first look also arm fresh knight
     gear(entity);
 
     if fresh
@@ -416,7 +416,7 @@ pub(crate) fn lowerTick(entity: Entity, info: &EntityInfo)
 pub(crate) fn upperModel() -> EntityModelSpec
 {
     let mut model: EntityModelSpec = tf_goblin_knight_upper::model();
-    // the loader always draws children with their parent
+    // loader always draw children with parent
     model.parts[tf_goblin_knight_upper::SHIELD as usize].parent = None;
     model
 }

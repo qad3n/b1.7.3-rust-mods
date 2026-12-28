@@ -18,7 +18,7 @@ struct Ore
     m_floor: i32,
 }
 
-// two draws favour the middle depths for copper
+// two draws favour middle depths for copper
 const ORES: [Ore; 3] = [
     Ore { m_name: "copper_ore", m_block: COPPER_ORE, m_veins: 15, m_size: 10, m_draws: &[40, 20], m_floor: 10 },
     Ore { m_name: "tin_ore", m_block: TIN_ORE, m_veins: 25, m_size: 6, m_draws: &[40], m_floor: 0 },
@@ -55,7 +55,7 @@ fn treeCount(world: World, random: &Random, x: i32, z: i32) -> i32
     0
 }
 
-// random is seeded from the feature's name
+// random seeded from feature name
 fn populate(ctx: &FeatureCtx) -> bool
 {
     let (x, z): (i32, i32) = (ctx.origin.x, ctx.origin.z);

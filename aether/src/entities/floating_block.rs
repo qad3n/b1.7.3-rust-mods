@@ -19,7 +19,7 @@ mod float
     pub const UPDATES: i32 = 1;
 }
 
-// saved by name across numeric id remaps
+// saved by name across numeric id remap
 #[derive(Serialize, Deserialize, Default, Clone)]
 struct Carried
 {

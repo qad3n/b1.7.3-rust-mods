@@ -205,7 +205,7 @@ pub(crate) fn read(player: Player)
     });
 }
 
-// polls for InventoryLore.setInventorySlotContents
+// poll for InventoryLore.setInventorySlotContents
 fn checkReaders()
 {
     let readers: Vec<i32> = READERS.with(|readers| readers.borrow().clone());

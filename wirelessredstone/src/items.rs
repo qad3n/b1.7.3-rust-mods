@@ -11,7 +11,7 @@ pub(crate) const FREQ: &str = "wirelessredstone:freq";
 
 const USES: i32 = 64;
 
-// player position rounded like the source
+// player position rounded like source
 fn standing(player: Player) -> Option<BlockPos>
 {
     let [x, y, z] = player.info()?.pos;

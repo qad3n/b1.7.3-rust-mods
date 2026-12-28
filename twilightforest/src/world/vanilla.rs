@@ -132,7 +132,7 @@ pub(crate) fn taiga1(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32) 
         return false;
     }
 
-    // spruce leaves and logs are metadata one
+    // spruce leaves and logs use metadata one
     let (leaves, log): (Placed, Placed) = (palette::meta("minecraft:leaves", 1), palette::meta("minecraft:log", 1));
 
     world.set(x, y - 1, z, palette::plain("minecraft:dirt"));
@@ -505,7 +505,7 @@ pub(crate) fn disc(
             for by in y - depth..=y + depth
             {
                 let there: i32 = world.block(bx, by, bz);
-                // a leading # names a tag
+                // leading # name tag
                 let replaced: bool = replaces.iter().any(|entry| match entry.strip_prefix('#')
                 {
                     Some(tag) => blockTagged(there, tag),
@@ -984,7 +984,7 @@ pub(crate) fn boulder(world: &GenWorld, random: &Random, x: i32, mut y: i32, z: 
     true
 }
 
-// keeps only the random draws of WorldGenVines
+// keep only random draws of WorldGenVines
 pub(crate) fn vines(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     let top: i32 = 128;
@@ -1000,7 +1000,7 @@ pub(crate) fn vines(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
     }
 }
 
-// keeps only the random draws of WorldGenWaterlily
+// keep only random draws of WorldGenWaterlily
 pub(crate) fn waterlily(random: &Random, x: i32, y: i32, z: i32)
 {
     for _ in 0..10

@@ -211,7 +211,7 @@ pub(crate) fn vanilla(path: &str, meta: i32) -> StateData
     StateData::of(Identifier::minecraft(path)).with(META, meta)
 }
 
-// bare names belong to this mod
+// bare names belong to mod
 pub(crate) fn state(name: &str) -> StateData
 {
     StateData::of(Identifier::parseIn(name, &modId()).expect("block names in code are valid identifiers"))

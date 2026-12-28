@@ -128,7 +128,7 @@ pub(crate) fn destination(kind: Kind, world: World, pos: BlockPos, item: &Travel
         return dir::UNKNOWN;
     }
 
-    // server and clients must pick the same way
+    // server and clients must pick same way
     if singlePlayer(world)
     {
         return exits[world.random(exits.len() as i32) as usize];

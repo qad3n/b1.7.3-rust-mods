@@ -401,7 +401,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             TileEntitySpec { inventory: 0, ticks: true, sync: false, behavior: None, energy: None, tank: None };
         ctx.tileEntities().register(&tile, spec, Some(std::rc::Rc::new(CritterTile { m_critter: row.m_critter })))?;
         ctx.tileEntities().model(&tile, (row.m_model)())?;
-        // the tile entity draws the model
+        // tile entity draw model
         let hidden: Cuboid = Cuboid { texture: Some("twilightforest:block/blank".to_owned()), ..Cuboid::default() };
         let mut spec: BlockSpecBuilder = BlockSpecBuilder::template("minecraft:torch")
             .name(row.m_label)

@@ -18,7 +18,7 @@ const FALLING_ICE: &str = "falling_ice";
 mod yeti
 {
     pub const HEALTH: i32 = 200;
-    // the 0.38 movement attribute on beta's monster scale
+    // 0.38 movement attribute on beta monster scale
     pub const SPEED: f32 = 0.83;
     pub const SEARCH: f64 = 40.0;
     pub const SHOT_PERIOD: i32 = 40;
@@ -389,7 +389,7 @@ fn think(entity: Entity, info: &EntityInfo, brain: &mut Brain)
 
 fn effects(entity: Entity, info: &EntityInfo)
 {
-    // the loader echoes server particles to clients
+    // loader echo server particles to clients
     if !isClient()
     {
         return;
@@ -774,7 +774,7 @@ impl EntityBehavior for FallingIce
                 crate::particles::crack(world, "minecraft:ice", at, [0.0; 3]);
             }
 
-            // closest beta sound to the anvil
+            // closest beta sound to anvil
             world.playSound(info.pos, "step.stone", 3.0, 0.5);
             world.playSound(info.pos, "random.glass", 3.0, 0.5);
             entity.kill();

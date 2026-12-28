@@ -20,7 +20,7 @@ pub(crate) struct CategoryRow
 {
     pub m_category: Category,
     pub m_icon: &'static str,
-    // a REI lang key or plain text
+    // REI lang key or plain text
     pub m_label: &'static str,
     pub m_lang: bool,
 }

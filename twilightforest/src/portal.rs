@@ -192,7 +192,7 @@ impl Scan
         Ok(Self { m_world: world, m_cells: world.blocks(low, high)?, m_info: HashMap::new() })
     }
 
-    // the edge check reads one column outside
+    // edge check read one column outside
     fn block(&self, pos: BlockPos) -> i32
     {
         let (min, max): (BlockPos, BlockPos) = (self.m_cells.min, self.m_cells.max);
@@ -318,7 +318,7 @@ fn build(world: World, [x, y, z]: [i32; 3])
         }
     }
 
-    // beta tall grass needs metadata one
+    // beta tall grass need metadata one
     let plants: [StateHandle; 5] = [
         StateHandle::new(names::vanilla("brown_mushroom", 0)),
         StateHandle::new(names::vanilla("red_mushroom", 0)),
@@ -375,7 +375,7 @@ thread_local!
 fn inPortal(info: &EntityInfo) -> bool
 {
     let world: World = World { dimension: info.world };
-    // a beta player's position is at its eyes
+    // beta player position at eyes
     let feet: f64 = Entity { world, id: info.id }.field(EntityField::Bottom);
     let [x, y, z] = [info.pos[0], feet, info.pos[2]].map(floor);
     isPortal(world, x, y, z) || isPortal(world, x, y + 1, z)
@@ -421,7 +421,7 @@ fn enter(world: World, player: Player)
     }
 }
 
-// needs the player in the target dimension
+// need player in target dimension
 fn arrive(player: Player, to: i32)
 {
     let arriving: Entity = Entity { world: World { dimension: to }, id: player.id };

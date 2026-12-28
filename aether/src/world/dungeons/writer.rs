@@ -120,7 +120,7 @@ impl<'a> Writer<'a>
 
     fn allowed(&self, block: i32) -> bool { (self.m_replaceAir || block != 0) && (self.m_replaceSolid || block == 0) }
 
-    // fill order is x then y then z
+    // fill order x then y then z
     pub(crate) fn fill(&self, from: [i32; 3], size: [i32; 3])
     {
         for x in from[0]..from[0] + size[0]
@@ -136,7 +136,7 @@ impl<'a> Writer<'a>
 
                     self.placeOffset(x, y, z);
 
-                    // fills stop after one block without a chance
+                    // fill stop after one block without chance
                     if self.m_clip.is_none() && self.m_chance == 0
                     {
                         return;
@@ -251,7 +251,7 @@ impl<'a> Writer<'a>
     }
 }
 
-// same draws as java.util.Collections.shuffle
+// same draw as java.util.Collections.shuffle
 pub(crate) fn shuffle<T>(random: &Random, list: &mut [T])
 {
     for i in (2..=list.len()).rev()
@@ -260,7 +260,7 @@ pub(crate) fn shuffle<T>(random: &Random, list: &mut [T])
     }
 }
 
-// from RandomTracker.testRandom with repeats reported as -1
+// from RandomTracker.testRandom with -1 for repeat
 #[derive(Default)]
 pub(crate) struct RandomTracker
 {

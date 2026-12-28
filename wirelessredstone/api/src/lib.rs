@@ -15,7 +15,7 @@ pub mod methods
     pub const ACTIVE: &str = "active";
     // service with Near in and optional transmitter out
     pub const CLOSEST: &str = "closest";
-    // lookup with the i32 frequency out
+    // lookup with i32 frequency out
     pub const FREQUENCY: &str = "frequency";
 }
 

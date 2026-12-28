@@ -103,7 +103,7 @@ impl Decorator<'_>
 
     fn height(&self, x: i32, z: i32) -> i32 { self.m_world.height(x, z) }
 
-    // no draw for a bound of one
+    // no draw for bound of one
     fn below(&self, bound: i32) -> i32
     {
         if bound <= 1
@@ -188,7 +188,7 @@ impl Decorator<'_>
 
             match (self.m_biome, alternate)
             {
-                // the savanna's alternate canopy is TFGenNoTree
+                // savanna alternate canopy TFGenNoTree
                 (Biome::OakSavanna, true) => false,
                 (Biome::OakSavanna, false) => trees::canopyOak(&self.m_builder, self.m_random, x, y, z),
                 (_, true) => trees::canopyMushroom(&self.m_builder, self.m_random, x, y, z),
@@ -613,7 +613,7 @@ impl Decorator<'_>
         }
     }
 
-    // from func_76728_a of each biome
+    // func_76728_a of each biome
     fn biome(&self, decorated: bool)
     {
         let random: &Random = self.m_random;
@@ -913,7 +913,7 @@ fn freeze(world: &GenWorld, x: i32, z: i32)
             }
 
             let top: i32 = world.topSolid(bx, bz).max(world.height(bx, bz));
-            // a still source holds metadata zero
+            // still source hold metadata zero
             if world.is(bx, top - 1, bz, "minecraft:water") && world.meta(bx, top - 1, bz) == 0
             {
                 world.set(bx, top - 1, bz, ice);

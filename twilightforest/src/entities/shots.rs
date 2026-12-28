@@ -173,7 +173,7 @@ pub(crate) const SHOTS: [Shot; 11] = [
         m_passes: None,
         m_trail: Trail::Spell,
     },
-    // fire charge replaces the missing magma cream
+    // fire charge replace missing magma cream
     Shot
     {
         m_name: LICH_BOMB,
@@ -280,7 +280,7 @@ pub(crate) fn fire(
     Some(entity)
 }
 
-// uniform where the source draws a gaussian
+// uniform where source use gaussian
 pub(crate) fn wobble(world: World, spread: f64) -> f64
 {
     let (steps, scale, inaccuracy): (i32, f64, f64) = (2001, 1000.0, 0.0075);
@@ -339,7 +339,7 @@ mod bolt
 {
     use crate::combat::difficulty::LEVELS;
 
-    // easy gets the hard lengths like the source
+    // easy get hard lengths like source
     pub const POISON_SECONDS: [i32; LEVELS] = [0, 7, 3, 7];
     pub const SLOW_SECONDS: [i32; LEVELS] = [3, 9, 7, 9];
     pub const SECOND: i32 = 20;
@@ -418,7 +418,7 @@ fn land(shot: &Shot, entity: Entity, at: [f64; 3], target: Option<&EntityInfo>, 
 #[entity_behavior]
 impl EntityBehavior for Thrown
 {
-    // checks hits back over this tick's path
+    // check hits back over tick path
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         if isClient()

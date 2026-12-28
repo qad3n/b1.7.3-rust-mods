@@ -184,7 +184,7 @@ impl BlockBehavior for Slider
     }
 }
 
-// named state survives numeric id remaps
+// named state survive numeric id remap
 #[derive(Serialize, Deserialize, Default, Clone)]
 struct Slide
 {

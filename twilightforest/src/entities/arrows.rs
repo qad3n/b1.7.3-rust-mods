@@ -4,7 +4,7 @@ use b173_api::math::{add, blockOf, distance, dot, length, normalize, sub};
 use b173_api::prelude::*;
 use std::rc::Rc;
 
-// a mod kind that can draw the trail
+// mod kind can draw trail
 const VANILLA: &str = "minecraft:arrow";
 pub(crate) const PLAIN: &str = "twilightforest:arrow";
 pub(crate) const ICE: &str = "twilightforest:ice_arrow";
@@ -26,7 +26,7 @@ mod seek
     pub const HEIGHT: f64 = 3.0;
     pub const FLYING: f64 = 1.0;
     pub const PULL: [f64; 3] = [2.0, 1.0, 2.0];
-    // nine tenths of beta's arrow gravity
+    // nine tenths of beta arrow gravity
     pub const LIFT: f64 = 0.027;
     pub const EYE: f64 = 0.85;
     pub const TRACKING: i32 = 150;
@@ -97,7 +97,7 @@ pub(crate) fn shoot(
         warn(&format!("arrow motion: {}", error.0));
     }
 
-    // only eases from a random spawn yaw
+    // only ease from random spawn yaw
     let (yaw, pitch): (f64, f64) = heading(motion);
     entity.setField(EntityField::Yaw, yaw);
     entity.setField(EntityField::Pitch, pitch);
@@ -118,7 +118,7 @@ fn stuck(world: World, info: &EntityInfo) -> bool
     block != 0 && World::blockInfo(block).solid
 }
 
-// 1.7 clears the flag once stuck
+// 1.7 clear flag once stuck
 fn trail(entity: Entity, info: &EntityInfo)
 {
     let world: World = entity.world;
@@ -226,7 +226,7 @@ impl Seeker
 #[entity_behavior]
 impl EntityBehavior for Seeker
 {
-    // from EntitySeekerArrow.onUpdate but after the move
+    // from EntitySeekerArrow.onUpdate but after move
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
         trail(entity, info);
@@ -324,7 +324,7 @@ fn hurt(event: &mut Event)
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
     let rows: [(&str, Rc<dyn EntityBehavior>, i32, i32, bool); 4] = [
-        // the source never registers EntityIceArrow
+        // source never register EntityIceArrow
         ("arrow", Rc::new(Trail), tracking::RANGE, tracking::PERIOD, false),
         ("ice_arrow", Rc::new(Trail), tracking::RANGE, tracking::PERIOD, false),
         ("side_arrow", Rc::new(Side), tracking::RANGE, tracking::PERIOD, false),

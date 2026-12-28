@@ -528,7 +528,7 @@ impl BlockBehavior for Trollsteinn
 
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
-    // reserves an atlas slot no block spec names
+    // atlas slot missing from block specs
     let _ = b173_api::world::terrainSlot(STEINN_LIT);
 
     for row in &MAZE

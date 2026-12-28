@@ -6,7 +6,7 @@ use b173_api::prelude::*;
 use b173_api::terrain::{ChunkBlocks, NoiseGeneratorOctaves, Random};
 use std::cell::{RefCell, RefMut};
 
-// from TFWorld sea level 63 squished in half
+// TFWorld sea level 63 halved
 pub(crate) const SEA_LEVEL: i32 = 31;
 const TALL: usize = 256;
 const SHAPE_SEA_LEVEL: i32 = 63;
@@ -30,7 +30,7 @@ impl Noises
     {
         let random: Random = Random::withSeed(seed);
         let canopy: NoiseGeneratorOctaves = NoiseGeneratorOctaves::new(&random, 4);
-        // the source seeds these but never reads them
+        // source seed but never read noise
         let _: NoiseGeneratorOctaves = NoiseGeneratorOctaves::new(&random, 10);
         let depth: NoiseGeneratorOctaves = NoiseGeneratorOctaves::new(&random, 16);
         let _: NoiseGeneratorOctaves = NoiseGeneratorOctaves::new(&random, 8);
@@ -663,7 +663,7 @@ fn yetiLair(tall: &mut Tall, palette: &Palette, size: i32, x: i32, z: i32, dx: i
     }
 }
 
-// clouds lowered from 166 under the beta ceiling
+// clouds lowered from 166 under beta ceiling
 fn trollClouds(tall: &mut Tall, palette: &Palette, chunkX: i32, center: [i32; 2], random: &Random)
 {
     let cloudTop: i32 = HEIGHT - 8;
@@ -674,7 +674,7 @@ fn trollClouds(tall: &mut Tall, palette: &Palette, chunkX: i32, center: [i32; 2]
         {
             let dx: i32 = bx * 4 - center[0] - 2;
             let dz: i32 = bz * 4 - center[1] - 2;
-            // the source uses chunkX for both axes
+            // source use chunkX for both axes
             let region: i32 = (chunkX + 8) >> 4;
             let mut hash: i64 = i64::from(region).wrapping_mul(3129871) ^ i64::from(region).wrapping_mul(116129781);
             hash = hash.wrapping_mul(hash).wrapping_mul(42317861).wrapping_add(hash.wrapping_mul(7));
@@ -898,7 +898,7 @@ pub(crate) fn generate(chunk: &ChunkInfo, blocks: &mut ChunkBlocks)
         squish(&mut tall);
         canopy(&mut tall, &palette, noises, &coarse, chunk.x, chunk.z, near);
         glaciers(&mut tall, &palette, &columns);
-        // seeded per chunk unlike the source
+        // seeded per chunk unlike source
         let clouds: Random = Random::withSeed(chunk.seed ^ i64::from(chunk.x).wrapping_mul(31) ^ i64::from(chunk.z));
         deform(&mut tall, &palette, chunk.x, near, &clouds);
         surfaces(&mut tall, &palette, noises, &columns, chunk.x, chunk.z, &random);

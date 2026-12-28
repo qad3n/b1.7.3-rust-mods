@@ -31,7 +31,7 @@ pub(crate) const BIOME: &str = "aether:highlands";
 
 const SPAWN_LIGHT: i32 = 9;
 
-// same numbers as the options and server.properties
+// same numbers as options and server.properties
 pub(crate) mod difficulty
 {
     pub const PEACEFUL: i32 = 0;

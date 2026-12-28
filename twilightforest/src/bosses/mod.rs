@@ -33,7 +33,7 @@ const BOSSES: [Boss; 6] = [
 
 pub(crate) const KINDS: [&str; 6] = ["naga", "lich", "hydra", "ur_ghast", "knights", "snow_queen"];
 
-// bosses whose synced slot starts with a bar
+// bosses with bar data first in slot
 const BARRED: [&str; 5] = [naga::NAME, lich::NAME, hydra::NAME, snow_queen::NAME, ur_ghast::NAME];
 
 pub(crate) mod kind
@@ -119,7 +119,7 @@ pub(crate) struct BossBar
 
 mod hud
 {
-    // plain colors replace beta's missing boss bar sheet
+    // plain colors replace beta missing boss bar sheet
     pub const WIDTH: i32 = 182;
     pub const HEIGHT: i32 = 5;
     pub const TOP: i32 = 12;
@@ -130,7 +130,7 @@ mod hud
     pub const SEARCH: f64 = 64.0;
 }
 
-// the mod has only one synced slot
+// mod have only one synced slot
 #[derive(Serialize, Deserialize, Default, Clone, PartialEq)]
 pub(crate) struct Synced<T>
 {
@@ -138,7 +138,6 @@ pub(crate) struct Synced<T>
     pub m_shown: T,
 }
 
-// skips the boss's own shown state
 #[derive(Deserialize, Default)]
 struct Barred
 {
@@ -201,7 +200,7 @@ fn drawBar(draw: &mut Draw, width: i32)
 
     draw.centered(width / 2, hud::TITLE_Y, &shown.m_name, hud::TITLE);
     draw.rect(left, hud::TOP, hud::WIDTH, hud::HEIGHT, hud::BACK);
-    // health may exceed the maximum
+    // health may exceed maximum
     let health: i32 = shown.m_health.clamp(0, shown.m_maxHealth.max(0));
     draw.rect(left, hud::TOP, health * hud::WIDTH / shown.m_maxHealth.max(1), hud::HEIGHT, hud::FILL);
 }

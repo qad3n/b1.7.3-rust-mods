@@ -43,7 +43,7 @@ impl Weight
 
 thread_local!
 {
-    // static in TFStrongholdPieces and shared by all strongholds
+    // shared static in TFStrongholdPieces
     static LAST: Cell<Option<Kind>> = const { Cell::new(None) };
 }
 

@@ -259,7 +259,7 @@ impl ItemBehavior for Wearable
     }
 }
 
-// the use reply takes it from the hand
+// use reply take item from hand
 fn wearHeld(world: World, player: Player, slot: &str) -> Result<()>
 {
     let whole: WholeStack =
@@ -299,7 +299,7 @@ fn spill(event: &mut Event)
             continue;
         };
 
-        // empty the slot before the drop
+        // empty slot before drop
         if let Err(error) = entity.setAccessoryWhole(slot.m_name, None)
         {
             warn(&format!("accessory slot {} not emptied: {}", slot.m_name, error.0));
@@ -458,7 +458,7 @@ static STEPPING: EntityState<bool> = EntityState::new("stepping");
 static ANNOUNCED: EntityState<bool> = EntityState::new("announced");
 static SHARDS: EntityState<Option<i32>> = EntityState::new("shards");
 
-// every set resends all modifiers of the player
+// every set resend all modifiers of player
 fn shardHealth(entity: Entity, worn: &Worn)
 {
     let applied: Option<i32> = SHARDS.get(entity);

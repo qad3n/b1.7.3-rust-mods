@@ -199,7 +199,7 @@ enum Sweep
     Done,
 }
 
-// the source restarts this search from the top
+// source restart search from top
 #[derive(Serialize, Deserialize, Clone, PartialEq, Debug, Default)]
 struct Search
 {
@@ -309,7 +309,7 @@ fn nextFrameBlock(world: World, area: &Area) -> Option<Option<(BlockPos, bool)>>
     Some(None)
 }
 
-// assumes the unbreakable check already passed
+// assume unbreakable check already passed
 fn diggable(block: i32) -> bool { !soft(block) && !blockIs(block, SNOW) }
 
 fn canDig(block: i32) -> bool { !unbreakable(block) && diggable(block) }
@@ -522,7 +522,7 @@ fn prepare(world: World, pos: BlockPos, state: &mut QuarryState)
 
     if state.m_arm.is_none()
     {
-        // only doWork clears isDigging again
+        // only doWork clear isDigging again
         state.m_arm = Some(makeArm(pos, &area));
     }
 }
@@ -649,7 +649,7 @@ fn tick(world: World, pos: BlockPos, state: &mut QuarryState)
 
     let before: View = view(state, 0.0);
 
-    // a budget pause skips latency and redstone
+    // budget pause skip latency and redstone
     let ready: bool = if state.m_search.m_pending
     {
         state.m_provider.m_stored >= state.m_provider.m_minActivation

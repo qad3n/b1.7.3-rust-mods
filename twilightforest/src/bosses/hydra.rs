@@ -305,7 +305,7 @@ struct Brain
     m_quiet: i32,
     m_spin: f32,
     m_ticks: i32,
-    // ticks at zero health and zero while alive
+    // tick at zero health and zero while alive
     m_death: i32,
 }
 
@@ -321,7 +321,7 @@ static PARTS: EntityState<(i32, Option<usize>)> = EntityState::new("part");
 
 thread_local!
 {
-    // damage passed on by parts skips the armor
+    // damage passed on by parts skip armor
     static DIRECT: Cell<bool> = const { Cell::new(false) };
 }
 
@@ -490,7 +490,7 @@ fn placeHead(info: &EntityInfo, ticks: i32, number: usize, head: &Head) -> [f64;
         (0.0, 0.0)
     };
     let length: f32 = head.pose(number, 2);
-    // the source scales only the pitch by pi
+    // source scales only pitch by pi
     let pitch: f64 = f64::from((head.pose(number, 0) * std::f32::consts::PI + swingX) / 180.0);
     let yaw: f64 = f64::from(-(info.yaw + head.pose(number, 1) + swingY)).to_radians();
     let vector: [f64; 3] = turnY(turnX([0.0, 0.0, f64::from(length)], pitch), yaw);
@@ -1177,7 +1177,7 @@ mod death
     pub const LENGTH: i32 = 200;
     pub const HEAD_EVERY: i32 = 20;
     pub const LAST_HEAD: i32 = 140;
-    // beta removes a dying entity at twenty
+    // beta remove dying entity at twenty
     pub const HOLD: f64 = 18.0;
     pub const RELEASE: f64 = 19.0;
     pub const PUFFS: i32 = 20;
@@ -1411,7 +1411,7 @@ fn hurtFromPart(entity: Entity, source: Option<i32>, amount: i32)
         return;
     };
 
-    // a part stuck in a wall breaks it
+    // part stuck in wall break it
     if crate::combat::hurtBy(crate::combat::kind::IN_WALL)
         && let Some(info) = entity.info()
     {
@@ -1471,7 +1471,7 @@ struct Part
 #[entity_behavior]
 impl EntityBehavior for Part
 {
-    // the hydra places its heads and necks
+    // hydra place heads and necks
     fn onAi(&self, entity: Entity, _info: &EntityInfo)
     {
         if entity.world.isAuthority() && PARTS.find(entity).is_none()

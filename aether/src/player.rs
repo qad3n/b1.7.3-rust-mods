@@ -110,7 +110,7 @@ mod armor
     pub const WATER_STROKE: f64 = 0.03;
     pub const LAVA_STROKE: f64 = 0.06;
     pub const EASE: f64 = 0.1;
-    // smallest input Entity.moveFlying accepts
+    // smallest input Entity.moveFlying accept
     pub const STILL: f64 = 0.01;
     pub const QUENCH_EVERY: f64 = 5.0;
     pub const FALL_OUT: f64 = -12.0;
@@ -239,7 +239,7 @@ fn localArmor()
         return;
     }
 
-    // repeats vanilla's stroke once more per liquid
+    // repeat vanilla stroke once more per liquid
     let strafe: f64 = ease(entity.field(EntityField::MoveStrafe));
     let forward: f64 = ease(entity.field(EntityField::MoveForward));
     for (liquid, scale) in [(EntityField::InWater, armor::WATER_STROKE), (EntityField::InLava, armor::LAVA_STROKE)]

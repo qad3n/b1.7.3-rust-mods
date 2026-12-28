@@ -577,7 +577,7 @@ fn zooms(mut parent: Layer, seeds: std::ops::Range<i64>) -> Layer
     parent
 }
 
-// the stream branch reads its own copy
+// stream branch read own copy
 fn zoomedChain() -> Layer
 {
     let biomes: Layer = Layer::new(1, Kind::Biomes, None);

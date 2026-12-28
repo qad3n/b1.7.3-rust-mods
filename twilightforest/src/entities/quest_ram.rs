@@ -41,7 +41,7 @@ mod body
 
 const SIZE: [f32; 2] = [1.25, 2.9];
 const HEALTH: i32 = 70;
-// 1.7 attribute scaled by beta's pig speed
+// 1.7 attribute scaled by beta pig speed
 const SPEED: f32 = 0.23 * 0.7 / 0.25;
 const SHADOW: f32 = 1.0;
 
@@ -66,7 +66,7 @@ const FLEECE: [[f32; 3]; COLORS] = [
     [0.1, 0.1, 0.1],
 ];
 
-// second diamond block replaces the missing emerald block
+// second diamond block replace missing emerald block
 const REWARDS: [&str; 6] = [
     "minecraft:diamond_block",
     "minecraft:iron_block",

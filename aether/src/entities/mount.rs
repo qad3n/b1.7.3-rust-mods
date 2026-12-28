@@ -14,7 +14,7 @@ pub(crate) mod ride
     pub(crate) const MOA_SEAT: f64 = 1.25;
 }
 
-// seat height is per side
+// seat height per side
 pub(crate) fn seat(entity: Entity, height: f64) { entity.setField(EntityField::Seat, height); }
 
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]
@@ -121,7 +121,7 @@ static FLIGHTS: EntityState<Flight> = EntityState::new("flight").saved();
 
 pub(crate) fn jumpsLeft(mount: Entity) -> i32 { FLIGHTS.get(mount).m_jumpsLeft }
 
-// false leaves the move to the template
+// false leave move to template
 pub(crate) fn travel(mount: Entity, steering: Steering) -> bool
 {
     let Some(rider) = mount.rider().map(|id| Entity { world: mount.world, id })

@@ -33,7 +33,7 @@ mod keys
 {
     pub const BACKSPACE: i32 = 14;
     pub const ENTER: i32 = 28;
-    // lwjgl types control v as this character
+    // lwjgl types control v as character
     pub const PASTE: char = '\u{16}';
 }
 
@@ -160,7 +160,7 @@ impl ItemBehavior for BurnedDisc
         Use::Done(None)
     }
 
-    // damage zero is a disc from older saves
+    // damage zero disc from older saves
     fn icon(&self, damage: i32) -> i32
     {
         let sprite: String =
@@ -248,7 +248,7 @@ impl Screen for BurnScreen
     {
         draw.panel(0, 0, layout::WIDTH, layout::HEIGHT);
 
-        // the centered helper always draws a shadow
+        // centered helper always draw shadow
         let title: String = translate("gui.discs.burn.title");
         draw.text((layout::WIDTH - textWidth(&title)) / 2, layout::TITLE_Y, &title, color::TITLE);
 
@@ -343,7 +343,7 @@ fn mark(at: StackRef, seconds: i64)
     }
 }
 
-// components cannot be taken off a stack
+// components cannot leave stack
 fn clear(player: Player)
 {
     while let Some(slot) = marked(player)

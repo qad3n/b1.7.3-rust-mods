@@ -59,7 +59,7 @@ impl ItemBehavior for TemplateItem
 
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
-    // damage holds the blueprint number
+    // damage hold blueprint number
     ctx.items().register(
         "template",
         ItemSpecBuilder::new().texture("buildcraft:item/template").maxStack(1).behavior(TemplateItem),

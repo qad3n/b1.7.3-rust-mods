@@ -18,7 +18,7 @@ const fn some(item: &'static str, weight: i32, most: i32) -> Prize
     Prize { m_item: item, m_weight: weight, m_count: [1, most] }
 }
 
-// weights match the source's nested rolls exactly
+// weights match source nested rolls exactly
 
 const BRONZE_ROOM: &[Prize] = &[
     one("zanite_pickaxe", 20),
@@ -139,7 +139,7 @@ fn pool(prizes: &[Prize]) -> Result<PoolBuilder>
     })
 }
 
-// disabled prizes fall back to the invisibility cape
+// disabled prizes fall back to invisibility cape
 fn silverExtras(pool: PoolBuilder) -> Result<PoolBuilder>
 {
     let cape: bool = config::enabled(config::VALKYRIE_CAPE);

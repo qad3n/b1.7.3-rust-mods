@@ -35,7 +35,7 @@ mod gold
     pub const MOSS_CHANCE: i32 = 5;
     pub const TUNNEL: i32 = 32;
     pub const ROOM_DEPTH: i32 = 6;
-    // the Java writes pi as 3.141593F
+    // Java write pi as 3.141593F
     #[allow(clippy::approx_constant)]
     pub const PI: f32 = 3.141593;
 }

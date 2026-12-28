@@ -21,7 +21,7 @@ use b173_api::prelude::*;
 
 pub(crate) const DIMENSION: &str = "twilight_forest";
 pub(crate) const DIMENSION_ID: &str = "twilightforest:twilight_forest";
-// structures build above beta's player limit
+// structures build above beta player limit
 pub(crate) const WORLD_HEIGHT: i32 = 256;
 pub(crate) const BUILD_LIMIT: i32 = 128;
 

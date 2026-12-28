@@ -104,7 +104,7 @@ const TENTACLES: [([f32; 2], i32); 9] = [
     ([1.25, 5.0], 9),
     ([6.25, 5.0], 12),
 ];
-// 23 plus the model's yOffset of -16
+// 23 plus model yOffset of -16
 const TENTACLE_DROP: f32 = 7.0;
 
 pub(crate) fn ghastModel() -> EntityModelSpec

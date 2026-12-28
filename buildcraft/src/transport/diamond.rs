@@ -48,7 +48,7 @@ pub(crate) fn filter(world: World, pos: BlockPos, item: &Traveler, open: Vec<i32
             unfiltered.push(face);
         }
 
-        // repeated filters weigh the random pick
+        // repeated filters weigh random pick
         filtered.extend(filters.iter().filter(|filter| matches(filter, &stack)).map(|_| face));
     }
 

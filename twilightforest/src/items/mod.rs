@@ -63,7 +63,7 @@ const KEEPING: [Plain; 2] = [
     plain(item::CHARM_OF_KEEPING_3, "Charm of Keeping III", "charmofkeeping3"),
 ];
 
-// hunger points become half hearts
+// hunger point become half hearts
 struct Food
 {
     m_name: &'static str,

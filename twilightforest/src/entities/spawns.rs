@@ -300,7 +300,7 @@ fn standable(world: &GenWorld, x: i32, y: i32, z: i32) -> bool
         && !world.isOpaque(x, y + 1, z)
 }
 
-// only vanilla mobs come with a full name
+// only vanilla mobs come with full name
 fn place(world: &GenWorld, name: &str, at: [f64; 3], yaw: f32)
 {
     let kind: String = if name.contains(':')

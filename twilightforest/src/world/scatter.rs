@@ -594,7 +594,7 @@ pub(crate) mod spikes
 
     pub(crate) const DIAMOND: Spike = ore("minecraft:diamond_ore", 0.5, 4, 16);
     pub(crate) const LAPIS: Spike = ore("minecraft:lapis_ore", 0.8, 8, 1);
-    // smaller diamond spike replaces the missing emerald ore
+    // smaller diamond spike replace missing emerald ore
     pub(crate) const EMERALD: Spike = ore("minecraft:diamond_ore", 0.5, 3, 12);
     pub(crate) const GOLD: Spike = ore("minecraft:gold_ore", 0.6, 6, 1);
     pub(crate) const REDSTONE: Spike = ore("minecraft:redstone_ore", 0.8, 8, 1);

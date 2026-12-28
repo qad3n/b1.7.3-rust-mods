@@ -73,7 +73,7 @@ pub(crate) const AIR: Pick = Pick::of("minecraft:air");
 
 thread_local!
 {
-    // handles follow remaps on their own
+    // handles follow remap
     static HANDLES: RefCell<HashMap<Pick, Rc<StateHandle>>> = RefCell::new(HashMap::new());
     static READ: RefCell<Vec<Rc<StateHandle>>> = const { RefCell::new(Vec::new()) };
 }

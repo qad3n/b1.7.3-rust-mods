@@ -37,7 +37,7 @@ impl Key
         }
     }
 
-    // damage of -1 accepts every damage
+    // damage -1 accept every damage
     pub(crate) fn accepts(self, other: Self) -> bool
     {
         self.m_id == other.m_id && (self.wildcard() || self.m_damage == other.m_damage)

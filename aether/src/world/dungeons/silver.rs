@@ -111,7 +111,7 @@ impl Silver<'_>
 
     fn locked(&mut self, chance: i32) { self.m_writer.setChance(BLOCKS.m_locked, BLOCKS.m_lockedLight, chance); }
 
-    // bounds redraw and air test skips the offset
+    // bounds redraw and air test skip offset
     fn clouds(&mut self, tendency: [i32; 2])
     {
         self.m_writer.setOffset(silver::CLOUD_OFFSET);
@@ -349,7 +349,7 @@ impl Silver<'_>
                     if p == 0 && q != 0 && second == r
                     {
                         self.doorX(11 + 7 * p, y, z);
-                        // the source puts this door outside the room
+                        // source put door outside room
                         self.sideDoors(r, x, y, -3 + 7 * r);
                     }
                     else if p == 1 && q != 2 && first == r

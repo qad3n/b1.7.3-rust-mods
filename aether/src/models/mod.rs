@@ -1,5 +1,5 @@
 #[allow(dead_code)]
-// converter output keeps the Java float literals
+// converter output keep Java float literals
 #[allow(clippy::approx_constant, clippy::excessive_precision)]
 mod generated;
 

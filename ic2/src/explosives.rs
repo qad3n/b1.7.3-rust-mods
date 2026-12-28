@@ -17,7 +17,7 @@ pub(crate) const LUMINATOR: Blast = Blast { m_drop: 0.85, m_damage: 2.0 };
 
 pub(crate) const MATTER: Blast = Blast { m_drop: 0.01, m_damage: 1.5 };
 
-// differs from the dynamite item of that name
+// different from dynamite item with same name
 const DYNAMITE_BLOCK: &str = "ic2:dynamite_block";
 const REMOTE_BLOCK: &str = "ic2:remote_dynamite_block";
 
@@ -25,7 +25,7 @@ const LASER: Blast = Blast { m_drop: 0.85, m_damage: 0.55 };
 
 mod ray
 {
-    // the padding Explosion adds to every block's resistance
+    // padding Explosion add to every block resistance
     pub const RESIST_PAD: f32 = 0.3;
     pub const REACH: f32 = 2.0;
     pub const DAMAGE: f64 = 8.0;
@@ -185,7 +185,7 @@ const PRIMED: [Primed; 2] = [
     Primed { m_charge: Charge::Nuke, m_block: "nuke", m_fuse: 300, m_power: 40.0, m_drop: 0.05, m_damage: 1.5 },
 ];
 
-// the primed_block template runs fuse and fall
+// primed_block template run fuse and fall
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Debug, Default)]
 struct Lit
 {
@@ -546,7 +546,7 @@ fn mounted(world: World, pos: BlockPos) -> bool
 
 mod lean
 {
-    // metadata order of the torch template
+    // metadata order of torch template
     pub const LEAN: &str = "lean";
     pub const SIDES: [&str; 6] = ["none", "west", "east", "north", "south", "floor"];
     pub const FLOOR: &str = "floor";

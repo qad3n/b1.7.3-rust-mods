@@ -48,7 +48,7 @@ const ANY_DAMAGE: i32 = -1;
 const ORE_BLOCKS: [&str; 3] = ["c:storage_blocks/iron", "c:storage_blocks/diamond", "c:storage_blocks/gold"];
 const IRON: &str = "minecraft:iron_ingot";
 const REDSTONE: &str = "minecraft:redstone";
-// beta items closest to the missing ingredients
+// beta items closest to missing ingredients
 const BOTTLE: &str = "minecraft:glass";
 const NUGGET: &str = "minecraft:gold_ingot";
 const BLAZE_ROD: &str = STICK;

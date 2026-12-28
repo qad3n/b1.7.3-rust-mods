@@ -182,7 +182,7 @@ fn draw(world: World, pos: BlockPos, area: &Area, last: i32) -> (i32, Blueprint)
     (save(blueprint.clone()), blueprint)
 }
 
-// slot changes have no hook
+// no hook for slot changes
 fn tableTick(world: World, pos: BlockPos, state: &mut TableState)
 {
     if !state.m_started

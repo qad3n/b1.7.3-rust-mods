@@ -70,7 +70,7 @@ mod seed
     pub const Z: i64 = 132897987541;
 }
 
-// fields in the constructor's draw order
+// fields in constructor draw order
 struct Noise
 {
     m_seed: i64,
@@ -227,7 +227,7 @@ struct Layers
 
 fn stored(name: &'static str) -> u32 { numeric(name) as u32 }
 
-// x runs inside z like the source's draws
+// x run inside z like source draw
 fn surface(blocks: &mut ChunkBlocks, random: &Random, layers: &Layers)
 {
     for z in 0..chunk::WIDTH
@@ -272,7 +272,7 @@ fn surface(blocks: &mut ChunkBlocks, random: &Random, layers: &Layers)
     }
 }
 
-// the source draws from an unseeded random
+// source draw from unseeded random
 fn quicksoil(blocks: &mut ChunkBlocks, random: &Random)
 {
     if random.nextIntBounded(quicksoil::CHANCE) != 0
@@ -329,7 +329,7 @@ fn puff(random: &Random) -> Puff
     let zOffset: i32 = drift(random);
     let rises: bool = random.nextIntBounded(cloud::RISE_CHANCE) == 0;
     let xMax: i32 = random.nextIntBounded(cloud::WIDTH_SPREAD) + cloud::MIN_WIDTH;
-    // always zero but advances the random
+    // always zero but advance random
     let yMax: i32 = random.nextIntBounded(1) + cloud::HEIGHT;
     let zMax: i32 = random.nextIntBounded(cloud::WIDTH_SPREAD) + cloud::MIN_WIDTH;
 

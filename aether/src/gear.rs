@@ -331,7 +331,7 @@ impl ItemBehavior for ParachuteItem
     }
 }
 
-// the server never learns a player's own motion
+// server never learn player own motion
 static LAST_Y: EntityState<Option<f64>> = EntityState::new("last_height");
 
 pub(crate) fn openFalling(player: Player, info: &EntityInfo)
@@ -340,7 +340,7 @@ pub(crate) fn openFalling(player: Player, info: &EntityInfo)
     let before: Option<f64> = LAST_Y.get(entity);
     crate::entities::store(&LAST_Y, entity, &Some(info.pos[1]));
 
-    // past terminal speed counts as a teleport
+    // past terminal speed count as teleport
     let plummeting = |before: f64| (chute::TERMINAL..chute::PLUMMET).contains(&(info.pos[1] - before));
     if !before.is_some_and(plummeting)
     {

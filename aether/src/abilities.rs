@@ -74,9 +74,9 @@ mod double
 
 thread_local!
 {
-    // count and modifier of the local player
+    // count and modifier of local player
     static FLIGHT: RefCell<(i32, f64)> = const { RefCell::new((0, 1.0)) };
-    // skyroot sword kills this tick by dimension
+    // skyroot sword kill tick by dimension
     static DOUBLES: RefCell<Vec<(i32, [f64; 3])>> = const { RefCell::new(Vec::new()) };
 }
 
@@ -183,7 +183,7 @@ fn cushioned(player: Player) -> bool
             || crate::player::wearingSet(player, "valkyrie"))
 }
 
-// loot only falls after AetherEventHandler.onEntityDropLoot
+// loot fall after AetherEventHandler.onEntityDropLoot
 fn doubled(event: &mut Event)
 {
     let EventData::Death { entity: dead, source: Some(killer), .. } = event.data().clone()
@@ -229,7 +229,7 @@ fn layDoubles()
                 continue;
             }
 
-            // reads the dropped stack and leaves it lying
+            // read dropped stack and leave it lying
             match takeWhole(StackRef::Item { world: dimension, id: info.id }, i32::MAX, true)
             {
                 Ok(Some(whole)) => spawnWhole(world, pos, whole),
@@ -335,7 +335,7 @@ fn tick()
     }
 }
 
-// mirrored ModelBox flips its x and winding
+// mirrored ModelBox flip x and winding
 fn wingQuads(origin: [f32; 3], mirror: bool) -> Vec<[f32; 5]>
 {
     let scale: f32 = wing::MODEL_SCALE;

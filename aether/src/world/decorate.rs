@@ -43,7 +43,7 @@ mod feature
     pub const OAK_CHANCE: i32 = 30;
     pub const DUNGEON_OAKS: i32 = 25;
     pub const HOLIDAY_TREE_CHANCE: i32 = 15;
-    // patches sink from twice the 1.7 world height
+    // patch sink from twice 1.7 world height
     pub const GRASS_PATCHES: i32 = 10;
     pub const GRASS_HEIGHT: i32 = 512;
     pub const GRASS_TRIES: i32 = 128;
@@ -73,7 +73,7 @@ impl Decorator<'_>
 
     fn shouldSpawn(&self, chance: i32) -> bool { self.nextInt(chance) == 0 }
 
-    // height is drawn before the chance
+    // height drawn before chance
     fn clouds(&self, block: &'static str, amount: i32, chance: i32, base: i32)
     {
         let height: i32 = self.nextInt(cloud::BASE_SPREAD) + base;
@@ -146,7 +146,7 @@ impl Decorator<'_>
         }
     }
 
-    // the chance is drawn only when enabled
+    // chance drawn only when enabled
     fn holidayTrees(&self)
     {
         if crate::config::enabled(crate::config::CHRISTMAS_CONTENT) && self.shouldSpawn(feature::HOLIDAY_TREE_CHANCE)
@@ -343,7 +343,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     Ok(())
 }
 
-// every bound check draws a fresh random
+// every bound check draw fresh random
 fn cloudPuffs(world: &GenWorld, random: &Random, block: &'static str, amount: i32, x: i32, y: i32, z: i32)
 {
     let (mut xIn, mut yIn, mut zIn): (i32, i32, i32) = (x, y + random.nextIntBounded(cloud::RISE), z);

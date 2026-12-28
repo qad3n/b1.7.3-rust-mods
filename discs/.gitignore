@@ -1,4 +1,4 @@
-# disc art comes from the player's 1.0 jar
+# disc art come from player 1.0 jar
 assets/*/textures/item/record_*.png
 target/
 Cargo.lock

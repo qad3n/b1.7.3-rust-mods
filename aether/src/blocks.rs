@@ -40,7 +40,7 @@ struct Cube
 const DUNGEON_LIGHT: f32 = 11.0 / 15.0;
 const ALWAYS: f32 = 1.0;
 const SAPLING_CHANCE: f32 = 0.05;
-// keeps the foliage tint off aether leaves
+// keep foliage tint off aether leaves
 const UNTINTED: u32 = 0xFFFFFF;
 const QUICKSOIL_SLIPPERINESS: f32 = 1.1;
 const QUICKSOIL_GLASS_LIGHT: f32 = 0.7375;
@@ -480,7 +480,7 @@ impl BlockBehavior for Aercloud
 {
     fn onEntityCollided(&self, ctx: &mut BlockCtx, entity: Entity)
     {
-        // client particles collide without an entity
+        // client particles collide without entity
         let Some(info) = entity.info()
         else
         {
@@ -548,7 +548,7 @@ impl BlockBehavior for BerryBush
 
     fn canStay(&self, ctx: &mut BlockCtx) -> bool { rooted(ctx) }
 
-    // the source never applies the enchanted grass bonus
+    // source never apply enchanted grass bonus
     fn onHarvest(&self, ctx: &mut BlockCtx, _player: Player)
     {
         if !ctx.isAuthority()

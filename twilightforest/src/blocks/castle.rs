@@ -189,7 +189,7 @@ fn registerRunes(ctx: &mut RegisterCtx) -> Result<()>
             .behavior(Runes),
     )?;
 
-    // reserves atlas slots no block spec names
+    // atlas slots missing from block specs
     for index in 0..RUNE_SPRITES
     {
         let _ = b173_api::world::terrainSlot(&runeTexture(index));

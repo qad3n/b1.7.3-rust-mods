@@ -30,7 +30,7 @@ mod pedestal
     pub const SHIELDS: i32 = 5;
     pub const HARDNESS: f32 = 2.0;
     pub const RESISTANCE: f32 = 2000.0;
-    // spare keeps the source's stored metadata
+    // spare keep source stored metadata
     pub const TURN_VALUES: [&str; 4] = ["0", "1", "2", "3"];
     pub const BOXES: [[[f32; 3]; 2]; 3] = [
         [[1.0, 0.0, 1.0], [15.0, 3.0, 15.0]],
@@ -51,7 +51,7 @@ fn guarded(state: Option<Rc<StateData>>) -> bool
 
 fn trophyOnTop(world: World, pos: BlockPos) -> bool { world.is(pos.offset(0, 1, 0), BLOCK) }
 
-// rewards players before the check unlike the source
+// reward players before check unlike source
 fn crown(world: World, pos: BlockPos)
 {
     let center: [f64; 3] = crate::math::center(pos);
@@ -190,7 +190,7 @@ fn pedestalModel() -> Vec<StateCuboid>
         };
         cuboids.push(StateCuboid { cuboid: core, when: BTreeMap::new() });
 
-        // spare changes nothing drawn
+        // spare change nothing drawn
         for (latent, lit) in [("false", false), ("true", true)]
         {
             let (low, high): ([f32; 3], [f32; 3]) = skin(from, to, 1, 1);
@@ -480,7 +480,7 @@ impl TileBehavior for HeadTile
 pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
 {
     registerPedestal(ctx)?;
-    // the tile draws the head
+    // tile draw head
     let cuboids: Vec<StateCuboid> = head::BOUNDS
         .iter()
         .enumerate()

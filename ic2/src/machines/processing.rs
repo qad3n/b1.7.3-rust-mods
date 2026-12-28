@@ -174,7 +174,7 @@ static PROCESSES: [Process; 7] = [
     process("canning_machine", Kind::Canner, (1, 600, 32), "machineCannerLoop", 64),
 ];
 
-// a leading # marks an input tag
+// leading # mark input tag
 struct Job
 {
     m_input: &'static str,
@@ -311,7 +311,7 @@ pub(crate) fn provide(slots: &(World, BlockPos), slot: i32, energy: &mut i32, ca
 
     if electric::isBattery(&fuel)
     {
-        // a machine may hold more than its capacity
+        // machine may hold more than capacity
         *energy += electric::take(&mut fuel, 1);
         stacks::set(world, pos, slot, Some(fuel));
         return true;
@@ -1082,7 +1082,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
         }
     }
 
-    // crafting part without a tile
+    // crafting part without tile
     let frame: &Machine = &MACHINES[MACHINES.len() - 1];
     ctx.blocks().register(
         frame.m_name,

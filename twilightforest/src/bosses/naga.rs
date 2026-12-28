@@ -615,7 +615,7 @@ struct Segment;
 #[entity_behavior]
 impl EntityBehavior for Segment
 {
-    // the naga moves its segments
+    // naga move segments
     fn onAi(&self, entity: Entity, _info: &EntityInfo)
     {
         if !entity.world.isAuthority()
@@ -633,7 +633,7 @@ impl EntityBehavior for Segment
         }
     }
 
-    // the source's EntityTFNagaSegment is no living entity
+    // source EntityTFNagaSegment not living entity
     fn onTravel(&self, _entity: Entity, _info: &EntityInfo, _strafe: f32, _forward: f32) -> bool { true }
 
     fn onHurt(&self, entity: Entity, source: Option<i32>, amount: i32) -> Option<i32>

@@ -9,7 +9,7 @@ mod hollow
     pub const HEIGHT_SPREAD: i32 = 64;
     pub const DIAMETER_SPREAD: i32 = 4;
     pub const LEAF_DUNGEON_ODDS: i32 = 8;
-    // trees are cut down to beta's height limit
+    // trees cut down to beta height limit
     pub const CEILING: i32 = 127;
 }
 
@@ -215,7 +215,7 @@ impl Hollow<'_>
 
                 3 =>
                 {
-                    // the source's switch falls through here
+                    // source switch fall through here
                     self.root(height, length, angle, ring.m_tilt);
                     self.smallBranch(start, length, angle, ring.m_tilt, ring.m_leafy);
                 }
@@ -277,7 +277,7 @@ impl Hollow<'_>
         let hollowRadius: i32 = diameter / 2;
 
         self.base();
-        // a ladder replaces the vines beta lacks
+        // ladder replace missing vines
         let ladderOnEastWall: Placed = super::palette::meta("minecraft:ladder", 4);
 
         for dx in -diameter..=diameter

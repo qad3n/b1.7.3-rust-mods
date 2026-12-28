@@ -98,10 +98,10 @@ pub(crate) fn unlock(world: World, from: [i32; 3], locked: &[&str])
     }
 }
 
-// locked stone and its unlocked stone
+// locked stone and unlocked stone
 pub(crate) type Swap = (&'static str, &'static str);
 
-// box corners are inclusive
+// inclusive box corners
 pub(crate) fn freeBox(world: World, low: [i32; 3], high: [i32; 3], swaps: &[Swap])
 {
     for x in low[0]..high[0]

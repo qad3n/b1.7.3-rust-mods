@@ -226,7 +226,7 @@ impl Placer<'_>
             };
             self.pool(x, y, z, pool);
 
-            // the source's byte cast lost geysers reaching 128
+            // source byte cast lost geysers reaching 128
             for height in y + 1..=(y + geyser).min(deposit::TOP - 1)
             {
                 self.set(x, height, z, STILL);
@@ -235,7 +235,7 @@ impl Placer<'_>
     }
 }
 
-// random is seeded from the feature's name
+// random seeded from feature name
 fn populate(ctx: &FeatureCtx) -> bool
 {
     let placer: Placer = Placer { m_world: ctx.world, m_random: ctx.random };

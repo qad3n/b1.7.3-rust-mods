@@ -1,7 +1,7 @@
 use crate::core::{itemTexture, own, sprites};
 use b173_api::prelude::*;
 
-// damage 1 is full and the last empty
+// damage 1 full and last empty
 pub(crate) struct Chargeable
 {
     pub(crate) m_name: &'static str,
@@ -301,7 +301,7 @@ fn tooltip(stack: &ItemStack, lines: &mut Vec<String>)
         return;
     };
 
-    // a discharged battery sits on the last point
+    // discharged battery sit on last point
     let damage: i32 = if stack.item.is(&own(DISCHARGED))
     {
         BATTERY_EMPTY

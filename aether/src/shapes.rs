@@ -67,7 +67,7 @@ mod shape
     pub const FULL_TURN: f32 = 360.0;
 }
 
-// metadata order with the last property changing fastest
+// metadata order with last property changing fastest
 mod state
 {
     pub const FACING: &str = "facing";
@@ -249,7 +249,7 @@ impl BlockBehavior for Present
 
         match world.random(present::CRATES)
         {
-            // gingerbread men replace the experience orbs
+            // gingerbread men replace experience orbs
             0 =>
             {
                 let _ = world.spawnItem(at, ItemStack::of("gingerbread_man", amount));

@@ -8,7 +8,7 @@ use std::collections::HashMap;
 
 pub(crate) const KIND: &str = "ic2:eu";
 
-// one EU in the loader's base unit
+// one EU in loader base unit
 const WORTH: i64 = 4;
 
 pub(crate) fn kind() -> Identifier { Identifier::parse(KIND).expect("the energy kind is an identifier") }
@@ -86,7 +86,7 @@ pub(crate) fn accepted(world: World, pos: BlockPos, face: i32, offered: i32, tak
     i64::from(taken)
 }
 
-// a full block wastes what an engine pushes
+// full block waste engine push
 fn voids(world: World, pos: BlockPos, face: i32) -> bool
 {
     let sender: BlockPos = crate::core::dir::step(pos, face);

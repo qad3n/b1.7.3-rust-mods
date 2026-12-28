@@ -25,7 +25,7 @@ mod tuning
 
 const HEIGHT: f64 = 1.4;
 
-// the beta sound closest to mob.irongolem.throw
+// beta sound closest to mob.irongolem.throw
 const HIT_SOUND: &str = "random.bowhit";
 
 #[derive(Serialize, Deserialize, Default, Clone, Copy)]

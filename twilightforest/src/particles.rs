@@ -31,13 +31,13 @@ const KINDS: [Kind; 19] = [
     Kind { m_color: Some(WHITE), m_scale: Some(0.75), m_lifetime: Some(60), ..kind("annihilate", "snowshovel") },
     Kind { m_color: Some(0xE6FF00), m_lifetime: Some(53), ..kind("firefly", "reddust") },
     Kind { m_lifetime: Some(40), m_gravity: Some(2.0), ..kind("bosstear", "snowballpoof") },
-    // 1.7 particles without a beta texture
+    // 1.7 particles without beta texture
     Kind { m_color: Some(0x9966FF), ..kind("magic_crit", "snowshovel") },
     Kind { m_scale: Some(4.0), ..kind("largeexplode", "explode") },
     Kind { m_scale: Some(6.0), ..kind("hugeexplosion", "largesmoke") },
     Kind { m_gravity: Some(0.06), ..kind("drip_water", "splash") },
     Kind { m_color: Some(0xCCCCCC), ..kind("townaura", "smoke") },
-    // red dust reads its motion as colour
+    // red dust read motion as colour
     kind("mob_spell", "reddust"),
     Kind { m_color: Some(0x55FF55), ..kind("happy_villager", "reddust") },
 ];

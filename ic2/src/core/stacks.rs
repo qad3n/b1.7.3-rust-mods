@@ -84,7 +84,7 @@ pub(crate) fn fits(slot: &Option<ItemStack>, result: &ItemStack) -> bool
     }
 }
 
-// assumes the slot already fits it
+// assume slot already fit stack
 pub(crate) fn merged(slot: Option<ItemStack>, result: &ItemStack) -> ItemStack
 {
     match slot

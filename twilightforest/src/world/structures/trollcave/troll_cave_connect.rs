@@ -482,7 +482,7 @@ pub(crate) fn mushroomMetaFor(this: &Piece, meta: i32, rotation: i32) -> i32
         return meta;
     }
 
-    // the source's switch falls through here
+    // source switch fall through here
     let quarter: Option<i32> = match meta
     {
         1 => Some(3),

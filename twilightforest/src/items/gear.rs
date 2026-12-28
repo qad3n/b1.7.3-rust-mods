@@ -2,7 +2,7 @@ use super::{put, texture};
 use crate::names::item;
 use b173_api::prelude::*;
 
-// swords double this 1.7 bonus in beta
+// swords double 1.7 bonus in beta
 #[derive(Clone, Copy)]
 struct Tier
 {
@@ -337,7 +337,7 @@ fn giantSpeed(block: i32) -> f32
     base * boost::GIANT * extra
 }
 
-// the loader only knows one speed per tool
+// loader only know one speed per tool
 fn pickSpeed(event: &mut Event)
 {
     let Some(held) = event.player().and_then(Player::held)

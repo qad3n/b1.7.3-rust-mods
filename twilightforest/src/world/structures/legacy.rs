@@ -166,7 +166,7 @@ pub(crate) fn resolve(name: &'static str, data: i32) -> Resolved
     }
 }
 
-// beta has four slabs and no top halves
+// beta have four slabs and no top halves
 fn slab(data: i32) -> i32
 {
     match data & 7
@@ -177,7 +177,7 @@ fn slab(data: i32) -> i32
     }
 }
 
-// stone and cobblestone replace the missing stone bricks
+// stone and cobblestone replace missing stone bricks
 fn stoneBrick(data: i32) -> Resolved
 {
     match data
@@ -188,7 +188,7 @@ fn stoneBrick(data: i32) -> Resolved
     }
 }
 
-// ten and fifteen are stem in BlockHugeMushroom
+// ten and fifteen stem in BlockHugeMushroom
 fn mushroom(name: &'static str, data: i32) -> Resolved
 {
     let part: &str = if matches!(data, 10 | 15)
@@ -251,7 +251,7 @@ fn twilight(field: &str, data: i32) -> Resolved
             block::CASTLE_RUNE_BRICK,
             [Some(("inverted", flag(data, 8))), Some(("spare", flag(data, 4))), Some(("color", number(data & 3)))],
         ),
-        // the door's active bit over its color
+        // door active bit over color
         "castleDoor" => Resolved::Twilight(
             block::CASTLE_DOOR,
             [Some(("active", flag(data, 8))), Some(("color", number(data & 7))), None],
@@ -297,7 +297,7 @@ fn twilight(field: &str, data: i32) -> Resolved
         "bossSpawner" => tfWith(crate::bosses::SPAWNER, "boss", crate::bosses::KINDS[data.clamp(0, 5) as usize]),
         "trollSteinn" => tf(block::TROLLSTEINN),
         "fluffyCloud" => tf(block::FLUFFY_CLOUD),
-        // the seventh facing marks a latent shield
+        // seventh facing mark latent shield
         "shield" => tfWith(block::SHIELD, "facing", crate::blocks::SIDES[data.clamp(0, 6) as usize]),
         "auroraBlock" => tfWith(block::AURORA_BRICK, "phase", number(data)),
         "auroraPillar" => tf(block::AURORA_PILLAR),
@@ -319,7 +319,7 @@ fn critterFacing(data: i32) -> &'static str
     facings[data.clamp(0, facings.len() as i32 - 1) as usize]
 }
 
-// axis from the top two bits of BlockTFThorns
+// axis from top two bits of BlockTFThorns
 fn thornAxis(data: i32) -> usize
 {
     match data & 12
@@ -402,7 +402,7 @@ mod tests
 {
     use super::*;
 
-    // the last property changes fastest
+    // last property change fastest
     fn stored(props: Props, table: &[(&str, &[&str])]) -> i32
     {
         table.iter().fold(0, |index, (property, values)|

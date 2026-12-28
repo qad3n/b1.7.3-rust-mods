@@ -19,7 +19,7 @@ mod weapon
     pub const PIG_SLAIN: i32 = 9999;
     pub const VAMPIRE_HEAL: i32 = 1;
     pub const HAMMER_WEAR: i32 = 1;
-    // the source counts 200 down by 2
+    // source count 200 down by 2
     pub const HAMMER_COOLDOWN: i64 = 100;
     pub const GRAVITITE_LIFT: f64 = 1.0;
     pub const SHARD_CHANCE: i32 = 20;
@@ -110,10 +110,10 @@ impl ItemBehavior for DartShooter
 
 static HAMMER_READY: EntityState<i64> = EntityState::new("hammer_ready");
 
-// from 1 after a swing down to 0
+// from 1 after swing down to 0
 pub(crate) fn hammerCooldown(entity: Entity) -> f32
 {
-    // longer waits mean the world clock went back
+    // longer wait = world clock went back
     let left: i64 = HAMMER_READY.get(entity) - entity.world.time();
     if !(0..=weapon::HAMMER_COOLDOWN).contains(&left)
     {
@@ -379,7 +379,7 @@ impl ItemBehavior for PhoenixBow
     }
 }
 
-// reserves item sheet slots before the atlas builds
+// reserve item sheet slots before atlas build
 pub(crate) fn reservePulls()
 {
     for (_, icon) in PULLS

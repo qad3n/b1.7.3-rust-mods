@@ -592,7 +592,7 @@ mod lily
 
 struct HugeLilyPad;
 
-// order of TFGenHugeLilyPad from the corner
+// order of TFGenHugeLilyPad from corner
 pub(crate) const PAD_PIECES: [[i32; 2]; 4] = [[0, 0], [1, 0], [1, 1], [0, 1]];
 
 pub(crate) fn padTurn(bx: i32, bz: i32) -> i32
@@ -724,7 +724,7 @@ fn clearPad(world: World, pos: BlockPos)
 #[block_behavior]
 impl BlockBehavior for HugeLilyPad
 {
-    // only the item lays a whole pad
+    // only item lay whole pad
     fn canPlaceAt(&self, _ctx: &mut BlockCtx) -> bool { false }
 
     fn onNeighborChanged(&self, ctx: &mut BlockCtx, _neighbor: i32)
@@ -846,7 +846,7 @@ impl BlockBehavior for UberousSoil
             return;
         }
 
-        // deep neighbor chains overflow the wasm stack
+        // deep neighbor chains overflow wasm stack
         if covered(ctx.world(), ctx.pos())
         {
             let _ = ctx.world().scheduleTick(ctx.pos(), ctx.block(), 1);
@@ -959,7 +959,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     registerGiantPlants(ctx)
 }
 
-// gloom textures replace beta's missing huge mushrooms
+// gloom textures replace beta missing huge mushrooms
 struct HugeMushroom
 {
     m_cap: u32,

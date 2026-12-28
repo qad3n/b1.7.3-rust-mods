@@ -3,7 +3,7 @@
 */reference/
 */Cargo.lock
 */out/
-# only lang files the port wrote are committed
+# commit only lang files written by port
 aether/assets/
 rei/assets/
 twilightforest/assets/

@@ -23,7 +23,7 @@ mod course
     pub const SIDE: f32 = 45.0;
     pub const NUDGE: f64 = 0.002;
     pub const DESPAWN_Y: f64 = -64.0;
-    // the source's rounded degrees to radians factor
+    // source rounded degrees to radians factor
     pub const RADIANS: f32 = 0.01745329;
     pub const JITTER_STEPS: i32 = 1000000;
 }
@@ -110,7 +110,7 @@ impl EntityBehavior for Aerwhale
         }
     }
 
-    // replaces the ghast template's own AI
+    // replace ghast template own AI
     fn onAi(&self, entity: Entity, info: &EntityInfo)
     {
         let world: World = entity.world;

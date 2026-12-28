@@ -40,7 +40,7 @@ enum Tier
     UltraRare,
 }
 
-// quantity is the maximum and rarity the weight
+// quantity maximum and rarity weight
 struct Treasure
 {
     m_table: Table,

@@ -71,7 +71,7 @@ impl Blk
     }
 }
 
-// leaked names kept for the palette keys
+// leaked names kept for palette keys
 fn vanillaName(path: &'static str) -> &'static str
 {
     QUALIFIED.with(|names| *names.borrow_mut().entry(path).or_insert_with(|| String::leak(format!("minecraft:{path}"))))
@@ -79,7 +79,7 @@ fn vanillaName(path: &'static str) -> &'static str
 
 impl PartialEq for Blk
 {
-    // named blocks compare by the block they place
+    // named blocks compare by placed block
     fn eq(&self, other: &Self) -> bool
     {
         match (self, other)
@@ -91,7 +91,7 @@ impl PartialEq for Blk
     }
 }
 
-// compares addresses like Java references
+// compare addresses like Java references
 pub(crate) trait PieceRef
 {
     fn address(&self) -> Option<*const Piece>;
@@ -1031,7 +1031,7 @@ impl Piece
         }
     }
 
-    // beta has no trapped chests
+    // beta have no trapped chests
     pub(crate) fn placeTreasure(
         &self,
         world: &GenWorld,
@@ -1109,7 +1109,7 @@ impl Piece
         }
     }
 
-    // signs stay blank without a sign text call
+    // signs stay blank without sign text call
     pub(crate) fn placeSign(
         &self,
         world: &GenWorld,
@@ -1133,7 +1133,7 @@ impl Piece
         self.offsetTowerBase(x, y, z, size, dir).to_vec()
     }
 
-    // the castle and troll cave pieces override this
+    // castle and troll cave pieces override
     pub(crate) fn offsetTowerAt(&self, x: i32, y: i32, z: i32, size: i32, dir: i32) -> [i32; 3]
     {
         self.offsetTowerCCoords(x, y, z, size, dir)
@@ -1159,12 +1159,12 @@ impl Piece
 
     pub(crate) fn ladderMetaTurned(&self, dir: i32, turn: i32) -> i32 { self.ladderMeta(dir + turn) }
 
-    // beta relights generated chunks on its own
+    // beta relight generated chunks on own
     pub(crate) fn darken(&self, _world: &GenWorld) {}
 
     pub(crate) fn darkenAt(&self, _world: &GenWorld, _sx: i32, _sy: i32, _sz: i32, _dx: i32, _dy: i32, _dz: i32) {}
 
-    // the labyrinth entrance pieces override this
+    // labyrinth entrance pieces override
     pub(crate) fn groundLevel(&self, world: &GenWorld, sbb: StructureBox) -> i32
     {
         self.getAverageGroundLevel(world, sbb)
@@ -1254,7 +1254,7 @@ thread_local!
     static WORLD_RANDOM: &'static Random = Box::leak(Box::new(Random::withSeed(0)));
 }
 
-// stands in for the shared World.rand
+// stand in for shared World.rand
 pub(crate) fn worldRandom() -> &'static Random { WORLD_RANDOM.with(|random| *random) }
 
 pub(crate) fn spawnHome(world: &GenWorld, kind: &str, x: i32, y: i32, z: i32, home: bool)

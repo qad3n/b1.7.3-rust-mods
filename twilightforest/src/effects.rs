@@ -25,7 +25,7 @@ mod pulse
 
 mod swirl
 {
-    // red dust replaces the missing spell particle
+    // red dust replace missing spell particle
     pub const PARTICLE: &str = "reddust";
     pub const ODDS: i32 = 2;
     pub const HALF: f64 = 0.5;
@@ -42,7 +42,7 @@ struct EffectRow
     m_color: u32,
     m_beneficial: bool,
     m_modifier: Option<(&'static str, f64, ModifierOperation)>,
-    // positive heals and negative hurts
+    // positive heal and negative hurt
     m_interval: i32,
     m_amount: i32,
 }
@@ -105,7 +105,7 @@ fn row(effect: Effect) -> &'static EffectRow
     EFFECTS.iter().find(|row| row.m_effect == effect).expect("every effect has a row")
 }
 
-// from EntityLivingBase.addPotionEffect with level 0 as first
+// EntityLivingBase.addPotionEffect with level 0 first
 pub(crate) fn give(target: Entity, effect: Effect, level: i32, ticks: i32)
 {
     let name: String = format!("twilightforest:{}", row(effect).m_name);
@@ -123,7 +123,7 @@ struct Swirl
 #[effect_behavior]
 impl EffectBehavior for Swirl
 {
-    // the loader hides a player's own swirls
+    // loader hide player own swirls
     fn onTick(&self, entity: Entity, _level: i32, _ticks: i32)
     {
         let world: World = entity.world;

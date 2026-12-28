@@ -207,7 +207,7 @@ const fn itemTag(tag: &'static str, entries: &'static [&'static str]) -> TagRow
     TagRow { m_registry: RegistryKind::Item, m_tag: tag, m_entries: entries }
 }
 
-// a leading # names another tag
+// leading # name another tag
 fn entry(text: &str) -> Result<TagEntry>
 {
     let target: TagRef = match text.strip_prefix('#')

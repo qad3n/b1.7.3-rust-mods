@@ -15,7 +15,7 @@ enum Key
 
 thread_local!
 {
-    // handles follow remaps on their own
+    // handles follow remap
     static HANDLES: RefCell<HashMap<Key, StateHandle>> = RefCell::new(HashMap::new());
 }
 
@@ -31,7 +31,7 @@ fn handled<R>(key: Key, run: impl FnOnce(&StateHandle) -> R) -> R
 
 fn resolve(key: Key) -> (i32, i32) { handled(key, StateHandle::numeric) }
 
-// bare names belong to this mod
+// bare names belong to mod
 pub(crate) fn withPlain<R>(name: &'static str, run: impl FnOnce(&StateHandle) -> R) -> R
 {
     handled(Key::Plain(name), run)
@@ -68,7 +68,7 @@ pub(crate) fn meta(name: &'static str, meta: i32) -> (i32, i32) { resolve(Key::M
 
 pub(crate) fn id(name: &'static str) -> i32 { plain(name).0 }
 
-// id and metadata of this epoch
+// id and metadata of epoch
 pub(crate) type Placed = (i32, i32);
 
 pub(crate) const AIR: Placed = (0, 0);

@@ -4,7 +4,7 @@ use b173_api::prelude::*;
 use std::cell::{RefCell, RefMut};
 use std::collections::HashMap;
 
-// order is the biome index stored per column
+// biome index stored per column
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
 pub(crate) enum Biome
 {
@@ -99,7 +99,7 @@ pub(crate) fn fromIndex(index: i32) -> Biome
     BIOMES.get(index.max(0) as usize).map_or(Biome::TwilightForest, |row| row.m_biome)
 }
 
-// x runs fastest
+// x run fastest
 pub(crate) type Columns = [u8; 256];
 
 const CACHE_LIMIT: usize = 1024;
@@ -187,7 +187,7 @@ fn climateColors(row: &BiomeRow) -> (u32, u32)
     let temperature: f64 = f64::from(row.m_temperature.clamp(0.0, 1.0));
     let rainfall: f64 = f64::from(row.m_rainfall.clamp(0.0, 1.0));
     let colors: (u32, u32) = (grassColor(temperature, rainfall), foliageColor(temperature, rainfall));
-    // the server answers white without colormaps
+    // server answers white without colormaps
     if colors.0 != 0xFFFFFF
     {
         CLIMATES.with(|climates| climates.borrow_mut().insert(row.m_biome, colors));

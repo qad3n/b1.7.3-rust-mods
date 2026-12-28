@@ -68,7 +68,7 @@ fn loreKey(stack: &ItemStack) -> String
         return format!("lore.minecraft.{}", id.path());
     }
 
-    // assets.toml renames the lore keys to match
+    // assets.toml rename lore keys to match
     format!("aether.lore.{}", id.path())
 }
 

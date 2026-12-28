@@ -405,7 +405,7 @@ fn think(entity: Entity, info: &EntityInfo, state: &mut Knight)
 
 fn trail(entity: Entity, info: &EntityInfo)
 {
-    // the loader echoes server particles to clients
+    // loader echo server particles to clients
     if !isClient()
     {
         return;

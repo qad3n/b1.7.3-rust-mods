@@ -1,4 +1,4 @@
-// native unit tests link without the game
+// native unit test link without game
 
 #[unsafe(no_mangle)]
 extern "C" fn host_call(_pointer: u32, _length: u32) -> u64 { panic!("a unit test called into the game host") }

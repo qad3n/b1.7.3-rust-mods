@@ -126,7 +126,7 @@ pub(crate) fn buildTowerMaze(
     dest: [i32; 3],
 )
 {
-    // a loop replaces the source's deep recursion
+    // loop replace source deep recursion
     loop
     {
         let before: Pieces = list.clone();

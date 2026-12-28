@@ -257,7 +257,7 @@ impl Bronze<'_>
         };
         self.m_writer.squareTube(tube, size::TUBE, angle);
         self.m_roomCount += 1;
-        // the source also runs it twice on success
+        // source also run it twice on success
         self.determineRoomPosition(x, y, z) && self.determineRoomPosition(x, y, z)
     }
 
@@ -351,10 +351,10 @@ impl Bronze<'_>
     }
 }
 
-// the same slot may be rolled twice
+// same slot may be rolled twice
 pub(crate) fn fillChest(world: &GenWorld, random: &Random, pos: BlockPos, table: &str)
 {
-    // every pass draws a fresh bound
+    // every pass draw fresh bound
     let mut roll: i32 = 0;
     while roll < size::MIN_LOOT + random.nextIntBounded(size::LOOT_SPREAD)
     {

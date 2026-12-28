@@ -510,7 +510,7 @@ mod bronze
     pub const VEST_MULTIPLIER: i32 = 50;
 }
 
-// from ItemArmor.damageReduceAmountArray and maxDamageArray helmet first
+// ItemArmor.damageReduceAmountArray and maxDamageArray helmet first
 pub(crate) const ARMOR_REDUCE: [i32; 4] = [3, 8, 6, 3];
 pub(crate) const ARMOR_DURABILITY: [i32; 4] = [11, 16, 15, 13];
 pub(crate) const ARMOR_SLOTS: [ArmorSlot; 4] = [ArmorSlot::Head, ArmorSlot::Chest, ArmorSlot::Legs, ArmorSlot::Feet];
@@ -529,7 +529,7 @@ pub(crate) fn armor(slot: usize, durability: i32, layer: &str) -> ArmorSpec
 
 fn registerBronze(ctx: &mut RegisterCtx) -> Result<()>
 {
-    // the source's sword damage of 7 is dead
+    // source sword damage of 7 unused
     for (name, class, damage) in [
         ("bronze_pickaxe", ToolClass::Pickaxe, 4),
         ("bronze_axe", ToolClass::Axe, 5),

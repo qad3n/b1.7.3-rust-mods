@@ -254,7 +254,7 @@ fn near(info: &EntityInfo, pos: BlockPos) -> bool
     inside(info.pos[0], pos.x) && inside(info.pos[1], pos.y) && inside(info.pos[2], pos.z)
 }
 
-// only energy above the weakest insulation shocks
+// only energy above weakest insulation shocks
 fn shockAround(world: World, path: &Path, conducted: i32)
 {
     let reach: f64 = f64::from(shock::REACH);

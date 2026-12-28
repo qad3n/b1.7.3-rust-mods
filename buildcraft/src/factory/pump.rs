@@ -127,7 +127,7 @@ fn publish(world: World, pos: BlockPos, tubeY: f64)
 fn tick(world: World, pos: BlockPos, state: &mut PumpState)
 {
     let mut provider: Provider = state.m_provider.take().unwrap_or_else(|| POWER.provider());
-    // only its power loss applies
+    // power loss only
     provider.update(world, pos);
     provider.decay(world);
 

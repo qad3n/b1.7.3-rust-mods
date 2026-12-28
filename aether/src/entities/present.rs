@@ -13,7 +13,7 @@ mod fuse
     pub const BOUNCE: f64 = -0.5;
     pub const POWER: f32 = 0.4;
     pub const SMOKE_RISE: f64 = 0.5;
-    // the loader's moving block stands at its center
+    // loader moving block stand at center
     pub const HALF: f64 = 0.49;
     pub const CENTER: f64 = 0.5;
     pub const TRACKING: i32 = 160;

@@ -98,7 +98,7 @@ pub(crate) fn kindAt(world: World, pos: BlockPos) -> Option<Kind>
     ROWS.iter().find(|row| world.is(pos, row.m_name)).map(|row| row.m_kind)
 }
 
-// only self notifying blocks redraw and sync themselves
+// only self notifying blocks redraw and sync
 fn setPowered(world: World, pos: BlockPos, on: bool)
 {
     let Some(state) = world.blockState(pos)
@@ -328,7 +328,7 @@ impl BlockBehavior for WirelessBlock
             notify(ctx);
         }
 
-        // redstone wire counts as a real neighbour
+        // redstone wire count as real neighbour
         neighborChanged(ctx, self.m_kind, true);
     }
 

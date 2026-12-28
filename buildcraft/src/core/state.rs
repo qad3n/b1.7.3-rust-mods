@@ -14,7 +14,7 @@ pub(crate) fn when(property: &str, values: &[&str], shown: impl Fn(&str) -> bool
         .collect()
 }
 
-// no states means every state
+// no states = every state
 pub(crate) fn cuboids(cuboid: &Cuboid, whens: Vec<BTreeMap<String, String>>) -> Vec<StateCuboid>
 {
     if whens.is_empty()
@@ -29,7 +29,7 @@ pub(crate) fn face(state: Option<Rc<StateData>>, property: &str) -> Option<i32> 
 
 pub(crate) fn faceAt(world: World, pos: BlockPos, property: &str) -> Option<i32> { face(world.stateAt(pos), property) }
 
-// same block states keep the tile entity
+// same block state keep tile entity
 pub(crate) fn set(world: World, pos: BlockPos, property: &str, value: &str)
 {
     let Some(block) = world.blockName(pos)

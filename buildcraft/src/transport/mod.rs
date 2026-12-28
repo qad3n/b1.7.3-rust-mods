@@ -37,7 +37,7 @@ pub(crate) struct Pipe
     m_sound: &'static str,
     m_ingredient: &'static str,
     m_refuses: Option<Kind>,
-    // values in BuildCraft's metadata order
+    // values in BuildCraft metadata order
     m_state: Option<(&'static str, &'static [&'static str])>,
 }
 
@@ -173,7 +173,7 @@ pub(crate) fn joins(world: World, pos: BlockPos, face: i32) -> bool
     pipeJoins(world, kind, other, face) && crate::machines::acceptsPipe(world, other, pos)
 }
 
-// no states means every state
+// no states = every state
 fn cuboid(from: [f32; 3], to: [f32; 3], texture: &str, whens: Whens, connect: Option<i32>) -> Vec<StateCuboid>
 {
     let cuboid: Cuboid = Cuboid { from, to, texture: Some(texture.to_owned()), metas: Vec::new(), connect };

@@ -31,7 +31,7 @@ fn startRandom(seed: i64, chunkX: i32, chunkZ: i32) -> Random
     random
 }
 
-// spreads the source's lift under the b1.7.3 ceiling
+// spread source lift under b1.7.3 ceiling
 fn fitLift(component: &mut StructureBox, lift: i32, lowest: i32, highest: i32)
 {
     let height: i32 = lowest + lift * (highest - lowest) / (START_LIFT - 1);

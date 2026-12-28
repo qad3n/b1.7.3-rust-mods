@@ -191,7 +191,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
             drops: Some(vec![drop("minecraft:string", [1, 1])]),
             sounds: sounds("", "aether.aemob.aerbunny.hurt", "aether.aemob.aerbunny.death"),
             model: Some(EntityModelSpec { shadow: 0.3, ..model::model() }),
-            // the pose reads the vertical speed
+            // pose read vertical speed
             send_velocity: Some(true),
             ..EntitySpec::default()
         },

@@ -320,7 +320,7 @@ fn empty(world: World, min: [i32; 3], max: [i32; 3], walk: &mut Walk) -> bool
 {
     for y in min[1]..=max[1]
     {
-        // last block of a layer comes first
+        // last block of layer come first
         for x in (min[0]..=max[0]).rev()
         {
             for z in (min[2]..=max[2]).rev()
@@ -360,7 +360,7 @@ fn flatten(world: World, area: &Area, stack: Option<&mut ItemStack>, walk: &mut 
     let [x1, _, z1] = area.m_max;
     const TOP: i32 = 128;
 
-    // holes only count until clearing has begun
+    // holes only count once clearing begun
     if !walk.start()
     {
         return empty(world, area.m_min, [x1, TOP, z1], walk);
@@ -520,7 +520,7 @@ fn run(
     }
 }
 
-// slot changes have no hook
+// no hook for slot changes
 fn recompute(world: World, pos: BlockPos, state: &mut FillerState)
 {
     let pattern: Option<Pattern> = findPattern(world, pos);
@@ -617,7 +617,7 @@ impl TileBehavior for FillerTile
         recompute(world, pos, &mut state);
 
         let mut provider: Provider = state.m_provider.take().unwrap_or_else(|| POWER.provider());
-        // a budget pause skips latency and redstone
+        // budget pause skip latency and redstone
         let ready: bool = if state.m_cursor.m_pending
         {
             provider.m_stored >= provider.m_minActivation

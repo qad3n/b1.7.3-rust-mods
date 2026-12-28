@@ -26,7 +26,7 @@ impl DestroyArea
 
     pub(crate) fn vecInside(&self, x: i32, y: i32, z: i32) -> bool { self.m_box.contains(x, y, z) }
 
-    // the source compares max x with max z
+    // source compare max x with max z
     fn intersectsWith(&self, other: &Self) -> bool
     {
         let bounds: StructureBox = other.m_box;

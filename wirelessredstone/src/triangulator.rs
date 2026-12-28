@@ -116,7 +116,7 @@ fn draw(info: &EntityInfo, target: [i32; 2], size: u32, pixels: &mut [u32])
 
 fn paint(player: Player)
 {
-    // reads the current texture pack every time
+    // read current texture pack every time
     let Some((size, mut pixels)) = spritePixels(SPRITE)
     else
     {

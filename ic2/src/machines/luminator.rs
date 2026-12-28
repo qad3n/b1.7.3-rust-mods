@@ -103,7 +103,7 @@ fn tick(world: World, pos: BlockPos, state: &mut Lamp)
 
     if state.m_ticker % lamp::PAY_EVERY == 0
     {
-        // modes one and two cost the same
+        // modes one and two cost same
         let cost: i32 = if state.m_mode == 0
         {
             lamp::LOW_COST

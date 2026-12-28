@@ -472,7 +472,7 @@ impl EntityBehavior for TwilightLich
         Some(amount)
     }
 
-    // beta has no ender pearls or enchanted gold
+    // beta have no ender pearls or enchanted gold
     fn onDeath(&self, entity: Entity, source: Option<i32>)
     {
         let world: World = entity.world;

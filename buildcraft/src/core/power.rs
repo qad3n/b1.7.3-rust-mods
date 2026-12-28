@@ -29,7 +29,7 @@ impl Setup
     }
 }
 
-// one minecraft joule is ten base units
+// one minecraft joule ten base units
 pub(crate) const MJ: &str = "buildcraft:mj";
 const MJ_NAME: &str = "mj";
 const MJ_WORTH: i64 = 10;
@@ -139,7 +139,7 @@ impl Provider
         }
     }
 
-    // the redstone framework ignores perdition
+    // redstone framework ignore perdition
     pub(crate) fn perdition(mut self, loss: i32, regularity: i32) -> Self
     {
         if !self.m_redstone

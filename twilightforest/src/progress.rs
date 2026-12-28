@@ -351,7 +351,7 @@ const FIERY_ARMOR: &str = "fiery";
 const NAGA_ARMOR: &str = "naga";
 const NAGA_CHEST: usize = 1;
 const NAGA_LEGS: usize = 2;
-// one heart replaces the missing food bar
+// one heart replace missing food bar
 const STARVING: i32 = 2;
 
 struct Lair
@@ -419,7 +419,7 @@ pub(crate) fn has(player: Player, gate: Gate) -> bool
     player.hasAchievement(id(gate))
 }
 
-// the loader waits for the parent achievement
+// loader wait for parent achievement
 pub(crate) fn grant(player: Player, gate: Gate)
 {
     adopt(player);
@@ -465,7 +465,7 @@ fn pickedUp(player: Player, stack: &ItemStack)
     }
 }
 
-// counts the stack that is still landing
+// count stack still landing
 fn completes(player: Player, stack: &ItemStack, set: &[&str]) -> bool
 {
     if !set.iter().any(|name| stack.item.is(name))
@@ -538,7 +538,7 @@ fn crafted(event: &mut Event)
         grant(player, *gate);
     }
 
-    // the source looked for a scale by mistake
+    // source look for scale by mistake
     let chest: String = armorName(NAGA_ARMOR, NAGA_CHEST);
     let legs: String = armorName(NAGA_ARMOR, NAGA_LEGS);
     if completes(player, &stack, &[chest.as_str(), legs.as_str()])
@@ -728,7 +728,7 @@ pub(crate) fn register(ctx: &mut RegisterCtx) -> Result<()>
     ctx.events().on::<TickPost>(Priority::Normal, |_| checkPlayers())?;
     ctx.events().on::<LivingDeath>(Priority::Normal, hunted)?;
     ctx.events().on::<ItemCrafted>(Priority::Normal, crafted)?;
-    // a broken block stands in for left clicks
+    // broken block stand in for left clicks
     ctx.events().on::<PlayerInteract>(Priority::Normal, wielded)?;
     ctx.events().on::<BlockBreak>(Priority::Normal, wielded)?;
     ctx.events().on::<ItemUse>(Priority::Normal, eaten)?;

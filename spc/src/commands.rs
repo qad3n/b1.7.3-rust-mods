@@ -78,7 +78,7 @@ fn help(_: &[String], _: Player) -> Result<String>
 fn give(args: &[String], player: Player) -> Result<String>
 {
     let name: &str = arg(args, 0).ok_or("usage: /give <item> [count] [damage]")?;
-    // numbers are beta item ids
+    // numbers beta item ids
     let item: ItemRef = match name.parse::<i32>()
     {
         Ok(numeric) =>
@@ -279,7 +279,7 @@ fn butcher(_: &[String], player: Player) -> Result<String>
     Ok(format!("killed {} hostile mobs", killed.len()))
 }
 
-// level 1 is the first level
+// level 1 = first level
 fn effect(args: &[String], player: Player) -> Result<String>
 {
     let usage: &str = "usage: /effect <mod:effect> [level] [seconds] or /effect remove <mod:effect>";

@@ -929,7 +929,7 @@ mod tests
 
         assert_eq!(core.m_heat, 0);
         assert_eq!(core.m_output, 10);
-        // cells before the uranium cool before the heat
+        // cells before uranium cool before heat
         assert_eq!([grid.damage(1, 0), grid.damage(0, 1), grid.damage(2, 1), grid.damage(1, 2)], [1, 1, 0, 0]);
     }
 
@@ -943,7 +943,7 @@ mod tests
         cycle(&mut grid, &mut core);
 
         assert_eq!(core.m_heat, 0);
-        // only the right one cools after the pulse
+        // only right one cool after pulse
         assert_eq!([grid.damage(0, 1), grid.damage(2, 1)], [4, 3]);
     }
 

@@ -16,7 +16,7 @@ mod mimic
     pub const MOUTH_OPEN: f32 = 0.6;
     pub const STRIDE_TICKS: f32 = 10.0;
     pub const WALKING: f32 = 0.01;
-    // undoes the 1.5 block model offset
+    // undo 1.5 block model offset
     pub const MODEL_DROP: f32 = 1.5078125;
 }
 

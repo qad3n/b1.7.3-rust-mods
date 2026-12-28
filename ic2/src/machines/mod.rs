@@ -268,7 +268,7 @@ pub(crate) fn find(name: &str) -> Option<&'static Machine>
         .find(|row| own(row.m_name) == name)
 }
 
-// a failed IWrenchableBlock.wrench roll still returns the machine
+// failed IWrenchableBlock.wrench roll still return machine
 pub(crate) fn dismantle(world: World, pos: BlockPos, machine: &Machine)
 {
     stacks::drop(world, pos, &ItemStack::of(own(machine.m_name).as_str(), 1));

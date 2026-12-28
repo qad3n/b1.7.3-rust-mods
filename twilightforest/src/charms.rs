@@ -219,7 +219,7 @@ struct Legacy
     m_charm: Option<String>,
 }
 
-// stored by name across numeric id remaps
+// stored by name across numeric id remap
 #[derive(Serialize, Deserialize, Default)]
 struct Stored
 {
@@ -266,7 +266,7 @@ fn died(event: &mut Event)
     }
 
     let player: Player = Player { id: target.id };
-    // may still hold items from an earlier death
+    // may still hold items from earlier death
     let mut kept: Kept = player.data(KEPT_KEY);
     let before: usize = kept.m_slots.len();
     let armor = || ARMOR_FIRST_SLOT..ARMOR_FIRST_SLOT + ARMOR_SLOTS;
@@ -355,7 +355,7 @@ fn putStored(player: Player, slots: Vec<Stored>)
     }
 }
 
-// clear the store before giving items back
+// clear store before giving items back
 fn restore(player: Player)
 {
     let Some(info) = player.info().filter(|info| World { dimension: info.world }.isAuthority() && info.alive)

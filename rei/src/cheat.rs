@@ -29,7 +29,7 @@ struct Grab
 
 thread_local!
 {
-    // the server checks op again on every request
+    // server checks op again on every request
     static ENABLED: Cell<bool> = const { Cell::new(false) };
 }
 

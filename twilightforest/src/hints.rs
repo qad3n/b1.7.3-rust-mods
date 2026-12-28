@@ -90,7 +90,7 @@ pub(crate) fn trySpawn(world: World, player: Player, feature: Feature, pos: Bloc
     LAST.with(|last| last.borrow_mut().insert(hint.m_feature, now));
 }
 
-// chat replaces beta's missing written book screen
+// chat replace missing written book screen
 struct Book
 {
     m_hint: &'static Hint,

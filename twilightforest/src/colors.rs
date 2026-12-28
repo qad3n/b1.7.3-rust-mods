@@ -18,7 +18,7 @@ mod channel
 {
     pub const MAX: i32 = 255;
     pub const MASK: u32 = 0xFF;
-    // past this bit the stripe runs back down
+    // past bit stripe run back down
     pub const FOLD_BIT: i32 = 256;
     pub const RED_SHIFT: u32 = 16;
     pub const GREEN_SHIFT: u32 = 8;
@@ -31,7 +31,7 @@ mod blend
 {
     pub const CANOPY: u32 = 0x469A66;
     pub const MANGROVE: u32 = 0xC0E694;
-    // low bit of every channel cleared
+    // clear low bit of every channel
     pub const HALF_MASK: u32 = 0xFEFEFE;
 }
 
@@ -110,7 +110,7 @@ fn rainbow(pos: BlockPos) -> u32
     let red: i32 = fold(pos.x * 32 + pos.y * 16);
     let blue: i32 = fold(pos.y * 32 + pos.z * 16) ^ channel::MAX;
     let green: i32 = fold(pos.x * 16 + pos.z * 32);
-    // the source packs these as red blue green
+    // source pack as red blue green
     rgb(red, blue, green)
 }
 
@@ -159,7 +159,7 @@ pub(crate) fn aurora(x: i32, z: i32) -> u32
 pub(crate) fn pale(color: u32) -> u32
 {
     let [red, green, blue] = channels(color);
-    // the source passes red blue green here
+    // source pass red blue green here
     let (hue, saturation, brightness): (f32, f32, f32) = crate::math::toHsb(red, blue, green);
     let lift: f32 = 0.4;
     let ceiling: f32 = 0.9;

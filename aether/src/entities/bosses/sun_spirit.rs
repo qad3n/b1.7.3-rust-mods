@@ -398,7 +398,7 @@ impl EntityBehavior for SunSpirit
         {
             reset(entity, &home, &mut state, &mut thinking, Player { id });
         }
-        // client freezes hurt frames from hurt_time
+        // client freeze hurt frames from hurt_time
         state.m_freezing = health <= 0;
 
         if health > 0
@@ -435,7 +435,7 @@ impl EntityBehavior for SunSpirit
 
         let fighting: bool = focus(entity).is_some();
 
-        // the source never sets this flag
+        // source never set flag
         let repeat: bool = crate::config::enabled(crate::config::REPEAT_SPIRIT_DIALOGUE);
         if !repeat && player.data::<bool>(SEEN_DIALOGUE) && state.m_chatLine < spirit::DIALOGUE_LINES
         {
@@ -545,7 +545,7 @@ impl EntityBehavior for SunSpirit
 
         crate::sun_altar::unlock();
 
-        // the spirit still ticks while it dies
+        // spirit still tick while dying
         let cleared: Result<()> = MINDS.clear(entity).and_then(|()| CHAT_LINE.clear(entity));
         if let Err(error) = cleared
         {

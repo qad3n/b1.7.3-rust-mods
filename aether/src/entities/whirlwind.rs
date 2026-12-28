@@ -4,7 +4,7 @@ use b173_api::prelude::*;
 
 const NAME: &str = "whirlwind";
 
-// first bound at or below the roll picks
+// first bound at or below roll win
 const DROPS: [(i32, &str); 11] = [
     (100, "minecraft:diamond"),
     (96, "minecraft:iron_ingot"),
@@ -160,7 +160,7 @@ fn tear(world: World, info: &EntityInfo)
 
 fn pull(world: World, info: &EntityInfo, entity: Entity, current: &mut Course)
 {
-    // the source truncates the position
+    // source truncate position
     let here: BlockPos = BlockPos::new(info.pos[0] as i32, info.pos[1] as i32, info.pos[2] as i32);
 
     for other in world.entitiesNear(info.pos, wind::REACH).into_iter().filter(|other| other.id != entity.id)

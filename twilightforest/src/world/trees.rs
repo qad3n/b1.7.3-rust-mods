@@ -152,7 +152,7 @@ fn blobDistance(dx: i32, dy: i32, dz: i32) -> i32
     axes[2] + (axes[1] >> 1) + (axes[0] >> 2)
 }
 
-// grown saplings notify neighbours and generation does not
+// saplings notify neighbours and generation does not
 pub(crate) struct Builder<'a>
 {
     pub m_world: &'a GenWorld,
@@ -704,7 +704,7 @@ mod canopy
         true
     }
 
-    // huge mushgloom replaces the missing mushroom blocks
+    // huge mushgloom replace missing mushroom blocks
     pub fn mushroom(builder: &Builder, random: &Random, x: i32, y: i32, z: i32) -> bool
     {
         let mut height: i32 = 12;

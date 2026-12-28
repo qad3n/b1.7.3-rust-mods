@@ -383,7 +383,7 @@ struct Crystal;
 #[entity_behavior]
 impl EntityBehavior for Crystal
 {
-    // replaces the ghast template's own AI
+    // replace ghast template own AI
     fn onAi(&self, _entity: Entity, _info: &EntityInfo) {}
 
     fn onTick(&self, entity: Entity, info: &EntityInfo)

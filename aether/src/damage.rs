@@ -1,7 +1,7 @@
 use crate::entities::difficulty;
 use b173_api::prelude::*;
 
-// vanilla damage types closest to the source's DamageSources
+// vanilla damage types closest to source DamageSources
 pub(crate) mod kind
 {
     pub(crate) const MOB: &str = "minecraft:mob";
@@ -43,7 +43,7 @@ pub(crate) fn scaled(victim: &EntityInfo, amount: i32) -> i32
     }
 }
 
-// only valid inside an attack event or onHurt
+// only valid inside attack event or onHurt
 fn hurtBy(kinds: &[&str]) -> bool { damageType().is_some_and(|current| kinds.contains(&current.to_string().as_str())) }
 
 pub(crate) fn projectile() -> bool { hurtBy(&[kind::ARROW, kind::THROWN, kind::FIREBALL]) }

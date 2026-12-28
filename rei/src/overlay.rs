@@ -308,7 +308,7 @@ fn clip(text: &str, room: i32, dropFront: bool) -> &str
 
 impl State
 {
-    // a rebuilt catalog makes old indices stale
+    // rebuilt catalog make old indices stale
     fn catalog(&mut self) -> Rc<Catalog>
     {
         let catalog: Rc<Catalog> = catalog::get();

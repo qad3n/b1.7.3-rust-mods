@@ -68,7 +68,7 @@ pub(crate) fn facePlacer(ctx: &mut BlockCtx, entity: Entity)
     state::set(ctx.world(), ctx.pos(), state::FACING, dir::name(dir::reverse(toward)));
 }
 
-// face order of BuildCraft's metadata
+// face order of BuildCraft metadata
 pub(crate) fn facing() -> Property { Property::values(state::FACING, &dir::NAMES) }
 
 pub(crate) fn unbreakable(block: i32) -> bool

@@ -12,7 +12,7 @@ const LABEL: &str = "Minoshroom";
 mod stats
 {
     pub const HEALTH: i32 = 120;
-    // beta monsters walk at twice the 1.7 speed
+    // beta monsters walk at twice 1.7 speed
     pub const SPEED: f32 = 0.5;
     pub const ATTACK: f64 = 7.0;
     pub const STROGANOFF_MIN: i32 = 2;

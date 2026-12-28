@@ -2328,7 +2328,7 @@ pub(crate) fn makeMiniGhastSpawner(
     sbb: StructureBox,
 )
 {
-    // beta spawners keep their default range and counts
+    // beta spawners keep default range and counts
     this.placeSpawner(world, random, sx, y + 2, sz, mob("Mini Ghast"), sbb);
 }
 

@@ -15,7 +15,7 @@ mod tuning
     pub const PLANT_CLEAR: i32 = 5;
     pub const LIT_CLEAR: f64 = 8.0;
     pub const GAZE: f32 = 60.0;
-    // yaw counts from south and atan2 from east
+    // yaw count from south and atan2 from east
     pub const YAW_OFFSET: f32 = 90.0;
     pub const FULL_TURN: f32 = 360.0;
     pub const SPEED: f32 = 1.0;

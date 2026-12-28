@@ -2291,7 +2291,7 @@ const ART: [(i32, i32); 26] = [
     (64, 48),
 ];
 
-// the loader cannot hang paintings yet
+// loader cannot hang paintings yet
 pub(crate) fn generatePaintingsOnWall(
     this: &Piece,
     random: &Random,

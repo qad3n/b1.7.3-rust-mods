@@ -19,7 +19,7 @@ fn cached(
         return slot;
     }
 
-    // lookups while registering only request the sprite
+    // lookups while registering only request sprite
     let Some(slot) = find(name)
     else
     {

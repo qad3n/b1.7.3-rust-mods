@@ -203,7 +203,7 @@ impl PortalSize
     }
 }
 
-// no neighbor updates like setBlock flag 2
+// no neighbor update like setBlock flag 2
 fn placeQuiet(world: World, pos: BlockPos, pick: Pick)
 {
     if let Err(error) = handle(pick).place(world, pos, false)
@@ -289,7 +289,7 @@ thread_local!
     static TICKS: std::cell::Cell<i64> = const { std::cell::Cell::new(0) };
 }
 
-// both outlive the trip between worlds
+// both outlive trip between worlds
 static VISITORS: EntityState<Visitor> = EntityState::new("portal_visit");
 static ARRIVALS: EntityState<Option<Option<[f64; 3]>>> = EntityState::new("portal_arrival");
 
@@ -307,7 +307,7 @@ impl Visitor
             *self = Self { m_ticks: 0, m_lastTick: now, m_dimension: dimension, m_armed: true };
         }
 
-        // collisions arrive several times a tick
+        // collisions arrive several times per tick
         if now == self.m_lastTick || !self.m_armed
         {
             return false;
@@ -448,7 +448,7 @@ fn buildPortal(world: World, x: i32, z: i32) -> [f64; 3]
     center
 }
 
-// needs the player in the target dimension
+// need player in target dimension
 fn arrive(player: Player, to: i32)
 {
     let arriving: Entity = Entity { world: World { dimension: to }, id: player.id };

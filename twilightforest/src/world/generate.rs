@@ -11,7 +11,7 @@ mod cache
     pub const EDGE: i32 = 8;
     pub const ACROSS: i32 = WIDTH / EDGE;
     pub const CELLS: usize = (EDGE * EDGE * EDGE) as usize;
-    // single reads before a cube is read whole
+    // single read before cube read whole
     pub const FILL: u32 = 8;
     pub const DECAY: i32 = 4;
     pub const NEAR: i32 = 1;
@@ -25,7 +25,7 @@ struct Cube
     m_reads: u32,
 }
 
-// every cube stays inside one loaded chunk
+// every cube stay inside one loaded chunk
 struct Area
 {
     m_x: i32,
@@ -56,7 +56,7 @@ impl Area
         (self.m_x..self.m_x + cache::WIDTH).contains(&x) && (self.m_z..self.m_z + cache::WIDTH).contains(&z)
     }
 
-    // box order is x then z then y
+    // box order x then z then y
     fn find(&self, pos: BlockPos) -> Option<(usize, usize)>
     {
         if !self.inside(pos.x, pos.z) || !(0..crate::world::WORLD_HEIGHT).contains(&pos.y)
@@ -135,7 +135,7 @@ impl GenWorld
         Self { m_world: world, m_info: RefCell::new(HashMap::new()), m_area: None }
     }
 
-    // stays valid across its own writes only
+    // valid across own writes only
     pub(crate) fn withArea(world: World, chunkX: i32, chunkZ: i32) -> Self
     {
         Self { m_area: Some(RefCell::new(Area::new(chunkX, chunkZ))), ..Self::new(world) }
@@ -185,7 +185,7 @@ impl GenWorld
         result
     }
 
-    // the feature writes through its own world
+    // feature write through own world
     pub(crate) fn feature(&self, name: &str, pos: BlockPos, random: &Random) -> bool
     {
         let placed: bool = self.m_world.placeFeature(name, pos, random);
@@ -237,7 +237,7 @@ impl GenWorld
         block == 0 || self.info(block).replaceable
     }
 
-    // call after changes this world cannot follow
+    // call after change world cannot follow
     pub(crate) fn reset(&self)
     {
         if let Some(area) = &self.m_area
@@ -335,7 +335,7 @@ impl GenWorld
         self.touch(pos);
     }
 
-    // a new chunk may populate into the area
+    // new chunk may populate into area
     fn touch(&self, pos: BlockPos)
     {
         let Some(area) = &self.m_area

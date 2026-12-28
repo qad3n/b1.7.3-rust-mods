@@ -150,7 +150,7 @@ fn sets(pattern: &Pattern, player: Player, all: bool) -> i32
     (1..=limit).take_while(|count| catalog::covers(&held, &needed.repeat(*count as usize))).last().unwrap_or(0)
 }
 
-// the first stack sets the wildcard's damage
+// first stack set wildcard damage
 fn place(player: Player, key: Key, cell: StackRef, count: i32) -> Result<()>
 {
     let mut wanted: Key = key;

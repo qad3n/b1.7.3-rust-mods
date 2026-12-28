@@ -447,10 +447,10 @@ fn strike(shot: &Shot, world: World, target: &EntityInfo, motion: [f64; 3], owne
 #[entity_behavior]
 impl EntityBehavior for Projectile
 {
-    // checks hits back over this tick's path
+    // check hits back over tick path
     fn onTick(&self, entity: Entity, info: &EntityInfo)
     {
-        // single player is both client and authority
+        // single player both client and authority
         if isClient()
         {
             trail(self.m_shot, entity, info);

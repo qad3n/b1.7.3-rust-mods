@@ -448,7 +448,7 @@ fn monolith(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
     super::scatter::critters(world, random, x, z, crate::entities::RAVEN, 2);
 }
 
-// cobblestone and stone replace the missing stone bricks
+// cobblestone and stone replace missing stone bricks
 fn groveRuins(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
 {
     let (moss, chiseled): (Placed, Placed) = (mossy(), palette::plain("minecraft:stone"));
@@ -626,7 +626,7 @@ fn hollowLog(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
             set(at(if plus { 4 } else { -1 }, 2, along + offset), leaf);
         }
     }
-    // torch side metadata of the firefly
+    // torch side metadata of firefly
     let side: i32 = if plus { 0 } else { 3 };
 
     let facing: i32 = match (alongZ, plus)
@@ -645,7 +645,7 @@ fn smallLog(world: &GenWorld, random: &Random, x: i32, y: i32, z: i32)
     let alongX: bool = random.nextBoolean();
     let length: i32 = random.nextIntBounded(4) + 3;
 
-    // the source swaps height and depth along z
+    // source swap height and depth along z
     let size: [i32; 3] = if alongX
     {
         [length, 3, 2]

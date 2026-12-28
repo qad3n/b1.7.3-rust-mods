@@ -22,7 +22,7 @@ pub(crate) struct EngineRow
     m_maxExtracted: i32,
     m_maxReceived: i32,
     m_explosion: f32,
-    // speeds of the blue green yellow red stages
+    // speeds of blue green yellow red stages
     m_speeds: [f32; 4],
     pub(crate) m_ingredient: &'static str,
     pub(crate) m_gear: &'static str,
@@ -136,7 +136,7 @@ pub(crate) struct View
     pub(crate) m_speed: f32,
     pub(crate) m_burning: bool,
     pub(crate) m_scaledBurn: i32,
-    // makes equal looking strokes differ
+    // make equal looking strokes differ
     pub(crate) m_sent: i64,
 }
 
@@ -144,7 +144,7 @@ static VIEW: Attachment<View> = Attachment::new("engine_view").synced();
 
 thread_local!
 {
-    // single player reads the server's state
+    // single player read server state
     static VIEWS: RefCell<HashMap<(i32, BlockPos), View>> = RefCell::new(HashMap::new());
 }
 
@@ -154,7 +154,7 @@ pub(crate) fn rowOf(world: World, pos: BlockPos) -> Option<&'static EngineRow>
     ENGINES.iter().find(|row| blockIs(block, row.m_name))
 }
 
-// an exploding engine still draws red
+// exploding engine still draw red
 fn shownStage(row: &EngineRow, energy: i32) -> Stage
 {
     match stageOf(row, energy)
@@ -185,7 +185,7 @@ fn rate(job: &JobMatch) -> i32
     i32::try_from(amount).unwrap_or(i32::MAX)
 }
 
-// a job needs a whole bucket to match
+// job need whole bucket to match
 fn fluidJob(row: &EngineRow, stack: &FluidStack) -> Option<(JobMatch, i32)>
 {
     let offered: FluidStack = FluidStack { fluid: stack.fluid.clone(), amount: i32::MAX };
@@ -331,7 +331,7 @@ fn push(row: &EngineRow, world: World, pos: BlockPos, state: &mut EngineState)
     let target: BlockPos = dir::step(pos, face);
     let taken: i64 = world.sendEnergy(target, dir::reverse(face), &power::kind(), i64::from(offered), false);
 
-    // excess is lost like in PowerProvider.receiveEnergy
+    // excess lost like PowerProvider.receiveEnergy
     let spent: i64 = if crate::core::ours(world, target)
     {
         i64::from(offered)

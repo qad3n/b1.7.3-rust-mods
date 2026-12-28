@@ -129,7 +129,7 @@ const LEAVES: [Leaf; 8] = [
     {
         m_name: block::MINE_LEAVES,
         m_label: "Miner's Leaves",
-        // the source uses the time texture here
+        // source use time texture here
         m_tint: Tint::Mining,
         m_texture: Some("time_leaves"),
         m_sapling: "mining_sapling",
@@ -279,7 +279,7 @@ const CORES: [Core; 4] = [
     },
 ];
 
-// the source never rolls the top face
+// source never roll top face
 const RUNE_FACES: [[i32; 3]; 5] = [[0, -1, 0], [0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0]];
 
 struct LeafTint
@@ -509,7 +509,7 @@ impl BlockBehavior for MagicCore
     }
 }
 
-// values must match the metadata bits of BlockLeaves
+// values must match metadata bits of BlockLeaves
 const LEAF_KINDS: [&str; 4] = ["0", "1", "2", "3"];
 
 pub(crate) fn leafStates(spec: BlockSpecBuilder) -> BlockSpecBuilder
