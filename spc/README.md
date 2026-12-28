@@ -1,6 +1,6 @@
 # Single Player Commands
 
-Modern, minimal take on simo_415's Single Player Commands (b1.7.3 v2.11.1) for the b1.7.3_rewrite mod loader. Only the
+Small take on simo_415's Single Player Commands (b1.7.3 v2.11.1) for the b1.7.3_rewrite mod loader. Only the
 core commands, built on the loader's command API. The mod is client side and works in single player only.
 
 Original mod: Single Player Commands from the [mod archive](https://mcarchive.net/mods/singleplayercommands), later source on [GitHub](https://github.com/simo415/spc).

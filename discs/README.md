@@ -22,13 +22,14 @@ into a Music Disc that plays that song in any jukebox. Put a burned disc back in
   player) uses `yt-dlp` from its path when present, otherwise it downloads the official yt-dlp build once, checks it
   against the release checksums, keeps it in the game cache and refreshes it weekly. The game decodes and compresses
   the audio itself, so no ffmpeg is needed. A download YouTube refuses is tried again up to three times.
-- Windows and Linux players share servers freely: songs travel as the same Ogg file and play from the same moment.
+- Windows and Linux players can share servers: songs travel as the same Ogg file and play from the same moment.
 - Limits: one disc burns at a time. Songs over 10 minutes or 20 MB are refused; change `burn.max_minutes` and
   `burn.max_megabytes` in the mod config.
 - Songs are kept in the world's `media` folder. Clients download a song from the server the first time they hear it and
   keep it in the game cache. Everyone near the jukebox starts at the same moment, players who were still downloading
   join in where the song has got to.
 
+## Assets
 
 - Music: the game's own `resources/streaming` folder already holds `11.mus`, `blocks.mus` and the rest, and the discs
   play those. Nothing to install.
