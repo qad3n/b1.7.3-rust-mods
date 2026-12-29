@@ -1,7 +1,6 @@
 # b1.7.3 Rust mods
 
-Mods ported to the b1.7.3_rewrite mod loader. Each folder is a project of its own: its own `Cargo.toml`, `mod.toml`,
-sources, tools and status notes. One `.bmod` per folder runs on both the client and the server.
+Minecraft mods ported to the mod loader in [b1.7.3-rust-rewrite](https://github.com/qad3n/b1.7.3-rust-rewrite). Each folder is one mod that builds to one `.bmod` for client and server.
 
 | Folder | Mod | Original authors | Ported from | Original |
 |---|---|---|---|---|
@@ -14,47 +13,26 @@ sources, tools and status notes. One `.bmod` per folder runs on both the client 
 | `wirelessredstone/` | Wireless Redstone and its five addons | ali4z, Eurymachus | beta 1.4 | [forum thread](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1273821-1-4-7-wireless-redstone-v1-6-1), [SourceForge](https://sourceforge.net/projects/wirelessredston/) |
 | `discs/` | Music Discs (the nine C418 discs of Beta 1.9) | own mod, music by C418, disc art by Mojang | | |
 
+## Install a mod
+
+1. Build it and drop the `.bmod` into the `mods/` folder of the client and the server.
+2. For a ported mod, also put the original mod's download into `mods/<modid>_assets/` on the client. The mod's `README.md` names the exact file. The client converts it once on the next start.
+
+Step 2 is needed because the original textures, sounds and lang files belong to their authors and are not included here.
+
+## Build
+
+```
+aether/build.sh   # one mod, into aether/out/
+./build-all.sh    # all of them
+```
+
+This uses `cargo-b173` from `PATH`, or the SDK in a `b1.7.3_rewrite` checkout next to this one. Set `B173_SDK` to use another SDK folder.
+
 ## Credits
 
-The ideas, designs, art and sounds of the ported mods are the work of the authors above, and so is the code the ports
-follow. Only the Rust ports are made here. They are unofficial: the original authors neither made nor endorse them, so
-please report port bugs here and not to them. The `README.md` in each ported mod's folder lists its full credits. If you
-worked on one of these mods and are missing or listed wrongly, open an issue and it will be fixed.
-
-## Building a mod
-
-Each mod has a `build.sh` that runs `cargo-b173` from the modding SDK, either from `PATH` or from the SDK vendored in
-the rewrite checkout next to this one (override with `B173_SDK=<sdk dir>`):
-
-```
-aether/build.sh
-```
-
-The release build lands in `<mod>/out/<id>-<version>.bmod`, which holds only the latest build of that mod. Drop it
-into the `mods/` folder of the client and the server.
-
-`build-all.sh` in the root runs every mod's `build.sh`, each into its own `out/`:
-
-```
-./build-all.sh
-```
-
-## Assets
-
-Mods made here commit their assets with the source.
-
-Ported mods do not: their textures, sounds and lang files belong to the original authors and never go in a `.bmod`.
-Each ported mod ships an `assets.toml` recipe instead, and its `README.md` names the download a player puts in the
-game's `mods/<modid>_assets/` folder. The client converts that download once and serves it below the mod's own
-assets. Text the port wrote itself, such as names a mod set in code, ships in the mod's own `lang/en_US.lang`.
-
-Every mod uses the modern resource pack layout only: `assets/<modid>/textures/<path>.png` with one file per sprite
-(an animated sprite is a strip of square frames with a `.png.mcmeta` beside it), `assets/<modid>/sounds/<path>.ogg`
-(discs under `sounds/record/`) and `assets/<modid>/lang/en_US.lang`. Old grid sheets are split into sprites by
-`[[slice]]` steps in the port's `assets.toml`. The loader serves each mod's `assets/` as a texture pack layer above the beta jar,
-so a player's texture pack retextures a mod or replaces its sounds and lang keys at the same paths.
+The ideas, designs, art and sounds are the work of the authors above, and so is the code the ports follow. The ports are unofficial and not endorsed by them, so report port bugs here and not to them. Each mod's `README.md` has its full credits. If you worked on one of these mods and are missing or listed wrongly, open an issue.
 
 ## Licenses
 
-Each mod has its own `LICENSE` file. Ports follow the original mod's license, and ports of mods released without
-one carry a free non-commercial use notice that leaves all rights with the original authors. See [LICENSE](LICENSE).
+Each mod has its own `LICENSE`. Ports follow the original mod's license. Ports of mods released without one are free for non-commercial use, with all rights left to the original authors. See [LICENSE](LICENSE).

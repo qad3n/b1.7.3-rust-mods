@@ -1,28 +1,20 @@
 # BuildCraft
 
-Port of BuildCraft 2.1.1 (Core, Transport, Energy, Factory and Builders) to the b1.7.3_rewrite mod loader as one mod.
-One `.bmod` runs on the client and the server. Needs loader API 1.33.
+Port of BuildCraft 2.1.1 to b1.7.3-rust-rewrite, with Core, Transport, Energy, Factory and Builders in one mod.
 
-Original mod: BuildCraft 2.1.1 from the [mod archive](https://mcarchive.net/mods/buildcraft). Current BuildCraft lives on its [official site](https://www.mod-buildcraft.com/).
+## Install
 
-## Assets
-
-The textures and gui images belong to the original authors and are not in this repository or in the `.bmod`. Put your own `BuildCraft Core 2.1.1.zip`,
-`BuildCraft Builders 2.1.1.zip`, `BuildCraft Energy 2.1.1.zip` and `BuildCraft Transport 2.1.1.zip` in the game's
-`mods/buildcraft_assets/` folder. On its next launch the client builds the mod's art from them, following
-`assets.toml`. The names and screen text are the port's own and ship in `assets/buildcraft/lang/en_US.lang`.
-
-## Build
-
-```
-./build.sh
-```
+1. Run `./build.sh` and drop `out/buildcraft-<version>.bmod` into the `mods/` folder of the client and the server.
+2. Put these files from the [mod archive](https://mcarchive.net/mods/buildcraft) into `mods/buildcraft_assets/` on the client. The textures come from them.
+   - `BuildCraft Core 2.1.1.zip`
+   - `BuildCraft Builders 2.1.1.zip`
+   - `BuildCraft Energy 2.1.1.zip`
+   - `BuildCraft Transport 2.1.1.zip`
 
 ## Credits
 
 - Creator and code: SpaceToad
 - Art: plashal, credited for the pixels in the BuildCraft 2.0.0 release post
-- Later development: the BuildCraft team, among them Krapht, SirSengir, CovertJaguar, asiekierka and AlexIIL, see the
-  [source](https://github.com/BuildCraft/BuildCraft)
+- Later development: the BuildCraft team, among them Krapht, SirSengir, CovertJaguar, asiekierka and AlexIIL, see the [source](https://github.com/BuildCraft/BuildCraft)
 
-This port is unofficial and not endorsed by them.
+Current BuildCraft lives on its [official site](https://www.mod-buildcraft.com/). This port is unofficial and not endorsed by them.

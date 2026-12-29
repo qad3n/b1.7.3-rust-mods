@@ -1,31 +1,21 @@
 # Wireless Redstone
 
-Port of ali4z's Wireless Redstone 1.4 for Minecraft beta, with its five addons (Wireless Clocker 0.2, Power
-Configurator 0.5, Wireless Remote 0.4, Wireless Sniffer 0.5, Wireless Triangulator 0.4), to the b1.7.3_rewrite mod
-loader as one mod. One `.bmod` runs on the client and the server.
+Port of ali4z's Wireless Redstone 1.4 for Minecraft beta to b1.7.3-rust-rewrite, with its five addons in one mod: Clocker, Power Configurator, Remote, Sniffer and Triangulator.
 
-Original mod: ali4z's [forum thread](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1273821-1-4-7-wireless-redstone-v1-6-1) and [SourceForge](https://sourceforge.net/projects/wirelessredston/). The thread now covers later versions.
+## Install
 
-## Assets
-
-The textures belong to the original authors and are not in this repository or in the `.bmod`. Put your own copies of the six original zips
-(`WirelessRedstone14.zip`, `WirelessRedstoneClocker02.zip`, `WirelessRedstonePowerConfigurator05.zip`,
-`WirelessRemote04.zip`, `WirelessSniffer05.zip`, `WirelessTriangulator04.zip`) in the game's
-`mods/wirelessredstone_assets/` folder. On its next launch the client builds the mod's art from them, following
-`assets.toml`. The names and screen text are the port's own and ship in `assets/wirelessredstone/lang/en_US.lang`.
-
-## Building
-
-```
-./build.sh
-```
-
-The release build lands in `out/wirelessredstone-<version>.bmod`. Drop it into the `mods/` folder of the client and
-the server.
+1. Run `./build.sh` and drop `out/wirelessredstone-<version>.bmod` into the `mods/` folder of the client and the server.
+2. Put your own copies of the original zips into `mods/wirelessredstone_assets/` on the client. The textures come from them.
+   - `WirelessRedstone14.zip`
+   - `WirelessRedstoneClocker02.zip`
+   - `WirelessRedstonePowerConfigurator05.zip`
+   - `WirelessRemote04.zip`
+   - `WirelessSniffer05.zip`
+   - `WirelessTriangulator04.zip`
 
 ## Credits
 
-From the original mod's forum thread:
+From the original mod's [forum thread](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/1273821-1-4-7-wireless-redstone-v1-6-1), which now covers later versions:
 
 - Programming and GUI layout: ali4z and Eurymachus
 - Block textures: Misacorp and dann494
@@ -33,8 +23,7 @@ From the original mod's forum thread:
 - GUI backgrounds: Dyz-69
 - Testers: advtech, Regelneef and Sedekus
 
-The thread also thanks the many people who gave feedback, texture packs, guides and translations. This port is
-unofficial and not endorsed by them.
+The thread also thanks the many people who gave feedback, texture packs, guides and translations. Older files are on [SourceForge](https://sourceforge.net/projects/wirelessredston/). This port is unofficial and not endorsed by them.
 
 ## License
 

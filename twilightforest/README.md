@@ -1,14 +1,11 @@
 # The Twilight Forest
 
-Port of The Twilight Forest to the b1.7.3_rewrite mod loader. One `.bmod` runs on the client and the server.
+Port of The Twilight Forest 2.4.3 for 1.7.10 to b1.7.3-rust-rewrite.
 
-Original mod: [The Twilight Forest](https://www.curseforge.com/minecraft/mc-mods/the-twilight-forest), 2.4.3 is under its 1.7.10 files.
+## Install
 
-## Assets
-
-The textures, sounds and lang files belong to the original authors and are not in this repository or in the `.bmod`. Put your own
-`TwilightForest-2.4.3.jar` in the game's `mods/twilightforest_assets/` folder. On its next launch the client builds the
-mod's art from it, following `assets.toml`.
+1. Run `./build.sh` and drop `out/twilightforest-<version>.bmod` into the `mods/` folder of the client and the server.
+2. Put your own `TwilightForest-2.4.3.jar` into `mods/twilightforest_assets/` on the client. The textures, sounds and lang files come from it. Get it from the 1.7.10 files on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/the-twilight-forest).
 
 ## Credits
 
